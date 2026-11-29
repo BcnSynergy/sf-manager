@@ -2,7 +2,10 @@ import { Logger, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ThrottlerException, type ThrottlerStorage } from '@nestjs/throttler';
 import type { LoginFailureLimiter } from '../../application/ports/login-failure-limiter.port';
-import { LoginThrottlerGuard } from './login-throttler.guard';
+import {
+  LoginThrottlerGuard,
+  MAX_BLOCK_READS_IN_FLIGHT,
+} from './login-throttler.guard';
 
 // Reaches the protected override the same way the library does: through the
 // instance, after construction with a fake storage and the array options.
@@ -11,6 +14,11 @@ class TestableGuard extends LoginThrottlerGuard {
     return this.getTracker(req);
   }
 }
+
+type Settle = {
+  resolve: (value: { blocked: false }) => void;
+  reject: (error: Error) => void;
+};
 
 describe('LoginThrottlerGuard', () => {
   const increment = jest.fn();
@@ -240,42 +248,84 @@ describe('LoginThrottlerGuard', () => {
     // still holds a pool connection until the store answers. A cap on reads
     // in flight keeps attack traffic from stacking them up against a hanging
     // store; past it the read is skipped and the client key's 429 stands.
-    it('skips the email block read while 10 earlier reads are still pending, until one settles', async () => {
-      jest.useFakeTimers();
-      const settle: Array<(value: { blocked: false }) => void> = [];
-      getBlock.mockImplementation(
-        () =>
-          new Promise((resolve) => {
-            settle.push(resolve);
-          }),
-      );
+    it.each([
+      ['resolves', (settle: Settle) => settle.resolve({ blocked: false })],
+      ['rejects', (settle: Settle) => settle.reject(new Error('db down'))],
+    ])(
+      'skips the email block read while the cap of earlier reads is pending, until one %s',
+      async (_label, finish) => {
+        jest.useFakeTimers();
+        const pendingReads: Settle[] = [];
+        getBlock.mockImplementation(
+          () =>
+            new Promise((resolve, reject) => {
+              pendingReads.push({ resolve, reject });
+            }),
+        );
+        const warn = jest
+          .spyOn(Logger.prototype, 'warn')
+          .mockImplementation(() => undefined);
+        const debug = jest
+          .spyOn(Logger.prototype, 'debug')
+          .mockImplementation(() => undefined);
+        const body = { email: 'admin@example.com', password: 'x' };
+
+        try {
+          for (let i = 0; i < MAX_BLOCK_READS_IN_FLIGHT; i++) {
+            const pending = rejectWith(body);
+            await jest.advanceTimersByTimeAsync(500);
+            await pending;
+          }
+          expect(getBlock).toHaveBeenCalledTimes(MAX_BLOCK_READS_IN_FLIGHT);
+          const warnsBeforeSkip = warn.mock.calls.length;
+
+          const skipped = await rejectWith(body);
+          expect(skipped.error).toBeInstanceOf(ThrottlerException);
+          expect(skipped.retryAfter).toEqual([CLIENT_BLOCK_SECONDS]);
+          expect(getBlock).toHaveBeenCalledTimes(MAX_BLOCK_READS_IN_FLIGHT);
+          // A skip is not a failed read: logged at debug, never as a warning.
+          expect(warn).toHaveBeenCalledTimes(warnsBeforeSkip);
+          expect(debug).toHaveBeenCalledWith(
+            expect.stringContaining('skipped'),
+          );
+
+          finish(pendingReads[0]);
+          // Lets the settled read's bookkeeping run before the next request.
+          await jest.advanceTimersByTimeAsync(0);
+          const next = rejectWith(body);
+          await jest.advanceTimersByTimeAsync(500);
+          await next;
+          expect(getBlock).toHaveBeenCalledTimes(MAX_BLOCK_READS_IN_FLIGHT + 1);
+        } finally {
+          warn.mockRestore();
+          debug.mockRestore();
+          jest.useRealTimers();
+        }
+      },
+    );
+
+    it('does not lose a cap slot when the email block read throws synchronously', async () => {
+      getBlock.mockImplementation(() => {
+        throw new Error('sync failure');
+      });
       const warn = jest
         .spyOn(Logger.prototype, 'warn')
         .mockImplementation(() => undefined);
       const body = { email: 'admin@example.com', password: 'x' };
 
       try {
-        for (let i = 0; i < 10; i++) {
-          const pending = rejectWith(body);
-          await jest.advanceTimersByTimeAsync(500);
-          await pending;
+        for (let i = 0; i < MAX_BLOCK_READS_IN_FLIGHT; i++) {
+          const { error } = await rejectWith(body);
+          expect(error).toBeInstanceOf(ThrottlerException);
         }
-        expect(getBlock).toHaveBeenCalledTimes(10);
+        getBlock.mockResolvedValue({ blocked: true, retryAfterSeconds: 800 });
 
-        const skipped = await rejectWith(body);
-        expect(skipped.error).toBeInstanceOf(ThrottlerException);
-        expect(skipped.retryAfter).toEqual([CLIENT_BLOCK_SECONDS]);
-        expect(getBlock).toHaveBeenCalledTimes(10);
+        const { retryAfter } = await rejectWith(body);
 
-        settle[0]({ blocked: false });
-        await Promise.resolve();
-        const next = rejectWith(body);
-        await jest.advanceTimersByTimeAsync(500);
-        await next;
-        expect(getBlock).toHaveBeenCalledTimes(11);
+        expect(getBlock).toHaveBeenCalledTimes(MAX_BLOCK_READS_IN_FLIGHT + 1);
+        expect(retryAfter.at(-1)).toBe(800);
       } finally {
         warn.mockRestore();
-        jest.useRealTimers();
       }
     });
 

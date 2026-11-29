@@ -37,7 +37,7 @@ const BLOCK_READ_TIMEOUT_MS = 500;
 // response, not the query, so without a cap attack traffic against a hanging
 // store could stack up detached queries and starve the pool. Past the cap
 // the read is skipped and the client key's Retry-After stands.
-const MAX_BLOCK_READS_IN_FLIGHT = 10;
+export const MAX_BLOCK_READS_IN_FLIGHT = 10;
 
 // EN-40: at most one block-read warning per interval, so the log volume of a
 // store outage does not grow with attack traffic.
@@ -102,7 +102,13 @@ export class LoginThrottlerGuard extends ThrottlerGuard {
     // Guards run before the validation pipe, so the body is still raw input.
     const body = req.body as { email?: unknown } | undefined;
     const email = loginEmailSchema.safeParse(body?.email);
-    if (email.success) {
+    if (email.success && this.blockReadsInFlight >= MAX_BLOCK_READS_IN_FLIGHT) {
+      // A deliberate skip, not a failed read: the store may be healthy and
+      // merely busy, so it is never reported as a warning.
+      this.loginLogger.debug(
+        `Email block read skipped: ${MAX_BLOCK_READS_IN_FLIGHT} earlier reads still pending`,
+      );
+    } else if (email.success) {
       try {
         const block = await this.readBlockWithTimeout(email.data);
         if (
@@ -122,13 +128,12 @@ export class LoginThrottlerGuard extends ThrottlerGuard {
   }
 
   private async readBlockWithTimeout(email: string): Promise<LoginBlock> {
-    if (this.blockReadsInFlight >= MAX_BLOCK_READS_IN_FLIGHT) {
-      throw new Error(
-        `skipped: ${MAX_BLOCK_READS_IN_FLIGHT} earlier reads still pending`,
-      );
-    }
     this.blockReadsInFlight++;
-    const read = this.failureLimiter.getBlock(email);
+    // Called inside then() so a synchronous throw becomes a rejection and
+    // still releases the slot below.
+    const read = Promise.resolve().then(() =>
+      this.failureLimiter.getBlock(email),
+    );
     const done = () => {
       this.blockReadsInFlight--;
     };
