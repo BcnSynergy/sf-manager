@@ -547,14 +547,22 @@ describe('CompleteReviewSessionUseCase', () => {
       ).toEqual(PNG);
     });
 
-    it('deletes the copy and rethrows when the write fails', async () => {
+    // TD-55: a thrown write may have committed with only its reply lost, so
+    // the session may record the copy. Keep it; the orphan signature copy
+    // sweep deletes it later if no session records it.
+    it('keeps the copy and rethrows when the write fails', async () => {
       coveredSession();
       const failure = new Error('db down');
       jest.spyOn(sessionRepository, 'complete').mockRejectedValue(failure);
 
       await expect(useCase.execute('session-1', actor)).rejects.toBe(failure);
 
-      expect(await storedKeys()).toEqual([]);
+      expect(await storedKeys()).toEqual([
+        'review-signatures/session-1-copy-1.png',
+      ]);
+      expect(
+        await storage.get('review-signatures/session-1-copy-1.png'),
+      ).toEqual(PNG);
     });
 
     it('keeps the already-completed rejection ahead of the signature check', async () => {
