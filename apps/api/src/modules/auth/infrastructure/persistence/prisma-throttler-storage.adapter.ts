@@ -47,6 +47,11 @@ const CLEANUP_STATEMENT_TIMEOUT_MS = 500;
 // above suggests; past this bound the cleanup is skipped (logged) instead.
 const CLEANUP_MAX_WAIT_MS = 500;
 
+// Upper bound on the whole cleanup transaction once started. The statement
+// timeout bounds the DELETE only, not set_config, COMMIT or a network stall;
+// Prisma's default here is 5 s.
+const CLEANUP_TRANSACTION_TIMEOUT_MS = 1000;
+
 @Injectable()
 export class PrismaThrottlerStorage implements ThrottlerStorage {
   private readonly logger = new Logger(PrismaThrottlerStorage.name);
@@ -210,7 +215,10 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
           )
         `;
         },
-        { maxWait: CLEANUP_MAX_WAIT_MS },
+        {
+          maxWait: CLEANUP_MAX_WAIT_MS,
+          timeout: CLEANUP_TRANSACTION_TIMEOUT_MS,
+        },
       );
     } catch (error) {
       // Swallowed (see above) but not silent: a persistently failing cleanup

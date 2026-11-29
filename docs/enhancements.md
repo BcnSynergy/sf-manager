@@ -1232,15 +1232,16 @@ content type`). Today that is the only 415 it raises, but a future one
   to acquire a connection, so under pool exhaustion the wait before the
   500 ms statement timeout applies is longer than that timeout suggests.
   Resolved in part, the rest closed: the cleanup's `$transaction` now waits
-  at most 500 ms for a connection (`maxWait`), like its statement timeout.
-  Closed without change: the round-trip cost (the cleanup runs only when a
-  counter opens a new window, and a batched transaction would likely send
-  the same statements; no measured gain), the migration's lock and the
-  pre-TD-35 rollback scan (both no longer apply: the migration is applied
-  everywhere and production runs far newer code), and the required
-  `expiresAt` in the Prisma client (no code creates these rows through
-  Prisma, only raw SQL, and the schema already says the application never
-  writes it). Done in `en-22-cleanup-maxwait` (#498).
+  at most 500 ms for a connection (`maxWait`) and runs at most 1 s once
+  started (`timeout`; Prisma's defaults are 2 s and 5 s). Closed without
+  change: the round-trip cost (the cleanup runs only when a counter opens a
+  new window, and a batched transaction would likely send the same
+  statements; no measured gain), the migration's lock and the pre-TD-35
+  rollback scan (both no longer apply: the migration is applied everywhere
+  and production runs far newer code), and the required `expiresAt` in the
+  Prisma client (no application code creates these rows through Prisma, only
+  raw SQL, and the schema already says the application never writes it; the
+  test helpers that do are EN-20). Done in `en-22-cleanup-maxwait` (#498).
 
 - **EN-9** (api): Improve the adapter SQL readability. The three `CASE`
   ladders repeat the same predicates without state labels; the expiry boundary
