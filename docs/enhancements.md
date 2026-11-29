@@ -1215,6 +1215,20 @@ content type`). Today that is the only 415 it raises, but a future one
   `login-throttle-g1` PR 2/2 as well. A test that a second hit leaves
   `windowEndsAt` unchanged would catch it. Origin: `login-throttle-g1`
   PR 2/2 fresh review (W-2, mutation probe), 2026-11-29.
+- **EN-262** (api): two follow-ups of the EN-196 reset transaction.
+  `ConfirmPasswordResetUseCase` now hashes the new password before the store
+  checks the link, so an unknown, used or expired link costs one hash; the
+  per-client-key limit on the confirm endpoint (10 per 15 minutes by
+  default) bounds it, and a read-only check of the link before hashing would
+  remove it at the cost of one more query. The integration test that pins
+  the lock order (no deadlock between `completeReset` and
+  `createReplacingUnused`) is probabilistic: it failed 3 of 3 runs with the
+  wrong order on a local Postgres, but a slower or faster machine may not
+  interleave the two transactions. Evidence:
+  `apps/api/src/modules/auth/application/use-cases/confirm-password-reset.use-case.ts`,
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-password-reset-token-store.adapter.integration.spec.ts`.
+  Origin: `g3-reset-refresh` PR 1/3 native review (R1-001,
+  R4-hash-before-token-check, R3-deadlock-race-probabilistic), 2026-11-29.
 
 ## Done
 

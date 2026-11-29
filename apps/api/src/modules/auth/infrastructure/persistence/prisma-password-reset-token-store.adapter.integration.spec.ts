@@ -160,6 +160,8 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
 
     await expect(complete(token.tokenHash)).resolves.toBeNull();
 
+    // The link is spent; nothing else changes.
+    expect(await usedAt(token.tokenHash)).toEqual(at(T_MID));
     expect(await passwordHashOf(deleted)).toBe(OLD_HASH);
     expect(await revokedAt(session)).toBeNull();
   });
