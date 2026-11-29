@@ -21,7 +21,8 @@ describe('toClientKey', () => {
     ['fe80::1%eth0', 'fe80:0:0:0::/64'],
     ['::1', '0:0:0:0::/64'],
     ['::', '0:0:0:0::/64'],
-    ['64:ff9b::1.2.3.4', '64:ff9b:0:0::/64'],
+    ['::0.0.1.2', '0:0:0:0::/64'],
+    ['64:ff9b:1::1.2.3.4', '64:ff9b:1:0::/64'],
   ])('maps IPv6 %p to its /64 key %p', (ip, expected) => {
     expect(toClientKey(ip)).toBe(expected);
   });
@@ -39,6 +40,24 @@ describe('toClientKey', () => {
     '0:0:0:0:0:ffff:c633:6407',
   ])('treats IPv4-mapped %p as IPv4 198.51.100.7', (ip) => {
     expect(toClientKey(ip)).toBe('198.51.100.7');
+  });
+
+  // EN-5: the other IPv6 forms that embed an IPv4 address. Without this,
+  // every client behind one NAT64 translator would share a single /64 key.
+  it.each([
+    '::198.51.100.7',
+    '0:0:0:0:0:0:c633:6407',
+    '64:ff9b::198.51.100.7',
+    '64:FF9B::c633:6407',
+    '64:ff9b:0:0:0:0:c633:6407',
+  ])('treats IPv4-compatible or NAT64 %p as IPv4 198.51.100.7', (ip) => {
+    expect(toClientKey(ip)).toBe('198.51.100.7');
+  });
+
+  it('gives two NAT64-translated clients different keys', () => {
+    expect(toClientKey('64:ff9b::203.0.113.1')).not.toBe(
+      toClientKey('64:ff9b::203.0.113.2'),
+    );
   });
 
   it.each([undefined, null, '', 42, {}, 'not-an-ip', '1.2.3', '2001:db8::g'])(

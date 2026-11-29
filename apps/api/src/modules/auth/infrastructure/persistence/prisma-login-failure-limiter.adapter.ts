@@ -4,6 +4,7 @@ import type {
   LoginBlock,
   LoginFailureLimiter,
 } from '../../application/ports/login-failure-limiter.port';
+import { ThrottleStoreUnavailableError } from '../../application/ports/throttle-store-unavailable.error';
 import type { LoginEmailRateLimitConfig } from '../config/login-rate-limit.config';
 import type { ThrottleKeyHasher } from '../config/throttle-key.config';
 
@@ -22,9 +23,9 @@ import type { ThrottleKeyHasher } from '../config/throttle-key.config';
 // practice.
 //
 // Every timestamp comparison uses the database clock (now()), so all API
-// instances agree on window boundaries regardless of clock drift. Errors are
-// NOT caught: a storage failure surfaces to the caller, which fails closed
-// (see LoginFailureLimiter).
+// instances agree on window boundaries regardless of clock drift. A storage
+// failure surfaces to the caller as ThrottleStoreUnavailableError (EN-12),
+// and the caller fails closed (see LoginFailureLimiter).
 const EMAIL_KEY_PREFIX = 'login-email:';
 
 @Injectable()
@@ -41,16 +42,26 @@ export class PrismaLoginFailureLimiter implements LoginFailureLimiter {
     return this.hashKey(EMAIL_KEY_PREFIX + email);
   }
 
+  private async fromStore<T>(query: PromiseLike<T>): Promise<T> {
+    try {
+      return await query;
+    } catch (error) {
+      throw new ThrottleStoreUnavailableError(error);
+    }
+  }
+
   async getBlock(email: string): Promise<LoginBlock> {
     const key = this.keyFor(email);
     // Single primary-key read; writes nothing. A row whose block has ended
     // does not match, so an expired block reads as "not blocked" without
     // waiting for the next failure to clear it.
-    const rows = await this.prisma.$queryRaw<{ retryAfterSeconds: number }[]>`
-      SELECT CEIL(EXTRACT(EPOCH FROM ("blockedUntil" - now())))::int AS "retryAfterSeconds"
-      FROM "ThrottleCounter"
-      WHERE "key" = ${key} AND "blockedUntil" > now()
-    `;
+    const rows = await this.fromStore(
+      this.prisma.$queryRaw<{ retryAfterSeconds: number }[]>`
+        SELECT CEIL(EXTRACT(EPOCH FROM ("blockedUntil" - now())))::int AS "retryAfterSeconds"
+        FROM "ThrottleCounter"
+        WHERE "key" = ${key} AND "blockedUntil" > now()
+      `,
+    );
     const row = rows[0];
     return row === undefined
       ? { blocked: false }
@@ -90,7 +101,8 @@ export class PrismaLoginFailureLimiter implements LoginFailureLimiter {
     // concurrent failure therefore observes the transition. An empty result
     // needs no retry (unlike PrismaThrottlerStorage.increment, the caller
     // gets nothing back): it always means another statement blocked the row.
-    const rows = await this.prisma.$queryRaw<{ blocked: boolean }[]>`
+    const rows = await this.fromStore(
+      this.prisma.$queryRaw<{ blocked: boolean }[]>`
       INSERT INTO "ThrottleCounter" AS t ("key", "hits", "windowEndsAt", "blockedUntil")
       VALUES (
         ${key}, 1,
@@ -119,7 +131,8 @@ export class PrismaLoginFailureLimiter implements LoginFailureLimiter {
         END
       WHERE t."blockedUntil" IS NULL OR t."blockedUntil" <= now()
       RETURNING ("blockedUntil" IS NOT NULL) AS "blocked"
-    `;
+    `,
+    );
 
     if (rows[0]?.blocked === true) {
       // The hash is the only identifier logged: the raw email never reaches
@@ -132,8 +145,10 @@ export class PrismaLoginFailureLimiter implements LoginFailureLimiter {
 
   async reset(email: string): Promise<void> {
     const key = this.keyFor(email);
-    await this.prisma.$executeRaw`
-      DELETE FROM "ThrottleCounter" WHERE "key" = ${key}
-    `;
+    await this.fromStore(
+      this.prisma.$executeRaw`
+        DELETE FROM "ThrottleCounter" WHERE "key" = ${key}
+      `,
+    );
   }
 }

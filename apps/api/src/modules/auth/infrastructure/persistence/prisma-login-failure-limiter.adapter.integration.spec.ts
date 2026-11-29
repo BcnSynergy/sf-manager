@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
+import { ThrottleStoreUnavailableError } from '../../application/ports/throttle-store-unavailable.error';
 import type { LoginEmailRateLimitConfig } from '../config/login-rate-limit.config';
 import { createThrottleKeyHasher } from '../config/throttle-key.config';
 import { PrismaLoginFailureLimiter } from './prisma-login-failure-limiter.adapter';
@@ -367,7 +368,9 @@ describe('PrismaLoginFailureLimiter (integration)', () => {
     });
   });
 
-  it('propagates storage errors (fail closed)', async () => {
+  // EN-12: every operation surfaces a store failure as
+  // ThrottleStoreUnavailableError (the login route maps it to 503).
+  it('propagates storage errors as ThrottleStoreUnavailableError (fail closed)', async () => {
     const failing = new PrismaLoginFailureLimiter(
       {
         $queryRaw: () => Promise.reject(new Error('db down')),
@@ -377,10 +380,15 @@ describe('PrismaLoginFailureLimiter (integration)', () => {
       hashKey,
     );
 
-    await expect(failing.getBlock('a@example.com')).rejects.toThrow('db down');
-    await expect(failing.recordFailure('a@example.com')).rejects.toThrow(
-      'db down',
-    );
-    await expect(failing.reset('a@example.com')).rejects.toThrow('db down');
+    for (const operation of [
+      failing.getBlock('a@example.com'),
+      failing.recordFailure('a@example.com'),
+      failing.reset('a@example.com'),
+    ]) {
+      await expect(operation).rejects.toBeInstanceOf(
+        ThrottleStoreUnavailableError,
+      );
+      await expect(operation).rejects.toThrow('db down');
+    }
   });
 });

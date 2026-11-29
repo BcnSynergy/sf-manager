@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
+  Logger,
   Post,
   Req,
   Res,
@@ -15,6 +16,7 @@ import {
   ApiBody,
   ApiForbiddenResponse,
   ApiOkResponse,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
@@ -30,6 +32,8 @@ import { LogoutUseCase } from '../application/use-cases/logout.use-case';
 import type { IssuedRefreshToken } from '../application/services/refresh-sessions.service';
 import { InvalidCredentialsError } from '../domain/invalid-credentials.error';
 import { LoginBlockedError } from '../domain/login-blocked.error';
+import { ThrottleStoreUnavailableError } from '../application/ports/throttle-store-unavailable.error';
+import { throttleStoreUnavailable } from './throttle-store-unavailable';
 import type { VerifiedAccessToken } from '../application/ports/token-issuer.port';
 import {
   AUTH_CONFIG,
@@ -51,6 +55,8 @@ import type { AuthenticatedRequest } from './types';
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly loginUseCase: LoginUseCase,
     private readonly logoutUseCase: LogoutUseCase,
@@ -79,6 +85,10 @@ export class AuthController {
     description:
       'Too many login attempts from this client or for this email; see Retry-After.',
   })
+  @ApiServiceUnavailableResponse({
+    description:
+      'The login rate-limit store is unavailable; the attempt is refused. See Retry-After.',
+  })
   async login(
     @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequestDto,
     @Res({ passthrough: true }) response: Response,
@@ -101,6 +111,9 @@ export class AuthController {
         // Decision 6). Nest keeps headers set before the exception.
         response.setHeader('Retry-After', String(error.retryAfterSeconds));
         throw new ThrottlerException();
+      }
+      if (error instanceof ThrottleStoreUnavailableError) {
+        throw throttleStoreUnavailable(error, response, this.logger);
       }
       throw error;
     }

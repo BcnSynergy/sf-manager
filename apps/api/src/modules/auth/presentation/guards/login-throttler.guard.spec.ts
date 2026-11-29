@@ -207,6 +207,69 @@ describe('LoginThrottlerGuard', () => {
       }
     });
 
+    // EN-36: a hanging (not failing) store must not hold every rejected
+    // login. The read gives up after 500 ms and the client key's 429 stands.
+    it('gives up on an email block read that hangs and keeps the client key 429', async () => {
+      jest.useFakeTimers();
+      getBlock.mockReturnValue(new Promise(() => undefined));
+      const warn = jest
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+
+      try {
+        const pending = rejectWith({
+          email: 'admin@example.com',
+          password: 'x',
+        });
+        await jest.advanceTimersByTimeAsync(499);
+        expect(warn).not.toHaveBeenCalled();
+        await jest.advanceTimersByTimeAsync(1);
+        const { retryAfter, error } = await pending;
+
+        expect(error).toBeInstanceOf(ThrottlerException);
+        expect(retryAfter).toEqual([CLIENT_BLOCK_SECONDS]);
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(String(warn.mock.calls[0][0])).toContain('timed out');
+      } finally {
+        warn.mockRestore();
+        jest.useRealTimers();
+      }
+    });
+
+    // EN-40: during a store outage under attack, one warn per rejected login
+    // would grow with the attack. At most one per minute, carrying the count
+    // of the ones it stood for.
+    it('writes at most one block-read warning per minute, counting the suppressed ones', async () => {
+      jest.useFakeTimers();
+      getBlock.mockRejectedValue(new Error('db down'));
+      const warn = jest
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+      const body = { email: 'admin@example.com', password: 'x' };
+
+      try {
+        for (let i = 0; i < 3; i++) {
+          const { error } = await rejectWith(body);
+          expect(error).toBeInstanceOf(ThrottlerException);
+        }
+        expect(warn).toHaveBeenCalledTimes(1);
+
+        await jest.advanceTimersByTimeAsync(59_999);
+        await rejectWith(body);
+        expect(warn).toHaveBeenCalledTimes(1);
+
+        await jest.advanceTimersByTimeAsync(1);
+        await rejectWith(body);
+        expect(warn).toHaveBeenCalledTimes(2);
+        expect(String(warn.mock.calls[1][0])).toContain(
+          '3 similar warnings suppressed',
+        );
+      } finally {
+        warn.mockRestore();
+        jest.useRealTimers();
+      }
+    });
+
     it('writes no email failure on the rejected path', async () => {
       getBlock.mockResolvedValue({ blocked: true, retryAfterSeconds: 800 });
 

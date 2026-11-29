@@ -11,8 +11,11 @@ import {
 import { loginEmailSchema } from '@sf-manager/validation';
 import {
   LOGIN_FAILURE_LIMITER,
+  type LoginBlock,
   type LoginFailureLimiter,
 } from '../../application/ports/login-failure-limiter.port';
+import { ThrottleStoreUnavailableError } from '../../application/ports/throttle-store-unavailable.error';
+import { throttleStoreUnavailable } from '../throttle-store-unavailable';
 import { toClientKey } from './client-key';
 
 // design.md Decision 2: overrides the tracker. The library still hashes the
@@ -25,11 +28,22 @@ import { toClientKey } from './client-key';
 // The constructor only re-declares the inherited parameters (Nest cannot
 // resolve a subclass constructor from the parent's metadata once it adds one)
 // plus the limiter.
+// EN-36: bound on the advisory email block read on the rejected path. A
+// hanging store would otherwise delay every rejected login. It bounds the
+// response only: the pending query keeps its pool connection until it ends.
+const BLOCK_READ_TIMEOUT_MS = 500;
+
+// EN-40: at most one block-read warning per interval, so the log volume of a
+// store outage does not grow with attack traffic.
+const BLOCK_READ_WARN_INTERVAL_MS = 60_000;
+
 @Injectable()
 export class LoginThrottlerGuard extends ThrottlerGuard {
   // Not named `logger`: ThrottlerGuard declares a protected `logger` since
   // 6.7.1, and a private field of the same name fails the build (TS2415).
   private readonly loginLogger = new Logger(LoginThrottlerGuard.name);
+  private lastBlockReadWarnAt: number | undefined;
+  private suppressedBlockReadWarns = 0;
 
   constructor(
     @InjectThrottlerOptions() options: ThrottlerModuleOptions,
@@ -39,6 +53,24 @@ export class LoginThrottlerGuard extends ThrottlerGuard {
     private readonly failureLimiter: LoginFailureLimiter,
   ) {
     super(options, storageService, reflector);
+  }
+
+  // EN-12: a client-key counter outage answers 503 with Retry-After instead
+  // of a generic 500. Any other error propagates unchanged.
+  override async canActivate(context: ExecutionContext): Promise<boolean> {
+    try {
+      return await super.canActivate(context);
+    } catch (error) {
+      if (error instanceof ThrottleStoreUnavailableError) {
+        const { res } = this.getRequestResponse(context);
+        throw throttleStoreUnavailable(
+          error,
+          res as { setHeader(name: string, value: string): unknown },
+          this.loginLogger,
+        );
+      }
+      throw error;
+    }
   }
 
   protected override getTracker(req: Record<string, any>): Promise<string> {
@@ -65,7 +97,7 @@ export class LoginThrottlerGuard extends ThrottlerGuard {
     const email = loginEmailSchema.safeParse(body?.email);
     if (email.success) {
       try {
-        const block = await this.failureLimiter.getBlock(email.data);
+        const block = await this.readBlockWithTimeout(email.data);
         if (
           block.blocked &&
           block.retryAfterSeconds > detail.timeToBlockExpire
@@ -76,11 +108,45 @@ export class LoginThrottlerGuard extends ThrottlerGuard {
           );
         }
       } catch (error) {
-        this.loginLogger.warn(
-          `Email block read failed on a rate-limited login: ${error instanceof Error ? error.message : 'unknown error'}`,
-        );
+        this.warnBlockReadFailed(error);
       }
     }
     return super.throwThrottlingException(context, detail);
+  }
+
+  private async readBlockWithTimeout(email: string): Promise<LoginBlock> {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`timed out after ${BLOCK_READ_TIMEOUT_MS} ms`)),
+        BLOCK_READ_TIMEOUT_MS,
+      );
+    });
+    try {
+      return await Promise.race([this.failureLimiter.getBlock(email), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Never logs the email: only the error's message.
+  private warnBlockReadFailed(error: unknown): void {
+    const now = Date.now();
+    if (
+      this.lastBlockReadWarnAt !== undefined &&
+      now - this.lastBlockReadWarnAt < BLOCK_READ_WARN_INTERVAL_MS
+    ) {
+      this.suppressedBlockReadWarns++;
+      return;
+    }
+    const suppressed =
+      this.suppressedBlockReadWarns > 0
+        ? ` (${this.suppressedBlockReadWarns} similar warnings suppressed since the last one)`
+        : '';
+    this.lastBlockReadWarnAt = now;
+    this.suppressedBlockReadWarns = 0;
+    this.loginLogger.warn(
+      `Email block read failed on a rate-limited login: ${error instanceof Error ? error.message : 'unknown error'}${suppressed}`,
+    );
   }
 }

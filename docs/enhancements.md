@@ -39,13 +39,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   strings"). In a living spec they cannot be checked. For example, state that
   each caption uses the same translation key as its heading. Origin:
   `table-accessibility` archive RDD review, 2026-10-09.
-- **EN-5** (api): Unmap the other IPv6 forms that embed an IPv4 address in
-  the login throttle key. Today only IPv4-mapped (`::ffff:a.b.c.d`) becomes
-  IPv4. IPv4-compatible (`::a.b.c.d`) and NAT64 (`64:ff9b::/96`) addresses
-  collapse into one `/64` bucket each, so behind a NAT64 translator one client
-  could throttle all translated clients. No documented topology does this.
-  Evidence: `apps/api/src/modules/auth/presentation/guards/client-key.ts`.
-  Origin: `login-rate-limit-hardening` PR 1 RDD review (R1-001), 2026-10-12.
 - **EN-7** (api tests): Close the client-key and guard test gaps. Add rows for
   `1::`, `1:2:3:4:5:6:7::`, `::2:3:4:5:6:7:8`, uppercase hex, and an IPv4 with
   a zone id (`1.2.3.4%x` is accepted as IPv4). Pin the IPv4-compatible
@@ -85,14 +78,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   `apps/api/test/login-rate-limit.e2e-spec.ts`;
   `apps/api/test/test-database/rate-limit-env.setup.ts`. Origin:
   `login-rate-limit-hardening` PR 3 RDD review, 2026-10-12.
-- **EN-12** (api): Map counter-storage failures to `503` with `Retry-After` and
-  a distinct log label instead of a generic `500`, so a storage outage can be
-  told apart from a bug. Evidence:
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`
-  (fails closed with a generic error today); spec "Counters ... fail closed"
-  behavior in `docs/adr/ADR-011-expanded-roles-and-auth-architecture.md`
-  (2026-10-12 addendum). Origin: `login-rate-limit-hardening` reviews,
-  2026-10-12.
 - **EN-13** (api tests): Prove at boot level that an invalid `TRUST_PROXY`
   stops the app before it serves requests. Today only the parser is
   unit-tested (`trust-proxy.spec.ts`); that `main.ts` calls it before
@@ -263,24 +248,6 @@ windowEndsAt <= now()`) four times and the window-end expression five
   deterministically. Fix by asserting something only the guard path produces,
   or by using a longer window. Origin: `login-account-lockout` PR 3/4 review,
   2026-10-14.
-- **EN-36** (api): Every client-key-rejected request with a valid email now
-  costs one extra database read (`getBlock`) in
-  `LoginThrottlerGuard.throwThrottlingException`, on the cheap blocked path
-  from TD-35. The read is also awaited with no timeout, so a hanging (not
-  failing) store delays every rejected login and holds a pool connection.
-  Consider skipping or caching the read, or bounding it with a timeout, if
-  pool pressure appears under attack. Evidence:
-  `apps/api/src/modules/auth/presentation/guards/login-throttler.guard.ts`.
-  Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
-- **EN-37** (api): `LoginThrottlerGuard.throwThrottlingException` always
-  writes the literal `Retry-After` header. `@nestjs/throttler` suffixes the
-  header with the throttler name unless it is `'default'`
-  (`Retry-After-<name>`), so renaming the login throttler or adding a second
-  one would leave the library's header untouched and add an unsuffixed one,
-  silently breaking the combined `Retry-After`. Today the only throttler is
-  `'default'` (`apps/api/src/modules/auth/auth.module.ts`). Derive the suffix
-  the same way the library does, or pin the name with a test. Origin:
-  `login-account-lockout` PR 3/4 review, 2026-10-14.
 - **EN-38** (api tests): The client-key-only case in
   `apps/api/test/login-email-limit.e2e-spec.ts` (around line 309) needs four
   sequential requests inside one 10 s fixed window. On a very slow runner the
@@ -297,11 +264,6 @@ windowEndsAt <= now()`) four times and the window-end expression five
   block state becomes sensitive. Evidence:
   `apps/api/src/modules/auth/presentation/guards/login-throttler.guard.ts`.
   Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
-- **EN-40** (api): When the advisory `getBlock` read fails in
-  `LoginThrottlerGuard.throwThrottlingException`, one `warn` line is written
-  per rejected login. During a store outage under attack, log volume grows
-  with attack traffic. Rate-limit or sample the warn, or count failures as a
-  metric. Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
 - **EN-41** (api tests): `login-throttler.guard.spec.ts` has two diverging
   `ExecutionContext` fakes: `rejectWith` builds its own stub (handler, class,
   `switchToHttp`) instead of extending the existing `contextFor` helper with a
@@ -1263,8 +1225,78 @@ content type`). Today that is the only 415 it raises, but a future one
   (`--force-recreate reset`) if that is the behavior wanted. Origin:
   `demo-instance` PR 6/6 Gentle review (R2-redeploy-condition-drift,
   R3-same-commit-redeploy-unspecified), 2026-11-28.
+- **EN-257** (api): map a counter-store outage to 503 with `Retry-After` on
+  the refresh and password-reset routes too. They share
+  `PrismaThrottlerStorage` with the login route, which answers
+  `ThrottleStoreUnavailableError` with 503 since EN-12, but their guards do
+  not map it, so it stays a generic 500 (pinned by
+  `apps/api/test/login-email-limit.e2e-spec.ts` for refresh). Origin:
+  `login-throttle-g1` PR 1/2, 2026-11-29.
 
 ## Done
+
+- **EN-5** (api): Unmap the other IPv6 forms that embed an IPv4 address in
+  the login throttle key. Today only IPv4-mapped (`::ffff:a.b.c.d`) becomes
+  IPv4. IPv4-compatible (`::a.b.c.d`) and NAT64 (`64:ff9b::/96`) addresses
+  collapse into one `/64` bucket each, so behind a NAT64 translator one client
+  could throttle all translated clients. No documented topology does this.
+  Evidence: `apps/api/src/modules/auth/presentation/guards/client-key.ts`.
+  Origin: `login-rate-limit-hardening` PR 1 RDD review (R1-001), 2026-10-12.
+  Resolved: the client key now treats IPv4-compatible (`::a.b.c.d`, except
+  `::` and `::1`) and NAT64 (`64:ff9b::/96`) addresses as their IPv4
+  address; the authentication spec states it. Done in `login-throttle-g1`
+  (PR 1/2, #496).
+
+- **EN-12** (api): Map counter-storage failures to `503` with `Retry-After` and
+  a distinct log label instead of a generic `500`, so a storage outage can be
+  told apart from a bug. Evidence:
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`
+  (fails closed with a generic error today); spec "Counters ... fail closed"
+  behavior in `docs/adr/ADR-011-expanded-roles-and-auth-architecture.md`
+  (2026-10-12 addendum). Origin: `login-rate-limit-hardening` reviews,
+  2026-10-12.
+  Resolved: both counter adapters rethrow a store failure as
+  `ThrottleStoreUnavailableError`; the login route answers it with 503,
+  `Retry-After: 30` and an error log labelled "Login throttle store
+  unavailable", while any other error stays 500. The refresh and
+  password-reset routes, which share the storage, keep their 500 (EN-257).
+  Done in `login-throttle-g1` (PR 1/2, #496).
+
+- **EN-36** (api): Every client-key-rejected request with a valid email now
+  costs one extra database read (`getBlock`) in
+  `LoginThrottlerGuard.throwThrottlingException`, on the cheap blocked path
+  from TD-35. The read is also awaited with no timeout, so a hanging (not
+  failing) store delays every rejected login and holds a pool connection.
+  Consider skipping or caching the read, or bounding it with a timeout, if
+  pool pressure appears under attack. Evidence:
+  `apps/api/src/modules/auth/presentation/guards/login-throttler.guard.ts`.
+  Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
+  Resolved: the read gives up after 500 ms and the client key's 429 stands.
+  It bounds the response only; the pending query keeps its pool connection
+  until it ends. Done in `login-throttle-g1` (PR 1/2, #496).
+
+- **EN-37** (api): `LoginThrottlerGuard.throwThrottlingException` always
+  writes the literal `Retry-After` header. `@nestjs/throttler` suffixes the
+  header with the throttler name unless it is `'default'`
+  (`Retry-After-<name>`), so renaming the login throttler or adding a second
+  one would leave the library's header untouched and add an unsuffixed one,
+  silently breaking the combined `Retry-After`. Today the only throttler is
+  `'default'` (`apps/api/src/modules/auth/auth.module.ts`). Derive the suffix
+  the same way the library does, or pin the name with a test. Origin:
+  `login-account-lockout` PR 3/4 review, 2026-10-14.
+  Resolved by a pin: the login 429 e2e test asserts that no suffixed
+  `Retry-After-<name>` header is sent, which fails if the throttler is
+  renamed (checked by renaming it to `login`). Done in `login-throttle-g1`
+  (PR 1/2, #496).
+
+- **EN-40** (api): When the advisory `getBlock` read fails in
+  `LoginThrottlerGuard.throwThrottlingException`, one `warn` line is written
+  per rejected login. During a store outage under attack, log volume grows
+  with attack traffic. Rate-limit or sample the warn, or count failures as a
+  metric. Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
+  Resolved: the warning is written at most once a minute and carries the
+  count of the ones it stood for. Done in `login-throttle-g1` (PR 1/2,
+  #496).
 
 - **EN-254** (deployment): the demo's `reset` service runs
   `deploy/demo-reset.sh` bind-mounted from its checkout, while the code it

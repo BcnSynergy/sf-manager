@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { createThrottleKeyHasher } from '../config/throttle-key.config';
+import { ThrottleStoreUnavailableError } from '../../application/ports/throttle-store-unavailable.error';
 import { PrismaThrottlerStorage } from './prisma-throttler-storage.adapter';
 
 // Failure-path unit tests (login-rate-limit-hardening/design.md Decisions 4-6).
@@ -44,12 +45,17 @@ describe('PrismaThrottlerStorage (failure paths)', () => {
     warnSpy.mockRestore();
   });
 
-  it('fails closed: rejects when the upsert query rejects', async () => {
-    queryRaw.mockRejectedValue(new Error('db down'));
+  // EN-12: the failure surfaces as ThrottleStoreUnavailableError (mapped to
+  // 503 on the login route), with the driver error kept as its cause.
+  it('fails closed: rejects with ThrottleStoreUnavailableError when the upsert query rejects', async () => {
+    const dbError = new Error('db down');
+    queryRaw.mockRejectedValue(dbError);
 
-    await expect(
-      storage.increment('k', 60_000, 10, 60_000, 'default'),
-    ).rejects.toThrow('db down');
+    const result = storage.increment('k', 60_000, 10, 60_000, 'default');
+
+    await expect(result).rejects.toBeInstanceOf(ThrottleStoreUnavailableError);
+    await expect(result).rejects.toThrow('db down');
+    await expect(result).rejects.toHaveProperty('cause', dbError);
     expect(executeRaw).not.toHaveBeenCalled();
   });
 
@@ -97,9 +103,10 @@ describe('PrismaThrottlerStorage (failure paths)', () => {
   it('fails closed when two statements in a row return no row', async () => {
     queryRaw.mockResolvedValue([]);
 
-    await expect(
-      storage.increment('k', 60_000, 10, 60_000, 'default'),
-    ).rejects.toThrow('returned no row');
+    const result = storage.increment('k', 60_000, 10, 60_000, 'default');
+
+    await expect(result).rejects.toBeInstanceOf(ThrottleStoreUnavailableError);
+    await expect(result).rejects.toThrow('returned no row');
     expect(queryRaw).toHaveBeenCalledTimes(2);
   });
 

@@ -31,8 +31,26 @@ function expandIpv6(address: string): number[] {
   ].map((group) => parseInt(group, 16));
 }
 
+// True when the last 32 bits of the address are an embedded IPv4 address:
+// IPv4-mapped (::ffff:0:0/96), IPv4-compatible (::/96, deprecated but still
+// accepted by isIP) and the NAT64 well-known prefix (64:ff9b::/96, RFC 6052).
+// Without the last two, every client behind one NAT64 translator would share
+// one /64 key (EN-5). `::` and `::1` are not IPv4-compatible: an embedded
+// address must not start with 0.0, so they stay IPv6.
+function embedsIpv4(groups: number[]): boolean {
+  const upperZero = groups.slice(2, 5).every((group) => group === 0);
+  if (!upperZero) {
+    return false;
+  }
+  if (groups[0] === 0 && groups[1] === 0) {
+    return groups[5] === 0xffff || (groups[5] === 0 && groups[6] !== 0);
+  }
+  return groups[0] === 0x64 && groups[1] === 0xff9b && groups[5] === 0;
+}
+
 // Maps the resolved client IP (req.ip) to the rate-limit client key: IPv4 as
-// is, IPv4-mapped IPv6 as its IPv4, any other IPv6 as its canonical /64.
+// is, an IPv6 address that embeds an IPv4 address as that IPv4, any other
+// IPv6 as its canonical /64.
 export function toClientKey(ip: unknown): string {
   if (typeof ip !== 'string' || ip === '') {
     return UNRESOLVED_CLIENT_KEY;
@@ -46,9 +64,7 @@ export function toClientKey(ip: unknown): string {
     return UNRESOLVED_CLIENT_KEY;
   }
   const groups = expandIpv6(address);
-  const isMapped =
-    groups.slice(0, 5).every((group) => group === 0) && groups[5] === 0xffff;
-  if (isMapped) {
+  if (embedsIpv4(groups)) {
     return [
       groups[6] >> 8,
       groups[6] & 0xff,
