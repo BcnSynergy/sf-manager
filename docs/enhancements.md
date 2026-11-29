@@ -132,11 +132,20 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   path in `increment()` is covered by unit tests only, and one seed helper
   still writes an explicit `expiresAt` that the trigger overwrites. Origin:
   `td-35-throttle-db-load` native review, 2026-10-13.
-- **EN-24** (api): Persist blocked logins in a DB audit table, beyond the single
-  `warn` log the adapter writes on the block transition (key hash only, no
-  email). It would let an admin see which accounts are under attack, but needs
-  a retention policy and an answer to the hashed-email enumeration in EN-6.
-  Evidence:
+- **EN-24** (api, web): Persist blocked logins in a DB audit table, beyond the
+  single `warn` log the adapter writes on the block transition (keyed hash
+  only, no email). It would let an admin see which accounts are under attack.
+  The hashed-email enumeration it used to wait on is solved: EN-6 made the
+  stored and logged key an HMAC under `THROTTLE_KEY_SECRET` (#408). That
+  also means a row holding only the key cannot list the targeted accounts (it
+  can only confirm a guessed email, and only with the secret), so the
+  open decision is whether the table stores the account's identity (email
+  or user id, which is personal data) and for how long, with an automatic
+  purge after that period. It would be a new slice: table and migration,
+  purge job, an admin permission, an endpoint and a minimal admin page, and
+  a spec change. Nothing requires it yet (2026-11-29: production holds no
+  real users); revisit when real users are in production and an admin needs
+  to see targeted accounts. Evidence:
   `apps/api/src/modules/auth/infrastructure/persistence/prisma-login-failure-limiter.adapter.ts`.
   Origin: `login-account-lockout` proposal, 2026-10-13.
 - **EN-28** (api tests): The in-memory limiter's unit spec does not cover the
