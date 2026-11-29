@@ -17,10 +17,10 @@ Out of scope (stay open): EN-22 (needs rewording: production exists now), EN-23 
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                        | Commit |
-| --- | ----- | ------ | ----------------------------- | ------ |
-| T1  | S1-S4 | inline | done (local, PR #496 planned) | see L5 |
-| T2  | S5-S7 | inline | pending                       |        |
+| ID  | Specs | Route  | Status                 | Commit                 |
+| --- | ----- | ------ | ---------------------- | ---------------------- |
+| T1  | S1-S4 | inline | done (merged)          | PR #496, merge fbe591a |
+| T2  | S5-S7 | inline | done (PR #497 planned) | see L12                |
 
 ## Log
 
@@ -34,3 +34,7 @@ Out of scope (stay open): EN-22 (needs rewording: production exists now), EN-23 
 - L8: third Gentle review (lineage review-9fa86255afc45456, commit 699ced9, lenses risk, resilience, reliability) consent granted by the user, approved and acknowledged. Its findings (hung store silent once the cap is full; unthrottled debug line) registered as EN-260 instead of another correction round. Next: fresh-reviewer before push, with the user's OK.
 - L9: fourth Gentle review over the combined follow-ups (f0d3b01..93e507a, lineage review-894917cc61fb4171) consent granted by the user, approved and acknowledged; one suggestion (keep the cap check and increment together), left for the fresh review rather than another round.
 - L10: fresh-reviewer (Opus, worktree, head 93e507a): APPROVE, no blockers, 13/13 mutation probes caught. Applied: W-1 spec wording for the IPv4-compatible exception (embedded address starting with 0.0), W-2 spec exception to the larger Retry-After when the email block read fails, times out or is capped, W-3 stale EN-7 clause; S-1 added to EN-257 (misleading log label on refresh/password-reset); S-2 EN-37 resolution wording. Docs only, no code change.
+- L11: fifth Gentle review over f0d3b01..2f18de1 (lineage review-33144ffa4225dc38) consent granted by the user, approved and acknowledged; it repeated two known suggestions (EN-260; cap check and increment in one helper, taken into T2). Scoped pre-merge fresh review of 2f18de1: APPROVE; W-1 was this missing log entry, S-1 ("per API instance" in the spec) applied in T2. PR #496 merged as fbe591a on 2026-11-29 with the user's OK.
+- L12: T2 on `login-throttle-g1/02-cleanup`. EN-9/EN-21: `PrismaThrottlerStorage.increment` computes the window and block ends once in an `anchor` CTE and names the shared `new_window` predicate in one row sub-select; comment states the `<=` vs `<` boundary and the limit-below-1 case. EN-25: same shape in `PrismaLoginFailureLimiter.recordFailure`. EN-27: `LoginEmailRateLimitConfig` declared next to the port, re-exported by the config. EN-31: the retry in `increment()` logs at debug (RED seen: 1 failing). Plus the guard's `startBlockRead` keeps the cap check and increment together. Behavior unchanged: storage, limiter, login-rate-limit and login-email-limit integration suites pass in band (24 + 27).
+- L13: T2 Gentle review (lineage review-8b64f2a8a1101950, risk and reliability) consent granted by the user, approved and acknowledged. Fresh review (Opus, worktree, head dafe2dc, real Postgres): APPROVE; SQL probes caught except boundary/unreachable ones and the sliding-window mutation, which survive on `main` too. Applied: W-1 EN-9 resolution wording; W-2 registered as EN-261 (fixed window not pinned); S-1 config import moved to the top.
+- L14: Gentle readability review of a7dac81 (lineage review-0e1217355c23dc14) consent granted by the user, approved and acknowledged; it caught that the EN-9 rewording had deleted the EN-21 Done entry (the edit script's match ran past EN-9's wrapped PR reference). EN-21 restored verbatim from dafe2dc.

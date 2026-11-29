@@ -1,6 +1,6 @@
-import type { LoginEmailRateLimitConfig } from '../../../infrastructure/config/login-rate-limit.config';
 import type {
   LoginBlock,
+  LoginEmailRateLimitConfig,
   LoginFailureLimiter,
 } from '../../ports/login-failure-limiter.port';
 

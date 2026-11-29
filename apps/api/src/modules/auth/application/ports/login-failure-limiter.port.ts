@@ -28,4 +28,14 @@ export interface LoginFailureLimiter {
   reset(email: string): Promise<void>;
 }
 
+// The limit an implementation enforces: the failure that reaches
+// `maxFailures` within one fixed window of `windowMs` blocks the email for
+// one window. Declared next to the port so implementations in any layer
+// (the in-memory one included) depend inward only (EN-27); the
+// infrastructure config reads it from the environment.
+export interface LoginEmailRateLimitConfig {
+  maxFailures: number;
+  windowMs: number;
+}
+
 export const LOGIN_FAILURE_LIMITER = Symbol('LOGIN_FAILURE_LIMITER');
