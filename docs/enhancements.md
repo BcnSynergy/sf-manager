@@ -132,11 +132,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   path in `increment()` is covered by unit tests only, and one seed helper
   still writes an explicit `expiresAt` that the trigger overwrites. Origin:
   `td-35-throttle-db-load` native review, 2026-10-13.
-- **EN-23** (api): Admin unlock action for a blocked email. Only relevant if a
-  persistent account lock is ever introduced; the current email limit is a
-  counter that expires on its own, so there is nothing to unlock. Evidence:
-  ADR-011 addendum 2026-10-14, decision 1. Origin: `login-account-lockout`
-  proposal, 2026-10-13.
 - **EN-24** (api): Persist blocked logins in a DB audit table, beyond the single
   `warn` log the adapter writes on the block transition (key hash only, no
   email). It would let an admin see which accounts are under attack, but needs
@@ -1214,6 +1209,18 @@ content type`). Today that is the only 415 it raises, but a future one
   PR 2/2 fresh review (W-2, mutation probe), 2026-11-29.
 
 ## Done
+
+- **EN-23** (api): Admin unlock action for a blocked email. Only relevant if a
+  persistent account lock is ever introduced; the current email limit is a
+  counter that expires on its own, so there is nothing to unlock. Evidence:
+  ADR-011 addendum 2026-10-14, decision 1. Origin: `login-account-lockout`
+  proposal, 2026-10-13.
+  Closed without change: the precondition does not hold. The authentication
+  spec requires the email block to be temporary, ending when the window
+  elapses, with no persistent lock stored on the user, and the window is
+  capped at 24 hours (15 minutes by default). If a persistent lock is ever
+  introduced, its unlock action gets a new entry. Done in `en-23-close`
+  (PR 1/1, #499).
 
 - **EN-22** (api): Login-throttle follow-ups from the `td-35-throttle-db-load`
   native review, 2026-10-13. The cleanup's interactive `$transaction` costs
