@@ -64,10 +64,14 @@ never returned by any response) in the same write that sets
 `status = completed` and `completedAt`, guarded by `status = draft` like
 the rest of completion. The copy is the session's own: replacing or
 re-uploading the performer's signature afterwards MUST NOT change it, so a
-document already signed never changes. When that write fails or finds the
-session no longer a `draft`, the copy MUST be deleted again (a failure to
-delete it MUST NOT replace the error the caller gets) and the existing
-error behaviour MUST be unchanged.
+document already signed never changes. When that write finds the session
+no longer a `draft`, the copy MUST be deleted again (a failure to delete it
+MUST NOT replace the error the caller gets) and the existing error
+behaviour MUST be unchanged. When that write fails with an error, the copy
+MUST be kept and the caller MUST get that error: the write may have
+committed with only its reply lost, so the session may record the copy,
+and a copy no session records is removed by the orphan signature copy
+sweep (_Orphan Photo and Signature Files Are Swept_ below).
 
 Every `completed` session — including every session completed before
 this change — MUST count as signed by its performer at its
@@ -131,9 +135,15 @@ session.
 
 #### Scenario: A lost write removes the copy
 
-- GIVEN the copy of the signature was stored and the completing write then finds the session no longer a draft, or fails
+- GIVEN the copy of the signature was stored and the completing write then finds the session no longer a draft
 - WHEN the request ends
 - THEN the copy MUST be deleted, the session MUST be unchanged by this request and the caller MUST get the error completion gave before this change
+
+#### Scenario: A failed write keeps the copy
+
+- GIVEN the copy of the signature was stored and the completing write then fails with an error
+- WHEN the request ends
+- THEN the copy MUST still be stored, unchanged, and the caller MUST get that error
 
 #### Scenario: A gap is reported before a missing signature
 
@@ -521,8 +531,9 @@ NOT be treated as such a leftover. (Added by EN-234.)
 
 The sweep MUST also cover `review-signatures/`. Signing a session stores the
 session-owned copy of the performer's signature there before the write that
-completes the session, so the process can stop between the two, and a copy
-whose completion lost a race is deleted again only on a best-effort basis.
+completes the session, so the process can stop between the two, a copy
+whose completing write failed with an error is kept, and a copy whose
+completion lost a race is deleted again only on a best-effort basis.
 A file under `review-signatures/` that no `ReviewSession` records as its
 signature copy, and that was stored more than one hour earlier, MUST be
 deleted; a recorded copy MUST NEVER be deleted, whatever its age. Every rule

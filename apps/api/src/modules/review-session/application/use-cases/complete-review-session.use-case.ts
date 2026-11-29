@@ -125,17 +125,14 @@ export class CompleteReviewSessionUseCase {
     await this.fileStorage.put(signatureKey, signature.content);
 
     const completedAt = new Date();
-    let completed: boolean;
-    try {
-      completed = await this.sessionRepository.complete(
-        session.id,
-        completedAt,
-        signatureKey,
-      );
-    } catch (error) {
-      await this.deleteCopyQuietly(signatureKey);
-      throw error;
-    }
+    // A thrown write keeps the copy (TD-55): the UPDATE may have committed
+    // with only its reply lost, so the session may record this key. The
+    // orphan signature copy sweep deletes it if no session records it.
+    const completed = await this.sessionRepository.complete(
+      session.id,
+      completedAt,
+      signatureKey,
+    );
     if (!completed) {
       // Concurrency backstop (Decision 8): a lost race against another
       // mutation between the domain guard above and this write.
@@ -146,7 +143,7 @@ export class CompleteReviewSessionUseCase {
     return { id: session.id, status: 'completed', completedAt };
   }
 
-  // The copy is unreferenced once the write failed or lost: a failed delete
+  // The copy is unreferenced once the write lost the race: a failed delete
   // must not replace the error the caller is about to get.
   private async deleteCopyQuietly(key: string): Promise<void> {
     try {
