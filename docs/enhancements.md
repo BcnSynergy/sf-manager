@@ -1244,6 +1244,16 @@ content type`). Today that is the only 415 it raises, but a future one
   relies on) is now explicit, and a comment states the `<=`/`<` boundary and
   the limit-below-1 case. Done in `login-throttle-g1` (PR 2/2, #497).
 
+- **EN-21** (api): The window-end expression
+  `date_trunc('milliseconds', now()) + ttl * interval '1 millisecond'` is
+  repeated in the throttle upsert in
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`;
+  computing it once (for example in a CTE) would make the SQL easier to read
+  and change. Related to EN-9. Origin: `td-35-throttle-db-load` native
+  review, 2026-10-13.
+  Resolved: the window and block ends are computed once in an `anchor` CTE.
+  Done in `login-throttle-g1` (PR 2/2, #497).
+
 - **EN-25** (api): Tidy the SQL in
   `apps/api/src/modules/auth/infrastructure/persistence/prisma-login-failure-limiter.adapter.ts`.
   The upsert repeats the "new window" condition (`blockedUntil IS NOT NULL OR
