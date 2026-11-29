@@ -133,7 +133,7 @@ session.
 - WHEN the technician uploads a different signature
 - THEN the copy of S MUST still hold exactly B and its recorded key MUST be unchanged
 
-#### Scenario: A lost write removes the copy
+#### Scenario: A write that lost the race removes the copy
 
 - GIVEN the copy of the signature was stored and the completing write then finds the session no longer a draft
 - WHEN the request ends
