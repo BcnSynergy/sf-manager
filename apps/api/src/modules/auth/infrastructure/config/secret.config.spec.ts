@@ -59,6 +59,20 @@ describe('readSecret', () => {
     );
   });
 
+  it.each([
+    [
+      '32 distinct emoji (32 characters)',
+      Array.from({ length: 32 }, (_, i) =>
+        String.fromCodePoint(0x1f600 + i),
+      ).join(''),
+    ],
+    ['one character that differs from the rest', `${'a'.repeat(63)}b`],
+  ])('accepts %s', (_case, value) => {
+    process.env.SOME_SECRET = value;
+
+    expect(readSecret('SOME_SECRET')).toBe(value);
+  });
+
   // EN-182: an obviously predictable secret stops startup.
   it.each([
     ['an ASCII', 'a'.repeat(64)],
