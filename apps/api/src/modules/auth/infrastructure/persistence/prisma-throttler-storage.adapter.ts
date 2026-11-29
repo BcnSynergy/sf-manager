@@ -41,6 +41,17 @@ const CLEANUP_BATCH_SIZE = 100;
 // the failure is logged and the login proceeds.
 const CLEANUP_STATEMENT_TIMEOUT_MS = 500;
 
+// Upper bound on the wait for a pooled connection before the cleanup's
+// transaction starts (EN-22). Prisma's default maxWait is 2 s, so under pool
+// exhaustion the login would wait far longer than the statement timeout
+// above suggests; past this bound the cleanup is skipped (logged) instead.
+const CLEANUP_MAX_WAIT_MS = 500;
+
+// Upper bound on the whole cleanup transaction once started. The statement
+// timeout bounds the DELETE only, not set_config, COMMIT or a network stall;
+// Prisma's default here is 5 s.
+const CLEANUP_TRANSACTION_TIMEOUT_MS = 1000;
+
 @Injectable()
 export class PrismaThrottlerStorage implements ThrottlerStorage {
   private readonly logger = new Logger(PrismaThrottlerStorage.name);
@@ -187,14 +198,15 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
   // deleteExpired() in LoginUseCase/LogoutUseCase).
   private async deleteExpired(): Promise<void> {
     try {
-      await this.prisma.$transaction(async (tx) => {
-        // set_config(..., true) is SET LOCAL with a bindable value: the
-        // timeout ends with the transaction, so it can never leak onto the
-        // pooled connection and affect other queries.
-        await tx.$executeRaw`
+      await this.prisma.$transaction(
+        async (tx) => {
+          // set_config(..., true) is SET LOCAL with a bindable value: the
+          // timeout ends with the transaction, so it can never leak onto the
+          // pooled connection and affect other queries.
+          await tx.$executeRaw`
           SELECT set_config('statement_timeout', ${`${CLEANUP_STATEMENT_TIMEOUT_MS}ms`}, true)
         `;
-        await tx.$executeRaw`
+          await tx.$executeRaw`
           DELETE FROM "ThrottleCounter" WHERE "key" IN (
             SELECT "key" FROM "ThrottleCounter"
             WHERE "expiresAt" < now()
@@ -202,7 +214,12 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
             FOR UPDATE SKIP LOCKED
           )
         `;
-      });
+        },
+        {
+          maxWait: CLEANUP_MAX_WAIT_MS,
+          timeout: CLEANUP_TRANSACTION_TIMEOUT_MS,
+        },
+      );
     } catch (error) {
       // Swallowed (see above) but not silent: a persistently failing cleanup
       // would otherwise let the table grow unnoticed.

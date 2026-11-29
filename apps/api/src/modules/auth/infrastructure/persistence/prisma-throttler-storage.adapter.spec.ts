@@ -138,6 +138,37 @@ describe('PrismaThrottlerStorage (failure paths)', () => {
     expect(queryRaw).toHaveBeenCalledTimes(2);
   });
 
+  // EN-22: under pool exhaustion the cleanup must not wait Prisma's default
+  // 2 s for a connection, nor hold the login for its default 5 s once
+  // started (statement_timeout bounds the DELETE only).
+  it('bounds the cleanup transaction: 500 ms to get a connection, 1 s to finish', async () => {
+    queryRaw.mockResolvedValue([row]);
+
+    await storage.increment('k', 60_000, 10, 60_000, 'default');
+
+    expect(transaction).toHaveBeenCalledWith(expect.any(Function), {
+      maxWait: 500,
+      timeout: 1000,
+    });
+  });
+
+  // The path a maxWait expiry takes: $transaction itself rejects before the
+  // callback runs. The login still gets its record.
+  it('still resolves with the record and logs a warning when the cleanup transaction cannot start', async () => {
+    queryRaw.mockResolvedValue([row]);
+    transaction.mockRejectedValueOnce(
+      new Error('Unable to start a transaction in the given time.'),
+    );
+
+    await expect(
+      storage.increment('k', 60_000, 10, 60_000, 'default'),
+    ).resolves.toEqual(row);
+    expect(executeRaw).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('Unable to start a transaction'),
+    );
+  });
+
   it('bounds the cleanup with a transaction-local statement timeout set before the delete', async () => {
     queryRaw.mockResolvedValue([row]);
 

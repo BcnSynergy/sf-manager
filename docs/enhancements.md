@@ -132,22 +132,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   path in `increment()` is covered by unit tests only, and one seed helper
   still writes an explicit `expiresAt` that the trigger overwrites. Origin:
   `td-35-throttle-db-load` native review, 2026-10-13.
-- **EN-22** (api): Login-throttle follow-ups from the `td-35-throttle-db-load`
-  native review, 2026-10-13. The cleanup's interactive `$transaction` costs
-  extra round trips (`BEGIN`, `set_config`, `DELETE`, `COMMIT`); a single
-  statement or a batched transaction would be cheaper. Migration
-  `20261013120000_throttle_counter_expires_at` rewrites every row and builds
-  the index without `CONCURRENTLY`, so it locks the table for its duration
-  (small today; revisit if the table grows). It also drops
-  `ThrottleCounter_windowEndsAt_idx`, so after a code-only rollback the
-  previous adapter's cleanup (which filters on `windowEndsAt`) falls back to a
-  sequential scan; accepted while there is no production deployment
-  (TD-32). `ThrottleCounter.expiresAt` is a
-  required field in the Prisma client although the trigger owns it, so a
-  future Prisma `create` would have to pass a value the trigger then
-  overwrites. The cleanup's `$transaction` uses Prisma's default `maxWait`
-  to acquire a connection, so under pool exhaustion the wait before the
-  500 ms statement timeout applies is longer than that timeout suggests.
 - **EN-23** (api): Admin unlock action for a blocked email. Only relevant if a
   persistent account lock is ever introduced; the current email limit is a
   counter that expires on its own, so there is nothing to unlock. Evidence:
@@ -1230,6 +1214,34 @@ content type`). Today that is the only 415 it raises, but a future one
   PR 2/2 fresh review (W-2, mutation probe), 2026-11-29.
 
 ## Done
+
+- **EN-22** (api): Login-throttle follow-ups from the `td-35-throttle-db-load`
+  native review, 2026-10-13. The cleanup's interactive `$transaction` costs
+  extra round trips (`BEGIN`, `set_config`, `DELETE`, `COMMIT`); a single
+  statement or a batched transaction would be cheaper. Migration
+  `20261013120000_throttle_counter_expires_at` rewrites every row and builds
+  the index without `CONCURRENTLY`, so it locks the table for its duration
+  (small today; revisit if the table grows). It also drops
+  `ThrottleCounter_windowEndsAt_idx`, so after a code-only rollback the
+  previous adapter's cleanup (which filters on `windowEndsAt`) falls back to a
+  sequential scan; accepted while there is no production deployment
+  (TD-32). `ThrottleCounter.expiresAt` is a
+  required field in the Prisma client although the trigger owns it, so a
+  future Prisma `create` would have to pass a value the trigger then
+  overwrites. The cleanup's `$transaction` uses Prisma's default `maxWait`
+  to acquire a connection, so under pool exhaustion the wait before the
+  500 ms statement timeout applies is longer than that timeout suggests.
+  Resolved in part, the rest closed: the cleanup's `$transaction` now waits
+  at most 500 ms for a connection (`maxWait`) and runs at most 1 s once
+  started (`timeout`; Prisma's defaults are 2 s and 5 s). Closed without
+  change: the round-trip cost (the cleanup runs only when a counter opens a
+  new window, and a batched transaction would likely send the same
+  statements; no measured gain), the migration's lock and the pre-TD-35
+  rollback scan (both no longer apply: the migration is applied everywhere
+  and production runs far newer code), and the required `expiresAt` in the
+  Prisma client (no application code creates these rows through Prisma, only
+  raw SQL, and the schema already says the application never writes it; the
+  test helpers that do are EN-20). Done in `en-22-cleanup-maxwait` (#498).
 
 - **EN-9** (api): Improve the adapter SQL readability. The three `CASE`
   ladders repeat the same predicates without state labels; the expiry boundary
