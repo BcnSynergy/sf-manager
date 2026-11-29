@@ -45,6 +45,17 @@ describe('PasswordResetController', () => {
     ).toThrow(ServiceUnavailableException);
   });
 
+  it('lets any other request failure through', () => {
+    const failure = new Error('unexpected');
+    requestExecute.mockImplementation(() => {
+      throw failure;
+    });
+
+    expect(() =>
+      controller.request({ email: 'a@example.com', locale: 'en' }),
+    ).toThrow(failure);
+  });
+
   it('maps an unusable token to the coded 400 INVALID_RESET_TOKEN', async () => {
     confirmExecute.mockRejectedValue(new InvalidResetTokenError());
 
