@@ -1175,6 +1175,16 @@ content type`). Today that is the only 415 it raises, but a future one
   `main.spec.ts` reads `main.ts` relative to `process.cwd()`, like the
   guards in EN-50 (R3-drain-inflight-test-assumes-sync-send-start,
   R3-main-spec-cwd-dependent).
+- **EN-264** (api): when both refresh exchanges fail, `RefreshSessionsService.rotate()`
+  now asks `isFamilyEnded` to tell a logout race (`revoked`) from a lost
+  race (`superseded`) (EN-137). If that read fails, the refresh answers
+  500 instead of the 401 a lost race got before. Falling back to
+  `superseded` (401, cookie kept, the client retries) would keep the old
+  answer under a database fault, at the cost of hiding the error from the
+  response; logging it either way. Evidence:
+  `apps/api/src/modules/auth/application/services/refresh-sessions.service.ts`.
+  Origin: `g3-reset-refresh` PR 2/3 native review
+  (R4-isfamilyended-error-path), 2026-11-29.
 
 ## Done
 
