@@ -16,7 +16,8 @@ import { AUTH_CONFIG, AuthConfig } from '../infrastructure/config/auth.config';
 import { AuthController } from './auth.controller';
 
 // Requests whose cookies cookie-parser did not leave as strings.
-type RefreshRequest = Parameters<AuthController['refresh']>[0];
+// The request type the controller's handlers take (refresh and logout alike).
+type ControllerRequest = Parameters<AuthController['refresh']>[0];
 
 describe('AuthController', () => {
   const authConfig: AuthConfig = {
@@ -201,7 +202,7 @@ describe('AuthController', () => {
     await controller.logout(
       {
         cookies: { sf_access_token: {}, sf_refresh_token: ['x'] },
-      } as unknown as RefreshRequest,
+      } as unknown as ControllerRequest,
       res,
     );
 
@@ -302,7 +303,7 @@ describe('AuthController', () => {
     it('answers 401 for a refresh cookie that is not a string, without calling the use case', async () => {
       await expect(
         controller.refresh(
-          { cookies: { sf_refresh_token: {} } } as unknown as RefreshRequest,
+          { cookies: { sf_refresh_token: {} } } as unknown as ControllerRequest,
           res,
         ),
       ).rejects.toThrow(UnauthorizedException);

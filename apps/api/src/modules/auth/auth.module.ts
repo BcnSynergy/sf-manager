@@ -43,6 +43,7 @@ import {
 import {
   getLoginEmailRateLimitConfig,
   getLoginRateLimitConfig,
+  LOGIN_THROTTLER_NAME,
 } from './infrastructure/config/login-rate-limit.config';
 import {
   THROTTLE_KEY_HASHER,
@@ -100,7 +101,9 @@ import { PermissionsGuard } from './presentation/guards/permissions.guard';
       useFactory: (prisma: PrismaService, hashKey: ThrottleKeyHasher) => {
         const { maxAttempts, windowMs } = getLoginRateLimitConfig();
         return {
-          throttlers: [{ name: 'default', ttl: windowMs, limit: maxAttempts }],
+          throttlers: [
+            { name: LOGIN_THROTTLER_NAME, ttl: windowMs, limit: maxAttempts },
+          ],
           storage: new PrismaThrottlerStorage(prisma, hashKey),
         };
       },

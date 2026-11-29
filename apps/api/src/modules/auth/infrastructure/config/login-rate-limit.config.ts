@@ -5,6 +5,11 @@ import type { LoginEmailRateLimitConfig } from '../../application/ports/login-fa
 // callers that read it from the environment here.
 export type { LoginEmailRateLimitConfig };
 
+// The module-wide throttler that carries the login limit. It MUST stay
+// named 'default' (only that name emits a plain Retry-After, EN-37);
+// RefreshThrottlerGuard replaces its limits on the refresh route (EN-139).
+export const LOGIN_THROTTLER_NAME = 'default';
+
 export interface LoginRateLimitConfig {
   maxAttempts: number;
   windowMs: number;
@@ -31,7 +36,6 @@ export function getLoginRateLimitConfig(): LoginRateLimitConfig {
 // failed credential checks for one normalized email across every client key,
 // so it has its own variables and defaults, independent of the per-client-key
 // limit above.
-
 const DEFAULT_EMAIL_MAX_FAILURES = 5;
 const DEFAULT_EMAIL_WINDOW_SECONDS = 900;
 

@@ -12,6 +12,7 @@ import {
   REFRESH_RATE_LIMIT_CONFIG,
   type RefreshRateLimitConfig,
 } from '../../infrastructure/config/refresh-rate-limit.config';
+import { LOGIN_THROTTLER_NAME } from '../../infrastructure/config/login-rate-limit.config';
 import { toClientKey } from './client-key';
 
 // TD-5 S7: per-client-key limit for POST /auth/refresh, tracked like the
@@ -34,9 +35,14 @@ export class RefreshThrottlerGuard extends ThrottlerGuard {
     return Promise.resolve(toClientKey(req.ip));
   }
 
+  // EN-139: only the login throttler's limits are replaced; another
+  // throttler a module registers keeps its own on this route.
   protected override handleRequest(
     requestProps: ThrottlerRequest,
   ): Promise<boolean> {
+    if (requestProps.throttler.name !== LOGIN_THROTTLER_NAME) {
+      return super.handleRequest(requestProps);
+    }
     return super.handleRequest({
       ...requestProps,
       limit: this.limits.maxAttempts,
