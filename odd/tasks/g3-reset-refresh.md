@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status  | Commit |
-| --- | ----- | ------ | ------- | ------ |
-| T1  | S1-S3 | inline | started | —      |
-| T2  | S4-S7 | inline | pending | —      |
-| T3  | S8    | inline | pending | —      |
+| ID  | Specs | Route  | Status                                          | Commit                                                         |
+| --- | ----- | ------ | ----------------------------------------------- | -------------------------------------------------------------- |
+| T1  | S1-S3 | inline | implemented, checks green, fresh review pending | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, + R3 fix |
+| T2  | S4-S7 | inline | pending                                         | —                                                              |
+| T3  | S8    | inline | pending                                         | —                                                              |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -36,3 +36,4 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L8: Gentle review of d32a32f..9d080fc (lineage review-dcaac2435e7d3a0b, lenses risk, reliability) consent granted by the user, approved and acknowledged. Both suggestions applied as tests: 32 distinct emoji accepted (R3-codepoint-accept-boundary-untested) and 63 `a` plus `b` accepted (R3-repeated-char-near-miss-untested).
 - L9: EN-199. Nest 12.6 shutdown order (verified in `nest-application-context.js`): every `onModuleDestroy`, then `beforeApplicationShutdown`, then the HTTP server closes (`dispose`), then `onApplicationShutdown`. Moving the drain to `beforeApplicationShutdown` would not close the listener first, so instead: the use case sets a stopping flag in `onModuleDestroy` and refuses new requests (`PasswordResetUnavailableError`, controller 503, same for every email), and `PrismaService` disconnects in `onApplicationShutdown`. `drainTimeoutMs` moved to `PasswordResetPolicy`; the in-flight drain test uses fake timers; `main.spec.ts` pins `enableShutdownHooks()` (source read via `process.cwd()`: `import.meta.url` fails under this Jest config). Web needs no change: `passwordResetErrorKey` maps any non-429 failure to `common.error.network`. RED: controller 503 and the two refusal unit tests failed (missing module), the e2e 503 test failed with the use case and controller reverted, the `main.ts` pin failed with the call commented out. GREEN: auth and shared unit 518/518, password-reset e2e 24/24, tsc clean. Spec edited: `authentication` "Password Reset Request" (shutdown paragraph and "Request during shutdown" scenario).
 - L10: Gentle review of 355bf08..942583a (lineage review-a0d4b894d3eb7838, lenses resilience, reliability) consent granted by the user, approved and acknowledged. R3-controller-rethrow-untested applied (controller test: other request failures pass through). R3-e2e-stopping-flag-leaks not applied: the e2e builds a new app in `beforeEach` and closes it in `afterEach` (`password-reset.e2e-spec.ts:138-147`), so each test gets its own use case and the stopping flag cannot leak.
+- L11: full checks on 942583a: format, lint, tsc, build ok; API unit 2057/2057, e2e 692/692, integration 339/339 (in band). The Stop hook then asked for the selectorless STATUS, which offered a review of the whole range dd1cde3..6c111e0; consent granted by the user; four lenses (lineage review-c4ac4a4cdf48ea78) approved and acknowledged. R3-draining-refusal-release-noop applied (the test waits for the send to start, and asserts no timeout warning, so the release ends the drain); R2-stale-drain-field-reference applied (comment); R2-drain-seconds-duplicated-in-spec not applied: the 8 s bound is observable behavior the spec states on purpose, like the 30-minute link lifetime.

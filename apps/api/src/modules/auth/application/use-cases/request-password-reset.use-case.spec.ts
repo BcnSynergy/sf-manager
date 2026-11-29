@@ -291,13 +291,21 @@ describe('RequestPasswordResetUseCase', () => {
     it('refuses new requests while it is still draining', async () => {
       users.seed(buildUser({}));
       let releaseSend: () => void = () => undefined;
+      let sendStarted: () => void = () => undefined;
+      const started = new Promise<void>((resolve) => {
+        sendStarted = resolve;
+      });
       jest.spyOn(sender, 'send').mockImplementation(
         () =>
           new Promise<void>((resolve) => {
             releaseSend = resolve;
+            sendStarted();
           }),
       );
       useCase.execute({ email: EMAIL, locale: 'en' });
+      // The drain must find the send in flight, so the release below is what
+      // ends it (not the timeout).
+      await started;
       const drain = useCase.onModuleDestroy();
 
       expect(() => useCase.execute({ email: EMAIL, locale: 'en' })).toThrow(
@@ -306,6 +314,7 @@ describe('RequestPasswordResetUseCase', () => {
 
       releaseSend();
       await drain;
+      expect(logged).toEqual([]);
     });
 
     it('resolves at once when nothing is running', async () => {

@@ -91,7 +91,7 @@ export class RequestPasswordResetUseCase implements OnModuleDestroy {
 
   // Nest runs this on shutdown (main.ts enables the shutdown hooks). From
   // here on new requests are refused (EN-199), and the work already answered
-  // 202 gets `drainTimeoutMs` to finish. PrismaService disconnects only in
+  // 202 gets the policy's `drainTimeoutMs` to finish. PrismaService disconnects only in
   // the last shutdown phase (onApplicationShutdown), after this hook and
   // after the HTTP server has closed, so the drain never runs without a
   // database connection.
