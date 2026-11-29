@@ -5,7 +5,7 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Specs
 
-- **S1** (EN-196): a failure in the password reset confirmation after the link is consumed MUST NOT leave the link spent while the password is unchanged. Today the three steps (consume the link, end the sessions, replace the hash) run across three stores with no shared transaction. Design decision pending (see Log). Spec: `openspec/specs/authentication/spec.md`, "Password Reset Confirmation".
+- **S1** (EN-196): a failure in the password reset confirmation after the link is consumed MUST NOT leave the link spent while the password is unchanged. Today the three steps (consume the link, end the sessions, replace the hash) run across three stores with no shared transaction. Decided: one Prisma transaction (L3, L4). Spec: `openspec/specs/authentication/spec.md`, "Password Reset Confirmation".
 - **S2** (EN-199): once shutdown starts, a reset request MUST NOT be accepted with `202` and then have its work abandoned; the drain MUST NOT depend on Prisma reconnecting after its own `onModuleDestroy`. Includes the drain test hygiene listed in EN-199 (`drainTimeoutMs` not a public mutable field, no 20-microtask flush, a test pinning `enableShutdownHooks()`). Spec: `openspec/specs/authentication/spec.md`, "Password Reset Request".
 - **S3** (EN-182): `readSecret()` MUST reject obviously weak secrets: a single repeated character, and a value shorter than 32 characters counted as code points (not UTF-16 code units). The error names the variable and the rule, never the value nor its length. Spec: `openspec/specs/deployment/spec.md` ("Secret strength").
 - **S4** (EN-137): a refresh refused because a logout committed between lookup and exchange MUST be reported as `revoked`, not `superseded`; the `exchange` port comment covers the revoked case; `REFRESH_TOKEN_REUSE_GRACE` shares the duration-from-env helper with the two TTLs. No user-visible change.
@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                          | Commit                                                         |
-| --- | ----- | ------ | ----------------------------------------------- | -------------------------------------------------------------- |
-| T1  | S1-S3 | inline | implemented, checks green, fresh review pending | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, + R3 fix |
-| T2  | S4-S7 | inline | pending                                         | —                                                              |
-| T3  | S8    | inline | pending                                         | —                                                              |
+| ID  | Specs | Route  | Status                                          | Commit                                                                                       |
+| --- | ----- | ------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | implemented, checks green, fresh review pending | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | pending                                         | —                                                                                            |
+| T3  | S8    | inline | pending                                         | —                                                                                            |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -38,3 +38,4 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L10: Gentle review of 355bf08..942583a (lineage review-a0d4b894d3eb7838, lenses resilience, reliability) consent granted by the user, approved and acknowledged. R3-controller-rethrow-untested applied (controller test: other request failures pass through). R3-e2e-stopping-flag-leaks not applied: the e2e builds a new app in `beforeEach` and closes it in `afterEach` (`password-reset.e2e-spec.ts:138-147`), so each test gets its own use case and the stopping flag cannot leak.
 - L11: full checks on 942583a: format, lint, tsc, build ok; API unit 2057/2057, e2e 692/692, integration 339/339 (in band). The Stop hook then asked for the selectorless STATUS, which offered a review of the whole range dd1cde3..6c111e0; consent granted by the user; four lenses (lineage review-c4ac4a4cdf48ea78) approved and acknowledged. R3-draining-refusal-release-noop applied (the test waits for the send to start, and asserts no timeout warning, so the release ends the drain); R2-stale-drain-field-reference applied (comment); R2-drain-seconds-duplicated-in-spec not applied: the 8 s bound is observable behavior the spec states on purpose, like the 30-minute link lifetime.
 - L12: cumulative review dd1cde3..47d1985 (lineage review-995a9211443a62ae, four lenses) consent granted by the user, approved and acknowledged; its two suggestions registered as EN-263.
+- L13: fresh-reviewer (Opus, worktree, head eccc552): APPROVE, no blockers, 6/6 mutation probes caught (lock order, hash update outside the transaction, soft-delete filter, second revocation, stopping flag, UTF-16 counting). Applied: W-1 `apps/api/prisma/seed.ts` comments (disconnect now in `onApplicationShutdown`), S-1 this document, S-3 spec wording ("once shutdown reaches the password reset service"). W-2: the cited PR number #501 is checked when the PR is opened. S-2 (EN-198 still names the removed `consume`) handled in T3. The leftover review worktree held only ignored `node_modules`; removed.

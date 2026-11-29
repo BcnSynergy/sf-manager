@@ -1222,8 +1222,9 @@ MAY be logged.
 
 When the API shuts down, it MUST give the work of requests already answered
 `202` up to 8 seconds to finish, with its database connection still open,
-and log a fixed warning for work it abandons after that. From the moment
-shutdown starts, a valid request MUST be answered `503` instead of `202`,
+and log a fixed warning for work it abandons after that. Once shutdown
+reaches the password reset service, a valid request MUST be answered `503`
+instead of `202`,
 for every email alike, and MUST start no work.
 
 An email MUST be sent only to an active user: an unknown email and the email

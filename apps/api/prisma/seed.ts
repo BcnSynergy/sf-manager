@@ -16,7 +16,7 @@ import {
 // ("ts-node prisma/seed.ts"). Bootstrapping the full AppModule (rather than
 // a narrower test module) pulls in PrismaModule/PrismaService as a side
 // effect of DI resolution — app.close() below runs
-// PrismaService.onModuleDestroy() (-> $disconnect()) through Nest's normal
+// PrismaService.onApplicationShutdown() (-> $disconnect()) through Nest's normal
 // lifecycle without this script needing to resolve PrismaService itself.
 async function seed() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -37,7 +37,7 @@ async function seed() {
       console.log,
     );
   } finally {
-    // Ensures Nest's lifecycle hooks (PrismaService.onModuleDestroy →
+    // Ensures Nest's lifecycle hooks (PrismaService.onApplicationShutdown →
     // $disconnect()) run, so the script doesn't hang on exit.
     await app.close();
   }
