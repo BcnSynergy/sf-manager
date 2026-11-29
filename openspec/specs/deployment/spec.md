@@ -43,13 +43,19 @@ The repository MUST provide `docker-compose.prod.yml`, which starts Postgres, th
 
 ### Requirement: Secret strength
 
-The API MUST refuse to start when `JWT_SECRET` or `THROTTLE_KEY_SECRET` is shorter than 32 characters or starts or ends with whitespace, and when `THROTTLE_KEY_SECRET` equals `JWT_SECRET`. The error MUST name the variable and the rule it breaks, and MUST NOT contain the secret's value.
+The API MUST refuse to start when `JWT_SECRET` or `THROTTLE_KEY_SECRET` is shorter than 32 characters (counted as Unicode characters, not UTF-16 code units), is one character repeated, or starts or ends with whitespace, and when `THROTTLE_KEY_SECRET` equals `JWT_SECRET`. The error MUST name the variable and the rule it breaks, and MUST NOT contain the secret's value or its length.
 
 #### Scenario: Short secret
 
 - GIVEN `JWT_SECRET` or `THROTTLE_KEY_SECRET` has fewer than 32 characters
 - WHEN the API starts
 - THEN it exits without serving requests, with an error that names the variable and the minimum length
+
+#### Scenario: One repeated character
+
+- GIVEN `JWT_SECRET` or `THROTTLE_KEY_SECRET` is one character repeated, such as 64 times `a`
+- WHEN the API starts
+- THEN it exits without serving requests, with an error that names the variable and says it must not be a single repeated character
 
 #### Scenario: Whitespace around a secret
 

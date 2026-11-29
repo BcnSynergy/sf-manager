@@ -918,18 +918,6 @@ content type`). Today that is the only 415 it raises, but a future one
   told to ignore TypeScript 7.x on PR #387, so it will next propose 8.x.
   Origin: Dependabot PR #387 (typescript 7.0.2), 2026-11-10.
 
-- **EN-182** (api): `readSecret()` (EN-180) checks length, not entropy: a
-  32-character predictable value (one repeated character, a phrase) still
-  passes, so an operator who ignores `openssl rand -hex 32` can still pick
-  a brute-forceable `JWT_SECRET` or `THROTTLE_KEY_SECRET`. The short-length
-  error also prints the actual length (never the value), and `length`
-  counts UTF-16 code units, not characters, which only matters for
-  non-ASCII secrets. Reliable entropy checks are hard, so the realistic
-  option is rejecting obvious cases (a single repeated character, a
-  value shorter than 32 bytes once decoded). Evidence:
-  `apps/api/src/modules/auth/infrastructure/config/secret.config.ts`.
-  Origin: `en-180-secret-strength` native review `R1-001` and fresh review
-  `S-3`, 2026-11-12.
 - **EN-183** (delivery): since EN-93 the Prisma CLI is a production
   dependency of the API (migrations run at container start), so its
   transitive packages (Prisma Studio core, the Prisma dev server with
@@ -1231,6 +1219,25 @@ content type`). Today that is the only 415 it raises, but a future one
   R4-hash-before-token-check, R3-deadlock-race-probabilistic), 2026-11-29.
 
 ## Done
+
+- **EN-182** (api): `readSecret()` (EN-180) checks length, not entropy: a
+  32-character predictable value (one repeated character, a phrase) still
+  passes, so an operator who ignores `openssl rand -hex 32` can still pick
+  a brute-forceable `JWT_SECRET` or `THROTTLE_KEY_SECRET`. The short-length
+  error also prints the actual length (never the value), and `length`
+  counts UTF-16 code units, not characters, which only matters for
+  non-ASCII secrets. Reliable entropy checks are hard, so the realistic
+  option is rejecting obvious cases (a single repeated character, a
+  value shorter than 32 bytes once decoded). Evidence:
+  `apps/api/src/modules/auth/infrastructure/config/secret.config.ts`.
+  Origin: `en-180-secret-strength` native review `R1-001` and fresh review
+  `S-3`, 2026-11-12.
+  Resolved: `readSecret()` also rejects a value that is one character
+  repeated, counts the 32-character minimum in Unicode characters (code
+  points) instead of UTF-16 code units, and its short-secret error no longer
+  prints the actual length. Decoding the value (for example as hex) was left
+  out: it would reject today's valid 32-character secrets. Spec `deployment`
+  ("Secret strength"). Done in `g3-reset-refresh` (PR 1/3, #501).
 
 - **EN-196** (api robustness): `ConfirmPasswordResetUseCase` is three steps across three stores with no shared transaction: consume the link, end the user's sessions, replace the hash, in that order, so a failure between steps fails safe (never a changed password with live sessions). The remaining gap: a failure after the link is consumed leaves it spent, so the user has to ask for a new one (and may be logged out with the old password). A single Prisma transaction across the token, refresh-token and user tables, or un-using the link on failure, would close it. Origin: `password-reset` T2, 2026-11-15.
   Resolved: the store's `completeReset` consumes the link, replaces the hash
