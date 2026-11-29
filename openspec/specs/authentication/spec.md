@@ -1005,7 +1005,7 @@ client keys MUST all be counted against that email. When both the client
 key and the email are blocked, the response MUST be 429 with the larger of
 the two `Retry-After` values, except when the email's block state cannot
 be read in time (the read fails, takes longer than 500 ms, or 10 such reads
-are already pending), in which case the client key's `Retry-After` MUST be
+are already pending in that API instance), in which case the client key's `Retry-After` MUST be
 sent. A request rejected by the per-client-key
 limit MUST NOT evaluate credentials and MUST NOT add a failure to any
 email counter.

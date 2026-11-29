@@ -102,42 +102,55 @@ export class LoginThrottlerGuard extends ThrottlerGuard {
     // Guards run before the validation pipe, so the body is still raw input.
     const body = req.body as { email?: unknown } | undefined;
     const email = loginEmailSchema.safeParse(body?.email);
-    if (email.success && this.blockReadsInFlight >= MAX_BLOCK_READS_IN_FLIGHT) {
-      // A deliberate skip, not a failed read: the store may be healthy and
-      // merely busy, so it is never reported as a warning.
-      this.loginLogger.debug(
-        `Email block read skipped: ${MAX_BLOCK_READS_IN_FLIGHT} earlier reads still pending`,
-      );
-    } else if (email.success) {
-      try {
-        const block = await this.readBlockWithTimeout(email.data);
-        if (
-          block.blocked &&
-          block.retryAfterSeconds > detail.timeToBlockExpire
-        ) {
-          (res as { header(name: string, value: number): void }).header(
-            'Retry-After',
-            block.retryAfterSeconds,
-          );
+    if (email.success) {
+      const read = this.startBlockRead(email.data);
+      if (read === undefined) {
+        // A deliberate skip, not a failed read: the store may be healthy and
+        // merely busy, so it is never reported as a warning.
+        this.loginLogger.debug(
+          `Email block read skipped: ${MAX_BLOCK_READS_IN_FLIGHT} earlier reads still pending`,
+        );
+      } else {
+        try {
+          const block = await this.withTimeout(read);
+          if (
+            block.blocked &&
+            block.retryAfterSeconds > detail.timeToBlockExpire
+          ) {
+            (res as { header(name: string, value: number): void }).header(
+              'Retry-After',
+              block.retryAfterSeconds,
+            );
+          }
+        } catch (error) {
+          this.warnBlockReadFailed(error);
         }
-      } catch (error) {
-        this.warnBlockReadFailed(error);
       }
     }
     return super.throwThrottlingException(context, detail);
   }
 
-  private async readBlockWithTimeout(email: string): Promise<LoginBlock> {
+  // Takes a slot under the cap and starts the read, or returns undefined past
+  // the cap. The check and the increment live here together and run with no
+  // await in between, so concurrent requests cannot both pass the check.
+  private startBlockRead(email: string): Promise<LoginBlock> | undefined {
+    if (this.blockReadsInFlight >= MAX_BLOCK_READS_IN_FLIGHT) {
+      return undefined;
+    }
     this.blockReadsInFlight++;
     // Called inside then() so a synchronous throw becomes a rejection and
     // still releases the slot below.
     const read = Promise.resolve().then(() =>
       this.failureLimiter.getBlock(email),
     );
-    const done = () => {
+    const release = () => {
       this.blockReadsInFlight--;
     };
-    read.then(done, done);
+    read.then(release, release);
+    return read;
+  }
+
+  private async withTimeout(read: Promise<LoginBlock>): Promise<LoginBlock> {
     let timer: NodeJS.Timeout | undefined;
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(

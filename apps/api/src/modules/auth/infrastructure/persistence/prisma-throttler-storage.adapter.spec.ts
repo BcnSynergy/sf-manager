@@ -91,13 +91,38 @@ describe('PrismaThrottlerStorage (failure paths)', () => {
     expect(values).not.toContain(libraryKey);
   });
 
-  it('retries once when the statement snapshot cannot see the row', async () => {
+  // EN-31: the retry is legitimate but must be visible, so a rise in retries
+  // (a driver or contention change) can be noticed.
+  it('retries once when the statement snapshot cannot see the row, and logs the retry at debug', async () => {
+    const debugSpy = jest
+      .spyOn(Logger.prototype, 'debug')
+      .mockImplementation(() => undefined);
     queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([row]);
 
-    await expect(
-      storage.increment('k', 60_000, 10, 60_000, 'default'),
-    ).resolves.toEqual(row);
-    expect(queryRaw).toHaveBeenCalledTimes(2);
+    try {
+      await expect(
+        storage.increment('k', 60_000, 10, 60_000, 'default'),
+      ).resolves.toEqual(row);
+      expect(queryRaw).toHaveBeenCalledTimes(2);
+      expect(debugSpy).toHaveBeenCalledTimes(1);
+      expect(String(debugSpy.mock.calls[0][0])).toContain('retried');
+    } finally {
+      debugSpy.mockRestore();
+    }
+  });
+
+  it('does not log a retry when the first statement returns the row', async () => {
+    const debugSpy = jest
+      .spyOn(Logger.prototype, 'debug')
+      .mockImplementation(() => undefined);
+    queryRaw.mockResolvedValueOnce([row]);
+
+    try {
+      await storage.increment('k', 60_000, 10, 60_000, 'default');
+      expect(debugSpy).not.toHaveBeenCalled();
+    } finally {
+      debugSpy.mockRestore();
+    }
   });
 
   it('fails closed when two statements in a row return no row', async () => {

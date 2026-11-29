@@ -81,9 +81,10 @@ export class PrismaLoginFailureLimiter implements LoginFailureLimiter {
     // make CEIL(seconds remaining) report one second too many (same reason as
     // PrismaThrottlerStorage.increment).
     //
-    // One atomic statement. In ON CONFLICT DO UPDATE every right-hand
-    // expression reads the pre-update row `t`, so the three CASE columns see
-    // a consistent pre-image:
+    // One atomic statement. `anchor` computes the window end once, and the
+    // block lasts one window, so it is also the block end (EN-25). In
+    // ON CONFLICT DO UPDATE the sub-select reads the pre-update row `t`, and
+    // `new_window` names the one predicate the three columns share:
     //   (A) still blocked          -> no update (DO UPDATE ... WHERE): the
     //                                 failure is not counted, the block is
     //                                 not extended and no tuple is written
@@ -92,7 +93,8 @@ export class PrismaLoginFailureLimiter implements LoginFailureLimiter {
     // The block starts on the failure that REACHES maxFailures (>=, unlike
     // the library's >): the 5th failure is evaluated and blocks, the 6th
     // attempt is rejected by getBlock. The fixed window is anchored on the
-    // first failure and the block lasts one window.
+    // first failure. A new window's first failure blocks at once only when
+    // maxFailures is 1.
     // "expiresAt" is not written: a BEFORE trigger derives it on every write.
     //
     // RETURNING yields a row only when this very statement inserted or
@@ -103,32 +105,31 @@ export class PrismaLoginFailureLimiter implements LoginFailureLimiter {
     // gets nothing back): it always means another statement blocked the row.
     const rows = await this.fromStore(
       this.prisma.$queryRaw<{ blocked: boolean }[]>`
-      INSERT INTO "ThrottleCounter" AS t ("key", "hits", "windowEndsAt", "blockedUntil")
-      VALUES (
-        ${key}, 1,
-        date_trunc('milliseconds', now()) + ${windowMs}::bigint * interval '1 millisecond',
-        CASE WHEN 1 >= ${maxFailures}::int
-          THEN date_trunc('milliseconds', now()) + ${windowMs}::bigint * interval '1 millisecond'
-        END
+      WITH anchor AS (
+        SELECT
+          date_trunc('milliseconds', now()) + ${windowMs}::bigint * interval '1 millisecond' AS window_end,
+          1 >= ${maxFailures}::int AS first_failure_blocks
       )
-      ON CONFLICT ("key") DO UPDATE SET
-        "hits" = CASE
-          WHEN t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now() THEN 1
-          ELSE t."hits" + 1
-        END,
-        "windowEndsAt" = CASE
-          WHEN t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now()
-            THEN date_trunc('milliseconds', now()) + ${windowMs}::bigint * interval '1 millisecond'
-          ELSE t."windowEndsAt"
-        END,
-        "blockedUntil" = CASE
-          WHEN (t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now()) AND 1 >= ${maxFailures}::int
-            THEN date_trunc('milliseconds', now()) + ${windowMs}::bigint * interval '1 millisecond'
-          WHEN t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now() THEN NULL
-          WHEN t."hits" + 1 >= ${maxFailures}::int
-            THEN date_trunc('milliseconds', now()) + ${windowMs}::bigint * interval '1 millisecond'
-          ELSE NULL
-        END
+      INSERT INTO "ThrottleCounter" AS t ("key", "hits", "windowEndsAt", "blockedUntil")
+      SELECT
+        ${key}, 1, anchor.window_end,
+        CASE WHEN anchor.first_failure_blocks THEN anchor.window_end END
+      FROM anchor
+      ON CONFLICT ("key") DO UPDATE SET ("hits", "windowEndsAt", "blockedUntil") = (
+        SELECT
+          CASE WHEN s.new_window THEN 1 ELSE t."hits" + 1 END,
+          CASE WHEN s.new_window THEN anchor.window_end ELSE t."windowEndsAt" END,
+          CASE
+            WHEN s.new_window AND anchor.first_failure_blocks THEN anchor.window_end
+            WHEN s.new_window THEN NULL
+            WHEN t."hits" + 1 >= ${maxFailures}::int THEN anchor.window_end
+            ELSE NULL
+          END
+        FROM anchor,
+          LATERAL (
+            SELECT (t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now()) AS new_window
+          ) s
+      )
       WHERE t."blockedUntil" IS NULL OR t."blockedUntil" <= now()
       RETURNING ("blockedUntil" IS NOT NULL) AS "blocked"
     `,

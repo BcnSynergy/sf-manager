@@ -52,14 +52,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   proxy count makes the client-controlled leftmost `X-Forwarded-For` entry the
   key, even with no proxy chain at all. Evidence: `README.md` (`TRUST_PROXY`
   section). Origin: `login-rate-limit-hardening` reviews, 2026-10-12.
-- **EN-9** (api): Improve the adapter SQL readability. The three `CASE`
-  ladders repeat the same predicates without state labels; the expiry boundary
-  uses `<=` in the upsert and `<` in the cleanup; the `totalHits === 1`
-  cleanup trigger relies on the `CASE` layout. Also, with a limit below 1 the
-  first hit of a window is never blocked (unreachable today: the config rejects
-  non-positive values). Evidence:
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`.
-  Origin: `login-rate-limit-hardening` PR 2 RDD review, 2026-10-12.
 - **EN-10** (api tests): Close the adapter and integration test gaps. No case
   uses `ttl != blockDuration` (60 s/1 s and 1 s/60 s); the 1000 ms windows
   could flake on slow CI (widen to about 3000 ms); no app-level
@@ -140,13 +132,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   path in `increment()` is covered by unit tests only, and one seed helper
   still writes an explicit `expiresAt` that the trigger overwrites. Origin:
   `td-35-throttle-db-load` native review, 2026-10-13.
-- **EN-21** (api): The window-end expression
-  `date_trunc('milliseconds', now()) + ttl * interval '1 millisecond'` is
-  repeated in the throttle upsert in
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`;
-  computing it once (for example in a CTE) would make the SQL easier to read
-  and change. Related to EN-9. Origin: `td-35-throttle-db-load` native
-  review, 2026-10-13.
 - **EN-22** (api): Login-throttle follow-ups from the `td-35-throttle-db-load`
   native review, 2026-10-13. The cleanup's interactive `$transaction` costs
   extra round trips (`BEGIN`, `set_config`, `DELETE`, `COMMIT`); a single
@@ -175,21 +160,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   Evidence:
   `apps/api/src/modules/auth/infrastructure/persistence/prisma-login-failure-limiter.adapter.ts`.
   Origin: `login-account-lockout` proposal, 2026-10-13.
-- **EN-25** (api): Tidy the SQL in
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-login-failure-limiter.adapter.ts`.
-  The upsert repeats the "new window" condition (`blockedUntil IS NOT NULL OR
-windowEndsAt <= now()`) four times and the window-end expression five
-  times; computing each once (for example in a CTE or a single anchor) would
-  state every rule once. Related to EN-9 and EN-21. Origin:
-  `login-account-lockout` native review of PR 1/4 (#214), 2026-10-14.
-- **EN-27** (api): The in-memory login failure limiter
-  (`apps/api/src/modules/auth/application/use-cases/testing/in-memory-login-failure-limiter.ts`)
-  lives in the application layer but imports its config type from
-  `infrastructure/config/login-rate-limit.config.ts`, reversing the port's
-  dependency direction (design Decision 9 accepted this as a type-only
-  import). Defining the config shape next to the port, or passing plain
-  `maxFailures` and `windowMs`, would keep the layering clean. Origin:
-  `login-account-lockout` native review of PR 1/4 (#214), 2026-10-14.
 - **EN-28** (api tests): The in-memory limiter's unit spec does not cover the
   re-block that follows an expired block when `maxFailures` is 1. The adapter
   integration spec covers that path against Postgres; a matching unit case
@@ -210,15 +180,6 @@ windowEndsAt <= now()`) four times and the window-end expression five
   calls as one step on purpose. Add a comment saying so, so nobody reads it as
   a gap. Origin: `login-account-lockout` fresh review of PR 2/4 (#215),
   2026-10-14.
-- **EN-31** (api): `PrismaThrottlerStorage.increment()` retries one empty
-  result silently (`(await run())[0] ?? (await run())[0]`) and only throws when
-  the second statement is also empty. The retry is legitimate (a snapshot
-  that predates a concurrent first insert), but nothing records that it
-  happened, so a rise in retries, which would point at a driver or contention
-  change, cannot be seen. A `debug` log or a counter on the retry path would
-  add that. Related to TD-35 (#213). Evidence:
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`.
-  Origin: `login-account-lockout` fresh review of PR 2/4 (#215), 2026-10-14.
 - **EN-32** (api): `LoginUseCase` calls `limiter.reset(email)` on every
   successful login, which is a database `DELETE` even when the email has no
   counter row. Skipping it (for example by reading the block state first, or
@@ -1261,6 +1222,64 @@ content type`). Today that is the only 415 it raises, but a future one
   (R4-hung-store-silent-after-cap, R3-001), 2026-11-29.
 
 ## Done
+
+- **EN-9** (api): Improve the adapter SQL readability. The three `CASE`
+  ladders repeat the same predicates without state labels; the expiry boundary
+  uses `<=` in the upsert and `<` in the cleanup; the `totalHits === 1`
+  cleanup trigger relies on the `CASE` layout. Also, with a limit below 1 the
+  first hit of a window is never blocked (unreachable today: the config rejects
+  non-positive values). Evidence:
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`.
+  Origin: `login-rate-limit-hardening` PR 2 RDD review, 2026-10-12.
+  Resolved: the upsert names the shared new-window predicate once and
+  comments state the `<=`/`<` boundary, the `totalHits === 1` cleanup
+  trigger and the limit-below-1 case. Done in `login-throttle-g1` (PR 2/2,
+  #497).
+
+- **EN-21** (api): The window-end expression
+  `date_trunc('milliseconds', now()) + ttl * interval '1 millisecond'` is
+  repeated in the throttle upsert in
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`;
+  computing it once (for example in a CTE) would make the SQL easier to read
+  and change. Related to EN-9. Origin: `td-35-throttle-db-load` native
+  review, 2026-10-13.
+  Resolved: the window and block ends are computed once in an `anchor` CTE.
+  Done in `login-throttle-g1` (PR 2/2, #497).
+
+- **EN-25** (api): Tidy the SQL in
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-login-failure-limiter.adapter.ts`.
+  The upsert repeats the "new window" condition (`blockedUntil IS NOT NULL OR
+windowEndsAt <= now()`) four times and the window-end expression five
+  times; computing each once (for example in a CTE or a single anchor) would
+  state every rule once. Related to EN-9 and EN-21. Origin:
+  `login-account-lockout` native review of PR 1/4 (#214), 2026-10-14.
+  Resolved: the upsert computes the window end once in an `anchor` CTE and
+  names the new-window predicate once. Done in `login-throttle-g1` (PR 2/2,
+  #497).
+
+- **EN-27** (api): The in-memory login failure limiter
+  (`apps/api/src/modules/auth/application/use-cases/testing/in-memory-login-failure-limiter.ts`)
+  lives in the application layer but imports its config type from
+  `infrastructure/config/login-rate-limit.config.ts`, reversing the port's
+  dependency direction (design Decision 9 accepted this as a type-only
+  import). Defining the config shape next to the port, or passing plain
+  `maxFailures` and `windowMs`, would keep the layering clean. Origin:
+  `login-account-lockout` native review of PR 1/4 (#214), 2026-10-14.
+  Resolved: `LoginEmailRateLimitConfig` is declared next to the port and
+  re-exported by the infrastructure config. Done in `login-throttle-g1` (PR
+  2/2, #497).
+
+- **EN-31** (api): `PrismaThrottlerStorage.increment()` retries one empty
+  result silently (`(await run())[0] ?? (await run())[0]`) and only throws when
+  the second statement is also empty. The retry is legitimate (a snapshot
+  that predates a concurrent first insert), but nothing records that it
+  happened, so a rise in retries, which would point at a driver or contention
+  change, cannot be seen. A `debug` log or a counter on the retry path would
+  add that. Related to TD-35 (#213). Evidence:
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`.
+  Origin: `login-account-lockout` fresh review of PR 2/4 (#215), 2026-10-14.
+  Resolved: the retry is logged at `debug`. Done in `login-throttle-g1` (PR
+  2/2, #497).
 
 - **EN-5** (api): Unmap the other IPv6 forms that embed an IPv4 address in
   the login throttle key. Today only IPv4-mapped (`::ffff:a.b.c.d`) becomes

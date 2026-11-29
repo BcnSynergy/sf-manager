@@ -67,12 +67,18 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
     // CEIL(seconds remaining) report one second too many (observed: 61 for a
     // 60 s window). Truncating keeps timeToExpire <= ceil(ttl / 1000).
     //
-    // One atomic statement (Decision 5). In ON CONFLICT DO UPDATE every
-    // right-hand expression reads the pre-update row `t`, so the three CASE
-    // columns see a consistent pre-image:
+    // One atomic statement (Decision 5). `anchor` computes the window and
+    // block ends once (EN-21). In ON CONFLICT DO UPDATE the sub-select reads
+    // the pre-update row `t`, and `new_window` names the one predicate the
+    // three columns share (EN-9):
     //   (A) still blocked          -> no update (DO UPDATE ... WHERE), hit not counted
     //   (B/C) block or window over -> new window, hits = 1
     //   (D) live window            -> hits + 1, block when it exceeds limit
+    // A window that ends exactly now() counts as over here (<=), while the
+    // cleanup deletes only rows whose "expiresAt" is already past (<): a row
+    // at the boundary is reset by its next hit or deleted by a later cleanup,
+    // never both by one statement. With a limit below 1 the first hit of a
+    // window is never blocked; the config rejects such limits.
     // "expiresAt" (later of window end and block end, for the indexed cleanup,
     // TD-35) is not written here: a BEFORE trigger derives it on every write.
     // Case (A) is excluded by the DO UPDATE ... WHERE below, so a blocked
@@ -84,29 +90,28 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
     // concurrent cleanup cannot delete the row in between.
     const run = () =>
       this.prisma.$queryRaw<ThrottlerStorageRecord[]>`
-      WITH upsert AS (
+      WITH anchor AS (
+        SELECT
+          date_trunc('milliseconds', now()) + ${ttl}::bigint * interval '1 millisecond' AS window_end,
+          date_trunc('milliseconds', now()) + ${blockDuration}::bigint * interval '1 millisecond' AS block_end
+      ),
+      upsert AS (
       INSERT INTO "ThrottleCounter" AS t ("key", "hits", "windowEndsAt", "blockedUntil")
-      VALUES (
-        ${storedKey}, 1,
-        date_trunc('milliseconds', now()) + ${ttl}::bigint * interval '1 millisecond',
-        NULL
+      SELECT ${storedKey}, 1, anchor.window_end, NULL FROM anchor
+      ON CONFLICT ("key") DO UPDATE SET ("hits", "windowEndsAt", "blockedUntil") = (
+        SELECT
+          CASE WHEN s.new_window THEN 1 ELSE t."hits" + 1 END,
+          CASE WHEN s.new_window THEN anchor.window_end ELSE t."windowEndsAt" END,
+          CASE
+            WHEN s.new_window THEN NULL
+            WHEN t."hits" + 1 > ${limit}::int THEN anchor.block_end
+            ELSE NULL
+          END
+        FROM anchor,
+          LATERAL (
+            SELECT (t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now()) AS new_window
+          ) s
       )
-      ON CONFLICT ("key") DO UPDATE SET
-        "hits" = CASE
-          WHEN t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now() THEN 1
-          ELSE t."hits" + 1
-        END,
-        "windowEndsAt" = CASE
-          WHEN t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now()
-            THEN date_trunc('milliseconds', now()) + ${ttl}::bigint * interval '1 millisecond'
-          ELSE t."windowEndsAt"
-        END,
-        "blockedUntil" = CASE
-          WHEN t."blockedUntil" IS NOT NULL OR t."windowEndsAt" <= now() THEN NULL
-          WHEN t."hits" + 1 > ${limit}::int
-            THEN date_trunc('milliseconds', now()) + ${blockDuration}::bigint * interval '1 millisecond'
-          ELSE NULL
-        END
       WHERE t."blockedUntil" IS NULL OR t."blockedUntil" <= now()
       RETURNING *
       ),
@@ -138,10 +143,17 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
     // One empty result is legitimate: this statement's snapshot predates a
     // row a concurrent first attempt inserted, the upsert then skipped because
     // that row became blocked, and the snapshot read cannot see it. A fresh
-    // statement sees it, so retry once.
+    // statement sees it, so retry once, and say so at debug (EN-31): a rise
+    // in retries would point at a driver or contention change.
     let row: ThrottlerStorageRecord | undefined;
     try {
-      row = (await run())[0] ?? (await run())[0];
+      row = (await run())[0];
+      if (row === undefined) {
+        this.logger.debug(
+          'ThrottleCounter increment retried: the first statement saw no row',
+        );
+        row = (await run())[0];
+      }
     } catch (error) {
       throw new ThrottleStoreUnavailableError(error);
     }

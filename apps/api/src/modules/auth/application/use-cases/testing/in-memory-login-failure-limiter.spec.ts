@@ -1,4 +1,4 @@
-import type { LoginEmailRateLimitConfig } from '../../../infrastructure/config/login-rate-limit.config';
+import type { LoginEmailRateLimitConfig } from '../../ports/login-failure-limiter.port';
 import { InMemoryLoginFailureLimiter } from './in-memory-login-failure-limiter';
 
 describe('InMemoryLoginFailureLimiter', () => {

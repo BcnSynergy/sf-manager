@@ -26,10 +26,11 @@ export function getLoginRateLimitConfig(): LoginRateLimitConfig {
 // failed credential checks for one normalized email across every client key,
 // so it has its own variables and defaults, independent of the per-client-key
 // limit above.
-export interface LoginEmailRateLimitConfig {
-  maxFailures: number;
-  windowMs: number;
-}
+// The shape lives next to the port (EN-27); re-exported for callers that
+// read it from the environment here.
+import type { LoginEmailRateLimitConfig } from '../../application/ports/login-failure-limiter.port';
+
+export type { LoginEmailRateLimitConfig };
 
 const DEFAULT_EMAIL_MAX_FAILURES = 5;
 const DEFAULT_EMAIL_WINDOW_SECONDS = 900;
