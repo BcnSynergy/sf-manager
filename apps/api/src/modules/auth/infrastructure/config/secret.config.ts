@@ -13,10 +13,18 @@ export function readSecret(variable: string): string {
   if (value !== value.trim()) {
     throw new Error(`${variable} must not start or end with whitespace`);
   }
-  if (value.length < MIN_SECRET_LENGTH) {
+  // EN-182: characters are code points, not UTF-16 code units, and the
+  // message leaves out the actual length as well as the value.
+  const characters = [...value];
+  if (characters.length < MIN_SECRET_LENGTH) {
     throw new Error(
-      `${variable} must be at least ${MIN_SECRET_LENGTH} characters long, got ${value.length}`,
+      `${variable} must be at least ${MIN_SECRET_LENGTH} characters long`,
     );
+  }
+  // EN-182: entropy cannot be measured reliably, but one repeated character
+  // is an obvious placeholder, not a random value.
+  if (characters.every((character) => character === characters[0])) {
+    throw new Error(`${variable} must not be a single repeated character`);
   }
   return value;
 }

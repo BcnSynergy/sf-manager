@@ -1,8 +1,13 @@
-import { BadRequestException, HttpException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { WeakPasswordError } from '../../users/domain/errors/weak-password.error';
 import type { ConfirmPasswordResetUseCase } from '../application/use-cases/confirm-password-reset.use-case';
 import type { RequestPasswordResetUseCase } from '../application/use-cases/request-password-reset.use-case';
 import { InvalidResetTokenError } from '../domain/invalid-reset-token.error';
+import { PasswordResetUnavailableError } from '../domain/password-reset-unavailable.error';
 import { PasswordResetController } from './password-reset.controller';
 
 describe('PasswordResetController', () => {
@@ -27,6 +32,28 @@ describe('PasswordResetController', () => {
       email: 'a@example.com',
       locale: 'ca',
     });
+  });
+
+  // EN-199: once shutdown has started the request is refused, never 202.
+  it('maps a request refused at shutdown to 503', () => {
+    requestExecute.mockImplementation(() => {
+      throw new PasswordResetUnavailableError();
+    });
+
+    expect(() =>
+      controller.request({ email: 'a@example.com', locale: 'en' }),
+    ).toThrow(ServiceUnavailableException);
+  });
+
+  it('lets any other request failure through', () => {
+    const failure = new Error('unexpected');
+    requestExecute.mockImplementation(() => {
+      throw failure;
+    });
+
+    expect(() =>
+      controller.request({ email: 'a@example.com', locale: 'en' }),
+    ).toThrow(failure);
   });
 
   it('maps an unusable token to the coded 400 INVALID_RESET_TOKEN', async () => {

@@ -6,12 +6,15 @@ import { User } from '../../../users/domain/user.entity';
 import { CryptoOpaqueTokenGenerator } from '../../infrastructure/token/crypto-opaque-token.generator';
 import type { PasswordResetPolicy } from '../services/password-reset-policy';
 import { InMemoryPasswordResetTokenStore } from '../services/testing/in-memory-password-reset-token-store';
+import { InMemoryRefreshTokenStore } from '../services/testing/in-memory-refresh-token-store';
+import { PasswordResetUnavailableError } from '../../domain/password-reset-unavailable.error';
 import { RequestPasswordResetUseCase } from './request-password-reset.use-case';
 
 const NOW = new Date('2026-11-15T10:00:00.000Z');
 const POLICY: PasswordResetPolicy = {
   tokenTtlMs: 30 * 60_000,
   webOrigin: 'https://app.example.com',
+  drainTimeoutMs: 1_000,
 };
 const EMAIL = 'someone@example.com';
 
@@ -47,7 +50,10 @@ describe('RequestPasswordResetUseCase', () => {
 
   beforeEach(() => {
     users = new InMemoryUserRepository();
-    store = new InMemoryPasswordResetTokenStore();
+    store = new InMemoryPasswordResetTokenStore(
+      users,
+      new InMemoryRefreshTokenStore(),
+    );
     sender = new InMemoryEmailSender();
     tokens = new CryptoOpaqueTokenGenerator();
     nextId = 0;
@@ -153,11 +159,19 @@ describe('RequestPasswordResetUseCase', () => {
 
     expect(secondToken).not.toBe(firstToken);
     await expect(
-      store.consume(tokens.hash(firstToken), NOW),
+      store.completeReset({
+        tokenHash: tokens.hash(firstToken),
+        passwordHash: 'h',
+        now: NOW,
+      }),
     ).resolves.toBeNull();
-    await expect(store.consume(tokens.hash(secondToken), NOW)).resolves.toEqual(
-      { userId: 'user-1' },
-    );
+    await expect(
+      store.completeReset({
+        tokenHash: tokens.hash(secondToken),
+        passwordHash: 'h',
+        now: NOW,
+      }),
+    ).resolves.toEqual({ userId: 'user-1' });
   });
 
   it('logs a failed send with its code only, never the address or the message, and does not reject', async () => {
@@ -217,6 +231,7 @@ describe('RequestPasswordResetUseCase', () => {
     afterEach(() => jest.useRealTimers());
 
     it('waits for the work in flight before it resolves', async () => {
+      jest.useFakeTimers();
       users.seed(buildUser({}));
       let releaseSend: () => void = () => undefined;
       jest.spyOn(sender, 'send').mockImplementation(
@@ -230,15 +245,16 @@ describe('RequestPasswordResetUseCase', () => {
       const drain = useCase.onModuleDestroy().then(() => {
         drained = true;
       });
-      for (let i = 0; i < 20; i += 1) {
-        await Promise.resolve();
-      }
+
+      // Just short of the timeout, the send is still pending.
+      await jest.advanceTimersByTimeAsync(POLICY.drainTimeoutMs - 1);
       expect(drained).toBe(false);
 
       releaseSend();
       await drain;
 
       expect(drained).toBe(true);
+      expect(logged).toEqual([]);
     });
 
     it('gives up after the timeout with a fixed warning when the work hangs', async () => {
@@ -247,16 +263,58 @@ describe('RequestPasswordResetUseCase', () => {
       jest
         .spyOn(sender, 'send')
         .mockImplementation(() => new Promise(() => {}));
-      useCase.drainTimeoutMs = 1_000;
       useCase.execute({ email: EMAIL, locale: 'en' });
 
       const drain = useCase.onModuleDestroy();
-      await jest.advanceTimersByTimeAsync(1_000);
+      await jest.advanceTimersByTimeAsync(POLICY.drainTimeoutMs);
       await drain;
 
       expect(logged).toEqual([
         'Password reset requests still running at shutdown were abandoned',
       ]);
+    });
+
+    // EN-199: a request accepted once shutdown has started could be answered
+    // 202 and then abandoned, so it is refused instead.
+    it('refuses new requests once shutdown has started, starting no work', async () => {
+      users.seed(buildUser({}));
+      await useCase.onModuleDestroy();
+
+      expect(() => useCase.execute({ email: EMAIL, locale: 'en' })).toThrow(
+        PasswordResetUnavailableError,
+      );
+      await useCase.whenIdle();
+      expect(sender.sent).toHaveLength(0);
+      expect(store.tokens.size).toBe(0);
+    });
+
+    it('refuses new requests while it is still draining', async () => {
+      users.seed(buildUser({}));
+      let releaseSend: () => void = () => undefined;
+      let sendStarted: () => void = () => undefined;
+      const started = new Promise<void>((resolve) => {
+        sendStarted = resolve;
+      });
+      jest.spyOn(sender, 'send').mockImplementation(
+        () =>
+          new Promise<void>((resolve) => {
+            releaseSend = resolve;
+            sendStarted();
+          }),
+      );
+      useCase.execute({ email: EMAIL, locale: 'en' });
+      // The drain must find the send in flight, so the release below is what
+      // ends it (not the timeout).
+      await started;
+      const drain = useCase.onModuleDestroy();
+
+      expect(() => useCase.execute({ email: EMAIL, locale: 'en' })).toThrow(
+        PasswordResetUnavailableError,
+      );
+
+      releaseSend();
+      await drain;
+      expect(logged).toEqual([]);
     });
 
     it('resolves at once when nothing is running', async () => {

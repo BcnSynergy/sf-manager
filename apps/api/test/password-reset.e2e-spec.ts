@@ -103,7 +103,8 @@ describe('Password reset (e2e)', () => {
   beforeEach(async () => {
     users = new InMemoryUserRepository();
     sender = new InMemoryEmailSender();
-    resetTokens = new InMemoryPasswordResetTokenStore();
+    const sessions = new InMemoryRefreshTokenStore();
+    resetTokens = new InMemoryPasswordResetTokenStore(users, sessions);
     seedUser('user-1', EMAIL);
     seedUser('user-2', OTHER_EMAIL);
 
@@ -119,7 +120,7 @@ describe('Password reset (e2e)', () => {
         deleteExpired: () => Promise.resolve(),
       })
       .overrideProvider(REFRESH_TOKEN_STORE)
-      .useFactory({ factory: () => new InMemoryRefreshTokenStore() })
+      .useValue(sessions)
       .overrideProvider(PASSWORD_RESET_TOKEN_STORE)
       .useValue(resetTokens)
       .overrideProvider(EMAIL_SENDER)
@@ -213,6 +214,22 @@ describe('Password reset (e2e)', () => {
         .post('/auth/password-reset/request')
         .send({ email: EMAIL })
         .expect(202);
+      await requestUseCase.whenIdle();
+
+      expect(sender.sent).toEqual([]);
+    });
+
+    // EN-199: once shutdown has started, a request is refused rather than
+    // answered 202 and then abandoned; the same for every email.
+    it('answers 503 and sends nothing once shutdown has started', async () => {
+      await requestUseCase.onModuleDestroy();
+
+      for (const email of [EMAIL, 'nobody@example.com']) {
+        await request(app.getHttpServer())
+          .post('/auth/password-reset/request')
+          .send({ email })
+          .expect(503);
+      }
       await requestUseCase.whenIdle();
 
       expect(sender.sent).toEqual([]);

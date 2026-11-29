@@ -31,22 +31,31 @@ describe('getThrottleKeySecret', () => {
 
   it('returns the configured secret', () => {
     delete process.env.JWT_SECRET;
-    process.env.THROTTLE_KEY_SECRET = 'a'.repeat(32);
+    process.env.THROTTLE_KEY_SECRET = '0123456789abcdef'.repeat(2);
 
-    expect(getThrottleKeySecret()).toBe('a'.repeat(32));
+    expect(getThrottleKeySecret()).toBe('0123456789abcdef'.repeat(2));
   });
 
   // EN-180: the strength rules shared with JWT_SECRET (readSecret).
   it('throws when THROTTLE_KEY_SECRET is shorter than 32 characters', () => {
-    process.env.THROTTLE_KEY_SECRET = 'a'.repeat(31);
+    process.env.THROTTLE_KEY_SECRET = '0123456789abcdef'.repeat(2).slice(1);
 
     expect(() => getThrottleKeySecret()).toThrow(
-      'THROTTLE_KEY_SECRET must be at least 32 characters long, got 31',
+      new Error('THROTTLE_KEY_SECRET must be at least 32 characters long'),
+    );
+  });
+
+  // EN-182: the repeated-character rule applies to it too.
+  it('throws when THROTTLE_KEY_SECRET is one repeated character', () => {
+    process.env.THROTTLE_KEY_SECRET = 'a'.repeat(32);
+
+    expect(() => getThrottleKeySecret()).toThrow(
+      new Error('THROTTLE_KEY_SECRET must not be a single repeated character'),
     );
   });
 
   it('throws when THROTTLE_KEY_SECRET has surrounding whitespace', () => {
-    process.env.THROTTLE_KEY_SECRET = `${'a'.repeat(32)} `;
+    process.env.THROTTLE_KEY_SECRET = `${'0123456789abcdef'.repeat(2)} `;
 
     expect(() => getThrottleKeySecret()).toThrow(
       'THROTTLE_KEY_SECRET must not start or end with whitespace',
@@ -54,8 +63,8 @@ describe('getThrottleKeySecret', () => {
   });
 
   it('throws when THROTTLE_KEY_SECRET equals JWT_SECRET', () => {
-    process.env.JWT_SECRET = 'a'.repeat(32);
-    process.env.THROTTLE_KEY_SECRET = 'a'.repeat(32);
+    process.env.JWT_SECRET = '0123456789abcdef'.repeat(2);
+    process.env.THROTTLE_KEY_SECRET = '0123456789abcdef'.repeat(2);
 
     expect(() => getThrottleKeySecret()).toThrow(
       new Error('THROTTLE_KEY_SECRET must differ from JWT_SECRET'),
@@ -63,10 +72,10 @@ describe('getThrottleKeySecret', () => {
   });
 
   it('accepts a THROTTLE_KEY_SECRET that differs from JWT_SECRET', () => {
-    process.env.JWT_SECRET = 'a'.repeat(32);
-    process.env.THROTTLE_KEY_SECRET = 'b'.repeat(32);
+    process.env.JWT_SECRET = '0123456789abcdef'.repeat(2);
+    process.env.THROTTLE_KEY_SECRET = 'fedcba9876543210'.repeat(2);
 
-    expect(getThrottleKeySecret()).toBe('b'.repeat(32));
+    expect(getThrottleKeySecret()).toBe('fedcba9876543210'.repeat(2));
   });
 });
 

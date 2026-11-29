@@ -918,18 +918,6 @@ content type`). Today that is the only 415 it raises, but a future one
   told to ignore TypeScript 7.x on PR #387, so it will next propose 8.x.
   Origin: Dependabot PR #387 (typescript 7.0.2), 2026-11-10.
 
-- **EN-182** (api): `readSecret()` (EN-180) checks length, not entropy: a
-  32-character predictable value (one repeated character, a phrase) still
-  passes, so an operator who ignores `openssl rand -hex 32` can still pick
-  a brute-forceable `JWT_SECRET` or `THROTTLE_KEY_SECRET`. The short-length
-  error also prints the actual length (never the value), and `length`
-  counts UTF-16 code units, not characters, which only matters for
-  non-ASCII secrets. Reliable entropy checks are hard, so the realistic
-  option is rejecting obvious cases (a single repeated character, a
-  value shorter than 32 bytes once decoded). Evidence:
-  `apps/api/src/modules/auth/infrastructure/config/secret.config.ts`.
-  Origin: `en-180-secret-strength` native review `R1-001` and fresh review
-  `S-3`, 2026-11-12.
 - **EN-183** (delivery): since EN-93 the Prisma CLI is a production
   dependency of the API (migrations run at container start), so its
   transitive packages (Prisma Studio core, the Prisma dev server with
@@ -966,7 +954,6 @@ content type`). Today that is the only 415 it raises, but a future one
   rejection with `undefined` would pin the fallbacks. Origin:
   `password-reset` T1 second native review
   (R3-send-failure-fallback-untested), 2026-11-14.
-- **EN-196** (api robustness): `ConfirmPasswordResetUseCase` is three steps across three stores with no shared transaction: consume the link, end the user's sessions, replace the hash, in that order, so a failure between steps fails safe (never a changed password with live sessions). The remaining gap: a failure after the link is consumed leaves it spent, so the user has to ask for a new one (and may be logged out with the old password). A single Prisma transaction across the token, refresh-token and user tables, or un-using the link on failure, would close it. Origin: `password-reset` T2, 2026-11-15.
 - **EN-198** (api tests): two test-hygiene points in `password-reset` T2a.
   The race test in
   `prisma-password-reset-token-store.adapter.integration.spec.ts` deletes
@@ -984,23 +971,6 @@ content type`). Today that is the only 415 it raises, but a future one
   but does not block the FK checks of `RefreshToken` inserts at login; the
   in-memory fakes lack a parity spec for consume, deleteExpired and
   revokeAllForUser.
-- **EN-199** (api robustness): limits of the reset request's shutdown drain
-  (EN-197). Nest runs `RequestPasswordResetUseCase.onModuleDestroy` while
-  the HTTP listener is still open, so a request accepted during the drain
-  gets `202` and its work can still be abandoned; and `PrismaService` may
-  disconnect in its own `onModuleDestroy` first, which works only because
-  Prisma reconnects on the next query. Moving the drain to
-  `beforeApplicationShutdown` after closing the listener, or refusing new
-  requests once shutdown starts, would close both. Test hygiene in the same
-  code: `drainTimeoutMs` is a public mutable field only for tests (an
-  injection token would keep it fixed in production), and the "waits for
-  the work in flight" test proves pending-ness by flushing 20 microtasks
-  instead of using fake timers. Also, no test pins `enableShutdownHooks()`
-  in `main.ts`, which the drain depends on (the drain tests call
-  `onModuleDestroy()` directly). Origin: `password-reset` T2b fix native
-  review (R4-drain-accepts-new-requests, R3-drain-accepts-new-work,
-  R2-drain-hook-ordering-undocumented, R2-test-only-public-mutable-field,
-  R2-magic-microtask-loop, R3-drain-pending-assertion-weak), 2026-11-15.
 - **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2
   cumulative review. README's `THROTTLE_KEY_SECRET` and `TRUST_PROXY` rows
   still mention only login and refresh, though the reset counters use the
@@ -1216,8 +1186,101 @@ content type`). Today that is the only 415 it raises, but a future one
   `login-throttle-g1` PR 2/2 as well. A test that a second hit leaves
   `windowEndsAt` unchanged would catch it. Origin: `login-throttle-g1`
   PR 2/2 fresh review (W-2, mutation probe), 2026-11-29.
+- **EN-262** (api): two follow-ups of the EN-196 reset transaction.
+  `ConfirmPasswordResetUseCase` now hashes the new password before the store
+  checks the link, so an unknown, used or expired link costs one hash; the
+  per-client-key limit on the confirm endpoint (10 per 15 minutes by
+  default) bounds it, and a read-only check of the link before hashing would
+  remove it at the cost of one more query. The integration test that pins
+  the lock order (no deadlock between `completeReset` and
+  `createReplacingUnused`) is probabilistic: it failed 3 of 3 runs with the
+  wrong order on a local Postgres, but a slower or faster machine may not
+  interleave the two transactions. Evidence:
+  `apps/api/src/modules/auth/application/use-cases/confirm-password-reset.use-case.ts`,
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-password-reset-token-store.adapter.integration.spec.ts`.
+  Origin: `g3-reset-refresh` PR 1/3 native review (R1-001,
+  R4-hash-before-token-check, R3-deadlock-race-probabilistic), 2026-11-29.
+- **EN-263** (api tests): two test follow-ups of `g3-reset-refresh` PR 1/3.
+  The secret specs each spell their own valid literal
+  (`'0123456789abcdef'.repeat(2)`) instead of sharing one fixture, so a
+  future rule could make them diverge silently. The EN-199 ordering (the
+  reset drain runs with the database still connected) is pinned only
+  structurally (`PrismaService` disconnects in `onApplicationShutdown` and
+  has no `onModuleDestroy`); a test that closes a real Nest app with work in
+  flight and checks the drain's query succeeds would pin the behavior.
+  Evidence:
+  `apps/api/src/modules/auth/infrastructure/config/secret.config.spec.ts`,
+  `apps/api/src/shared/infrastructure/persistence/prisma.service.spec.ts`.
+  Origin: `g3-reset-refresh` PR 1/3 native review
+  (R2-valid-secret-literal-decoupled, R3-drain-db-open-ordering-structural-only),
+  2026-11-29. From the follow-up review: the "waits for the work in flight"
+  drain test assumes the send has started once the fake timers advance (the
+  refusal test now awaits it explicitly; this one could too), and
+  `main.spec.ts` reads `main.ts` relative to `process.cwd()`, like the
+  guards in EN-50 (R3-drain-inflight-test-assumes-sync-send-start,
+  R3-main-spec-cwd-dependent).
 
 ## Done
+
+- **EN-199** (api robustness): limits of the reset request's shutdown drain
+  (EN-197). Nest runs `RequestPasswordResetUseCase.onModuleDestroy` while
+  the HTTP listener is still open, so a request accepted during the drain
+  gets `202` and its work can still be abandoned; and `PrismaService` may
+  disconnect in its own `onModuleDestroy` first, which works only because
+  Prisma reconnects on the next query. Moving the drain to
+  `beforeApplicationShutdown` after closing the listener, or refusing new
+  requests once shutdown starts, would close both. Test hygiene in the same
+  code: `drainTimeoutMs` is a public mutable field only for tests (an
+  injection token would keep it fixed in production), and the "waits for
+  the work in flight" test proves pending-ness by flushing 20 microtasks
+  instead of using fake timers. Also, no test pins `enableShutdownHooks()`
+  in `main.ts`, which the drain depends on (the drain tests call
+  `onModuleDestroy()` directly). Origin: `password-reset` T2b fix native
+  review (R4-drain-accepts-new-requests, R3-drain-accepts-new-work,
+  R2-drain-hook-ordering-undocumented, R2-test-only-public-mutable-field,
+  R2-magic-microtask-loop, R3-drain-pending-assertion-weak), 2026-11-15.
+  Resolved: once shutdown starts, `RequestPasswordResetUseCase` refuses new
+  requests (the controller answers 503, the same for every email; the web
+  app already shows its "cannot reach the server" message for it) and then
+  drains the work already answered 202. `PrismaService` now disconnects in
+  `onApplicationShutdown`, after every `onModuleDestroy` and after the HTTP
+  server has closed, so the drain no longer relies on Prisma reconnecting.
+  The drain timeout comes from `PasswordResetPolicy` (no public mutable
+  field), the drain tests use fake timers, and `main.spec.ts` pins
+  `enableShutdownHooks()` by reading `main.ts` (it starts the server when
+  imported). Spec `authentication` ("Password Reset Request"). Done in
+  `g3-reset-refresh` (PR 1/3, #501).
+
+- **EN-182** (api): `readSecret()` (EN-180) checks length, not entropy: a
+  32-character predictable value (one repeated character, a phrase) still
+  passes, so an operator who ignores `openssl rand -hex 32` can still pick
+  a brute-forceable `JWT_SECRET` or `THROTTLE_KEY_SECRET`. The short-length
+  error also prints the actual length (never the value), and `length`
+  counts UTF-16 code units, not characters, which only matters for
+  non-ASCII secrets. Reliable entropy checks are hard, so the realistic
+  option is rejecting obvious cases (a single repeated character, a
+  value shorter than 32 bytes once decoded). Evidence:
+  `apps/api/src/modules/auth/infrastructure/config/secret.config.ts`.
+  Origin: `en-180-secret-strength` native review `R1-001` and fresh review
+  `S-3`, 2026-11-12.
+  Resolved: `readSecret()` also rejects a value that is one character
+  repeated, counts the 32-character minimum in Unicode characters (code
+  points) instead of UTF-16 code units, and its short-secret error no longer
+  prints the actual length. Decoding the value (for example as hex) was left
+  out: it would reject today's valid 32-character secrets. Spec `deployment`
+  ("Secret strength"). Done in `g3-reset-refresh` (PR 1/3, #501).
+
+- **EN-196** (api robustness): `ConfirmPasswordResetUseCase` is three steps across three stores with no shared transaction: consume the link, end the user's sessions, replace the hash, in that order, so a failure between steps fails safe (never a changed password with live sessions). The remaining gap: a failure after the link is consumed leaves it spent, so the user has to ask for a new one (and may be logged out with the old password). A single Prisma transaction across the token, refresh-token and user tables, or un-using the link on failure, would close it. Origin: `password-reset` T2, 2026-11-15.
+  Resolved: the store's `completeReset` consumes the link, replaces the hash
+  and revokes the user's sessions in one Prisma transaction, so a failure in
+  any step leaves the link usable and nothing changed; the use case keeps a
+  second revocation after it for logins that commit meanwhile. The
+  transaction locks the user's row before the token row, the same order as a
+  new-link request (the opposite order deadlocked against it; a race test
+  pins it). The new password is now hashed before the link is checked, so an
+  invalid link costs one hash, bounded by the per-client-key limit. Spec
+  `authentication` ("Password Reset Confirmation"). Done in
+  `g3-reset-refresh` (PR 1/3, #501).
 
 - **EN-23** (api): Admin unlock action for a blocked email. Only relevant if a
   persistent account lock is ever introduced; the current email limit is a

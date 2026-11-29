@@ -8,16 +8,26 @@ export interface NewPasswordResetToken {
   expiresAt: Date;
 }
 
+export interface CompleteResetInput {
+  tokenHash: string;
+  passwordHash: string;
+  now: Date;
+}
+
 export interface PasswordResetTokenStore {
   // In one transaction: marks the user's earlier unused tokens as used (a new
   // request invalidates them), then stores the new token.
   createReplacingUnused(token: NewPasswordResetToken): Promise<void>;
 
-  // Atomic single use: marks the token used only if it exists, is unused and
-  // has not expired at `now`, and returns its user. Returns null when it
-  // cannot be consumed (unknown, used or expired, all alike). Two concurrent
-  // calls cannot both win.
-  consume(tokenHash: string, now: Date): Promise<{ userId: string } | null>;
+  // EN-196: completes a reset as one all-or-nothing step. Consumes the token
+  // only if it exists, is unused and has not expired at `now`, then replaces
+  // its (active) user's password hash with `passwordHash` and revokes every
+  // refresh token of that user at `now`, and returns the user. Returns null
+  // when the token cannot be consumed (unknown, used or expired, all alike)
+  // or its user is soft-deleted; the hash and the sessions are then left
+  // unchanged. Two concurrent calls cannot both win, and a failure in any
+  // step leaves the token usable and nothing changed.
+  completeReset(input: CompleteResetInput): Promise<{ userId: string } | null>;
 
   // Opportunistic cleanup of the tokens past their expiry.
   deleteExpired(now: Date): Promise<void>;

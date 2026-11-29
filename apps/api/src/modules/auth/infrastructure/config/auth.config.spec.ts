@@ -26,12 +26,17 @@ describe('getAuthConfig', () => {
   it.each([
     [
       'shorter than 32 characters',
-      'a'.repeat(31),
-      'JWT_SECRET must be at least 32 characters long, got 31',
+      '0123456789abcdef'.repeat(2).slice(1),
+      'JWT_SECRET must be at least 32 characters long',
+    ],
+    [
+      'one repeated character',
+      'a'.repeat(32),
+      'JWT_SECRET must not be a single repeated character',
     ],
     [
       'padded with whitespace',
-      ` ${'a'.repeat(32)}`,
+      ` ${'0123456789abcdef'.repeat(2)}`,
       'JWT_SECRET must not start or end with whitespace',
     ],
   ])('throws when JWT_SECRET is %s', (_case, value, message) => {

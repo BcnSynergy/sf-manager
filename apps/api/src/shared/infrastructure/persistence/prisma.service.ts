@@ -1,4 +1,8 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  OnApplicationShutdown,
+  OnModuleInit,
+} from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 
@@ -15,7 +19,7 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 @Injectable()
 export class PrismaService
   extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
+  implements OnModuleInit, OnApplicationShutdown
 {
   constructor() {
     super({ adapter });
@@ -25,7 +29,11 @@ export class PrismaService
     await this.$connect();
   }
 
-  async onModuleDestroy() {
+  // EN-199: the last shutdown phase, after every module's onModuleDestroy
+  // (the password reset drain runs there) and after the HTTP server has
+  // closed, so no shutdown work depends on Prisma reconnecting. app.close()
+  // runs it too, with or without enableShutdownHooks().
+  async onApplicationShutdown() {
     await this.$disconnect();
   }
 }
