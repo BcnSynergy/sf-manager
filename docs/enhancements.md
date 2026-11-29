@@ -1247,6 +1247,16 @@ content type`). Today that is the only 415 it raises, but a future one
   the interval, those failures are never logged. A trailing flush or a
   counter metric would show them. Origin: `login-throttle-g1` PR 1/2 Gentle
   review (R3-suppressed-count-lost), 2026-11-29.
+- **EN-260** (api): signal a hung counter store on the login throttler's
+  rejected path. The cap of 10 advisory block reads in flight
+  (`LoginThrottlerGuard`, EN-36) frees a slot only when a query settles, so
+  against a store that hangs for good the cap stays full and every later
+  skip is logged only at `debug`, once per request and without a rate limit.
+  Only the `Retry-After` raise to a longer email block is lost (the email
+  limit itself still runs in the login use case), but nothing at the default
+  log level shows the hang. A rate-limited warning while skips persist, or a
+  metric, would close it. Origin: `login-throttle-g1` PR 1/2 Gentle review
+  (R4-hung-store-silent-after-cap, R3-001), 2026-11-29.
 
 ## Done
 
