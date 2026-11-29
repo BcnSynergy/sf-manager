@@ -1213,7 +1213,12 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/src/shared/infrastructure/persistence/prisma.service.spec.ts`.
   Origin: `g3-reset-refresh` PR 1/3 native review
   (R2-valid-secret-literal-decoupled, R3-drain-db-open-ordering-structural-only),
-  2026-11-29.
+  2026-11-29. From the follow-up review: the "waits for the work in flight"
+  drain test assumes the send has started once the fake timers advance (the
+  refusal test now awaits it explicitly; this one could too), and
+  `main.spec.ts` reads `main.ts` relative to `process.cwd()`, like the
+  guards in EN-50 (R3-drain-inflight-test-assumes-sync-send-start,
+  R3-main-spec-cwd-dependent).
 
 ## Done
 
