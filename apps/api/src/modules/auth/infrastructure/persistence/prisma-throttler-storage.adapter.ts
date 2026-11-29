@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
+import { ThrottleStoreUnavailableError } from '../../application/ports/throttle-store-unavailable.error';
 import type { ThrottleKeyHasher } from '../config/throttle-key.config';
 
 // Postgres-backed ThrottlerStorage (login-rate-limit-hardening/design.md
@@ -16,11 +17,12 @@ import type { ThrottleKeyHasher } from '../config/throttle-key.config';
 // Every timestamp comparison uses the database clock (now()), so all API
 // instances agree on window boundaries regardless of clock drift.
 //
-// Errors are NOT caught: a storage failure surfaces as a 500 and the login
-// attempt is refused (fail closed). Under Prisma 7 + @prisma/adapter-pg a
+// A storage failure of the counting statement is rethrown as
+// ThrottleStoreUnavailableError and the attempt is refused (fail closed); the
+// login route answers it with 503 and Retry-After (EN-12), other routes that
+// share this storage with a 500. Under Prisma 7 + @prisma/adapter-pg a
 // raw-query failure surfaces wrapped as P2010 (see the note in
-// prisma-review-template.repository.ts); there is nothing useful to map it
-// to here, so it propagates as-is.
+// prisma-review-template.repository.ts); it is kept as the error's cause.
 
 // @nestjs/throttler 6.4.0 does not re-export ThrottlerStorageRecord from its
 // package index, so derive it from the interface instead of deep-importing.
@@ -137,11 +139,17 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
     // row a concurrent first attempt inserted, the upsert then skipped because
     // that row became blocked, and the snapshot read cannot see it. A fresh
     // statement sees it, so retry once.
-    const row = (await run())[0] ?? (await run())[0];
+    let row: ThrottlerStorageRecord | undefined;
+    try {
+      row = (await run())[0] ?? (await run())[0];
+    } catch (error) {
+      throw new ThrottleStoreUnavailableError(error);
+    }
     if (row === undefined) {
       // Two statements in a row found nothing, which the reasoning above rules
       // out short of a driver contract change or an unexpected delete. Fail
-      // closed rather than let the attempt through uncounted.
+      // closed rather than let the attempt through uncounted. A broken
+      // invariant is a bug, not an outage, so it stays a plain error (500).
       throw new Error('ThrottleCounter increment returned no row');
     }
 

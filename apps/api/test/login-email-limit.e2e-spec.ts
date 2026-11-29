@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
@@ -13,7 +14,11 @@ import {
 } from '../src/modules/auth/application/ports/token-denylist.port';
 import { REFRESH_TOKEN_STORE } from '../src/modules/auth/application/ports/refresh-token-store.port';
 import { InMemoryRefreshTokenStore } from '../src/modules/auth/application/services/testing/in-memory-refresh-token-store';
-import { LOGIN_FAILURE_LIMITER } from '../src/modules/auth/application/ports/login-failure-limiter.port';
+import {
+  LOGIN_FAILURE_LIMITER,
+  type LoginFailureLimiter,
+} from '../src/modules/auth/application/ports/login-failure-limiter.port';
+import { ThrottleStoreUnavailableError } from '../src/modules/auth/application/ports/throttle-store-unavailable.error';
 import { InMemoryLoginFailureLimiter } from '../src/modules/auth/application/use-cases/testing/in-memory-login-failure-limiter';
 import { getLoginEmailRateLimitConfig } from '../src/modules/auth/infrastructure/config/login-rate-limit.config';
 import {
@@ -65,6 +70,10 @@ describe('Login email limit (e2e)', () => {
 
   async function createApp(
     env: Partial<Record<(typeof MANAGED_ENV)[number], string>> = {},
+    overrides: {
+      limiter?: LoginFailureLimiter;
+      storage?: ThrottlerStorage;
+    } = {},
   ): Promise<NestExpressApplication> {
     for (const name of MANAGED_ENV) {
       delete process.env[name];
@@ -105,10 +114,13 @@ describe('Login email limit (e2e)', () => {
       .overrideProvider(REFRESH_TOKEN_STORE)
       .useFactory({ factory: () => new InMemoryRefreshTokenStore() })
       .overrideProvider(ThrottlerStorage)
-      .useFactory({ factory: () => new ThrottlerStorageService() })
+      .useFactory({
+        factory: () => overrides.storage ?? new ThrottlerStorageService(),
+      })
       .overrideProvider(LOGIN_FAILURE_LIMITER)
       .useFactory({
         factory: () =>
+          overrides.limiter ??
           new InMemoryLoginFailureLimiter(getLoginEmailRateLimitConfig()),
       })
       .overrideProvider(PrismaService)
@@ -336,5 +348,109 @@ describe('Login email limit (e2e)', () => {
     await fail(app, '198.51.100.2').expect(401);
     await fail(app, '198.51.100.3').expect(401);
     await fail(app, '198.51.100.4').expect(429);
+  });
+
+  // EN-12: a counter-store outage answers 503 with Retry-After, told apart
+  // from a bug (any other error), which stays a 500.
+  describe('when the counter store is unavailable', () => {
+    const storeDown = () =>
+      Promise.reject(new ThrottleStoreUnavailableError(new Error('db down')));
+    let errorSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    });
+
+    afterEach(() => {
+      errorSpy.mockRestore();
+    });
+
+    const limiterWith = (
+      overrides: Partial<LoginFailureLimiter>,
+    ): LoginFailureLimiter => {
+      const base = new InMemoryLoginFailureLimiter(
+        getLoginEmailRateLimitConfig(),
+      );
+      return {
+        getBlock: overrides.getBlock ?? ((email) => base.getBlock(email)),
+        recordFailure:
+          overrides.recordFailure ?? ((email) => base.recordFailure(email)),
+        reset: overrides.reset ?? ((email) => base.reset(email)),
+      };
+    };
+
+    const expectStoreUnavailable = (response: request.Response) => {
+      expect(response.status).toBe(503);
+      expect(response.headers['retry-after']).toBe('30');
+      expect(response.headers['set-cookie']).toBeUndefined();
+      expect(JSON.stringify(response.body)).not.toContain('db down');
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Login throttle store unavailable: db down'),
+      );
+    };
+
+    it('answers 503 with Retry-After when the email block check fails, even for the correct password', async () => {
+      const app = await createApp(
+        {},
+        { limiter: limiterWith({ getBlock: storeDown }) },
+      );
+
+      expectStoreUnavailable(await succeed(app, '198.51.100.1'));
+    });
+
+    it('answers 503 with Retry-After when recording a failure fails', async () => {
+      const app = await createApp(
+        {},
+        { limiter: limiterWith({ recordFailure: storeDown }) },
+      );
+
+      expectStoreUnavailable(await fail(app, '198.51.100.1'));
+    });
+
+    it('answers 503 with Retry-After when the client-key counter fails', async () => {
+      const storage: ThrottlerStorage = { increment: storeDown };
+      const app = await createApp({}, { storage });
+
+      expectStoreUnavailable(await succeed(app, '198.51.100.1'));
+    });
+
+    // The refresh throttler shares the same storage; EN-12 covers the login
+    // route only, so its outage answer stays the generic 500.
+    it('keeps answering 500 on the refresh route, which shares the counter storage', async () => {
+      const storage: ThrottlerStorage = { increment: storeDown };
+      const app = await createApp({}, { storage });
+
+      const response = await request(app.getHttpServer())
+        .post('/auth/refresh')
+        .set('X-Forwarded-For', '198.51.100.1');
+
+      expect(response.status).toBe(500);
+      expect(response.headers['retry-after']).toBeUndefined();
+    });
+
+    it('still lets a valid login through when only the counter reset fails', async () => {
+      const app = await createApp(
+        {},
+        { limiter: limiterWith({ reset: storeDown }) },
+      );
+
+      await succeed(app, '198.51.100.1').expect(200);
+    });
+
+    it('keeps answering 500 for an error that is not a store outage', async () => {
+      const app = await createApp(
+        {},
+        {
+          limiter: limiterWith({
+            getBlock: () => Promise.reject(new Error('unexpected bug')),
+          }),
+        },
+      );
+
+      const response = await succeed(app, '198.51.100.1');
+
+      expect(response.status).toBe(500);
+      expect(response.headers['retry-after']).toBeUndefined();
+    });
   });
 });

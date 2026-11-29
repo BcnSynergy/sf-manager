@@ -94,7 +94,7 @@ business features yet, just the toolchain wired end-to-end.
    statement per login attempt; an attempt that is already blocked only locks
    the row and does not rewrite it. Expired rows are cleaned up in small
    batches under a 500 ms statement timeout. If the counter write fails, the
-   login attempt is refused. The window is fixed, so up to about twice the
+   login attempt is refused with 503 and a `Retry-After` header. The window is fixed, so up to about twice the
    limit can pass around a window boundary.
 
 3. Start Postgres and Mailpit, which catches the email the API sends in

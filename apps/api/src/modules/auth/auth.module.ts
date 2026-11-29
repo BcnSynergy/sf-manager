@@ -90,7 +90,7 @@ import { PermissionsGuard } from './presentation/guards/permissions.guard';
     // Counters live in Postgres (PrismaThrottlerStorage, TD-30) so they
     // survive restarts and are shared across API instances. PrismaModule is
     // @Global(), so PrismaService is injectable here. Fail closed: a storage
-    // error refuses the login attempt (500). e2e suites that mock
+    // error refuses the login attempt (503, EN-12). e2e suites that mock
     // PrismaService override ThrottlerStorage with the in-memory store.
     // EN-181: the storage gets the one shared hasher from ThrottleKeyModule.
     ThrottlerModule.forRootAsync({
@@ -168,7 +168,7 @@ import { PermissionsGuard } from './presentation/guards/permissions.guard';
     // Per-email failed-login limit (login-account-lockout, TD-31). Counters
     // live in Postgres next to the per-client-key ones. Fail closed: a
     // storage error on the block check or the failure record refuses the
-    // login (500). e2e suites that mock PrismaService override this token
+    // login (503, EN-12). e2e suites that mock PrismaService override this token
     // with InMemoryLoginFailureLimiter. The factory runs at module compile,
     // so tests that set the env before compile() see their values.
     {

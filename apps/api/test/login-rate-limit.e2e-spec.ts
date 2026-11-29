@@ -168,6 +168,14 @@ describe('Login rate limit (e2e)', () => {
       expect(retryAfter).toMatch(/^\d+$/);
       expect(Number(retryAfter)).toBeGreaterThanOrEqual(1);
       expect(Number(retryAfter)).toBeLessThanOrEqual(900);
+      // EN-37: LoginThrottlerGuard writes the plain Retry-After, which only a
+      // throttler named 'default' emits. Renamed, the library would add a
+      // suffixed header (Retry-After-<name>) that the guard never updates.
+      expect(
+        Object.keys(rejected.headers).filter((name) =>
+          name.startsWith('retry-after-'),
+        ),
+      ).toEqual([]);
 
       // Guards run before the validation pipe: a malformed body is still 429.
       await login(app, undefined, { nonsense: true }).expect(429);

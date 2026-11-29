@@ -51,7 +51,7 @@ export class LoginUseCase {
     // checked BEFORE any lookup or password verification, so a blocked email
     // evaluates no credentials (even a correct password is rejected) and an
     // unknown email costs the same single read as an existing one. A storage
-    // error propagates: fail closed (500).
+    // error propagates: fail closed (503, EN-12).
     const block = await this.loginFailureLimiter.getBlock(email);
     if (block.blocked) {
       throw new LoginBlockedError(block.retryAfterSeconds);
@@ -81,7 +81,7 @@ export class LoginUseCase {
     if (!user || !isValid) {
       // Unknown, soft-deleted and wrong-password all take this one path, so
       // the counter cannot be used to tell them apart. A storage error here
-      // propagates (fail closed, 500) instead of silently uncounting.
+      // propagates (fail closed, 503) instead of silently uncounting.
       await this.loginFailureLimiter.recordFailure(email);
       throw new InvalidCredentialsError();
     }

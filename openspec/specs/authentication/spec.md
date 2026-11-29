@@ -381,8 +381,12 @@ The system MUST limit the number of attempts to the login endpoint per
 client key within a fixed time window. The client key is derived from the
 resolved client IP address: for an IPv4 address it is the address itself;
 for an IPv6 address it is the /64 prefix of the address (so all addresses
-sharing the same first 64 bits share one client key); an IPv4-mapped IPv6
-address (`::ffff:a.b.c.d`) MUST be treated as the IPv4 address `a.b.c.d`.
+sharing the same first 64 bits share one client key); an IPv6 address that
+embeds an IPv4 address MUST be treated as the IPv4 address `a.b.c.d`: the
+IPv4-mapped form (`::ffff:a.b.c.d`), the IPv4-compatible form
+(`::a.b.c.d`, except when the embedded address starts with `0.0`, such as
+`::` and `::1`) and the NAT64 well-known prefix
+(`64:ff9b::a.b.c.d`).
 The default MUST be 10 attempts per 15 minutes, and both the attempt count
 and the window MUST be configurable through environment variables; when
 those variables are unset, the defaults MUST apply. Every attempt MUST
@@ -401,11 +405,17 @@ stored only under a keyed hash (an HMAC under the server secret
 `THROTTLE_KEY_SECRET`), so that whoever reads the stored data without that
 secret cannot test candidate addresses against it. If the client
 IP of a request cannot be determined, the request MUST still be
-rate-limited and MUST NOT cause an error. The limit MUST apply only to the
+rate-limited and MUST NOT cause an error. If the counter storage fails,
+the attempt MUST be refused with 503 and a `Retry-After` header, without
+evaluating the credentials, and the failure MUST be logged as a storage
+outage; an error that is not a storage failure MUST still answer 500. The
+limit MUST apply only to the
 login endpoint; no other endpoint MUST be throttled by this requirement.
 The 429 response contract (status, generic message, `Retry-After` header)
 is unchanged.
-(Previously: the isolation statement and the "Limit isolated per client
+(Previously: a storage failure answered a generic 500, and only the
+IPv4-mapped form was treated as IPv4, so the IPv4-compatible and NAT64
+forms each shared one /64 key. Before that: the isolation statement and the "Limit isolated per client
 key" scenario were unqualified, although a different client key can now
 also be rejected because of a blocked email; earlier still, the counter
 was keyed by the plain client IP, held in process memory (reset by a
@@ -490,6 +500,20 @@ by prefix.)
 - GIVEN the IPv4 address `a.b.c.d` has exhausted its login attempts in the window
 - WHEN a login attempt arrives from the IPv4-mapped form `::ffff:a.b.c.d`
 - THEN the attempt MUST be rejected with 429
+
+#### Scenario: NAT64 and IPv4-compatible IPv6 share the IPv4 counter
+
+- GIVEN the IPv4 address `a.b.c.d` has exhausted its login attempts in the window
+- WHEN a login attempt arrives from `64:ff9b::a.b.c.d` or from `::a.b.c.d`
+- THEN the attempt MUST be rejected with 429
+- AND an attempt from `64:ff9b::` followed by a different IPv4 address MUST NOT be rejected by that counter
+
+#### Scenario: Counter storage unavailable
+
+- GIVEN the storage of the per-client-key counters is unavailable
+- WHEN a login attempt is submitted, even with valid credentials
+- THEN the response MUST be 503 with a `Retry-After` header, the login MUST be refused and no session cookie MUST be set
+- AND the failure MUST be logged as a storage outage
 
 #### Scenario: Counters survive an API restart
 
@@ -979,7 +1003,10 @@ message at every step, so that the limit cannot be used to tell whether an
 account exists. Failures for one email submitted from many different
 client keys MUST all be counted against that email. When both the client
 key and the email are blocked, the response MUST be 429 with the larger of
-the two `Retry-After` values. A request rejected by the per-client-key
+the two `Retry-After` values, except when the email's block state cannot
+be read in time (the read fails, takes longer than 500 ms, or 10 such reads
+are already pending), in which case the client key's `Retry-After` MUST be
+sent. A request rejected by the per-client-key
 limit MUST NOT evaluate credentials and MUST NOT add a failure to any
 email counter.
 
@@ -990,14 +1017,18 @@ at rest or written to logs; only a keyed hash of it (an HMAC under the
 server secret `THROTTLE_KEY_SECRET`) MAY be, so that whoever reads the
 stored data or the logs without that secret cannot test candidate emails
 against it. If the
-block state cannot be read, or a failed attempt cannot be recorded, the
-login MUST be refused with a 500 response (fail closed). If the counter
+block state cannot be read, or a failed attempt cannot be recorded, because
+the counter storage fails, the login MUST be refused with 503 and a
+`Retry-After` header (fail closed), and the failure MUST be logged as a
+storage outage; an error that is not a storage failure MUST still answer 500. If the counter
 reset after a valid login fails, the login MUST still succeed and a
 warning MUST be logged. When an email becomes blocked, the system MUST log
 one warning identified by the hash only.
 
 The web login page MUST show the existing rate-limited message for this
 429; no distinct message and no countdown MUST be shown.
+(Previously: a storage failure on the block check or the failure record
+answered 500.)
 
 #### Scenario: Email blocked after the failure limit
 
@@ -1149,13 +1180,13 @@ The web login page MUST show the existing rate-limited message for this
 
 - GIVEN the throttling storage is unavailable
 - WHEN a login attempt is submitted
-- THEN the response MUST be 500 and the login MUST be refused
+- THEN the response MUST be 503 with a `Retry-After` header and the login MUST be refused
 
 #### Scenario: Storage error when recording a failure fails closed
 
 - GIVEN the credentials are wrong and recording the failure fails because the throttling storage errors
 - WHEN the login attempt is processed
-- THEN the response MUST be 500 and the login MUST be refused
+- THEN the response MUST be 503 with a `Retry-After` header and the login MUST be refused
 
 #### Scenario: Reset failure after a valid login does not block the login
 
