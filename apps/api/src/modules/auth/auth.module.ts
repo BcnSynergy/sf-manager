@@ -14,6 +14,7 @@ import { REFRESH_TOKEN_STORE } from './application/ports/refresh-token-store.por
 import { TOKEN_DENYLIST } from './application/ports/token-denylist.port';
 import { TOKEN_ISSUER } from './application/ports/token-issuer.port';
 import {
+  PASSWORD_RESET_DRAIN_TIMEOUT_MS,
   PASSWORD_RESET_POLICY,
   PASSWORD_RESET_TOKEN_TTL_MS,
 } from './application/services/password-reset-policy';
@@ -141,6 +142,7 @@ import { PermissionsGuard } from './presentation/guards/permissions.guard';
       useFactory: (config: AuthConfig) => ({
         tokenTtlMs: PASSWORD_RESET_TOKEN_TTL_MS,
         webOrigin: config.corsOrigin,
+        drainTimeoutMs: PASSWORD_RESET_DRAIN_TIMEOUT_MS,
       }),
     },
     // Read at boot: an invalid PASSWORD_RESET_RATE_LIMIT_* stops startup.

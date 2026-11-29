@@ -1220,6 +1220,12 @@ logged without the email address, without the token and without the error's
 message text (it can quote the recipient); only the error's name and code
 MAY be logged.
 
+When the API shuts down, it MUST give the work of requests already answered
+`202` up to 8 seconds to finish, with its database connection still open,
+and log a fixed warning for work it abandons after that. From the moment
+shutdown starts, a valid request MUST be answered `503` instead of `202`,
+for every email alike, and MUST start no work.
+
 An email MUST be sent only to an active user: an unknown email and the email
 of a soft-deleted user MUST get no token and no email. The token MUST be a
 random 256-bit value; only its SHA-256 hash MAY be stored, together with its
@@ -1256,6 +1262,13 @@ the user did not ask for it.
 - WHEN a client posts the user's email to the request endpoint
 - THEN the response MUST be `202`
 - AND the failure MUST be logged with its error name and code only, never the address or the message text
+
+#### Scenario: Request during shutdown
+
+- GIVEN the API has started shutting down
+- WHEN a client posts the email of an active user, or an unknown email, to the request endpoint
+- THEN each response MUST be `503`
+- AND no token MUST be stored and no email MUST be sent
 
 #### Scenario: A new request invalidates the earlier link
 

@@ -15,6 +15,7 @@ import {
   USER_REPOSITORY,
   type UserRepository,
 } from '../../../users/application/ports/user.repository.port';
+import { PasswordResetUnavailableError } from '../../domain/password-reset-unavailable.error';
 import {
   OPAQUE_TOKEN_GENERATOR,
   type OpaqueTokenGenerator,
@@ -38,9 +39,6 @@ export interface RequestPasswordResetInput {
 }
 
 const MS_PER_MINUTE = 60_000;
-// Below Docker's default 10 s stop grace (`docker stop`, Compose), so the
-// warning is logged and the rest of shutdown runs before SIGKILL.
-const DRAIN_TIMEOUT_MS = 8_000;
 
 // password-reset S3, S4, S6. The caller always gets the same answer, so the
 // work (lookup, token, send) is started and not awaited: its duration cannot
@@ -53,9 +51,7 @@ const DRAIN_TIMEOUT_MS = 8_000;
 export class RequestPasswordResetUseCase implements OnModuleDestroy {
   private readonly logger = new Logger(RequestPasswordResetUseCase.name);
   private readonly running = new Set<Promise<void>>();
-  // How long shutdown waits for requests already answered 202 (EN-197); a
-  // hung relay must not block it forever. Public so tests can shorten it.
-  drainTimeoutMs = DRAIN_TIMEOUT_MS;
+  private stopping = false;
 
   constructor(
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
@@ -69,8 +65,13 @@ export class RequestPasswordResetUseCase implements OnModuleDestroy {
     @Inject(PASSWORD_RESET_POLICY) private readonly policy: PasswordResetPolicy,
   ) {}
 
-  // Starts the work and returns at once; never throws.
+  // Starts the work and returns at once. Throws only once shutdown has
+  // started (EN-199): that request is refused rather than answered 202 and
+  // then abandoned.
   execute(input: RequestPasswordResetInput): void {
+    if (this.stopping) {
+      throw new PasswordResetUnavailableError();
+    }
     const job: Promise<void> = this.process(input)
       .catch((error: unknown) => {
         this.logger.warn(`Password reset request failed: ${describe(error)}`);
@@ -88,19 +89,20 @@ export class RequestPasswordResetUseCase implements OnModuleDestroy {
     }
   }
 
-  // Nest runs this on shutdown (main.ts enables the shutdown hooks): the
-  // work already answered with 202 gets `drainTimeoutMs` to finish. Known
-  // limits (EN-199): Nest may run PrismaService's own onModuleDestroy
-  // (disconnect) first, which is tolerable only because Prisma reconnects on
-  // the next query; and the HTTP listener closes after these hooks, so a
-  // request accepted during the drain can still lose its email.
+  // Nest runs this on shutdown (main.ts enables the shutdown hooks). From
+  // here on new requests are refused (EN-199), and the work already answered
+  // 202 gets `drainTimeoutMs` to finish. PrismaService disconnects only in
+  // the last shutdown phase (onApplicationShutdown), after this hook and
+  // after the HTTP server has closed, so the drain never runs without a
+  // database connection.
   async onModuleDestroy(): Promise<void> {
+    this.stopping = true;
     if (this.running.size === 0) {
       return;
     }
     let timer: NodeJS.Timeout | undefined;
     const timedOut = new Promise<'timeout'>((resolve) => {
-      timer = setTimeout(() => resolve('timeout'), this.drainTimeoutMs);
+      timer = setTimeout(() => resolve('timeout'), this.policy.drainTimeoutMs);
     });
     const outcome = await Promise.race([this.whenIdle(), timedOut]);
     clearTimeout(timer);

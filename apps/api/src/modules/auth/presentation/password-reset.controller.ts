@@ -6,12 +6,14 @@ import {
   HttpStatus,
   Post,
   UseGuards,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
   ApiBody,
   ApiNoContentResponse,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
@@ -29,6 +31,7 @@ import { WeakPasswordError } from '../../users/domain/errors/weak-password.error
 import { ConfirmPasswordResetUseCase } from '../application/use-cases/confirm-password-reset.use-case';
 import { RequestPasswordResetUseCase } from '../application/use-cases/request-password-reset.use-case';
 import { InvalidResetTokenError } from '../domain/invalid-reset-token.error';
+import { PasswordResetUnavailableError } from '../domain/password-reset-unavailable.error';
 import { PasswordResetThrottlerGuard } from './guards/password-reset-throttler.guard';
 
 // Machine-readable cause of the one 400 the confirm endpoint adds to the
@@ -75,11 +78,22 @@ export class PasswordResetController {
   @ApiTooManyRequestsResponse({
     description: 'Too many requests from this client; see Retry-After.',
   })
+  @ApiServiceUnavailableResponse({
+    description:
+      'The server is shutting down; the request was not accepted (try again).',
+  })
   request(
     @Body(new ZodValidationPipe(passwordResetRequestSchema))
     body: PasswordResetRequest,
   ): void {
-    this.requestPasswordReset.execute(body);
+    try {
+      this.requestPasswordReset.execute(body);
+    } catch (error) {
+      if (error instanceof PasswordResetUnavailableError) {
+        throw new ServiceUnavailableException(error.message);
+      }
+      throw error;
+    }
   }
 
   @Public()

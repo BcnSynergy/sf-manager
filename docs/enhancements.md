@@ -971,23 +971,6 @@ content type`). Today that is the only 415 it raises, but a future one
   but does not block the FK checks of `RefreshToken` inserts at login; the
   in-memory fakes lack a parity spec for consume, deleteExpired and
   revokeAllForUser.
-- **EN-199** (api robustness): limits of the reset request's shutdown drain
-  (EN-197). Nest runs `RequestPasswordResetUseCase.onModuleDestroy` while
-  the HTTP listener is still open, so a request accepted during the drain
-  gets `202` and its work can still be abandoned; and `PrismaService` may
-  disconnect in its own `onModuleDestroy` first, which works only because
-  Prisma reconnects on the next query. Moving the drain to
-  `beforeApplicationShutdown` after closing the listener, or refusing new
-  requests once shutdown starts, would close both. Test hygiene in the same
-  code: `drainTimeoutMs` is a public mutable field only for tests (an
-  injection token would keep it fixed in production), and the "waits for
-  the work in flight" test proves pending-ness by flushing 20 microtasks
-  instead of using fake timers. Also, no test pins `enableShutdownHooks()`
-  in `main.ts`, which the drain depends on (the drain tests call
-  `onModuleDestroy()` directly). Origin: `password-reset` T2b fix native
-  review (R4-drain-accepts-new-requests, R3-drain-accepts-new-work,
-  R2-drain-hook-ordering-undocumented, R2-test-only-public-mutable-field,
-  R2-magic-microtask-loop, R3-drain-pending-assertion-weak), 2026-11-15.
 - **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2
   cumulative review. README's `THROTTLE_KEY_SECRET` and `TRUST_PROXY` rows
   still mention only login and refresh, though the reset counters use the
@@ -1219,6 +1202,35 @@ content type`). Today that is the only 415 it raises, but a future one
   R4-hash-before-token-check, R3-deadlock-race-probabilistic), 2026-11-29.
 
 ## Done
+
+- **EN-199** (api robustness): limits of the reset request's shutdown drain
+  (EN-197). Nest runs `RequestPasswordResetUseCase.onModuleDestroy` while
+  the HTTP listener is still open, so a request accepted during the drain
+  gets `202` and its work can still be abandoned; and `PrismaService` may
+  disconnect in its own `onModuleDestroy` first, which works only because
+  Prisma reconnects on the next query. Moving the drain to
+  `beforeApplicationShutdown` after closing the listener, or refusing new
+  requests once shutdown starts, would close both. Test hygiene in the same
+  code: `drainTimeoutMs` is a public mutable field only for tests (an
+  injection token would keep it fixed in production), and the "waits for
+  the work in flight" test proves pending-ness by flushing 20 microtasks
+  instead of using fake timers. Also, no test pins `enableShutdownHooks()`
+  in `main.ts`, which the drain depends on (the drain tests call
+  `onModuleDestroy()` directly). Origin: `password-reset` T2b fix native
+  review (R4-drain-accepts-new-requests, R3-drain-accepts-new-work,
+  R2-drain-hook-ordering-undocumented, R2-test-only-public-mutable-field,
+  R2-magic-microtask-loop, R3-drain-pending-assertion-weak), 2026-11-15.
+  Resolved: once shutdown starts, `RequestPasswordResetUseCase` refuses new
+  requests (the controller answers 503, the same for every email; the web
+  app already shows its "cannot reach the server" message for it) and then
+  drains the work already answered 202. `PrismaService` now disconnects in
+  `onApplicationShutdown`, after every `onModuleDestroy` and after the HTTP
+  server has closed, so the drain no longer relies on Prisma reconnecting.
+  The drain timeout comes from `PasswordResetPolicy` (no public mutable
+  field), the drain tests use fake timers, and `main.spec.ts` pins
+  `enableShutdownHooks()` by reading `main.ts` (it starts the server when
+  imported). Spec `authentication` ("Password Reset Request"). Done in
+  `g3-reset-refresh` (PR 1/3, #501).
 
 - **EN-182** (api): `readSecret()` (EN-180) checks length, not entropy: a
   32-character predictable value (one repeated character, a phrase) still
