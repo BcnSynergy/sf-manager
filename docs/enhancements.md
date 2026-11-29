@@ -1232,6 +1232,21 @@ content type`). Today that is the only 415 it raises, but a future one
   not map it, so it stays a generic 500 (pinned by
   `apps/api/test/login-email-limit.e2e-spec.ts` for refresh). Origin:
   `login-throttle-g1` PR 1/2, 2026-11-29.
+- **EN-258** (api): tell a store outage apart from a deterministic store
+  fault in the login counter adapters. Since EN-12, `fromStore` in
+  `PrismaLoginFailureLimiter` and the upsert in `PrismaThrottlerStorage`
+  rethrow every rejection as `ThrottleStoreUnavailableError`, so schema drift
+  after a bad migration or a SQL bug also answers 503 with `Retry-After`, and
+  only the log label separates it from an outage. Classifying the driver
+  error (connection, timeout and pool codes as outage, the rest as a 500)
+  would close it. Origin: `login-throttle-g1` PR 1/2 Gentle review
+  (R4-blanket-store-wrap), 2026-11-29.
+- **EN-259** (api): the rate-limited block-read warning in
+  `LoginThrottlerGuard` (EN-40) reports its suppressed count only when a
+  later failure arrives after the 60 s interval. If the outage ends inside
+  the interval, those failures are never logged. A trailing flush or a
+  counter metric would show them. Origin: `login-throttle-g1` PR 1/2 Gentle
+  review (R3-suppressed-count-lost), 2026-11-29.
 
 ## Done
 
@@ -1272,8 +1287,9 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/src/modules/auth/presentation/guards/login-throttler.guard.ts`.
   Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
   Resolved: the read gives up after 500 ms and the client key's 429 stands.
-  It bounds the response only; the pending query keeps its pool connection
-  until it ends. Done in `login-throttle-g1` (PR 1/2, #496).
+  The timeout frees the response, not the query, so at most 10 reads may be
+  in flight; past that the read is skipped. Done in `login-throttle-g1`
+  (PR 1/2, #496).
 
 - **EN-37** (api): `LoginThrottlerGuard.throwThrottlingException` always
   writes the literal `Retry-After` header. `@nestjs/throttler` suffixes the

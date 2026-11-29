@@ -672,8 +672,8 @@ limit now keys on the normalized email.
    error logs a `warn` and the client-key `429` is kept. (2026-11-29,
    `login-throttle-g1`: a storage error now refuses the attempt with `503`
    and `Retry-After` instead of `500`, for both counter families (EN-12); the
-   advisory read gives up after 500 ms and its `warn` is written at most once
-   a minute (EN-36, EN-40).) A failing reset logs a `warn`
+   advisory read gives up after 500 ms, at most 10 such reads run at once,
+   and its `warn` is written at most once a minute (EN-36, EN-40).) A failing reset logs a `warn`
    (no email) and the login still succeeds. The block transition is logged once
    by the adapter with the key hash only.
 10. **Configuration.** `LOGIN_EMAIL_RATE_LIMIT_MAX_FAILURES` (default 5, at most 2147483647) and `LOGIN_EMAIL_RATE_LIMIT_WINDOW_SECONDS` (default 900, at most

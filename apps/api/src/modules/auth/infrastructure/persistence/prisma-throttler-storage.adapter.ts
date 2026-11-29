@@ -148,10 +148,9 @@ export class PrismaThrottlerStorage implements ThrottlerStorage {
     if (row === undefined) {
       // Two statements in a row found nothing, which the reasoning above rules
       // out short of a driver contract change or an unexpected delete. Fail
-      // closed rather than let the attempt through uncounted.
-      throw new ThrottleStoreUnavailableError(
-        new Error('ThrottleCounter increment returned no row'),
-      );
+      // closed rather than let the attempt through uncounted. A broken
+      // invariant is a bug, not an outage, so it stays a plain error (500).
+      throw new Error('ThrottleCounter increment returned no row');
     }
 
     // A new row or a reset window: the only moments the table can have grown,

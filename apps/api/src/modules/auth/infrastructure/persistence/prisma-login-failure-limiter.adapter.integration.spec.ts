@@ -380,11 +380,12 @@ describe('PrismaLoginFailureLimiter (integration)', () => {
       hashKey,
     );
 
-    for (const operation of [
-      failing.getBlock('a@example.com'),
-      failing.recordFailure('a@example.com'),
-      failing.reset('a@example.com'),
+    for (const run of [
+      () => failing.getBlock('a@example.com'),
+      () => failing.recordFailure('a@example.com'),
+      () => failing.reset('a@example.com'),
     ]) {
+      const operation = run();
       await expect(operation).rejects.toBeInstanceOf(
         ThrottleStoreUnavailableError,
       );

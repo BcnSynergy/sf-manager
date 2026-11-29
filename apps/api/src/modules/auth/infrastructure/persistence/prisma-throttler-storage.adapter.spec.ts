@@ -105,8 +105,11 @@ describe('PrismaThrottlerStorage (failure paths)', () => {
 
     const result = storage.increment('k', 60_000, 10, 60_000, 'default');
 
-    await expect(result).rejects.toBeInstanceOf(ThrottleStoreUnavailableError);
+    // A broken invariant is a bug, not an outage: it must stay a 500.
     await expect(result).rejects.toThrow('returned no row');
+    await expect(result).rejects.not.toBeInstanceOf(
+      ThrottleStoreUnavailableError,
+    );
     expect(queryRaw).toHaveBeenCalledTimes(2);
   });
 

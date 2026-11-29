@@ -236,6 +236,49 @@ describe('LoginThrottlerGuard', () => {
       }
     });
 
+    // The timeout frees the response, not the query: each timed-out read
+    // still holds a pool connection until the store answers. A cap on reads
+    // in flight keeps attack traffic from stacking them up against a hanging
+    // store; past it the read is skipped and the client key's 429 stands.
+    it('skips the email block read while 10 earlier reads are still pending, until one settles', async () => {
+      jest.useFakeTimers();
+      const settle: Array<(value: { blocked: false }) => void> = [];
+      getBlock.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            settle.push(resolve);
+          }),
+      );
+      const warn = jest
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
+      const body = { email: 'admin@example.com', password: 'x' };
+
+      try {
+        for (let i = 0; i < 10; i++) {
+          const pending = rejectWith(body);
+          await jest.advanceTimersByTimeAsync(500);
+          await pending;
+        }
+        expect(getBlock).toHaveBeenCalledTimes(10);
+
+        const skipped = await rejectWith(body);
+        expect(skipped.error).toBeInstanceOf(ThrottlerException);
+        expect(skipped.retryAfter).toEqual([CLIENT_BLOCK_SECONDS]);
+        expect(getBlock).toHaveBeenCalledTimes(10);
+
+        settle[0]({ blocked: false });
+        await Promise.resolve();
+        const next = rejectWith(body);
+        await jest.advanceTimersByTimeAsync(500);
+        await next;
+        expect(getBlock).toHaveBeenCalledTimes(11);
+      } finally {
+        warn.mockRestore();
+        jest.useRealTimers();
+      }
+    });
+
     // EN-40: during a store outage under attack, one warn per rejected login
     // would grow with the attack. At most one per minute, carrying the count
     // of the ones it stood for.
