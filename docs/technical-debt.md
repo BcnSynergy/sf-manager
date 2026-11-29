@@ -341,7 +341,8 @@ install`. Exposure before the override was low: the only multer use,
   per normalized email across all client keys, with a hashed key in
   `ThrottleCounter`, block on reaching the limit, reset on success and a
   combined `Retry-After` (ADR-011 addendum 2026-10-14). A persistent account
-  lock and an admin unlock stay out of scope (EN-23, EN-24). Origin:
+  lock with an admin unlock (EN-23) and a blocked-login audit table (EN-24)
+  stay out of scope. Origin:
   `login-rate-limit` archive-report, open question 5.
 - **TD-36**: 36 `tsc` TS2554 errors in the `PrismaThrottlerStorage` specs,
   which called `increment()` with the library's five arguments on a variable
