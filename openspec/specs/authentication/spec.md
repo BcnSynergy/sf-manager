@@ -384,7 +384,8 @@ for an IPv6 address it is the /64 prefix of the address (so all addresses
 sharing the same first 64 bits share one client key); an IPv6 address that
 embeds an IPv4 address MUST be treated as the IPv4 address `a.b.c.d`: the
 IPv4-mapped form (`::ffff:a.b.c.d`), the IPv4-compatible form
-(`::a.b.c.d`, except `::` and `::1`) and the NAT64 well-known prefix
+(`::a.b.c.d`, except when the embedded address starts with `0.0`, such as
+`::` and `::1`) and the NAT64 well-known prefix
 (`64:ff9b::a.b.c.d`).
 The default MUST be 10 attempts per 15 minutes, and both the attempt count
 and the window MUST be configurable through environment variables; when
@@ -1002,7 +1003,10 @@ message at every step, so that the limit cannot be used to tell whether an
 account exists. Failures for one email submitted from many different
 client keys MUST all be counted against that email. When both the client
 key and the email are blocked, the response MUST be 429 with the larger of
-the two `Retry-After` values. A request rejected by the per-client-key
+the two `Retry-After` values, except when the email's block state cannot
+be read in time (the read fails, takes longer than 500 ms, or 10 such reads
+are already pending), in which case the client key's `Retry-After` MUST be
+sent. A request rejected by the per-client-key
 limit MUST NOT evaluate credentials and MUST NOT add a failure to any
 email counter.
 

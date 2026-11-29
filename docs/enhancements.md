@@ -41,8 +41,8 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   `table-accessibility` archive RDD review, 2026-10-09.
 - **EN-7** (api tests): Close the client-key and guard test gaps. Add rows for
   `1::`, `1:2:3:4:5:6:7::`, `::2:3:4:5:6:7:8`, uppercase hex, and an IPv4 with
-  a zone id (`1.2.3.4%x` is accepted as IPv4). Pin the IPv4-compatible
-  `::a.b.c.d` behavior that EN-5 describes. The guard "shared key" unit test
+  a zone id (`1.2.3.4%x` is accepted as IPv4). (The IPv4-compatible
+  `::a.b.c.d` form is pinned since EN-5.) The guard "shared key" unit test
   also passes on the base `ThrottlerGuard`; pin the sha256 of
   `AuthController-login-default-unresolved` so it fails on the base guard.
   Evidence: `apps/api/src/modules/auth/presentation/guards/client-key.spec.ts`;
@@ -1230,7 +1230,9 @@ content type`). Today that is the only 415 it raises, but a future one
   `PrismaThrottlerStorage` with the login route, which answers
   `ThrottleStoreUnavailableError` with 503 since EN-12, but their guards do
   not map it, so it stays a generic 500 (pinned by
-  `apps/api/test/login-email-limit.e2e-spec.ts` for refresh). Origin:
+  `apps/api/test/login-email-limit.e2e-spec.ts` for refresh). Their 500 is also logged by Nest under the
+  error's "Login throttle store unavailable" message, a misleading label on
+  those routes; a neutral label would fix it with the mapping. Origin:
   `login-throttle-g1` PR 1/2, 2026-11-29.
 - **EN-258** (api): tell a store outage apart from a deterministic store
   fault in the login counter adapters. Since EN-12, `fromStore` in
@@ -1311,9 +1313,10 @@ content type`). Today that is the only 415 it raises, but a future one
   the same way the library does, or pin the name with a test. Origin:
   `login-account-lockout` PR 3/4 review, 2026-10-14.
   Resolved by a pin: the login 429 e2e test asserts that no suffixed
-  `Retry-After-<name>` header is sent, which fails if the throttler is
-  renamed (checked by renaming it to `login`). Done in `login-throttle-g1`
-  (PR 1/2, #496).
+  `Retry-After-<name>` header is sent. A rename already failed the older
+  plain `Retry-After` assertions implicitly; the new one names the reason
+  (checked by renaming the throttler to `login`). Done in
+  `login-throttle-g1` (PR 1/2, #496).
 
 - **EN-40** (api): When the advisory `getBlock` read fails in
   `LoginThrottlerGuard.throwThrottlingException`, one `warn` line is written
