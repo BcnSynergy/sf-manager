@@ -6,6 +6,7 @@ import { User } from '../../../users/domain/user.entity';
 import { CryptoOpaqueTokenGenerator } from '../../infrastructure/token/crypto-opaque-token.generator';
 import type { PasswordResetPolicy } from '../services/password-reset-policy';
 import { InMemoryPasswordResetTokenStore } from '../services/testing/in-memory-password-reset-token-store';
+import { InMemoryRefreshTokenStore } from '../services/testing/in-memory-refresh-token-store';
 import { RequestPasswordResetUseCase } from './request-password-reset.use-case';
 
 const NOW = new Date('2026-11-15T10:00:00.000Z');
@@ -47,7 +48,10 @@ describe('RequestPasswordResetUseCase', () => {
 
   beforeEach(() => {
     users = new InMemoryUserRepository();
-    store = new InMemoryPasswordResetTokenStore();
+    store = new InMemoryPasswordResetTokenStore(
+      users,
+      new InMemoryRefreshTokenStore(),
+    );
     sender = new InMemoryEmailSender();
     tokens = new CryptoOpaqueTokenGenerator();
     nextId = 0;
@@ -153,11 +157,19 @@ describe('RequestPasswordResetUseCase', () => {
 
     expect(secondToken).not.toBe(firstToken);
     await expect(
-      store.consume(tokens.hash(firstToken), NOW),
+      store.completeReset({
+        tokenHash: tokens.hash(firstToken),
+        passwordHash: 'h',
+        now: NOW,
+      }),
     ).resolves.toBeNull();
-    await expect(store.consume(tokens.hash(secondToken), NOW)).resolves.toEqual(
-      { userId: 'user-1' },
-    );
+    await expect(
+      store.completeReset({
+        tokenHash: tokens.hash(secondToken),
+        passwordHash: 'h',
+        now: NOW,
+      }),
+    ).resolves.toEqual({ userId: 'user-1' });
   });
 
   it('logs a failed send with its code only, never the address or the message, and does not reject', async () => {

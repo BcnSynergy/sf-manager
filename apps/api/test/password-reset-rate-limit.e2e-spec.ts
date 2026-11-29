@@ -45,11 +45,13 @@ describe('Password reset rate limit (e2e)', () => {
     process.env.CORS_ORIGIN = 'http://localhost:5173';
     Object.assign(process.env, limits);
     sender = new InMemoryEmailSender();
+    const users = new InMemoryUserRepository();
+    const sessions = new InMemoryRefreshTokenStore();
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     })
       .overrideProvider(USER_REPOSITORY)
-      .useValue(new InMemoryUserRepository())
+      .useValue(users)
       .overrideProvider(TOKEN_DENYLIST)
       .useValue({
         isRevoked: () => Promise.resolve(false),
@@ -57,9 +59,9 @@ describe('Password reset rate limit (e2e)', () => {
         deleteExpired: () => Promise.resolve(),
       })
       .overrideProvider(REFRESH_TOKEN_STORE)
-      .useFactory({ factory: () => new InMemoryRefreshTokenStore() })
+      .useValue(sessions)
       .overrideProvider(PASSWORD_RESET_TOKEN_STORE)
-      .useFactory({ factory: () => new InMemoryPasswordResetTokenStore() })
+      .useValue(new InMemoryPasswordResetTokenStore(users, sessions))
       .overrideProvider(EMAIL_SENDER)
       .useValue(sender)
       .overrideProvider(ThrottlerStorage)

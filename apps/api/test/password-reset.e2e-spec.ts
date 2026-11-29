@@ -103,7 +103,8 @@ describe('Password reset (e2e)', () => {
   beforeEach(async () => {
     users = new InMemoryUserRepository();
     sender = new InMemoryEmailSender();
-    resetTokens = new InMemoryPasswordResetTokenStore();
+    const sessions = new InMemoryRefreshTokenStore();
+    resetTokens = new InMemoryPasswordResetTokenStore(users, sessions);
     seedUser('user-1', EMAIL);
     seedUser('user-2', OTHER_EMAIL);
 
@@ -119,7 +120,7 @@ describe('Password reset (e2e)', () => {
         deleteExpired: () => Promise.resolve(),
       })
       .overrideProvider(REFRESH_TOKEN_STORE)
-      .useFactory({ factory: () => new InMemoryRefreshTokenStore() })
+      .useValue(sessions)
       .overrideProvider(PASSWORD_RESET_TOKEN_STORE)
       .useValue(resetTokens)
       .overrideProvider(EMAIL_SENDER)

@@ -1,17 +1,28 @@
+import type { UserRepository } from '../../../../users/application/ports/user.repository.port';
 import type {
+  CompleteResetInput,
   NewPasswordResetToken,
   PasswordResetTokenStore,
 } from '../../ports/password-reset-token-store.port';
+import type { RefreshTokenStore } from '../../ports/refresh-token-store.port';
 
 export interface StoredPasswordResetToken extends NewPasswordResetToken {
   usedAt: Date | null;
 }
 
 // In-memory PasswordResetTokenStore for unit and e2e tests. Same contract as
-// the Prisma adapter: consume claims synchronously, so two concurrent calls
-// cannot both win.
+// the Prisma adapter: completeReset claims the token synchronously, so two
+// concurrent calls cannot both win. It works through the given user and
+// refresh-token fakes. On a failed step it restores the token and the
+// password hash, but not sessions already revoked: only the Prisma adapter's
+// transaction undoes everything (its integration spec proves it).
 export class InMemoryPasswordResetTokenStore implements PasswordResetTokenStore {
   readonly tokens = new Map<string, StoredPasswordResetToken>();
+
+  constructor(
+    private readonly users: UserRepository,
+    private readonly sessions: RefreshTokenStore,
+  ) {}
 
   createReplacingUnused(token: NewPasswordResetToken): Promise<void> {
     // Like the unique index on tokenHash: refuse before invalidating anything.
@@ -29,18 +40,38 @@ export class InMemoryPasswordResetTokenStore implements PasswordResetTokenStore 
     return Promise.resolve();
   }
 
-  consume(tokenHash: string, now: Date): Promise<{ userId: string } | null> {
-    for (const token of this.tokens.values()) {
-      if (
-        token.tokenHash === tokenHash &&
-        token.usedAt === null &&
-        token.expiresAt > now
-      ) {
-        token.usedAt = now;
-        return Promise.resolve({ userId: token.userId });
-      }
+  async completeReset({
+    tokenHash,
+    passwordHash,
+    now,
+  }: CompleteResetInput): Promise<{ userId: string } | null> {
+    const token = [...this.tokens.values()].find(
+      (t) =>
+        t.tokenHash === tokenHash && t.usedAt === null && t.expiresAt > now,
+    );
+    if (!token) {
+      return null;
     }
-    return Promise.resolve(null);
+    token.usedAt = now;
+    try {
+      const user = await this.users.findById(token.userId);
+      if (!user) {
+        // Like the adapter: a soft-deleted user's link is spent, nothing else
+        // changes.
+        return null;
+      }
+      try {
+        await this.users.updatePasswordHashById(user.id, passwordHash);
+        await this.sessions.revokeAllForUser(user.id, now);
+      } catch (error) {
+        await this.users.updatePasswordHashById(user.id, user.passwordHash);
+        throw error;
+      }
+      return { userId: user.id };
+    } catch (error) {
+      token.usedAt = null;
+      throw error;
+    }
   }
 
   deleteExpired(now: Date): Promise<void> {

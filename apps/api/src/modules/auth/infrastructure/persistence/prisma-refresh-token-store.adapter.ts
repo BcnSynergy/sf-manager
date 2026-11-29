@@ -8,6 +8,19 @@ import type {
   RefreshTokenStore,
 } from '../../application/ports/refresh-token-store.port';
 
+// Revokes every live refresh token of a user. Shared with the password reset
+// completion (EN-196), which runs it inside its own transaction.
+export async function revokeAllRefreshTokensForUser(
+  db: PrismaService | Prisma.TransactionClient,
+  userId: string,
+  at: Date,
+): Promise<void> {
+  await db.refreshToken.updateMany({
+    where: { userId, revokedAt: null },
+    data: { revokedAt: at },
+  });
+}
+
 // Prisma adapter for the RefreshTokenStore port (TD-5, ADR-013).
 @Injectable()
 export class PrismaRefreshTokenStore implements RefreshTokenStore {
@@ -84,10 +97,7 @@ export class PrismaRefreshTokenStore implements RefreshTokenStore {
   }
 
   async revokeAllForUser(userId: string, at: Date): Promise<void> {
-    await this.prisma.refreshToken.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: at },
-    });
+    await revokeAllRefreshTokensForUser(this.prisma, userId, at);
   }
 
   async deleteExpired(now: Date): Promise<void> {

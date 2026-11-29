@@ -5,6 +5,7 @@ import type { PasswordHasher } from '../../../../shared/application/ports/passwo
 import { FixedClock } from '../../../../shared/testing/fixed-clock';
 import { InvalidResetTokenError } from '../../domain/invalid-reset-token.error';
 import { CryptoOpaqueTokenGenerator } from '../../infrastructure/token/crypto-opaque-token.generator';
+import type { CompleteResetInput } from '../ports/password-reset-token-store.port';
 import { InMemoryPasswordResetTokenStore } from '../services/testing/in-memory-password-reset-token-store';
 import { InMemoryRefreshTokenStore } from '../services/testing/in-memory-refresh-token-store';
 import { ConfirmPasswordResetUseCase } from './confirm-password-reset.use-case';
@@ -62,11 +63,10 @@ describe('ConfirmPasswordResetUseCase', () => {
 
   beforeEach(() => {
     users = new InMemoryUserRepository();
-    resetTokens = new InMemoryPasswordResetTokenStore();
     sessions = new InMemoryRefreshTokenStore();
+    resetTokens = new InMemoryPasswordResetTokenStore(users, sessions);
     users.seed(buildUser({}));
     useCase = new ConfirmPasswordResetUseCase(
-      users,
       resetTokens,
       sessions,
       generator,
@@ -91,16 +91,18 @@ describe('ConfirmPasswordResetUseCase', () => {
     await expect(sessions.isFamilyEnded('family-c')).resolves.toBe(false);
   });
 
-  it('also ends a session opened with the old password while the hash was being replaced', async () => {
+  it('also ends a session opened with the old password while the reset was running', async () => {
     await issue('good-token');
-    const spy = jest.spyOn(users, 'updatePasswordHashById');
-    spy.mockImplementationOnce(async (id: string, hash: string) => {
-      // A login with the old password lands between the first revocation
-      // and the hash change.
-      await session('late', 'user-1');
-      spy.mockRestore();
-      return users.updatePasswordHashById(id, hash);
-    });
+    jest
+      .spyOn(resetTokens, 'completeReset')
+      .mockImplementationOnce(async (input: CompleteResetInput) => {
+        // The spy calls through to the real fake from its second call on.
+        const result = await resetTokens.completeReset(input);
+        // A login with the old password that commits after the reset's own
+        // revocation, before the reset returns.
+        await session('late', 'user-1');
+        return result;
+      });
 
     await useCase.execute({ token: 'good-token', password: NEW_PASSWORD });
 
@@ -180,31 +182,22 @@ describe('ConfirmPasswordResetUseCase', () => {
     ).resolves.toBeUndefined();
   });
 
-  it('ends the sessions before it changes the hash: a failing hash update leaves the user logged out, with the old password', async () => {
+  it('leaves the link usable and the password unchanged when a step of the reset fails (EN-196)', async () => {
     await issue('good-token');
-    await session('a', 'user-1');
     jest
       .spyOn(users, 'updatePasswordHashById')
-      .mockRejectedValue(new Error('db down'));
+      .mockRejectedValueOnce(new Error('db down'));
 
     await expect(
       useCase.execute({ token: 'good-token', password: NEW_PASSWORD }),
     ).rejects.toThrow('db down');
-
-    await expect(sessions.isFamilyEnded('family-a')).resolves.toBe(true);
     expect((await users.findById('user-1'))?.passwordHash).toBe('old-hash');
-  });
-
-  it('does not change the hash when ending the sessions fails', async () => {
-    await issue('good-token');
-    jest
-      .spyOn(sessions, 'revokeAllForUser')
-      .mockRejectedValue(new Error('db down'));
 
     await expect(
       useCase.execute({ token: 'good-token', password: NEW_PASSWORD }),
-    ).rejects.toThrow('db down');
-
-    expect((await users.findById('user-1'))?.passwordHash).toBe('old-hash');
+    ).resolves.toBeUndefined();
+    expect((await users.findById('user-1'))?.passwordHash).toBe(
+      `hashed:${NEW_PASSWORD}`,
+    );
   });
 });

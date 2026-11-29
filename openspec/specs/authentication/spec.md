@@ -1286,7 +1286,10 @@ machine-readable `code` `INVALID_RESET_TOKEN`, with identical status and body
 for every cause. On success the system MUST replace the user's password hash,
 MUST end every session of that user (all refresh families revoked, so the
 user's access tokens stop working too) and MUST answer `204`. Sessions of
-other users MUST NOT change.
+other users MUST NOT change. Consuming the token, replacing the hash and
+ending the sessions MUST happen as one all-or-nothing step: if any of them
+fails, the link MUST stay usable and the password hash and the sessions MUST
+stay as they were.
 
 #### Scenario: Password changed and sessions ended
 
@@ -1310,6 +1313,13 @@ other users MUST NOT change.
 - WHEN a client posts the token with a password that fails the policy
 - THEN the response MUST be `400`
 - AND the same link MUST still work with a password that meets the policy
+
+#### Scenario: A failure during the reset keeps the link usable
+
+- GIVEN a user with an open session and a valid reset link
+- WHEN a client posts the token and a valid password, and storing the change fails part-way
+- THEN the response MUST be an error
+- AND the old password MUST still work, the session MUST still be valid, and the same link MUST still work
 
 #### Scenario: Soft-deleted user
 

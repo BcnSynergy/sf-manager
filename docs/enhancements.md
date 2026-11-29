@@ -966,7 +966,6 @@ content type`). Today that is the only 415 it raises, but a future one
   rejection with `undefined` would pin the fallbacks. Origin:
   `password-reset` T1 second native review
   (R3-send-failure-fallback-untested), 2026-11-14.
-- **EN-196** (api robustness): `ConfirmPasswordResetUseCase` is three steps across three stores with no shared transaction: consume the link, end the user's sessions, replace the hash, in that order, so a failure between steps fails safe (never a changed password with live sessions). The remaining gap: a failure after the link is consumed leaves it spent, so the user has to ask for a new one (and may be logged out with the old password). A single Prisma transaction across the token, refresh-token and user tables, or un-using the link on failure, would close it. Origin: `password-reset` T2, 2026-11-15.
 - **EN-198** (api tests): two test-hygiene points in `password-reset` T2a.
   The race test in
   `prisma-password-reset-token-store.adapter.integration.spec.ts` deletes
@@ -1218,6 +1217,18 @@ content type`). Today that is the only 415 it raises, but a future one
   PR 2/2 fresh review (W-2, mutation probe), 2026-11-29.
 
 ## Done
+
+- **EN-196** (api robustness): `ConfirmPasswordResetUseCase` is three steps across three stores with no shared transaction: consume the link, end the user's sessions, replace the hash, in that order, so a failure between steps fails safe (never a changed password with live sessions). The remaining gap: a failure after the link is consumed leaves it spent, so the user has to ask for a new one (and may be logged out with the old password). A single Prisma transaction across the token, refresh-token and user tables, or un-using the link on failure, would close it. Origin: `password-reset` T2, 2026-11-15.
+  Resolved: the store's `completeReset` consumes the link, replaces the hash
+  and revokes the user's sessions in one Prisma transaction, so a failure in
+  any step leaves the link usable and nothing changed; the use case keeps a
+  second revocation after it for logins that commit meanwhile. The
+  transaction locks the user's row before the token row, the same order as a
+  new-link request (the opposite order deadlocked against it; a race test
+  pins it). The new password is now hashed before the link is checked, so an
+  invalid link costs one hash, bounded by the per-client-key limit. Spec
+  `authentication` ("Password Reset Confirmation"). Done in
+  `g3-reset-refresh` (PR 1/3, #501).
 
 - **EN-23** (api): Admin unlock action for a blocked email. Only relevant if a
   persistent account lock is ever introduced; the current email limit is a
