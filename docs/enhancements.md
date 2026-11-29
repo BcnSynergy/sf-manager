@@ -1200,6 +1200,20 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/src/modules/auth/infrastructure/persistence/prisma-password-reset-token-store.adapter.integration.spec.ts`.
   Origin: `g3-reset-refresh` PR 1/3 native review (R1-001,
   R4-hash-before-token-check, R3-deadlock-race-probabilistic), 2026-11-29.
+- **EN-263** (api tests): two test follow-ups of `g3-reset-refresh` PR 1/3.
+  The secret specs each spell their own valid literal
+  (`'0123456789abcdef'.repeat(2)`) instead of sharing one fixture, so a
+  future rule could make them diverge silently. The EN-199 ordering (the
+  reset drain runs with the database still connected) is pinned only
+  structurally (`PrismaService` disconnects in `onApplicationShutdown` and
+  has no `onModuleDestroy`); a test that closes a real Nest app with work in
+  flight and checks the drain's query succeeds would pin the behavior.
+  Evidence:
+  `apps/api/src/modules/auth/infrastructure/config/secret.config.spec.ts`,
+  `apps/api/src/shared/infrastructure/persistence/prisma.service.spec.ts`.
+  Origin: `g3-reset-refresh` PR 1/3 native review
+  (R2-valid-secret-literal-decoupled, R3-drain-db-open-ordering-structural-only),
+  2026-11-29.
 
 ## Done
 
