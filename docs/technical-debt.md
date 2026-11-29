@@ -104,7 +104,7 @@ project's Engram memory on 2026-10-09.
   longer a draft still deletes the copy. Spec:
   `review-session-management` (completion paragraph, the new scenario "A
   failed write keeps the copy", and the sweep's rationale). Done in
-  `td-55-signature-copy` (PR 1/1, #TBD). Origin: `orphan-signature-sweep`
+  `td-55-signature-copy` (PR 1/1, #495). Origin: `orphan-signature-sweep`
   PR 1/2 fresh review S-1, 2026-11-26.
 
 - **TD-56** (web tests, flaky): `apps/web/src/pages/ReviewDocumentPage.test.tsx`
