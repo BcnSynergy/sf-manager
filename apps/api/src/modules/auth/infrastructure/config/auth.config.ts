@@ -104,10 +104,7 @@ export function getAuthConfig(): AuthConfig {
         '7d',
       ),
       // Zero is allowed: strict rotation with no grace exchange.
-      reuseGraceMs: parseDurationMs(
-        process.env.REFRESH_TOKEN_REUSE_GRACE ?? '10s',
-        'REFRESH_TOKEN_REUSE_GRACE',
-      ),
+      reuseGraceMs: durationFromEnv('REFRESH_TOKEN_REUSE_GRACE', '10s'),
     },
   };
 }
@@ -144,9 +141,14 @@ function refreshCookiePath(): string {
   return path;
 }
 
+// A duration env variable in JWT_EXPIRES_IN's format, or its fallback.
+function durationFromEnv(variable: string, fallback: string): number {
+  return parseDurationMs(process.env[variable] ?? fallback, variable);
+}
+
 // A zero lifetime would reject every refresh, so it fails fast at boot.
 function positiveDurationFromEnv(variable: string, fallback: string): number {
-  const ms = parseDurationMs(process.env[variable] ?? fallback, variable);
+  const ms = durationFromEnv(variable, fallback);
   if (ms === 0) {
     throw new Error(`${variable} must be greater than zero`);
   }

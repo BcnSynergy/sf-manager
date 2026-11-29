@@ -22,10 +22,10 @@ export interface RefreshSessionResult {
 // deleted user cannot refresh and a changed role is in the new token. Every
 // step that can fail (reading the user, signing) runs before the rotation
 // commits, so a failure leaves the presented token unconsumed and a retry is
-// a normal refresh, not a reuse. ownerOf() only finds the token: rotate()
-// alone decides whether it may be exchanged (reuse, expiry, revocation), so
-// the access token signed before it MUST NOT be returned or used unless
-// rotate() succeeds.
+// a normal refresh, not a reuse. check() refuses a token rotate() would
+// refuse (unknown, revoked, reused, expired, grace spent) before any of that
+// work (EN-138); rotate() still decides races, so the access token signed
+// before it MUST NOT be returned or used unless rotate() succeeds.
 @Injectable()
 export class RefreshSessionUseCase {
   constructor(
@@ -35,10 +35,7 @@ export class RefreshSessionUseCase {
   ) {}
 
   async execute(refreshToken: string): Promise<RefreshSessionResult> {
-    const owner = await this.refreshSessions.ownerOf(refreshToken);
-    if (owner === null) {
-      throw new RefreshRejectedError('unknown');
-    }
+    const owner = await this.refreshSessions.check(refreshToken);
     const user = await this.userRepository.findById(owner.userId);
     if (!user) {
       await this.refreshSessions.revoke(refreshToken);

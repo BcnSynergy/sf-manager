@@ -11,37 +11,19 @@ import { getLoginEmailRateLimitConfig } from '../src/modules/auth/infrastructure
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/shared/infrastructure/persistence/prisma.service';
 import { USER_REPOSITORY } from '../src/modules/users/application/ports/user.repository.port';
-import {
-  TOKEN_DENYLIST,
-  type TokenDenylist,
-} from '../src/modules/auth/application/ports/token-denylist.port';
+import { TOKEN_DENYLIST } from '../src/modules/auth/application/ports/token-denylist.port';
 import { REFRESH_TOKEN_STORE } from '../src/modules/auth/application/ports/refresh-token-store.port';
 import { InMemoryRefreshTokenStore } from '../src/modules/auth/application/services/testing/in-memory-refresh-token-store';
 import { InMemoryUserRepository } from '../src/modules/users/application/use-cases/testing/in-memory-user.repository';
 import { User } from '../src/modules/users/domain/user.entity';
+import { snapshotEnv } from './helpers/env-snapshot';
+import { InMemoryTokenDenylist } from './helpers/in-memory-token-denylist';
 
 // TD-5 (PR 2/3): POST /auth/refresh end to end, hermetic like auth.e2e-spec.
 // The first suite runs with a zero grace window (strict rotation), so reusing
 // a rotated token is detected at once; the second boots its own app with a
 // 10 s grace window (EN-140). The refresh rate limit has its own suite
 // (refresh-rate-limit.e2e-spec.ts).
-class InMemoryTokenDenylist implements TokenDenylist {
-  private readonly revokedJtis = new Set<string>();
-
-  isRevoked(jti: string): Promise<boolean> {
-    return Promise.resolve(this.revokedJtis.has(jti));
-  }
-
-  revoke(jti: string): Promise<void> {
-    this.revokedJtis.add(jti);
-    return Promise.resolve();
-  }
-
-  deleteExpired(): Promise<void> {
-    return Promise.resolve();
-  }
-}
-
 const TEST_ORIGIN = 'http://localhost:5173';
 const PASSWORD = 'correct-horse-battery-staple';
 
@@ -66,19 +48,7 @@ const ENV_KEYS = [
   'JWT_EXPIRES_IN',
   'REFRESH_TOKEN_REUSE_GRACE',
 ] as const;
-const savedEnv = Object.fromEntries(
-  ENV_KEYS.map((key) => [key, process.env[key]]),
-);
-
-function restoreEnv(): void {
-  for (const key of ENV_KEYS) {
-    if (savedEnv[key] === undefined) {
-      delete process.env[key];
-    } else {
-      process.env[key] = savedEnv[key];
-    }
-  }
-}
+const restoreEnv = snapshotEnv(ENV_KEYS);
 
 // Boots the app with the given grace window; the policy is read at boot.
 async function bootApp(

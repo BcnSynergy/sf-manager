@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                          | Commit                                                                                       |
-| --- | ----- | ------ | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | implemented, checks green, fresh review pending | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | pending                                         | —                                                                                            |
-| T3  | S8    | inline | pending                                         | —                                                                                            |
+| ID  | Specs | Route  | Status                         | Commit                                                                                       |
+| --- | ----- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501) | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | pending                        | —                                                                                            |
+| T3  | S8    | inline | pending                        | —                                                                                            |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -40,3 +40,5 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L12: cumulative review dd1cde3..47d1985 (lineage review-995a9211443a62ae, four lenses) consent granted by the user, approved and acknowledged; its two suggestions registered as EN-263.
 - L13: fresh-reviewer (Opus, worktree, head eccc552): APPROVE, no blockers, 6/6 mutation probes caught (lock order, hash update outside the transaction, soft-delete filter, second revocation, stopping flag, UTF-16 counting). Applied: W-1 `apps/api/prisma/seed.ts` comments (disconnect now in `onApplicationShutdown`), S-1 this document, S-3 spec wording ("once shutdown reaches the password reset service"). W-2: the cited PR number #501 is checked when the PR is opened. S-2 (EN-198 still names the removed `consume`) handled in T3. The leftover review worktree held only ignored `node_modules`; removed.
 - L14: review of dd1cde3..e08a568 (lineage review-6855d850b8b14c0a, four lenses) consent granted by the user, approved and acknowledged; its two suggestions added to EN-263.
+- L15 (2026-11-29, user): after PR #501 merged (7cf1fdc): "vamos con el PR 2 de G3". No spec change, as agreed in L1: EN-137 restores the specified behavior (`authentication` "Rejections": a refresh cookie rejected for any reason other than a concurrent refresh MUST be cleared, and a logout race was reported as `superseded`, keeping it); EN-138 changes no response, only when the refusal happens.
+- L16: EN-137 and EN-138. `RefreshSessionsService.ownerOf` replaced by `check(token)`, which runs the refusal rules `rotate()` runs before its exchange (unknown, revoked, reused after grace with family revocation, expired, and now grace already spent) through one shared private `findExchangeable`; the use case calls it before the user read and the signing. When both exchanges fail, `rotate()` asks `isFamilyEnded` and reports `revoked` instead of `superseded`. The `exchange` port comment names the revoked case; `REFRESH_TOKEN_REUSE_GRACE` reads through a shared `durationFromEnv` helper. The two refresh e2e suites share `test/helpers/in-memory-token-denylist.ts` and `test/helpers/env-snapshot.ts`. RED: 18 failing (check missing, logout race reported superseded). Mutation: dropping the `isFamilyEnded` check fails the EN-137 test. GREEN: refresh service and use case 46/46, auth config 30/30, refresh e2e 20/20.

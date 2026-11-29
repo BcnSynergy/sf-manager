@@ -22,7 +22,7 @@ describe('RefreshSessionUseCase', () => {
   });
 
   let sessions: jest.Mocked<
-    Pick<RefreshSessionsService, 'ownerOf' | 'rotate' | 'revoke'>
+    Pick<RefreshSessionsService, 'check' | 'rotate' | 'revoke'>
   >;
   let userRepository: Pick<jest.Mocked<UserRepository>, 'findById'>;
   let tokenIssuer: jest.Mocked<TokenIssuer>;
@@ -30,7 +30,7 @@ describe('RefreshSessionUseCase', () => {
 
   beforeEach(() => {
     sessions = {
-      ownerOf: jest
+      check: jest
         .fn()
         .mockResolvedValue({ userId: 'user-1', sessionId: 'session-1' }),
       rotate: jest.fn().mockResolvedValue({
@@ -55,7 +55,7 @@ describe('RefreshSessionUseCase', () => {
   it('reads the user, signs an access token from it, then rotates the refresh token', async () => {
     const result = await useCase.execute('presented-refresh');
 
-    expect(sessions.ownerOf).toHaveBeenCalledWith('presented-refresh');
+    expect(sessions.check).toHaveBeenCalledWith('presented-refresh');
     expect(userRepository.findById).toHaveBeenCalledWith('user-1');
     // EN-174: rotation keeps the family, so the token names the same session.
     expect(tokenIssuer.sign).toHaveBeenCalledWith({
@@ -75,15 +75,21 @@ describe('RefreshSessionUseCase', () => {
     });
   });
 
-  it('rejects an unknown token without reading any user', async () => {
-    sessions.ownerOf.mockResolvedValue(null);
+  // EN-138: a token rotate() would refuse costs no user read and no JWT
+  // signing.
+  it.each(['unknown', 'revoked', 'reused', 'expired', 'superseded'] as const)(
+    'refuses a %s token before reading the user or signing',
+    async (reason) => {
+      sessions.check.mockRejectedValue(new RefreshRejectedError(reason));
 
-    await expect(useCase.execute('never-issued')).rejects.toMatchObject({
-      reason: 'unknown',
-    });
-    expect(userRepository.findById).not.toHaveBeenCalled();
-    expect(sessions.rotate).not.toHaveBeenCalled();
-  });
+      await expect(useCase.execute('presented-refresh')).rejects.toMatchObject({
+        reason,
+      });
+      expect(userRepository.findById).not.toHaveBeenCalled();
+      expect(tokenIssuer.sign).not.toHaveBeenCalled();
+      expect(sessions.rotate).not.toHaveBeenCalled();
+    },
+  );
 
   it('passes a rejected rotation through (reused, expired, revoked)', async () => {
     sessions.rotate.mockRejectedValue(new RefreshRejectedError('reused'));
