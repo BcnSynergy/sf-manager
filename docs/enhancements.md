@@ -1220,6 +1220,14 @@ content type`). Today that is the only 415 it raises, but a future one
   log level shows the hang. A rate-limited warning while skips persist, or a
   metric, would close it. Origin: `login-throttle-g1` PR 1/2 Gentle review
   (R4-hung-store-silent-after-cap, R3-001), 2026-11-29.
+- **EN-261** (api tests): pin that the login counter windows stay fixed. If
+  the new-window branch in `PrismaThrottlerStorage.increment` or
+  `PrismaLoginFailureLimiter.recordFailure` always wrote the fresh window end
+  (every hit pushing the window forward), all 51 integration tests of the two
+  adapters and the login limit suites still pass, on `main` before
+  `login-throttle-g1` PR 2/2 as well. A test that a second hit leaves
+  `windowEndsAt` unchanged would catch it. Origin: `login-throttle-g1`
+  PR 2/2 fresh review (W-2, mutation probe), 2026-11-29.
 
 ## Done
 
@@ -1231,20 +1239,10 @@ content type`). Today that is the only 415 it raises, but a future one
   non-positive values). Evidence:
   `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`.
   Origin: `login-rate-limit-hardening` PR 2 RDD review, 2026-10-12.
-  Resolved: the upsert names the shared new-window predicate once and
-  comments state the `<=`/`<` boundary, the `totalHits === 1` cleanup
-  trigger and the limit-below-1 case. Done in `login-throttle-g1` (PR 2/2,
-  #497).
-
-- **EN-21** (api): The window-end expression
-  `date_trunc('milliseconds', now()) + ttl * interval '1 millisecond'` is
-  repeated in the throttle upsert in
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`;
-  computing it once (for example in a CTE) would make the SQL easier to read
-  and change. Related to EN-9. Origin: `td-35-throttle-db-load` native
-  review, 2026-10-13.
-  Resolved: the window and block ends are computed once in an `anchor` CTE.
-  Done in `login-throttle-g1` (PR 2/2, #497).
+  Resolved: the upsert names the shared new-window predicate once, so the
+  only branch that sets hits = 1 (what the `totalHits === 1` cleanup trigger
+  relies on) is now explicit, and a comment states the `<=`/`<` boundary and
+  the limit-below-1 case. Done in `login-throttle-g1` (PR 2/2, #497).
 
 - **EN-25** (api): Tidy the SQL in
   `apps/api/src/modules/auth/infrastructure/persistence/prisma-login-failure-limiter.adapter.ts`.
