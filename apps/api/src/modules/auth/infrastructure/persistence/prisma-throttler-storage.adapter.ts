@@ -24,7 +24,7 @@ import type { ThrottleKeyHasher } from '../config/throttle-key.config';
 // raw-query failure surfaces wrapped as P2010 (see the note in
 // prisma-review-template.repository.ts); it is kept as the error's cause.
 
-// @nestjs/throttler 6.4.0 does not re-export ThrottlerStorageRecord from its
+// @nestjs/throttler 6.x does not re-export ThrottlerStorageRecord from its
 // package index, so derive it from the interface instead of deep-importing.
 type ThrottlerStorageRecord = Awaited<
   ReturnType<ThrottlerStorage['increment']>

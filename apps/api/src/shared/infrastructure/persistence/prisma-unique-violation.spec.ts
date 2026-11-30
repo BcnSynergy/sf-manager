@@ -39,6 +39,15 @@ describe('isUniqueViolationOf', () => {
     ).toBe(false);
   });
 
+  it('lets the name win over columns that would not match', () => {
+    expect(
+      isUniqueViolationOf(
+        withConstraint({ index: 'Thing_a_b_key', fields: ['"c"'] }),
+        PAIR,
+      ),
+    ).toBe(true);
+  });
+
   it('matches by quoted columns when no name is reported', () => {
     expect(
       isUniqueViolationOf(withConstraint({ fields: ['"b"', '"a"'] }), PAIR),
@@ -64,6 +73,9 @@ describe('isUniqueViolationOf', () => {
     ['no meta', p2002({})],
     ['no constraint', withConstraint(undefined)],
     ['a constraint with neither index nor fields', withConstraint({})],
+    ['fields as a string', withConstraint({ fields: '"a","b"' })],
+    ['a non-string index', withConstraint({ index: [PAIR.name] })],
+    ['a primitive constraint', withConstraint(PAIR.name)],
   ])('returns false for an unreadable shape: %s', (_label, error) => {
     expect(isUniqueViolationOf(error, PAIR)).toBe(false);
   });
