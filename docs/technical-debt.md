@@ -49,6 +49,31 @@ project's Engram memory on 2026-10-09.
   about the fragment token now names this exception (2026-11-20). Origin:
   `password-reset` T3 production check.
 
+- **TD-57**: a `COMMUNITY_REPRESENTATIVE` can open, perform and sign an
+  `ANNUAL` review. According to
+  `docs/compliance/ripci-extinguisher-maintenance-program.md` ("Who can
+  perform each tier"), RIPCI's Tabla II reserves the annual tier for the
+  manufacturer's or a maintenance company's staff, never the owner or
+  occupant. ADR-011 also says that representatives perform quarterly
+  reviews. `OpenReviewSessionUseCase`
+  (`apps/api/src/modules/review-session/application/use-cases/open-review-session.use-case.ts`)
+  checks the community, the assignment and that the template is active, but
+  not the template's frequency against the performer's role;
+  representatives and technicians have the same `reviewSession:*`
+  permissions. Such a session counts as a completed annual review. No spec
+  has this rule, and three allow or require the current behavior:
+  `review-session-management` (a representative opens any active template
+  through the identical flow), `review-session-ui` (no reduced variant for
+  representatives) and `review-schedule` (coverage does not depend on who
+  performed the session). The seeded annual sessions are all performed by
+  technicians. Decide first whether to refuse opening, completing or both,
+  what happens to existing drafts, and how existing completed annual
+  sessions by representatives, if any, should count in the schedule. Fix:
+  refuse it in the API, hide the option in the web app, and update specs
+  `review-session-management` and `review-session-ui`. Excluding existing
+  sessions from the schedule would also change spec `review-schedule`.
+  Origin: `readme-overview` PR 1 fresh review (N-5), 2026-11-30.
+
 ### Low
 
 - **TD-32**: CI scope deferred by `ci-pipeline` (ADR-006): coverage

@@ -1150,6 +1150,15 @@ content type`). Today that is the only 415 it raises, but a future one
   Origin: EN-201 (from the `password-reset` B-1 fix review), split out in
   `g3-reset-refresh` PR 3/3, 2026-11-30.
 
+- **EN-268** (api, web): track the extinguishers' five-year pressure test
+  (RIPCI Tabla II, RD 809/2021). `docs/architecture/domain-model-inspections.md`
+  designs `lastHydrostaticTestAt` and `hydrostaticTestCount` on
+  `InspectableElement`, plus the interval and three-test limit as constants,
+  but none of it is built: spec `inspectable-element-management` defers the
+  fields. It also needs a workflow (who records a test, and where) before it
+  can be built. Origin: `readme-overview` PR 1 fresh review (W-1),
+  2026-11-30.
+
 ## Done
 
 - **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2

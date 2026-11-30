@@ -25,6 +25,7 @@ as `RD-513-2017-RIPCI-consolidado.pdf` / `ripci.txt` in this folder. Retrieved
   the owner/occupant. Matches
   [ADR-011](../adr/ADR-011-expanded-roles-and-auth-architecture.md)'s
   `MAINTENANCE_TECHNICIAN`-only assumption for `ANNUAL`-frequency reviews.
+  The app does not enforce this yet (TD-57).
 
 ## Quarterly (Tabla I, "cada tres meses") — fire extinguishers
 
@@ -103,8 +104,9 @@ checklist like `ReviewSession`:
 
 **Decision**: kept explicitly out of scope for the `ReviewSession` /
 `ChecklistQuestion` model.
-`InspectableElement.lastHydrostaticTestAt` + `hydrostaticTestCount` track it
-directly (see domain model doc) — not modeled as a `ReviewFrequency` value.
+`InspectableElement.lastHydrostaticTestAt` + `hydrostaticTestCount` are
+designed to track it directly (see domain model doc) — not modeled as a
+`ReviewFrequency` value. These fields are not built yet (EN-268).
 
 ## Related but out of scope: 10-year control-body inspection
 
@@ -120,6 +122,7 @@ saved locally as `RD-164-2025-modificaciones-RIPCI-consolidado.pdf` /
 - [x] Source the real `ANNUAL` extinguisher questionnaire — resolved:
       sourced from the community's maintenance company, entered via question
       management.
-- [x] Decide whether/how to track the hydrostatic test — resolved:
+- [x] Decide whether/how to track the hydrostatic test — resolved (design
+      only, not built yet: EN-268):
       `InspectableElement.lastHydrostaticTestAt` + `hydrostaticTestCount`, see
       domain model doc.
