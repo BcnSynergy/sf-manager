@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                           | Commit                                                                                       |
-| --- | ----- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)                   | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | done (merged f468157, PR #502)                   | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
-| T3  | S8    | inline | implemented, fresh review approved, push pending | fe87d9c, 897e004, cf6fee6, 73f7242                                                           |
+| ID  | Specs | Route  | Status                                   | Commit                                                                                       |
+| --- | ----- | ------ | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)           | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | done (merged f468157, PR #502)           | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
+| T3  | S8    | inline | implemented, PR #503 open, merge pending | fe87d9c, 897e004, cf6fee6, 73f7242, 9829ebc                                                  |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -62,3 +62,4 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L34 (2026-11-30): fresh-reviewer (Opus, worktree, head 605062f, approved by the user: "si"): APPROVE, no blockers or warnings, 23/23 unit mutation probes caught. It could not run the integration suites (no database configuration in its worktree; it was told not to read env files), so it reviewed the locks by reading the code and found no new lock cycle; our local runs and lock probes (L32, L33) and CI cover the tests themselves. L32's "no other code locks `User` with `FOR UPDATE`" means explicit locks: Postgres also takes that mode when a user's email changes. All four suggestions applied: S-1 (the README storage paragraph now covers refresh and password reset, which answer 500, not 503, when the counter write fails), S-2 (EN-267 names the spec rule), S-3 (parity case: a token past its own expiry in a live family), S-4 (the login test asserts that the lock is held).
 - L35: after the suggestions: format, lint and API typecheck ok; refresh store parity spec 3/3, both token store integration suites 24/24. Putting `FOR UPDATE` back fails only the strengthened login test, with 55P03 (adapter restored). The review worktree was inspected (clean) and removed.
 - L36: `gentle-ai review assess` on 37e577a..73f7242: medium, `review_due` false (`under_budget`), so no native review was started for it; that slice is tests and docs only. Next: push and PR 3/3 with the user's OK.
+- L37 (2026-11-30): PR #503 opened with the user's OK (size accepted: "si"); the predicted number was right. CI green on 2cc96a2 (unit 2087, e2e 694, integration 340). Pre-merge fresh review of 605062f..2cc96a2 (approved by the user: "si"): APPROVE, no blockers or warnings. S-1: the login test asserts that the storing transaction is still open, not the row lock itself (this corrects L34's S-4); in the probe with the lock removed, before S-4, only the race test failed, and the login test detects `FOR UPDATE`. Comment reworded in 9829ebc, pushed with the user's OK ("si"). S-2: this row and entry. Next: CI, a short pre-merge review of the new head and the merge, each review and merge with the user's OK. The merge itself is recorded on the next touch of `odd/tasks`.
