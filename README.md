@@ -1,11 +1,188 @@
 # SF-Manager
 
-RIPCI extinguisher review management. Full architecture context lives in
-[`docs/adr/INDEX.md`](docs/adr/INDEX.md) and
-[`docs/architecture/domain-model-inspections.md`](docs/architecture/domain-model-inspections.md).
+SF-Manager helps property managers keep up with the periodic fire
+extinguisher reviews that Spanish fire safety rules
+([RIPCI](docs/compliance/README.md)) require. It shows where a review is
+needed, guides whoever performs it, extinguisher by extinguisher, and keeps a
+signed, printable record of each one. Property managers, maintenance
+companies, technicians and community representatives work in the same web
+app, and each role sees only what it should.
 
-This is a walking-skeleton-stage scaffold (see `CLAUDE.md`) — no real
-business features yet, just the toolchain wired end-to-end.
+- **Try it:** <https://sfmanager.demo.bcnsynergy.com> ([test accounts](#live-demo))
+- **Run it:** [Quick start](#quick-start)
+- **Production:** <https://sfmanager.bcnsynergy.com> (private, no test accounts)
+
+Contents: [Live demo](#live-demo) ·
+[Main features](#main-features) ·
+[Tech stack](#tech-stack) ·
+[Project structure](#project-structure) ·
+[Development with AI](#development-with-ai) ·
+[Quick start](#quick-start) ·
+[Setup](#setup) ·
+[Continuous integration](#continuous-integration) ·
+[Production deployment](#production-deployment) ·
+[License](#license)
+
+## Live demo
+
+<https://sfmanager.demo.bcnsynergy.com> runs the real app with made-up data.
+The password of every account is **`sf-manager-demo-1`**.
+
+| Account                               | Role                        | What to try                                                                       |
+| ------------------------------------- | --------------------------- | --------------------------------------------------------------------------------- |
+| `gestor@demo.sf-manager.example`      | Property manager            | See what is overdue in every community, the review history and the signed records |
+| `empresa1@demo.sf-manager.example`    | Maintenance company manager | Read the reviews recorded on behalf of their company                              |
+| `tecnico1b@demo.sf-manager.example`   | Technician                  | Finish and sign a review (steps below)                                            |
+| `presidente1@demo.sf-manager.example` | Community representative    | Review their own communities, and see their schedule and history                  |
+
+To finish and sign a review:
+
+1. Log in as `tecnico1b@demo.sf-manager.example` and open the draft review
+   in **Review sessions**.
+2. Two of the five extinguishers are already recorded. Enter the codes of the
+   other three (`DEMJAEXT24`, `DEMJAEXT25` and `DEMJAEXT26`) and answer the
+   questions for each one.
+3. Choose **Sign and close**, confirm, and open the signed document from the
+   review history.
+
+The demo is public: anyone can change its data, and it starts over every
+night (03:00 UTC by default) and after each new version, so someone may have
+finished that draft already. It sends no email, so the password reset cannot
+be tried there. It has no administrator account, so the administration pages
+(users, companies, communities, extinguishers, checklists, labels and the
+organization profile) are not available either: [run the app](#quick-start)
+to use them. [Demo dataset](#demo-dataset) lists every account and the rest of
+the data.
+
+## Main features
+
+| Area               | What it does                                                                                                                                                                                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule**       | Shows each community in the user's scope as overdue, never reviewed, upcoming or up to date, from the quarterly and annual deadlines. The home page counts the ones that need attention.                  |
+| **Reviews**        | Guides a review from the active checklist: type or scan each extinguisher's QR code, answer the questions and attach photos. An extinguisher that was not reviewed needs a reason. Drafts can be resumed. |
+| **Signed records** | Signing needs the reviewer's registered signature and closes the review for good. The browser prints the document with the organization's details, its logo and the signature.                            |
+| **History**        | Lists past reviews by community and by extinguisher, limited to what each role may see.                                                                                                                   |
+| **Administration** | Manages communities, maintenance companies, users, extinguishers, versioned checklists and the organization profile, and prints each extinguisher's QR label.                                             |
+| **Access**         | Five roles with scoped permissions, password reset by email and sessions that can be revoked.                                                                                                             |
+| **Languages**      | English, Spanish and Catalan.                                                                                                                                                                             |
+
+Not built yet: email reminders, label sheets for a whole community, offline
+use, and mobile and desktop apps. Extinguishers are the only equipment type
+so far. The
+[functional requirements](docs/requirements/functional-requirements.md) list
+the status of each one, and [`openspec/specs/`](openspec/specs) describes the
+current behavior in detail.
+
+## Tech stack
+
+| Part           | Technologies                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **API**        | Node.js 24, TypeScript, NestJS 12, REST with OpenAPI (Swagger, in development), Zod                                            |
+| **Data**       | PostgreSQL 18, Prisma 7                                                                                                        |
+| **Web**        | React 19, Vite 8, React Router, i18next                                                                                        |
+| **Security**   | JWT access tokens and rotating refresh tokens in httpOnly cookies, Argon2id, Postgres-backed rate limits                       |
+| **Tests**      | Jest and Supertest (API), Vitest and Testing Library (web)                                                                     |
+| **Monorepo**   | npm workspaces, Turborepo, ESLint, Prettier                                                                                    |
+| **Operations** | Docker Compose, Caddy, GitHub Actions, GitHub Container Registry, Oracle Cloud (arm64), Cloudflare R2 for the off-site backups |
+
+## Project structure
+
+```text
+apps/
+  api/             NestJS API: one module per domain, plus shared code, the
+                   Prisma schema, the migrations and the seeds
+  web/             React web app: one folder per feature
+packages/
+  validation/      Zod schemas and types the API and the web app share
+  api-contracts/   Shared API types (empty for now, ADR-014)
+deploy/            Deployment, backup and monitoring scripts, and the edge proxy
+docs/              ADRs, domain model, requirements, regulations, and the
+                   technical debt and enhancements registers
+openspec/          Living specifications, and the archive of past changes
+odd/tasks/         Feature documents: specs, tasks and decision log
+.github/           CI, deployment and production check workflows
+```
+
+The API is a modular monolith that follows Clean Architecture
+([ADR-002](docs/adr/ADR-002-backend-nestjs-clean-architecture.md)). Most
+modules have these four layers:
+
+| Layer            | Contents                                                     |
+| ---------------- | ------------------------------------------------------------ |
+| `domain`         | Business rules, with no dependency on NestJS or Prisma       |
+| `application`    | Use cases, and the ports (interfaces) they need              |
+| `infrastructure` | Adapters that implement those ports, such as Prisma and SMTP |
+| `presentation`   | HTTP controllers, guards and DTOs                            |
+
+To understand the design, start with the
+[architecture decisions](docs/adr/INDEX.md) and the
+[domain model](docs/architecture/domain-model-inspections.md). Mobile and
+desktop apps are planned
+([ADR-004](docs/adr/ADR-004-multiplatform-frontend-monorepo.md)), but the web
+app comes first
+([ADR-006](docs/adr/ADR-006-walking-skeleton-web-first.md)).
+
+## Development with AI
+
+The author builds SF-Manager with Claude Code: the author decides what to
+build, and approves each push, merge and deployment. AI helps to build the
+app, but the app itself has no AI features. [`CLAUDE.md`](CLAUDE.md) holds
+the rules the agent follows:
+
+- **Specs describe the behavior.** A change in behavior updates
+  [`openspec/specs/`](openspec/specs) in the same pull request. The project
+  used Spec-Driven Development until October 2026
+  ([archive](openspec/changes/archive)). It now uses Organic Driven
+  Development (ODD), which tracks larger changes in [`odd/tasks/`](odd/tasks).
+- **Small slices.** Each slice works end to end, and new domain features
+  include their web pages.
+- **Tests first.** When a test can show the new behavior, it must fail before
+  the change and pass after it. Reviewers may also break the code on purpose
+  to check that the tests notice.
+- **Independent review.** A
+  [second agent](.claude/agents/fresh-reviewer.md) that has not seen the
+  conversation reviews each pull request before the push and again before
+  the merge. The only exception is Dependabot updates that change just an
+  image digest, which get a lighter check. In
+  [#502](https://github.com/BcnSynergy/sf-manager/pull/502), that review
+  found that the sessions of deleted users were not always revoked, even
+  though every test passed.
+- **Nothing gets lost.** Findings that are not fixed in the same pull request
+  go to the [technical debt](docs/technical-debt.md) or
+  [enhancements](docs/enhancements.md) register.
+- **CI checks every pull request.** It runs the build, lint, format, API type
+  checks, all the test suites, the deployment script tests and the Docker
+  image checks ([Continuous integration](#continuous-integration)).
+
+## Quick start
+
+You need Git, Node.js 24 (24.15 or later), npm and Docker with Compose.
+
+1. Clone the repository and install its dependencies:
+
+   ```sh
+   git clone https://github.com/BcnSynergy/sf-manager.git
+   cd sf-manager
+   npm install
+   ```
+
+2. Create `apps/api/.env` as in step 2 of [Setup](#setup), and add
+   `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` for your administrator
+   account.
+3. Start Postgres and Mailpit, prepare the database and run the app:
+
+   ```sh
+   docker compose up -d
+   npm run prisma:generate -w apps/api
+   npm exec -w apps/api -- prisma migrate dev
+   npm exec -w apps/api -- prisma db seed
+   npm run dev
+   ```
+
+4. Open <http://localhost:5173> and log in with your administrator account,
+   or with one of the development accounts in step 4 of [Setup](#setup).
+
+[Setup](#setup) explains each step and every environment variable.
 
 ## Setup
 
@@ -962,16 +1139,6 @@ support to disable it, or switching relays, fixes it.
 To switch relays, change the `SMTP_*` values, authenticate the domain at
 the new relay, and restart the API; no code changes. Brevo's SMTP key
 expires (one year when it was created); renew it before then.
-
-## Structure
-
-- `apps/api` — NestJS backend, Clean Architecture, module-first (ADR-002).
-- `apps/web` — React + Vite + React Router (ADR-004/015).
-- `packages/api-contracts` — shared API types (stub, ADR-014).
-- `packages/validation` — shared Zod schemas (stub, ADR-015).
-
-`apps/mobile` and `apps/desktop` don't exist yet — deferred until the web+API
-walking skeleton is validated (ADR-006).
 
 ## License
 
