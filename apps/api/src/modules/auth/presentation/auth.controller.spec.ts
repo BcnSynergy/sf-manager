@@ -15,7 +15,6 @@ import { LoginBlockedError } from '../domain/login-blocked.error';
 import { AUTH_CONFIG, AuthConfig } from '../infrastructure/config/auth.config';
 import { AuthController } from './auth.controller';
 
-// Requests whose cookies cookie-parser did not leave as strings.
 // The request type the controller's handlers take (refresh and logout alike).
 type ControllerRequest = Parameters<AuthController['refresh']>[0];
 

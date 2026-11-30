@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                    | Commit                                                                                       |
-| --- | ----- | ------ | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)            | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | implemented, B-1 fixed, re-review pending | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef                                         |
-| T3  | S8    | inline | pending                                   | —                                                                                            |
+| ID  | Specs | Route  | Status                                           | Commit                                                                                       |
+| --- | ----- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)                   | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | implemented, fresh review approved, push pending | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef                                         |
+| T3  | S8    | inline | pending                                          | —                                                                                            |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -52,3 +52,4 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L24: B-1 fix. `check()` and `rotate()` share `findLive` (unknown, revoked, reused with family revocation); expiry moved back to `rotate()`, and the early grace-spent refusal was dropped, so those tokens reach the user read and `rotate()` refuses them as on `main`. RED: 2 unit tests (`check` refused both tokens) and 2 e2e tests (grace-spent: cookie not cleared; expired: the successor got 200). GREEN: auth unit 530/530; refresh, password-reset and auth e2e 58/58. Other findings: W-2 registered as EN-265 and its comment fixed in `login-rate-limit.config.ts`; S-1 (P8, fake queue cleanup) registered as EN-266; S-2 and S-3 comments fixed. The review worktree was inspected (clean) and removed.
 - L25: full checks on the B-1 fix: format, lint, API typecheck and build ok; API unit 2072/2072, e2e 694/694, integration 339/339. Risk: item 2 (session revocation). Next: Gentle review of the fix (with consent) and a new fresh-reviewer pass, then push and PR 2/3 with the user's OK.
 - L26: Gentle review of ba76696..85332ef (lineage review-6f6133869b02ee45, lenses risk, reliability) consent granted by the user, approved with no findings and acknowledged.
+- L27 (2026-11-30): second fresh-reviewer (Opus, worktree, head 10e47e0, approved by the user: "si"): APPROVE, no blockers or warnings, 12/13 mutation probes caught; adding back either early refusal (expired, grace-spent) fails one unit and one e2e test. The one not caught is EN-266. Its differential run covered deleted users with fresh, expired, grace-spent, reused and revoked tokens; races were checked by reading the code and with existing tests, and it did not run the integration suite. Both suggestions applied, comments only: S-1 (a stale comment in `auth.controller.spec.ts`) and S-2 (the `findLive` comment). The review worktree was inspected (clean) and removed.

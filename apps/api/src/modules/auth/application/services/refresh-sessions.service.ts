@@ -149,10 +149,10 @@ export class RefreshSessionsService {
     await this.store.deleteExpired(this.clock.now());
   }
 
-  // The token, unless its family is over: the refusals check() and rotate()
-  // share, each of which leaves no live session behind. Reuse is checked
-  // here, before rotate() checks expiry: an old stolen token still kills the
-  // family, even when it could no longer be exchanged itself.
+  // The token, unless it is unknown, revoked or reused: the refusals check()
+  // and rotate() share, each of which leaves no live session behind. Reuse is
+  // checked here, before rotate() checks expiry: an old stolen token still
+  // kills the family, even when it could no longer be exchanged itself.
   private async findLive(token: string, now: Date): Promise<FoundRefreshToken> {
     const stored = await this.store.findByHash(this.tokens.hash(token));
     if (!stored) {
