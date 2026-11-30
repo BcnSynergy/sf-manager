@@ -17,10 +17,12 @@ export class PrismaPasswordResetTokenStore implements PasswordResetTokenStore {
   // leaves the user's earlier link usable. The user's row is locked first,
   // so two concurrent requests for one user run one after the other (at READ
   // COMMITTED both would otherwise invalidate the same old rows and each
-  // insert, leaving two usable tokens).
+  // insert, leaving two usable tokens). FOR NO KEY UPDATE conflicts with
+  // itself, so it serializes them, and completeReset too, but it does not
+  // block the FK checks of refresh-token inserts at login (EN-198).
   async createReplacingUnused(token: NewPasswordResetToken): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT 1 FROM "User" WHERE id = ${token.userId}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT 1 FROM "User" WHERE id = ${token.userId}::uuid FOR NO KEY UPDATE`;
       await tx.passwordResetToken.updateMany({
         where: { userId: token.userId, usedAt: null },
         data: { usedAt: token.createdAt },
@@ -32,9 +34,8 @@ export class PrismaPasswordResetTokenStore implements PasswordResetTokenStore {
   // EN-196: one transaction, so a failure in any step rolls back the others
   // and the link stays usable. The user's row is locked first, the same
   // order as createReplacingUnused: the opposite order (token row, then user
-  // row) deadlocks against a concurrent request for a new link. FOR NO KEY
-  // UPDATE still serializes the two (it conflicts with FOR UPDATE) without
-  // blocking the FK checks of refresh-token inserts at login. The
+  // row) deadlocks against a concurrent request for a new link. Both use the
+  // same lock mode (see createReplacingUnused). The
   // conditional UPDATE then consumes the token: Postgres row locking lets
   // exactly one of two concurrent calls see usedAt null, so the second
   // matches no row. The hash update skips a soft-deleted user (ADR-010

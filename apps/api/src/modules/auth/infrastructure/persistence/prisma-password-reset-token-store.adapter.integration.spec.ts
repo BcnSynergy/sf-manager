@@ -62,9 +62,12 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
     return id;
   }
 
-  async function openSession(owner: string): Promise<string> {
+  async function openSession(
+    owner: string,
+    client: Pick<Prisma.TransactionClient, 'refreshToken'> = prisma,
+  ): Promise<string> {
     const id = randomUUID();
-    await prisma.refreshToken.create({
+    await client.refreshToken.create({
       data: {
         id,
         tokenHash: randomUUID(),
@@ -95,6 +98,33 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
       where: { tokenHash },
     });
     return row.usedAt;
+  }
+
+  // Runs the next transaction for real, with one of its model delegates
+  // replaced.
+  function replaceInNextTransaction(
+    model: 'refreshToken' | 'passwordResetToken',
+    replacement: (tx: Prisma.TransactionClient) => unknown,
+  ): void {
+    const realTransaction = prisma.$transaction.bind(
+      prisma,
+    ) as InteractiveTransaction;
+    jest
+      .spyOn(prisma, '$transaction')
+      .mockImplementationOnce(
+        (work: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
+          realTransaction((tx) =>
+            work(
+              new Proxy(tx, {
+                get(target, property, receiver) {
+                  return property === model
+                    ? replacement(tx)
+                    : (Reflect.get(target, property, receiver) as unknown);
+                },
+              }),
+            ),
+          ),
+      );
   }
 
   beforeAll(async () => {
@@ -174,29 +204,9 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
 
     // Run the real transaction, but make its session revocation (the last
     // step, after the link is consumed and the hash replaced) fail.
-    const realTransaction = prisma.$transaction.bind(
-      prisma,
-    ) as InteractiveTransaction;
-    jest
-      .spyOn(prisma, '$transaction')
-      .mockImplementationOnce(
-        (work: (tx: Prisma.TransactionClient) => Promise<unknown>) =>
-          realTransaction((tx) =>
-            work(
-              new Proxy(tx, {
-                get(target, property, receiver) {
-                  if (property === 'refreshToken') {
-                    return {
-                      updateMany: () =>
-                        Promise.reject(new Error('revocation failed')),
-                    };
-                  }
-                  return Reflect.get(target, property, receiver) as unknown;
-                },
-              }),
-            ),
-          ),
-      );
+    replaceInNextTransaction('refreshToken', () => ({
+      updateMany: () => Promise.reject(new Error('revocation failed')),
+    }));
 
     await expect(complete(token.tokenHash)).rejects.toThrow(
       'revocation failed',
@@ -273,10 +283,47 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
     ).rejects.toThrow();
   });
 
-  it('deletes only the tokens past their expiry', async () => {
+  it('lets the same user log in while a new link is being stored', async () => {
+    const owner = await makeUser();
+    let markHeld!: () => void;
+    const held = new Promise<void>((resolve) => (markHeld = resolve));
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    // Pause the real transaction before its insert: it holds the lock on the
+    // user's row.
+    replaceInNextTransaction('passwordResetToken', (tx) => ({
+      updateMany: (args: Prisma.PasswordResetTokenUpdateManyArgs) =>
+        tx.passwordResetToken.updateMany(args),
+      create: async (args: Prisma.PasswordResetTokenCreateArgs) => {
+        markHeld();
+        await released;
+        return tx.passwordResetToken.create(args);
+      },
+    }));
+    const storing = store.createReplacingUnused(newToken({ userId: owner }));
+
+    try {
+      await Promise.race([held, storing]);
+      // A login inserts a refresh token, whose FK check locks the user's row
+      // FOR KEY SHARE. If it had to wait, lock_timeout would fail the insert.
+      await expect(
+        prisma.$transaction(async (tx) => {
+          await tx.$executeRaw`SET LOCAL lock_timeout = '1s'`;
+          return openSession(owner, tx);
+        }),
+      ).resolves.toEqual(expect.any(String));
+    } finally {
+      release();
+      await storing;
+    }
+  });
+
+  it('deletes only the tokens past their expiry, the expiry instant included', async () => {
     const live = newToken();
     const dead = newToken({ expiresAt: at('2026-11-15T09:00:00.000Z') });
+    const atNow = newToken({ expiresAt: at(T_MID) });
     await store.createReplacingUnused(dead);
+    await store.createReplacingUnused(atNow);
     await store.createReplacingUnused(live);
 
     await store.deleteExpired(at(T_MID));
@@ -284,6 +331,11 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
     await expect(
       prisma.passwordResetToken.findUnique({
         where: { tokenHash: dead.tokenHash },
+      }),
+    ).resolves.toBeNull();
+    await expect(
+      prisma.passwordResetToken.findUnique({
+        where: { tokenHash: atNow.tokenHash },
       }),
     ).resolves.toBeNull();
     await expect(
