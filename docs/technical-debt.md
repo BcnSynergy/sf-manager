@@ -66,14 +66,13 @@ project's Engram memory on 2026-10-09.
   through the identical flow), `review-session-ui` (no reduced variant for
   representatives) and `review-schedule` (coverage does not depend on who
   performed the session). The seeded annual sessions are all performed by
-  technicians. Fix: refuse it in the API (decide whether opening, completing
-  or both, and what happens to existing drafts), hide the option in the web
-  app, and update specs `review-session-management` and
-  `review-session-ui`. Excluding existing sessions from the schedule would
-  also change spec `review-schedule`. Decide first
-  how existing completed annual sessions by representatives, if any, should
-  count in the schedule. Origin: `readme-overview` PR 1 fresh review (N-5),
-  2026-11-30.
+  technicians. Decide first whether to refuse opening, completing or both,
+  what happens to existing drafts, and how existing completed annual
+  sessions by representatives, if any, should count in the schedule. Fix:
+  refuse it in the API, hide the option in the web app, and update specs
+  `review-session-management` and `review-session-ui`. Excluding existing
+  sessions from the schedule would also change spec `review-schedule`.
+  Origin: `readme-overview` PR 1 fresh review (N-5), 2026-11-30.
 
 ### Low
 
