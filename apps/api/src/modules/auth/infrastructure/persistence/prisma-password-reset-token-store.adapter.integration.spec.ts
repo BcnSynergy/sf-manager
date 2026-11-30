@@ -303,7 +303,8 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
     const storing = store.createReplacingUnused(newToken({ userId: owner }));
 
     try {
-      // Not "stored": the lock must be held while the login runs.
+      // Not "stored": the storing transaction must still be open while the
+      // login runs. That it locks the row is pinned by the race test below.
       await expect(
         Promise.race([held.then(() => 'held'), storing.then(() => 'stored')]),
       ).resolves.toBe('held');
