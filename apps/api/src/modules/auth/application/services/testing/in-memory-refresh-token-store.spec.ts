@@ -44,10 +44,17 @@ describe('InMemoryRefreshTokenStore (contract parity with the Prisma adapter)', 
     const justBefore = new Date(LATER.getTime() - 1);
     await store.create(token('gone', { familyExpiresAt: justBefore }));
     await store.create(token('at-now', { familyExpiresAt: LATER }));
+    // Past its own expiry, but its family is live.
+    await store.create(
+      token('past-own-expiry', {
+        expiresAt: NOW,
+        familyExpiresAt: new Date(LATER.getTime() + 1),
+      }),
+    );
 
     await store.deleteExpired(LATER);
 
-    expect([...store.tokens.keys()]).toEqual(['at-now']);
+    expect([...store.tokens.keys()]).toEqual(['at-now', 'past-own-expiry']);
   });
 
   // EN-136: the adapter's row lock makes a second exchange of the same token

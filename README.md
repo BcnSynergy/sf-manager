@@ -88,14 +88,16 @@ business features yet, just the toolchain wired end-to-end.
    IPv6 clients are limited per `/64` prefix, and an IPv4-mapped IPv6 address
    (`::ffff:a.b.c.d`) counts as the IPv4 address.
 
-   Login attempt counters are persisted in Postgres (table `ThrottleCounter`,
-   keyed by a hash of the client key, no raw IP). They survive API restarts and
-   are shared by every API instance, at the cost of one extra database
-   statement per login attempt; an attempt that is already blocked only locks
-   the row and does not rewrite it. Expired rows are cleaned up in small
-   batches under a 500 ms statement timeout. If the counter write fails, the
-   login attempt is refused with 503 and a `Retry-After` header. The window is fixed, so up to about twice the
-   limit can pass around a window boundary.
+   The per-client counters of login attempts, refreshes and password reset
+   calls are persisted in Postgres (table `ThrottleCounter`, keyed by a hash
+   of the client key, no raw IP). They survive API restarts and are shared by
+   every API instance, at the cost of one extra database statement per
+   limited request; a request that is already blocked only locks the row and
+   does not rewrite it. Expired rows are cleaned up in small batches under a
+   500 ms statement timeout. If the counter write fails, the request is
+   refused: a login with 503 and a `Retry-After` header, a refresh or a
+   password reset call with 500. The window is fixed, so up to about twice
+   the limit can pass around a window boundary.
 
 3. Start Postgres and Mailpit, which catches the email the API sends in
    development (open http://localhost:8025 to read it):

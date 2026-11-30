@@ -303,7 +303,10 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
     const storing = store.createReplacingUnused(newToken({ userId: owner }));
 
     try {
-      await Promise.race([held, storing]);
+      // Not "stored": the lock must be held while the login runs.
+      await expect(
+        Promise.race([held.then(() => 'held'), storing.then(() => 'stored')]),
+      ).resolves.toBe('held');
       // A login inserts a refresh token, whose FK check locks the user's row
       // FOR KEY SHARE. If it had to wait, lock_timeout would fail the insert.
       await expect(

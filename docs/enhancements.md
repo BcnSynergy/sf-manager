@@ -1142,7 +1142,10 @@ content type`). Today that is the only 415 it raises, but a future one
 - **EN-267** (api): password reset requests run in the background with no
   cap on how many run at once; only the SMTP socket timeouts bound each one,
   and the per-client-key limit bounds one client. A cap needs a decision on
-  what to do with the requests over it (queue, drop or refuse). Evidence:
+  what to do with the requests over it (queue, drop or refuse). Refusing
+  them changes spec `authentication` "Password Reset Request", which
+  requires 202 for every valid body except during shutdown; dropping
+  accepted work needs a spec decision too. Evidence:
   `apps/api/src/modules/auth/application/use-cases/request-password-reset.use-case.ts`.
   Origin: EN-201 (from the `password-reset` B-1 fix review), split out in
   `g3-reset-refresh` PR 3/3, 2026-11-30.
