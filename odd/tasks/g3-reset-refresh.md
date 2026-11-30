@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                            | Commit                                                                                       |
-| --- | ----- | ------ | --------------------------------- | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)    | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | done (merged f468157, PR #502)    | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
-| T3  | S8    | inline | implemented, fresh review pending | fe87d9c, 897e004, cf6fee6                                                                    |
+| ID  | Specs | Route  | Status                                           | Commit                                                                                       |
+| --- | ----- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)                   | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | done (merged f468157, PR #502)                   | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
+| T3  | S8    | inline | implemented, fresh review approved, push pending | fe87d9c, 897e004, cf6fee6, 73f7242                                                           |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -61,3 +61,4 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L33: full checks on 37e577a: format, lint, API typecheck and build ok; API unit 2087/2087, e2e 694/694, integration 340/340. Risk: item 4 (row locks). Gentle review of f468157..37e577a (lineage review-f488aa9f67176a19, lenses risk, resilience, reliability) consent granted by the user, approved with no findings and acknowledged. Main CI and the image publish jobs passed for f468157. Next: fresh-reviewer with the user's OK, then push and PR 3/3 (check the #503 citation).
 - L34 (2026-11-30): fresh-reviewer (Opus, worktree, head 605062f, approved by the user: "si"): APPROVE, no blockers or warnings, 23/23 unit mutation probes caught. It could not run the integration suites (no database configuration in its worktree; it was told not to read env files), so it reviewed the locks by reading the code and found no new lock cycle; our local runs and lock probes (L32, L33) and CI cover the tests themselves. L32's "no other code locks `User` with `FOR UPDATE`" means explicit locks: Postgres also takes that mode when a user's email changes. All four suggestions applied: S-1 (the README storage paragraph now covers refresh and password reset, which answer 500, not 503, when the counter write fails), S-2 (EN-267 names the spec rule), S-3 (parity case: a token past its own expiry in a live family), S-4 (the login test asserts that the lock is held).
 - L35: after the suggestions: format, lint and API typecheck ok; refresh store parity spec 3/3, both token store integration suites 24/24. Putting `FOR UPDATE` back fails only the strengthened login test, with 55P03 (adapter restored). The review worktree was inspected (clean) and removed.
+- L36: `gentle-ai review assess` on 37e577a..73f7242: medium, `review_due` false (`under_budget`), so no native review was started for it; that slice is tests and docs only. Next: push and PR 3/3 with the user's OK.
