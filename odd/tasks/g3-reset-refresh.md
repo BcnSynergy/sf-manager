@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                       | Commit                                                                                       |
-| --- | ----- | ------ | -------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)               | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | done (merged f468157, PR #502)               | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
-| T3  | S8    | inline | implemented, full checks and reviews pending | fe87d9c, 897e004, cf6fee6                                                                    |
+| ID  | Specs | Route  | Status                            | Commit                                                                                       |
+| --- | ----- | ------ | --------------------------------- | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)    | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | done (merged f468157, PR #502)    | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
+| T3  | S8    | inline | implemented, fresh review pending | fe87d9c, 897e004, cf6fee6                                                                    |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -58,3 +58,4 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - **L30** (2026-11-30, user): on starting PR 3/3: "si". No spec change: the PR split in L1 gave spec changes only to PR 1/3, and nothing a user can observe changes here.
 - L31: T3 scope notes. EN-198's race-test cleanup point was already done (L5), and `consume` is now `completeReset`. EN-201's cap on background reset jobs is a behavior decision, so it was split out as EN-267 and not built. The rest of each entry was done.
 - L32: RED: the `href` escaping unit test, and the new integration test that logs in while a new link is being stored (the insert failed with a lock timeout, 55P03, under `FOR UPDATE`). The other new tests pin existing behavior, so they were checked with mutation probes instead: 13/13 caught (names and columns, malformed payloads, SMTP fallbacks, fake expiry instants and revocations, Prisma `lte`; also removing the `createReplacingUnused` lock, or using `FOR KEY SHARE`, fails the race test). Each file was restored from its original bytes. No other code locks `User` with `FOR UPDATE`. GREEN: auth, users and shared specs 727/727; both token store integration suites 24/24, three runs; typecheck and lint clean. Env example files were not read (access denied), so they were not checked for the stale wording fixed in README.
+- L33: full checks on 37e577a: format, lint, API typecheck and build ok; API unit 2087/2087, e2e 694/694, integration 340/340. Risk: item 4 (row locks). Gentle review of f468157..37e577a (lineage review-f488aa9f67176a19, lenses risk, resilience, reliability) consent granted by the user, approved with no findings and acknowledged. Main CI and the image publish jobs passed for f468157. Next: fresh-reviewer with the user's OK, then push and PR 3/3 (check the #503 citation).
