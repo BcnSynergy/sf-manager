@@ -31,9 +31,10 @@ export interface ConfirmPasswordResetInput {
 // throws WeakPasswordError and leaves the link usable). Then the store
 // consumes the token, replaces the hash and ends every session of the user
 // in one all-or-nothing step (EN-196): a failure leaves the link usable and
-// nothing changed. The new password is hashed before that step, so an
-// invalid link also costs one hash; the per-client-key limit on this
-// endpoint bounds that.
+// nothing changed. A second revocation after that step ends the sessions of
+// logins with the old password that committed meanwhile. The new password is
+// hashed before the step, so an invalid link also costs one hash; the
+// per-client-key limit on this endpoint bounds that.
 @Injectable()
 export class ConfirmPasswordResetUseCase {
   constructor(

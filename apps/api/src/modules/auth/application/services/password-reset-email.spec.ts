@@ -36,6 +36,21 @@ describe('buildPasswordResetEmail', () => {
     },
   );
 
+  it('escapes the link in the href attribute, and leaves it as is in the text', () => {
+    const link = 'https://app.example.com/?a=1&b="><b>x</b>';
+
+    const message = buildPasswordResetEmail({
+      locale: 'en',
+      link,
+      lifetimeMinutes: 30,
+    });
+
+    expect(message.html).toContain(
+      'href="https://app.example.com/?a=1&amp;b=&quot;&gt;&lt;b&gt;x&lt;/b&gt;"',
+    );
+    expect(message.text).toContain(link);
+  });
+
   it("does not address the message: the recipient is the caller's", () => {
     const message = buildPasswordResetEmail({
       locale: 'en',

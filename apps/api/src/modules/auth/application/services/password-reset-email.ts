@@ -3,12 +3,9 @@ import type { EmailMessage } from '../../../../shared/application/ports/email-se
 
 // password-reset S2, S6 (ADR-018): the message text lives in code, one entry
 // per language the web app offers. The only interpolated values are the link
-// (the origin plus a base64url token, so nothing needs HTML escaping) and the
-// lifetime (a number). The caller adds the recipient.
-export type PasswordResetEmailLocale = PasswordResetLocale;
-
+// and the lifetime (a number). The caller adds the recipient.
 export interface PasswordResetEmailInput {
-  locale: PasswordResetEmailLocale;
+  locale: PasswordResetLocale;
   link: string;
   lifetimeMinutes: number;
 }
@@ -21,7 +18,7 @@ interface Copy {
   ignore: string;
 }
 
-const COPY: Record<PasswordResetEmailLocale, Copy> = {
+const COPY: Record<PasswordResetLocale, Copy> = {
   en: {
     subject: 'Reset your SF-Manager password',
     intro: 'We received a request to reset your SF-Manager password.',
@@ -63,20 +60,22 @@ export function buildPasswordResetEmail(
     lifetime,
     copy.ignore,
   ].join('\n');
-  // Text pieces come from the constants above; the link and the number are
-  // the only dynamic values and contain no HTML metacharacters.
+  // Every piece is escaped, the link included, so the markup stays safe
+  // whatever the caller passes.
   const html = [
     `<p>${escapeHtml(copy.intro)}</p>`,
-    `<p><a href="${input.link}">${escapeHtml(copy.action)}</a></p>`,
+    `<p><a href="${escapeHtml(input.link)}">${escapeHtml(copy.action)}</a></p>`,
     `<p>${escapeHtml(lifetime)}</p>`,
     `<p>${escapeHtml(copy.ignore)}</p>`,
   ].join('\n');
   return { subject: copy.subject, text, html };
 }
 
+// For element text and double-quoted attribute values.
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }

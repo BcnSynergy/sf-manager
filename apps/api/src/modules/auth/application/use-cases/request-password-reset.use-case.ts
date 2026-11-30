@@ -1,3 +1,4 @@
+import type { PasswordResetLocale } from '@sf-manager/validation';
 import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import {
   CLOCK,
@@ -24,10 +25,7 @@ import {
   PASSWORD_RESET_TOKEN_STORE,
   type PasswordResetTokenStore,
 } from '../ports/password-reset-token-store.port';
-import {
-  buildPasswordResetEmail,
-  type PasswordResetEmailLocale,
-} from '../services/password-reset-email';
+import { buildPasswordResetEmail } from '../services/password-reset-email';
 import {
   PASSWORD_RESET_POLICY,
   type PasswordResetPolicy,
@@ -35,7 +33,7 @@ import {
 
 export interface RequestPasswordResetInput {
   email: string;
-  locale: PasswordResetEmailLocale;
+  locale: PasswordResetLocale;
 }
 
 const MS_PER_MINUTE = 60_000;
@@ -74,7 +72,9 @@ export class RequestPasswordResetUseCase implements OnModuleDestroy {
     }
     const job: Promise<void> = this.process(input)
       .catch((error: unknown) => {
-        this.logger.warn(`Password reset request failed: ${describe(error)}`);
+        this.logger.warn(
+          `Password reset request failed: ${errorWithoutMessage(error)}`,
+        );
       })
       .finally(() => {
         this.running.delete(job);
@@ -144,8 +144,9 @@ export class RequestPasswordResetUseCase implements OnModuleDestroy {
   }
 }
 
-// Name and code only, each as a short plain value: never `error.message`.
-function describe(error: unknown): string {
+// Name and code only, each as a short plain value: never `error.message`,
+// which can quote the recipient.
+function errorWithoutMessage(error: unknown): string {
   const name =
     error instanceof Error && /^\w{1,64}$/.test(error.name)
       ? error.name
