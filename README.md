@@ -6,7 +6,7 @@ fire extinguisher reviews required by Spanish fire safety rules
 needed, guides whoever performs it, extinguisher by extinguisher, and keeps a
 signed, printable record of each one. Property managers, maintenance
 companies, technicians and community representatives work in the same web
-app, and each role sees only what it should.
+app; what each user can see and do depends on their role and scope.
 
 - **Try it:** <https://sfmanager.demo.bcnsynergy.com> ([test accounts](#live-demo))
 - **Run it:** [Quick start](#quick-start)
@@ -26,7 +26,7 @@ Contents: [Live demo](#live-demo) ·
 ## Live demo
 
 <https://sfmanager.demo.bcnsynergy.com> runs the real app with made-up data.
-The password of every account is **`sf-manager-demo-1`**.
+The password of every public account is **`sf-manager-demo-1`**.
 
 | Account                               | Role                        | What to try                                                                       |
 | ------------------------------------- | --------------------------- | --------------------------------------------------------------------------------- |
@@ -54,22 +54,24 @@ be tried there. Its administrator account is private, so visitors cannot use
 the administration pages (users, companies, communities, extinguishers,
 checklists, labels and the organization profile): [run the
 app](#quick-start) to use them. [Demo dataset](#demo-dataset) lists every
-public account and the rest of the data.
+public account and summarizes the rest of the data.
 
 ## Main features
 
-| Area               | What it does                                                                                                                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Schedule**       | Shows each community in the user's scope as overdue, never reviewed, upcoming or up to date, from the quarterly and annual deadlines. The home page counts the ones that need attention.                  |
-| **Reviews**        | Guides a review from the active checklist: type or scan each extinguisher's QR code, answer the questions and attach photos. An extinguisher that was not reviewed needs a reason. Drafts can be resumed. |
-| **Signed records** | Signing needs the reviewer's registered signature and closes the review for good. The browser prints the document with the organization's details, its logo and the signature.                            |
-| **History**        | Lists the past reviews each role may see, with their community, and shows the history of each extinguisher.                                                                                               |
-| **Administration** | Lets administrators manage communities, maintenance companies, users, extinguishers, versioned checklists and the organization profile, and print each extinguisher's QR label.                           |
-| **Access**         | Five roles with scoped permissions, password reset by email and sessions that can be revoked.                                                                                                             |
-| **Languages**      | English, Spanish and Catalan.                                                                                                                                                                             |
+| Area               | What it does                                                                                                                                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule**       | For every role except company managers, shows each community in the user's scope that has active extinguishers as overdue, never reviewed, upcoming or up to date, from the quarterly and annual deadlines. The home page counts the ones that need attention. |
+| **Reviews**        | Guides a review from the active checklist: type each extinguisher's code or scan its QR label, answer the questions and attach photos. An extinguisher that was not reviewed needs a reason. Drafts can be resumed.                                            |
+| **Signed records** | Signing needs the reviewer's registered signature and closes the review for good. The browser prints the document with the organization's details, its logo and the signature.                                                                                 |
+| **History**        | Lists the past reviews each role may see, with their community, and shows the history of each extinguisher.                                                                                                                                                    |
+| **Administration** | Lets administrators manage communities, maintenance companies, users, extinguishers, versioned checklists and the organization profile, and print each extinguisher's QR label.                                                                                |
+| **Access**         | Five roles with scoped permissions, password reset by email and sessions that the server ends on logout or after a password reset.                                                                                                                             |
+| **Languages**      | English, Spanish and Catalan.                                                                                                                                                                                                                                  |
 
-Not built yet: tracking of the five-year pressure test, email reminders, label
-sheets for a whole community, offline use, and mobile and desktop apps. Extinguishers are the only equipment type
+Not built yet: limiting annual reviews to maintenance technicians
+([TD-57](docs/technical-debt.md)), tracking of the five-year pressure test,
+email reminders, label sheets for a whole community, offline use, and mobile
+and desktop apps. Extinguishers are the only equipment type
 so far. The
 [functional requirements](docs/requirements/functional-requirements.md) list
 the status of each one, and [`openspec/specs/`](openspec/specs) describes the
@@ -141,8 +143,9 @@ Together with the CI checks, they work like this:
   used Spec-Driven Development until October 2026
   ([archive](openspec/changes/archive)). It now uses Organic Driven
   Development (ODD), which tracks larger changes in [`odd/tasks/`](odd/tasks).
-- **Small slices.** Each slice works end to end, and new domain features
-  include their web pages.
+- **Small slices.** The rule is that each slice works end to end and a new
+  domain feature includes its web pages. Two early slices shipped without
+  them, and their pages were added later.
 - **Tests first.** The ODD workflow
   ([ADR-016](docs/adr/ADR-016-strict-tdd-in-sdd-apply-verify.md)) asks for a
   failing test first: when a test can show the new behavior, it must fail
@@ -154,12 +157,14 @@ Together with the CI checks, they work like this:
   and again before the merge. The author has skipped this review for a few
   very small changes. Dependabot pushes its own branches, so its updates are
   reviewed before the merge; those that change just an image digest get a
-  lighter check. In
-  [#502](https://github.com/BcnSynergy/sf-manager/pull/502), that review
+  lighter check.
+
+  In [#502](https://github.com/BcnSynergy/sf-manager/pull/502), the second agent
   found, before the push, that the change would no longer always revoke the
   sessions of deleted users, even though every test passed.
-- **Nothing gets lost.** Findings that are not fixed in the same pull request
-  go to the [technical debt](docs/technical-debt.md) or
+
+- **Findings are registered.** The rule is that findings not fixed in the
+  same pull request go to the [technical debt](docs/technical-debt.md) or
   [enhancements](docs/enhancements.md) register.
 - **CI checks every pull request.** It runs the build, lint, format, API type
   checks, all the test suites, the deployment script tests and the Docker
@@ -194,7 +199,8 @@ You need Git, Node.js 24 (24.15 or later), npm and Docker with Compose.
 4. Open <http://localhost:5173> and log in with your administrator account,
    or with one of the development accounts in step 4 of [Setup](#setup).
 
-[Setup](#setup) explains each step and every environment variable.
+[Setup](#setup) gives more detail on these steps and on the API's main
+environment variables.
 
 ## Setup
 
@@ -346,8 +352,9 @@ You need Git, Node.js 24 (24.15 or later), npm and Docker with Compose.
    - API: http://localhost:3000 (Swagger docs at `/docs`, health check at `/health`)
    - Web: http://localhost:5173
 
-   Everything beyond `/health` now requires being logged in as the seeded
-   admin — open http://localhost:5173, you'll be redirected to `/login`.
+   The web app asks you to log in: open http://localhost:5173, which
+   redirects to `/login`, and use the seeded admin or one of the development
+   accounts in step 4.
 
 ## Other commands
 
