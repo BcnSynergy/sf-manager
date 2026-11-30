@@ -1,6 +1,7 @@
-// TD-5: a refresh token that cannot be exchanged. The reason is for logs and
-// tests only; the HTTP answer is the same bare 401 for every reason.
-// 'superseded': a token consumed moment ago whose one grace exchange is
+// TD-5: a refresh token that cannot be exchanged. The HTTP answer is the same
+// bare 401 for every reason, and clears the refresh cookie for every reason
+// except 'superseded'.
+// 'superseded': a token consumed a moment ago whose one grace exchange is
 // already spent; turned away without revoking, since it is most likely a
 // third tab refreshing at the same time, not a thief.
 export type RefreshRejectionReason =

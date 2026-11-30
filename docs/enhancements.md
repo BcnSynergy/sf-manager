@@ -703,50 +703,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   blocker, so the gap is small. Origin: `en-129-unsaved-changes-guard` (PR
   #317) pre-merge review, 2026-11-01.
 
-- **EN-136** (api tests): the in-memory `RefreshTokenStore.exchange`
-  (`apps/api/src/modules/auth/application/services/testing/`) claims the
-  consume before awaiting `create`. If that `create` fails, a concurrent
-  exchange may already have won the grace exchange on the briefly consumed
-  token, leaving a grace successor on a token that ends up unconsumed. The
-  Prisma adapter cannot reach this (the row lock makes the second UPDATE
-  wait for the first transaction). No test hits it today. Serialize
-  exchanges per token id in the fake, or note the gap. Origin:
-  `td-5-refresh-token-rotation` (PR #318) native review, 2026-11-01.
-
-- **EN-137** (api): tidy the refresh-token rejection reasons and docs. A
-  logout that commits between `findByHash` and `exchange` makes both
-  exchanges return false (they require `revokedAt: null`), and
-  `RefreshSessionsService.rotate` reports it as `superseded`, not `revoked`;
-  the client is refused either way, but reason counts would mislabel it,
-  and no service-level test covers that path. The `exchange` port comment
-  says false only means "another request got there first", omitting the
-  revoked case. `auth.config.ts` inlines the env lookup for
-  `REFRESH_TOKEN_REUSE_GRACE` instead of sharing a `durationFromEnv` helper
-  with the two TTLs. Origin: `td-5-refresh-token-rotation` (PR #318) native
-  review, 2026-11-01.
-
-- **EN-138** (api): refresh follow-ups from the TD-5 PR 2/3 native review.
-  `RefreshSessionUseCase` looks the token up (`ownerOf`), reads the user and
-  signs an access token before `rotate()` decides validity, so a replayed,
-  expired or revoked token costs a user read and a JWT sign before its 401
-  (bounded by the refresh rate limit); `ownerOf` could return null for a
-  token that cannot be exchanged, at the cost of repeating `rotate()`'s
-  rules. The two refresh e2e suites (`refresh.e2e-spec.ts`,
-  `refresh-rate-limit.e2e-spec.ts`) each carry their own
-  `InMemoryTokenDenylist` and env save/restore loop; a shared test helper
-  would keep them from drifting. Origin: `td-5-refresh-token-rotation` PR
-  2/3 native review, 2026-11-01.
-
-- **EN-139** (api): two notes on `RefreshThrottlerGuard` (TD-5). Its
-  `handleRequest` replaces the limit, window and block duration of every
-  named throttler the module registers; today there is only one (login's),
-  but a second module-wide throttler would be silently overwritten for the
-  refresh route. Check `requestProps.throttler.name`, or say so in a
-  comment. Its unit spec restores the `ThrottlerGuard.prototype` spy at the
-  end of the test body, so a failing assertion would leave it mocked for
-  later tests in the worker; restore it in `afterEach`. In `auth.controller.spec.ts`, the type alias `RefreshRequest` also casts logout requests; a neutral name such as `ControllerRequest` reads better. Origin:
-  `td-5-refresh-token-rotation` PR 2/3 native review, 2026-11-01.
-
 - **EN-141** (web): two notes on the silent refresh (TD-5 PR 3/3 native
   review). `apiFetch` refreshes and retries on any 401 under the current
   session, auth routes included; today login and logout use raw `fetch`,
@@ -1219,8 +1175,82 @@ content type`). Today that is the only 415 it raises, but a future one
   `main.spec.ts` reads `main.ts` relative to `process.cwd()`, like the
   guards in EN-50 (R3-drain-inflight-test-assumes-sync-send-start,
   R3-main-spec-cwd-dependent).
+- **EN-264** (api): when both refresh exchanges fail, `RefreshSessionsService.rotate()`
+  now asks `isFamilyEnded` to tell a logout race (`revoked`) from a lost
+  race (`superseded`) (EN-137). If that read fails, the refresh answers
+  500 instead of the 401 a lost race got before. Falling back to
+  `superseded` (401, cookie kept, the client retries) would keep the old
+  answer under a database fault, at the cost of hiding the error from the
+  response; logging it either way. Evidence:
+  `apps/api/src/modules/auth/application/services/refresh-sessions.service.ts`.
+  Origin: `g3-reset-refresh` PR 2/3 native review
+  (R4-isfamilyended-error-path), 2026-11-29.
+
+- **EN-265** (api): `PasswordResetThrottlerGuard.handleRequest` replaces the
+  limit, window and block duration of every named throttler, and turns its
+  headers off, as `RefreshThrottlerGuard` did with the limits before EN-139.
+  Harmless with the single `default` throttler, but a second module-wide
+  throttler would be overwritten on both reset routes. Replace only
+  `LOGIN_THROTTLER_NAME` and pass any other throttler through. Evidence:
+  `apps/api/src/modules/auth/presentation/guards/password-reset-throttler.guard.ts`.
+  Origin: `g3-reset-refresh` PR 2/3 fresh review (W-2), 2026-11-30.
+
+- **EN-266** (api tests): no test covers the cleanup of the in-memory
+  `RefreshTokenStore`'s per-token exchange queue (EN-136); skipping it
+  fails nothing. It only affects memory in a test fake. Simplify the
+  cleanup or pin it. Evidence:
+  `apps/api/src/modules/auth/application/services/testing/in-memory-refresh-token-store.ts`.
+  Origin: `g3-reset-refresh` PR 2/3 fresh review (S-1), 2026-11-30.
 
 ## Done
+
+- **EN-139** (api): two notes on `RefreshThrottlerGuard` (TD-5). Its
+  `handleRequest` replaces the limit, window and block duration of every
+  named throttler the module registers; today there is only one (login's),
+  but a second module-wide throttler would be silently overwritten for the
+  refresh route. Check `requestProps.throttler.name`, or say so in a
+  comment. Its unit spec restores the `ThrottlerGuard.prototype` spy at the
+  end of the test body, so a failing assertion would leave it mocked for
+  later tests in the worker; restore it in `afterEach`. In `auth.controller.spec.ts`, the type alias `RefreshRequest` also casts logout requests; a neutral name such as `ControllerRequest` reads better. Origin:
+  `td-5-refresh-token-rotation` PR 2/3 native review, 2026-11-01.
+  Resolved: the guard replaces only the login throttler's limits (`LOGIN_THROTTLER_NAME`, shared with `AuthModule`) and passes any other throttler through; its spec restores the prototype spy in `afterEach`; the controller spec alias is now `ControllerRequest`. Done in `g3-reset-refresh` (PR 2/3, #502).
+
+- **EN-138** (api): refresh follow-ups from the TD-5 PR 2/3 native review.
+  `RefreshSessionUseCase` looks the token up (`ownerOf`), reads the user and
+  signs an access token before `rotate()` decides validity, so a replayed,
+  expired or revoked token costs a user read and a JWT sign before its 401
+  (bounded by the refresh rate limit); `ownerOf` could return null for a
+  token that cannot be exchanged, at the cost of repeating `rotate()`'s
+  rules. The two refresh e2e suites (`refresh.e2e-spec.ts`,
+  `refresh-rate-limit.e2e-spec.ts`) each carry their own
+  `InMemoryTokenDenylist` and env save/restore loop; a shared test helper
+  would keep them from drifting. Origin: `td-5-refresh-token-rotation` PR
+  2/3 native review, 2026-11-01.
+  Resolved: `RefreshSessionsService.check()` replaces `ownerOf` and refuses a token whose session is over (unknown, revoked, or reused with family revocation) through a helper shared with `rotate()`, so the use case no longer reads the user or signs for such a token. An expired or grace-spent token still costs the user read (and the signing, when the user exists): its session may be live, and spec `authentication` "Live user" requires revoking a deleted user's session; two e2e tests pin it. The two refresh e2e suites share `test/helpers/in-memory-token-denylist.ts` and `test/helpers/env-snapshot.ts`. Done in `g3-reset-refresh` (PR 2/3, #502).
+
+- **EN-137** (api): tidy the refresh-token rejection reasons and docs. A
+  logout that commits between `findByHash` and `exchange` makes both
+  exchanges return false (they require `revokedAt: null`), and
+  `RefreshSessionsService.rotate` reports it as `superseded`, not `revoked`;
+  the client is refused either way, but reason counts would mislabel it,
+  and no service-level test covers that path. The `exchange` port comment
+  says false only means "another request got there first", omitting the
+  revoked case. `auth.config.ts` inlines the env lookup for
+  `REFRESH_TOKEN_REUSE_GRACE` instead of sharing a `durationFromEnv` helper
+  with the two TTLs. Origin: `td-5-refresh-token-rotation` (PR #318) native
+  review, 2026-11-01.
+  Resolved: when both exchanges fail, `rotate()` asks whether the family has ended and reports `revoked` (the controller clears the cookie, as spec `authentication` "Rejections" already requires) instead of `superseded`; a service test covers the logout race. The `exchange` port comment names the revoked case, and `REFRESH_TOKEN_REUSE_GRACE` reads through a shared `durationFromEnv` helper. Done in `g3-reset-refresh` (PR 2/3, #502).
+
+- **EN-136** (api tests): the in-memory `RefreshTokenStore.exchange`
+  (`apps/api/src/modules/auth/application/services/testing/`) claims the
+  consume before awaiting `create`. If that `create` fails, a concurrent
+  exchange may already have won the grace exchange on the briefly consumed
+  token, leaving a grace successor on a token that ends up unconsumed. The
+  Prisma adapter cannot reach this (the row lock makes the second UPDATE
+  wait for the first transaction). No test hits it today. Serialize
+  exchanges per token id in the fake, or note the gap. Origin:
+  `td-5-refresh-token-rotation` (PR #318) native review, 2026-11-01.
+  Resolved: the fake's exchanges of one token now run one after the other, like the adapter's row lock; a parity spec pins that the second of two concurrent rotations wins the rotation when the first fails to store its successor. Done in `g3-reset-refresh` (PR 2/3, #502).
 
 - **EN-199** (api robustness): limits of the reset request's shutdown drain
   (EN-197). Nest runs `RequestPasswordResetUseCase.onModuleDestroy` while

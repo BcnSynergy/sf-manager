@@ -11,33 +11,18 @@ import { getLoginEmailRateLimitConfig } from '../src/modules/auth/infrastructure
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/shared/infrastructure/persistence/prisma.service';
 import { USER_REPOSITORY } from '../src/modules/users/application/ports/user.repository.port';
-import {
-  TOKEN_DENYLIST,
-  type TokenDenylist,
-} from '../src/modules/auth/application/ports/token-denylist.port';
+import { TOKEN_DENYLIST } from '../src/modules/auth/application/ports/token-denylist.port';
 import { REFRESH_TOKEN_STORE } from '../src/modules/auth/application/ports/refresh-token-store.port';
 import { InMemoryRefreshTokenStore } from '../src/modules/auth/application/services/testing/in-memory-refresh-token-store';
 import { InMemoryUserRepository } from '../src/modules/users/application/use-cases/testing/in-memory-user.repository';
 import { User } from '../src/modules/users/domain/user.entity';
+import { snapshotEnv } from './helpers/env-snapshot';
+import { InMemoryTokenDenylist } from './helpers/in-memory-token-denylist';
 
 // TD-5 S7: the refresh limit, on its own app so the count starts at zero:
 // exactly REFRESH_RATE_LIMIT_MAX_ATTEMPTS refreshes pass per client key, the
 // next one gets 429, and login keeps its own budget. An invalid value stops
 // the app at boot.
-class InMemoryTokenDenylist implements TokenDenylist {
-  isRevoked(): Promise<boolean> {
-    return Promise.resolve(false);
-  }
-
-  revoke(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  deleteExpired(): Promise<void> {
-    return Promise.resolve();
-  }
-}
-
 const TEST_ORIGIN = 'http://localhost:5173';
 const EMAIL = 'limit@example.com';
 const PASSWORD = 'correct-horse-battery-staple';
@@ -72,9 +57,7 @@ async function compileApp(users: InMemoryUserRepository) {
 }
 
 describe('Refresh rate limit (e2e)', () => {
-  const savedEnv = Object.fromEntries(
-    ENV_KEYS.map((key) => [key, process.env[key]]),
-  );
+  const restoreEnv = snapshotEnv(ENV_KEYS);
   let app: INestApplication<App> | undefined;
   let users: InMemoryUserRepository;
 
@@ -105,13 +88,7 @@ describe('Refresh rate limit (e2e)', () => {
   afterEach(async () => {
     await app?.close();
     app = undefined;
-    for (const key of ENV_KEYS) {
-      if (savedEnv[key] === undefined) {
-        delete process.env[key];
-      } else {
-        process.env[key] = savedEnv[key];
-      }
-    }
+    restoreEnv();
   });
 
   it('lets exactly the configured number of refreshes through per client key, then 429, while login keeps its own budget', async () => {

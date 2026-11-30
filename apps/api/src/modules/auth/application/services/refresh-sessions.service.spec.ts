@@ -2,6 +2,10 @@ import type { Clock } from '../../../../shared/application/ports/clock.port';
 import type { IdGenerator } from '../../../../shared/application/ports/id-generator.port';
 import { RefreshRejectedError } from '../../domain/refresh-rejected.error';
 import type { OpaqueTokenGenerator } from '../ports/opaque-token-generator.port';
+import type {
+  NewRefreshToken,
+  RefreshExchangeKind,
+} from '../ports/refresh-token-store.port';
 import { InMemoryRefreshTokenStore } from './testing/in-memory-refresh-token-store';
 import type { RefreshTokenPolicy } from './refresh-token-policy';
 import { RefreshSessionsService } from './refresh-sessions.service';
@@ -336,6 +340,34 @@ describe('RefreshSessionsService', () => {
       expect(error.reason).toBe('revoked');
     });
 
+    // EN-137: both exchanges require an unrevoked token, so a logout that
+    // commits after the lookup makes them fail like a lost race. It is a
+    // revocation, so the controller must clear the cookie.
+    it('reports a logout committed between the lookup and the exchange as revoked, not superseded', async () => {
+      const { clock, store, sessions } = setup();
+      const first = await sessions.start('user-1');
+      const familyId = [...store.tokens.values()][0].familyId;
+      jest
+        .spyOn(store, 'exchange')
+        .mockImplementationOnce(
+          async (
+            id: string,
+            kind: RefreshExchangeKind,
+            at: Date,
+            successor: NewRefreshToken,
+          ) => {
+            await store.revokeFamily(familyId, clock.now());
+            // The spy calls through to the real store from here on.
+            return store.exchange(id, kind, at, successor);
+          },
+        );
+
+      const error = await rejection(sessions.rotate(first.token));
+
+      expect(error.reason).toBe('revoked');
+      expect(store.tokens.size).toBe(1);
+    });
+
     it('with a zero grace window, gives a lost race no grace exchange (strict rotation)', async () => {
       const { sessions, store } = setup({ reuseGraceMs: 0 });
       const first = await sessions.start('user-1');
@@ -460,17 +492,86 @@ describe('RefreshSessionsService', () => {
     });
   });
 
-  describe('ownerOf', () => {
-    it("returns the token's user and session without consuming it, and null for an unknown token", async () => {
+  // EN-138: a token whose session is over (or that never existed) is refused
+  // here, before the caller reads the user or signs an access token. An
+  // expired or grace-spent token passes: its session may still be live, and
+  // the caller must read the user to revoke it when the user is deleted.
+  describe('check', () => {
+    it("returns the token's user and session without consuming it", async () => {
       const { store, sessions } = setup();
       const first = await sessions.start('user-1');
 
-      await expect(sessions.ownerOf(first.token)).resolves.toEqual({
+      await expect(sessions.check(first.token)).resolves.toEqual({
         userId: 'user-1',
         sessionId: first.sessionId,
       });
-      await expect(sessions.ownerOf('never-issued')).resolves.toBeNull();
       expect((await store.findByHash('hash(token-1)'))?.rotatedAt).toBeNull();
+    });
+
+    it('accepts a token rotated inside the grace window whose grace is unspent', async () => {
+      const { sessions } = setup();
+      const first = await sessions.start('user-1');
+      await sessions.rotate(first.token);
+
+      await expect(sessions.check(first.token)).resolves.toEqual({
+        userId: 'user-1',
+        sessionId: first.sessionId,
+      });
+    });
+
+    it('rejects an unknown token', async () => {
+      const { sessions } = setup();
+
+      const error = await rejection(sessions.check('never-issued'));
+
+      expect(error.reason).toBe('unknown');
+    });
+
+    it('rejects a token of a revoked family', async () => {
+      const { sessions } = setup();
+      const first = await sessions.start('user-1');
+      await sessions.revoke(first.token);
+
+      const error = await rejection(sessions.check(first.token));
+
+      expect(error.reason).toBe('revoked');
+    });
+
+    it('accepts an expired token, leaving its refusal to rotate()', async () => {
+      const { clock, sessions } = setup();
+      const first = await sessions.start('user-1');
+      clock.advance(8 * HOUR);
+
+      await expect(sessions.check(first.token)).resolves.toEqual({
+        userId: 'user-1',
+        sessionId: first.sessionId,
+      });
+    });
+
+    it('accepts a token whose grace exchange is spent, leaving its refusal to rotate()', async () => {
+      const { sessions } = setup();
+      const first = await sessions.start('user-1');
+      await sessions.rotate(first.token);
+      await sessions.rotate(first.token);
+
+      await expect(sessions.check(first.token)).resolves.toEqual({
+        userId: 'user-1',
+        sessionId: first.sessionId,
+      });
+    });
+
+    it('revokes the family of a token reused after the grace window', async () => {
+      const { clock, store, sessions } = setup();
+      const first = await sessions.start('user-1');
+      await sessions.rotate(first.token);
+      clock.advance(11 * SECOND);
+
+      const error = await rejection(sessions.check(first.token));
+
+      expect(error.reason).toBe('reused');
+      expect(
+        [...store.tokens.values()].every((token) => token.revokedAt !== null),
+      ).toBe(true);
     });
   });
 

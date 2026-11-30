@@ -14,6 +14,7 @@ import {
 } from '../ports/opaque-token-generator.port';
 import {
   REFRESH_TOKEN_STORE,
+  type FoundRefreshToken,
   type NewRefreshToken,
   type RefreshTokenStore,
   type StoredRefreshToken,
@@ -69,19 +70,7 @@ export class RefreshSessionsService {
 
   async rotate(token: string): Promise<RotatedRefreshToken> {
     const now = this.clock.now();
-    const stored = await this.store.findByHash(this.tokens.hash(token));
-    if (!stored) {
-      throw new RefreshRejectedError('unknown');
-    }
-    if (stored.familyRevoked) {
-      throw new RefreshRejectedError('revoked');
-    }
-    // Reuse is checked before expiry: an old stolen token still kills the
-    // family, even when it could no longer be exchanged itself.
-    if (stored.rotatedAt !== null && !this.withinGrace(stored.rotatedAt, now)) {
-      await this.store.revokeFamily(stored.familyId, now);
-      throw new RefreshRejectedError('reused');
-    }
+    const stored = await this.findLive(token, now);
     if (stored.expiresAt.getTime() <= now.getTime()) {
       throw new RefreshRejectedError('expired');
     }
@@ -108,18 +97,27 @@ export class RefreshSessionsService {
       won = await this.store.exchange(stored.id, 'grace', now, issued.record);
     }
     if (!won) {
+      // EN-137: both exchanges also fail when the family was revoked after
+      // the lookup (for example by a logout). That is a revocation, not a
+      // lost race, and the cookie must go.
+      if (await this.store.isFamilyEnded(stored.familyId)) {
+        throw new RefreshRejectedError('revoked');
+      }
       throw new RefreshRejectedError('superseded');
     }
     return { ...issued.result, userId: stored.userId };
   }
 
-  // The token's user and session, without consuming it (null when unknown),
-  // so a caller can do everything that may fail before rotate() commits.
-  async ownerOf(token: string): Promise<RefreshSessionOwner | null> {
-    const stored = await this.store.findByHash(this.tokens.hash(token));
-    return stored
-      ? { userId: stored.userId, sessionId: stored.familyId }
-      : null;
+  // EN-138: the token's user and session, without consuming it, so a caller
+  // can refuse a token whose session is over (or that never existed) before
+  // doing work for it (reading the user, signing). Like rotate(), it revokes
+  // the family of a token reused after the grace window. An expired or
+  // grace-spent token passes, because its session may still be live: the
+  // caller MUST read the user first, to revoke the session of a deleted one
+  // (spec "Live user"). rotate() refuses those tokens and decides races.
+  async check(token: string): Promise<RefreshSessionOwner> {
+    const stored = await this.findLive(token, this.clock.now());
+    return { userId: stored.userId, sessionId: stored.familyId };
   }
 
   // Logout: kills the family of the presented token. Unknown tokens are
@@ -149,6 +147,25 @@ export class RefreshSessionsService {
 
   async deleteExpired(): Promise<void> {
     await this.store.deleteExpired(this.clock.now());
+  }
+
+  // The token, unless it is unknown, revoked or reused: the refusals check()
+  // and rotate() share, each of which leaves no live session behind. Reuse is
+  // checked here, before rotate() checks expiry: an old stolen token still
+  // kills the family, even when it could no longer be exchanged itself.
+  private async findLive(token: string, now: Date): Promise<FoundRefreshToken> {
+    const stored = await this.store.findByHash(this.tokens.hash(token));
+    if (!stored) {
+      throw new RefreshRejectedError('unknown');
+    }
+    if (stored.familyRevoked) {
+      throw new RefreshRejectedError('revoked');
+    }
+    if (stored.rotatedAt !== null && !this.withinGrace(stored.rotatedAt, now)) {
+      await this.store.revokeFamily(stored.familyId, now);
+      throw new RefreshRejectedError('reused');
+    }
+    return stored;
   }
 
   // Strict mode (zero grace) has no window at all, not even within the same

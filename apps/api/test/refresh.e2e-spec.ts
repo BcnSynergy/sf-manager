@@ -11,37 +11,19 @@ import { getLoginEmailRateLimitConfig } from '../src/modules/auth/infrastructure
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/shared/infrastructure/persistence/prisma.service';
 import { USER_REPOSITORY } from '../src/modules/users/application/ports/user.repository.port';
-import {
-  TOKEN_DENYLIST,
-  type TokenDenylist,
-} from '../src/modules/auth/application/ports/token-denylist.port';
+import { TOKEN_DENYLIST } from '../src/modules/auth/application/ports/token-denylist.port';
 import { REFRESH_TOKEN_STORE } from '../src/modules/auth/application/ports/refresh-token-store.port';
 import { InMemoryRefreshTokenStore } from '../src/modules/auth/application/services/testing/in-memory-refresh-token-store';
 import { InMemoryUserRepository } from '../src/modules/users/application/use-cases/testing/in-memory-user.repository';
 import { User } from '../src/modules/users/domain/user.entity';
+import { snapshotEnv } from './helpers/env-snapshot';
+import { InMemoryTokenDenylist } from './helpers/in-memory-token-denylist';
 
 // TD-5 (PR 2/3): POST /auth/refresh end to end, hermetic like auth.e2e-spec.
 // The first suite runs with a zero grace window (strict rotation), so reusing
 // a rotated token is detected at once; the second boots its own app with a
 // 10 s grace window (EN-140). The refresh rate limit has its own suite
 // (refresh-rate-limit.e2e-spec.ts).
-class InMemoryTokenDenylist implements TokenDenylist {
-  private readonly revokedJtis = new Set<string>();
-
-  isRevoked(jti: string): Promise<boolean> {
-    return Promise.resolve(this.revokedJtis.has(jti));
-  }
-
-  revoke(jti: string): Promise<void> {
-    this.revokedJtis.add(jti);
-    return Promise.resolve();
-  }
-
-  deleteExpired(): Promise<void> {
-    return Promise.resolve();
-  }
-}
-
 const TEST_ORIGIN = 'http://localhost:5173';
 const PASSWORD = 'correct-horse-battery-staple';
 
@@ -66,19 +48,7 @@ const ENV_KEYS = [
   'JWT_EXPIRES_IN',
   'REFRESH_TOKEN_REUSE_GRACE',
 ] as const;
-const savedEnv = Object.fromEntries(
-  ENV_KEYS.map((key) => [key, process.env[key]]),
-);
-
-function restoreEnv(): void {
-  for (const key of ENV_KEYS) {
-    if (savedEnv[key] === undefined) {
-      delete process.env[key];
-    } else {
-      process.env[key] = savedEnv[key];
-    }
-  }
-}
+const restoreEnv = snapshotEnv(ENV_KEYS);
 
 // Boots the app with the given grace window; the policy is read at boot.
 async function bootApp(
@@ -478,5 +448,51 @@ describe('POST /auth/refresh with a grace window (e2e)', () => {
 
     await refreshCall(app, rotated).expect(200);
     await refreshCall(app, sibling).expect(200);
+  });
+
+  // Spec "Live user": the session of a deleted user is revoked whatever
+  // state the presented token is in. Back as an active user, its successor
+  // stays dead: the session was revoked, not just turned away.
+  async function expectDeletedUserSessionRevoked(
+    user: LoggedInUser,
+    successor: string,
+  ): Promise<void> {
+    await users.softDeleteById(user.id);
+
+    const response = await refreshCall(app, user.refresh).expect(401);
+
+    expect(
+      cookiesOf(response).some((c) => c.startsWith('sf_refresh_token=;')),
+    ).toBe(true);
+    seedUser(users, user.id, user.email, user.passwordHash);
+    await refreshCall(app, successor).expect(401);
+  }
+
+  it('revokes the session of a deleted user who presents a token whose grace exchange is spent', async () => {
+    const user = await loggedInUser(app, users);
+    const rotation = await refreshCall(app, user.refresh).expect(200);
+    await refreshCall(app, user.refresh).expect(200);
+
+    await expectDeletedUserSessionRevoked(
+      user,
+      valueOf(rotation, 'sf_refresh_token') as string,
+    );
+  });
+
+  it('revokes the session of a deleted user who presents an expired token', async () => {
+    const user = await loggedInUser(app, users);
+    const rotation = await refreshCall(app, user.refresh).expect(200);
+    // Only the presented (consumed) token expires; its successor is live.
+    const store = app.get<InMemoryRefreshTokenStore>(REFRESH_TOKEN_STORE);
+    const consumed = [...store.tokens.values()].filter(
+      (token) => token.userId === user.id && token.rotatedAt !== null,
+    );
+    expect(consumed).toHaveLength(1);
+    consumed[0].expiresAt = new Date(Date.now() - 1000);
+
+    await expectDeletedUserSessionRevoked(
+      user,
+      valueOf(rotation, 'sf_refresh_token') as string,
+    );
   });
 });

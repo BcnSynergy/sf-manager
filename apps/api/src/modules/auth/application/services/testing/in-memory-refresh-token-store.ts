@@ -8,9 +8,13 @@ import type {
 
 // In-memory RefreshTokenStore for unit and e2e tests. Same contract as the
 // Prisma adapter, including the atomic exchange (nothing is consumed when
-// storing the successor fails).
+// storing the successor fails). Exchanges of one token run one after the
+// other (EN-136), as the adapter's row lock makes a second transaction wait
+// for the first: without that, a concurrent exchange could see a claim the
+// first one later undoes.
 export class InMemoryRefreshTokenStore implements RefreshTokenStore {
   readonly tokens = new Map<string, StoredRefreshToken>();
+  private readonly exchangesInFlight = new Map<string, Promise<void>>();
 
   create(token: NewRefreshToken): Promise<void> {
     this.tokens.set(token.id, {
@@ -47,7 +51,31 @@ export class InMemoryRefreshTokenStore implements RefreshTokenStore {
     );
   }
 
-  async exchange(
+  exchange(
+    id: string,
+    kind: RefreshExchangeKind,
+    at: Date,
+    successor: NewRefreshToken,
+  ): Promise<boolean> {
+    const previous = this.exchangesInFlight.get(id) ?? Promise.resolve();
+    const run = previous.then(() => this.exchangeNow(id, kind, at, successor));
+    // The queue entry never rejects: the caller handles run's failure, and
+    // the next exchange of this token only waits for it to settle.
+    const settled: Promise<void> = run
+      .then(
+        () => undefined,
+        () => undefined,
+      )
+      .finally(() => {
+        if (this.exchangesInFlight.get(id) === settled) {
+          this.exchangesInFlight.delete(id);
+        }
+      });
+    this.exchangesInFlight.set(id, settled);
+    return run;
+  }
+
+  private async exchangeNow(
     id: string,
     kind: RefreshExchangeKind,
     at: Date,
@@ -58,8 +86,8 @@ export class InMemoryRefreshTokenStore implements RefreshTokenStore {
     if (!token || token[field] !== null || token.revokedAt !== null) {
       return false;
     }
-    // Claim synchronously, like the conditional UPDATE: a concurrent call
-    // sees the field set. Undo the claim if storing the successor fails.
+    // Claim, then undo the claim if storing the successor fails, like the
+    // adapter's rolled-back transaction.
     token[field] = at;
     try {
       await this.create(successor);
