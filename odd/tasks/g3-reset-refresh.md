@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                | Commit                                                                                       |
-| --- | ----- | ------ | ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)        | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | implemented, fresh review in progress | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44                                                  |
-| T3  | S8    | inline | pending                               | —                                                                                            |
+| ID  | Specs | Route  | Status                                    | Commit                                                                                       |
+| --- | ----- | ------ | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)            | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | implemented, B-1 fixed, re-review pending | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef                                         |
+| T3  | S8    | inline | pending                                   | —                                                                                            |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
