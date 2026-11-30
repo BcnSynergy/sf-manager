@@ -4,7 +4,10 @@ import { InMemoryRefreshTokenStore } from './in-memory-refresh-token-store';
 const NOW = new Date('2026-11-01T08:00:00.000Z');
 const LATER = new Date('2026-11-01T16:00:00.000Z');
 
-function token(id: string): NewRefreshToken {
+function token(
+  id: string,
+  overrides: Partial<NewRefreshToken> = {},
+): NewRefreshToken {
   return {
     id,
     tokenHash: `hash-${id}`,
@@ -13,12 +16,42 @@ function token(id: string): NewRefreshToken {
     createdAt: NOW,
     expiresAt: LATER,
     familyExpiresAt: LATER,
+    ...overrides,
   };
 }
 
-// EN-136: contract parity with the Prisma adapter, whose row lock makes a
-// second exchange of the same token wait for the first transaction.
 describe('InMemoryRefreshTokenStore (contract parity with the Prisma adapter)', () => {
+  it('revokes every not-yet-revoked token of a user across families, and only that user', async () => {
+    const store = new InMemoryRefreshTokenStore();
+    await store.create(token('ended', { familyId: 'family-0' }));
+    await store.revokeFamily('family-0', NOW);
+    await store.create(token('one', { familyId: 'family-1' }));
+    await store.create(token('two', { familyId: 'family-2' }));
+    await store.create(
+      token('other', { familyId: 'family-3', userId: 'user-2' }),
+    );
+
+    await store.revokeAllForUser('user-1', LATER);
+
+    expect(store.tokens.get('ended')?.revokedAt).toEqual(NOW);
+    expect(store.tokens.get('one')?.revokedAt).toEqual(LATER);
+    expect(store.tokens.get('two')?.revokedAt).toEqual(LATER);
+    expect(store.tokens.get('other')?.revokedAt).toBeNull();
+  });
+
+  it('deletes only the tokens whose family expired before now, keeping one that expires exactly then', async () => {
+    const store = new InMemoryRefreshTokenStore();
+    const justBefore = new Date(LATER.getTime() - 1);
+    await store.create(token('gone', { familyExpiresAt: justBefore }));
+    await store.create(token('at-now', { familyExpiresAt: LATER }));
+
+    await store.deleteExpired(LATER);
+
+    expect([...store.tokens.keys()]).toEqual(['at-now']);
+  });
+
+  // EN-136: the adapter's row lock makes a second exchange of the same token
+  // wait for the first transaction.
   it('runs exchanges of one token one after the other: when the first fails to store its successor, the second wins the rotation, not the grace', async () => {
     const store = new InMemoryRefreshTokenStore();
     await store.create(token('t1'));

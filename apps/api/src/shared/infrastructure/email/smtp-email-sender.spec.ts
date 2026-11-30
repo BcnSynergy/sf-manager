@@ -76,6 +76,32 @@ describe('SmtpEmailSender', () => {
     );
   });
 
+  it.each([
+    [
+      'a plain Error',
+      new Error('<user@example.com> refused'),
+      'Email send failed (code unknown, SMTP none)',
+    ],
+    [
+      'an error with only a code (a nodemailer timeout)',
+      Object.assign(new Error('Connection timeout'), { code: 'ETIMEDOUT' }),
+      'Email send failed (code ETIMEDOUT, SMTP none)',
+    ],
+    ['undefined', undefined, 'Email send failed (code unknown, SMTP none)'],
+  ])(
+    'logs the fallbacks and rejects unchanged for %s',
+    async (_label, failure, logged) => {
+      const sendMail = jest.fn().mockRejectedValue(failure);
+      const warn = jest.fn<void, [string]>();
+      const sender = new SmtpEmailSender({ sendMail }, config.from, { warn });
+
+      await expect(
+        sender.send({ to: 'user@example.com', subject: 'S', text: 'T' }),
+      ).rejects.toBe(failure);
+      expect(warn.mock.calls).toEqual([[logged]]);
+    },
+  );
+
   it('delivers through a real nodemailer transport', async () => {
     const sender = SmtpEmailSender.fromTransport(
       { streamTransport: true, buffer: true },

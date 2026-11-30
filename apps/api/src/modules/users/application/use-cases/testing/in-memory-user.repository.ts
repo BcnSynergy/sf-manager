@@ -24,6 +24,13 @@ export class InMemoryUserRepository implements UserRepository {
     this.usersById.set(user.id, this.cloneUser(user));
   }
 
+  // The stored record, soft-deleted or not, for assertions on rows the
+  // port's reads hide (EN-198). A copy, like every other read.
+  storedUser(id: string): User | undefined {
+    const user = this.usersById.get(id);
+    return user && this.cloneUser(user);
+  }
+
   findByEmail(email: string): Promise<User | null> {
     for (const user of this.usersById.values()) {
       if (user.email === email && !user.isDeleted) {
