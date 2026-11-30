@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                           | Commit                                                                                       |
-| --- | ----- | ------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)                   | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | implemented, fresh review approved, push pending | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef                                         |
-| T3  | S8    | inline | pending                                          | —                                                                                            |
+| ID  | Specs | Route  | Status                                       | Commit                                                                                       |
+| --- | ----- | ------ | -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)               | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | done (merged f468157, PR #502)               | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
+| T3  | S8    | inline | implemented, full checks and reviews pending | fe87d9c, 897e004, cf6fee6                                                                    |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -54,3 +54,7 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L26: Gentle review of ba76696..85332ef (lineage review-6f6133869b02ee45, lenses risk, reliability) consent granted by the user, approved with no findings and acknowledged.
 - L27 (2026-11-30): second fresh-reviewer (Opus, worktree, head 10e47e0, approved by the user: "si"): APPROVE, no blockers or warnings, 12/13 mutation probes caught; adding back either early refusal (expired, grace-spent) fails one unit and one e2e test. The one not caught is EN-266. Its differential run covered deleted users with fresh, expired, grace-spent, reused and revoked tokens; races were checked by reading the code and with existing tests, and it did not run the integration suite. Both suggestions applied, comments only: S-1 (a stale comment in `auth.controller.spec.ts`) and S-2 (the `findLive` comment). The review worktree was inspected (clean) and removed.
 - L28: Gentle review of ba76696..fa151c9 (lineage review-f4d890cd74fbc48e, lenses risk, reliability) consent granted by the user, approved with no findings and acknowledged. Next: push and PR 2/3 with the user's OK.
+- L29 (2026-11-30): PR #502 opened (the number predicted in L19 was right), CI green on 6850dda, pre-merge fresh review APPROVE (its two suggestions were this document's T2 row and commit list, applied here), merged by the user's order ("mergea") as f468157.
+- **L30** (2026-11-30, user): on starting PR 3/3: "si". No spec change: the PR split in L1 gave spec changes only to PR 1/3, and nothing a user can observe changes here.
+- L31: T3 scope notes. EN-198's race-test cleanup point was already done (L5), and `consume` is now `completeReset`. EN-201's cap on background reset jobs is a behavior decision, so it was split out as EN-267 and not built. The rest of each entry was done.
+- L32: RED: the `href` escaping unit test, and the new integration test that logs in while a new link is being stored (the insert failed with a lock timeout, 55P03, under `FOR UPDATE`). The other new tests pin existing behavior, so they were checked with mutation probes instead: 13/13 caught (names and columns, malformed payloads, SMTP fallbacks, fake expiry instants and revocations, Prisma `lte`; also removing the `createReplacingUnused` lock, or using `FOR KEY SHARE`, fails the race test). Each file was restored from its original bytes. No other code locks `User` with `FOR UPDATE`. GREEN: auth, users and shared specs 727/727; both token store integration suites 24/24, three runs; typecheck and lint clean. Env example files were not read (access denied), so they were not checked for the stale wording fixed in README.

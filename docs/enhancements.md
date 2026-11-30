@@ -755,16 +755,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   Origin: Dependabot PR #360 fresh review (W-1), 2026-11-07. Registered in
   PR #362.
 
-- **EN-156** (api tests): `prisma-unique-violation.spec.ts` pins the
-  `isUniqueViolationOf` contract with two gaps. Name precedence is proved in
-  one direction only (a non-matching name with matching columns returns
-  false); add the inverse, a matching name with non-matching columns returns
-  true, so an implementation that needs both to agree fails. The
-  unreadable-shape table also skips type-malformed payloads (`fields` as a
-  string, `index` as a non-string, a primitive `constraint`). Origin:
-  `td-49-prisma-constraint-index` (PR #363) Gentle AI reliability review,
-  2026-11-07.
-
 - **EN-157** (api tests): `refresh-rate-limit.e2e-spec.ts` checks the refresh
   limit's `Retry-After` only with `toBeDefined()`. Unlike the login e2e
   (`toBe('1')`, `/^\d+$/`), nothing pins it as a plain number of seconds or
@@ -772,13 +762,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   pass every refresh test. Add a numeric check and the expected value.
   Pre-existing, not caused by the upgrade. Origin: `throttler-6-7` (PR #365)
   fresh review W-1, 2026-11-08.
-
-- **EN-158** (api docs): A comment in
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`
-  says "6.4.0 does not re-export `ThrottlerStorageRecord`". It is still true
-  in 6.7.1, but the version is stale after the upgrade; reword it to
-  "`@nestjs/throttler` 6.x". Origin: `throttler-6-7` (PR #365) fresh review
-  S-1, 2026-11-08.
 
 - **EN-159** (api): `toLogoUploadSetupError` in
   `apps/api/src/modules/organization-profile/presentation/logo-file.interceptor.ts`
@@ -903,52 +886,6 @@ content type`). Today that is the only 415 it raises, but a future one
   env-overridable host port (for example `${MAILPIT_SMTP_PORT:-1025}`) and a
   README note would cover it. Origin: `password-reset` T1 native review
   (R3-mailpit-host-ports), 2026-11-14.
-- **EN-195** (api tests): `SmtpEmailSender.send` logs a failed send as
-  `Email send failed (code <code>, SMTP <responseCode>)`, falling back to
-  `unknown` and `none`, but only an error carrying both fields is tested. A
-  plain `Error`, an error with only a `code` (nodemailer timeouts) and a
-  rejection with `undefined` would pin the fallbacks. Origin:
-  `password-reset` T1 second native review
-  (R3-send-failure-fallback-untested), 2026-11-14.
-- **EN-198** (api tests): two test-hygiene points in `password-reset` T2a.
-  The race test in
-  `prisma-password-reset-token-store.adapter.integration.spec.ts` deletes
-  its user and tokens only after every round passes, so a failing round
-  leaves rows behind in the run's database; move the cleanup to a `finally`
-  or `afterEach`. The in-memory user repository spec reads the stored
-  record through an `as unknown as` cast to a private field; a typed test
-  accessor on the double would keep the compiler checking it. Origin:
-  `password-reset` T2a fix native review (R2-race-test-cleanup,
-  R3-002, R2-private-field-cast), 2026-11-15. EN-196 and EN-197 are taken
-  by T2b. From the PR 2/4 fresh review: the integration test of `deleteExpired`
-  does not pin the expiry instant (`lte` changed to `lt` passes; add a token
-  with `expiresAt == now`); `createReplacingUnused` could lock the user with
-  `FOR NO KEY UPDATE` instead of `FOR UPDATE`, which still serializes resets
-  but does not block the FK checks of `RefreshToken` inserts at login; the
-  in-memory fakes lack a parity spec for consume, deleteExpired and
-  revokeAllForUser.
-- **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2
-  cumulative review. README's `THROTTLE_KEY_SECRET` and `TRUST_PROXY` rows
-  still mention only login and refresh, though the reset counters use the
-  same HMAC storage and client key. `password-reset-email.ts` puts the link
-  in `href` without attribute escaping (safe today: `CORS_ORIGIN` is a
-  validated origin and the token is base64url; `escapeHtml` does not escape
-  quotes). `ConfirmPasswordResetUseCase`'s class header omits the second
-  revocation; the log helper `describe` hides its purpose (dropping
-  `error.message`); `PasswordResetEmailLocale` duplicates
-  `PasswordResetLocale`. Origin: same review (R2-readme-throttle-rows-stale,
-  R1-001, R2-unescaped-href-relies-on-remote-invariant,
-  R2-confirm-header-omits-second-revoke, R2-describe-helper-name,
-  R2-redundant-locale-alias), 2026-11-15. From the PR 3/4 fresh review:
-  `apps/api/test/test-database/rate-limit-env.setup.ts` lacks the
-  `PASSWORD_RESET_RATE_LIMIT_MAX_ATTEMPTS` raise its e2e twin has (no
-  integration suite calls the endpoints yet). From the B-1 fix review:
-  background reset jobs have no cap on how many run at once (only the SMTP
-  socket timeouts bound each one). Two findings went away with the
-  per-email limit in `reset-email-limit` (EN-200): an invalid `locale`
-  counting against that limit, and the two reset guards copying the same
-  overrides.
-
 - **EN-202** (web, `password-reset` T3 leftovers): `LoginPage` and
   `PublicCard` repeat the same card markup (logo, credit, language selector);
   moving the login page onto `PublicCard` was left out so the login page's
@@ -1202,7 +1139,85 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/src/modules/auth/application/services/testing/in-memory-refresh-token-store.ts`.
   Origin: `g3-reset-refresh` PR 2/3 fresh review (S-1), 2026-11-30.
 
+- **EN-267** (api): password reset requests run in the background with no
+  cap on how many run at once; only the SMTP socket timeouts bound each one,
+  and the per-client-key limit bounds one client. A cap needs a decision on
+  what to do with the requests over it (queue, drop or refuse). Evidence:
+  `apps/api/src/modules/auth/application/use-cases/request-password-reset.use-case.ts`.
+  Origin: EN-201 (from the `password-reset` B-1 fix review), split out in
+  `g3-reset-refresh` PR 3/3, 2026-11-30.
+
 ## Done
+
+- **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2
+  cumulative review. README's `THROTTLE_KEY_SECRET` and `TRUST_PROXY` rows
+  still mention only login and refresh, though the reset counters use the
+  same HMAC storage and client key. `password-reset-email.ts` puts the link
+  in `href` without attribute escaping (safe today: `CORS_ORIGIN` is a
+  validated origin and the token is base64url; `escapeHtml` does not escape
+  quotes). `ConfirmPasswordResetUseCase`'s class header omits the second
+  revocation; the log helper `describe` hides its purpose (dropping
+  `error.message`); `PasswordResetEmailLocale` duplicates
+  `PasswordResetLocale`. Origin: same review (R2-readme-throttle-rows-stale,
+  R1-001, R2-unescaped-href-relies-on-remote-invariant,
+  R2-confirm-header-omits-second-revoke, R2-describe-helper-name,
+  R2-redundant-locale-alias), 2026-11-15. From the PR 3/4 fresh review:
+  `apps/api/test/test-database/rate-limit-env.setup.ts` lacks the
+  `PASSWORD_RESET_RATE_LIMIT_MAX_ATTEMPTS` raise its e2e twin has (no
+  integration suite calls the endpoints yet). From the B-1 fix review:
+  background reset jobs have no cap on how many run at once (only the SMTP
+  socket timeouts bound each one). Two findings went away with the
+  per-email limit in `reset-email-limit` (EN-200): an invalid `locale`
+  counting against that limit, and the two reset guards copying the same
+  overrides.
+  Resolved: the two README rows name the reset counters; `escapeHtml` also escapes double quotes and the link goes through it; the `ConfirmPasswordResetUseCase` header mentions the second revocation; `describe` is now `errorWithoutMessage`; `PasswordResetEmailLocale` is gone; the integration setup raises `PASSWORD_RESET_RATE_LIMIT_MAX_ATTEMPTS`. The cap on background reset jobs is a behavior decision, moved to EN-267. Done in `g3-reset-refresh` (PR 3/3, #503).
+
+- **EN-198** (api tests): two test-hygiene points in `password-reset` T2a.
+  The race test in
+  `prisma-password-reset-token-store.adapter.integration.spec.ts` deletes
+  its user and tokens only after every round passes, so a failing round
+  leaves rows behind in the run's database; move the cleanup to a `finally`
+  or `afterEach`. The in-memory user repository spec reads the stored
+  record through an `as unknown as` cast to a private field; a typed test
+  accessor on the double would keep the compiler checking it. Origin:
+  `password-reset` T2a fix native review (R2-race-test-cleanup,
+  R3-002, R2-private-field-cast), 2026-11-15. EN-196 and EN-197 are taken
+  by T2b. From the PR 2/4 fresh review: the integration test of `deleteExpired`
+  does not pin the expiry instant (`lte` changed to `lt` passes; add a token
+  with `expiresAt == now`); `createReplacingUnused` could lock the user with
+  `FOR NO KEY UPDATE` instead of `FOR UPDATE`, which still serializes resets
+  but does not block the FK checks of `RefreshToken` inserts at login; the
+  in-memory fakes lack a parity spec for consume, deleteExpired and
+  revokeAllForUser.
+  Resolved: the race tests' rows are deleted in `afterAll` (since PR 1/3); `InMemoryUserRepository.storedUser()` replaces the cast; the integration test pins the expiry instant; `createReplacingUnused` locks the user with `FOR NO KEY UPDATE`, and a test shows a login is not blocked (it failed with a lock timeout before); both in-memory stores have parity tests for `completeReset` (which replaced `consume` in EN-196), `deleteExpired` and `revokeAllForUser`. Done in `g3-reset-refresh` (PR 3/3, #503).
+
+- **EN-195** (api tests): `SmtpEmailSender.send` logs a failed send as
+  `Email send failed (code <code>, SMTP <responseCode>)`, falling back to
+  `unknown` and `none`, but only an error carrying both fields is tested. A
+  plain `Error`, an error with only a `code` (nodemailer timeouts) and a
+  rejection with `undefined` would pin the fallbacks. Origin:
+  `password-reset` T1 second native review
+  (R3-send-failure-fallback-untested), 2026-11-14.
+  Resolved: three cases pin the fallbacks (a plain `Error`, an error with only a `code`, and `undefined`), and that the rejection reaches the caller unchanged. Done in `g3-reset-refresh` (PR 3/3, #503).
+
+- **EN-158** (api docs): A comment in
+  `apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`
+  says "6.4.0 does not re-export `ThrottlerStorageRecord`". It is still true
+  in 6.7.1, but the version is stale after the upgrade; reword it to
+  "`@nestjs/throttler` 6.x". Origin: `throttler-6-7` (PR #365) fresh review
+  S-1, 2026-11-08.
+  Resolved: the comment says `@nestjs/throttler` 6.x (still true in 6.8.0, the installed version). Done in `g3-reset-refresh` (PR 3/3, #503).
+
+- **EN-156** (api tests): `prisma-unique-violation.spec.ts` pins the
+  `isUniqueViolationOf` contract with two gaps. Name precedence is proved in
+  one direction only (a non-matching name with matching columns returns
+  false); add the inverse, a matching name with non-matching columns returns
+  true, so an implementation that needs both to agree fails. The
+  unreadable-shape table also skips type-malformed payloads (`fields` as a
+  string, `index` as a non-string, a primitive `constraint`). Origin:
+  `td-49-prisma-constraint-index` (PR #363) Gentle AI reliability review,
+  2026-11-07.
+  Resolved: added a matching name with non-matching columns, plus the three type-malformed payloads. Done in `g3-reset-refresh` (PR 3/3, #503).
 
 - **EN-139** (api): two notes on `RefreshThrottlerGuard` (TD-5). Its
   `handleRequest` replaces the limit, window and block duration of every
