@@ -22,10 +22,12 @@ export interface RefreshSessionResult {
 // deleted user cannot refresh and a changed role is in the new token. Every
 // step that can fail (reading the user, signing) runs before the rotation
 // commits, so a failure leaves the presented token unconsumed and a retry is
-// a normal refresh, not a reuse. check() refuses a token rotate() would
-// refuse (unknown, revoked, reused, expired, grace spent) before any of that
-// work (EN-138); rotate() still decides races, so the access token signed
-// before it MUST NOT be returned or used unless rotate() succeeds.
+// a normal refresh, not a reuse. check() refuses a token whose session is
+// over (unknown, revoked, reused) before any of that work (EN-138). Any
+// other token gets its user read, even one rotate() will refuse (expired,
+// grace spent), so a deleted user's live session is revoked. rotate() decides
+// expiry and races, so the access token signed before it MUST NOT be
+// returned or used unless rotate() succeeds.
 @Injectable()
 export class RefreshSessionUseCase {
   constructor(

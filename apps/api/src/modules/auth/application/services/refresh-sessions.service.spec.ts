@@ -492,8 +492,10 @@ describe('RefreshSessionsService', () => {
     });
   });
 
-  // EN-138: everything rotate() would refuse without exchanging is refused
-  // here, before the caller reads the user or signs an access token.
+  // EN-138: a token whose session is over (or that never existed) is refused
+  // here, before the caller reads the user or signs an access token. An
+  // expired or grace-spent token passes: its session may still be live, and
+  // the caller must read the user to revoke it when the user is deleted.
   describe('check', () => {
     it("returns the token's user and session without consuming it", async () => {
       const { store, sessions } = setup();
@@ -535,28 +537,27 @@ describe('RefreshSessionsService', () => {
       expect(error.reason).toBe('revoked');
     });
 
-    it('rejects an expired token', async () => {
+    it('accepts an expired token, leaving its refusal to rotate()', async () => {
       const { clock, sessions } = setup();
       const first = await sessions.start('user-1');
       clock.advance(8 * HOUR);
 
-      const error = await rejection(sessions.check(first.token));
-
-      expect(error.reason).toBe('expired');
+      await expect(sessions.check(first.token)).resolves.toEqual({
+        userId: 'user-1',
+        sessionId: first.sessionId,
+      });
     });
 
-    it('rejects a token whose grace exchange is spent, without revoking', async () => {
-      const { store, sessions } = setup();
+    it('accepts a token whose grace exchange is spent, leaving its refusal to rotate()', async () => {
+      const { sessions } = setup();
       const first = await sessions.start('user-1');
       await sessions.rotate(first.token);
       await sessions.rotate(first.token);
 
-      const error = await rejection(sessions.check(first.token));
-
-      expect(error.reason).toBe('superseded');
-      expect(
-        [...store.tokens.values()].every((token) => token.revokedAt === null),
-      ).toBe(true);
+      await expect(sessions.check(first.token)).resolves.toEqual({
+        userId: 'user-1',
+        sessionId: first.sessionId,
+      });
     });
 
     it('revokes the family of a token reused after the grace window', async () => {

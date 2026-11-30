@@ -7,7 +7,8 @@ export type { LoginEmailRateLimitConfig };
 
 // The module-wide throttler that carries the login limit. It MUST stay
 // named 'default' (only that name emits a plain Retry-After, EN-37);
-// RefreshThrottlerGuard replaces its limits on the refresh route (EN-139).
+// RefreshThrottlerGuard replaces its limits on the refresh route (EN-139),
+// and PasswordResetThrottlerGuard on the two reset routes (EN-265).
 export const LOGIN_THROTTLER_NAME = 'default';
 
 export interface LoginRateLimitConfig {

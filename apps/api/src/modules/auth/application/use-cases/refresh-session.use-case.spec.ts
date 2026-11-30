@@ -75,9 +75,9 @@ describe('RefreshSessionUseCase', () => {
     });
   });
 
-  // EN-138: a token rotate() would refuse costs no user read and no JWT
+  // EN-138: a token whose session is over costs no user read and no JWT
   // signing.
-  it.each(['unknown', 'revoked', 'reused', 'expired', 'superseded'] as const)(
+  it.each(['unknown', 'revoked', 'reused'] as const)(
     'refuses a %s token before reading the user or signing',
     async (reason) => {
       sessions.check.mockRejectedValue(new RefreshRejectedError(reason));
@@ -91,13 +91,16 @@ describe('RefreshSessionUseCase', () => {
     },
   );
 
-  it('passes a rejected rotation through (reused, expired, revoked)', async () => {
-    sessions.rotate.mockRejectedValue(new RefreshRejectedError('reused'));
+  it.each(['reused', 'expired', 'revoked', 'superseded'] as const)(
+    'passes a rotation rejected as %s through',
+    async (reason) => {
+      sessions.rotate.mockRejectedValue(new RefreshRejectedError(reason));
 
-    await expect(useCase.execute('stolen')).rejects.toMatchObject({
-      reason: 'reused',
-    });
-  });
+      await expect(useCase.execute('presented-refresh')).rejects.toMatchObject({
+        reason,
+      });
+    },
+  );
 
   it('revokes the family and refuses when the user no longer exists (deleted or soft-deleted)', async () => {
     userRepository.findById = jest.fn().mockResolvedValue(null);

@@ -1186,6 +1186,22 @@ content type`). Today that is the only 415 it raises, but a future one
   Origin: `g3-reset-refresh` PR 2/3 native review
   (R4-isfamilyended-error-path), 2026-11-29.
 
+- **EN-265** (api): `PasswordResetThrottlerGuard.handleRequest` replaces the
+  limit, window and block duration of every named throttler, and turns its
+  headers off, as `RefreshThrottlerGuard` did with the limits before EN-139.
+  Harmless with the single `default` throttler, but a second module-wide
+  throttler would be overwritten on both reset routes. Replace only
+  `LOGIN_THROTTLER_NAME` and pass any other throttler through. Evidence:
+  `apps/api/src/modules/auth/presentation/guards/password-reset-throttler.guard.ts`.
+  Origin: `g3-reset-refresh` PR 2/3 fresh review (W-2), 2026-11-30.
+
+- **EN-266** (api tests): no test covers the cleanup of the in-memory
+  `RefreshTokenStore`'s per-token exchange queue (EN-136); skipping it
+  fails nothing. It only affects memory in a test fake. Simplify the
+  cleanup or pin it. Evidence:
+  `apps/api/src/modules/auth/application/services/testing/in-memory-refresh-token-store.ts`.
+  Origin: `g3-reset-refresh` PR 2/3 fresh review (S-1), 2026-11-30.
+
 ## Done
 
 - **EN-139** (api): two notes on `RefreshThrottlerGuard` (TD-5). Its
@@ -1210,7 +1226,7 @@ content type`). Today that is the only 415 it raises, but a future one
   `InMemoryTokenDenylist` and env save/restore loop; a shared test helper
   would keep them from drifting. Origin: `td-5-refresh-token-rotation` PR
   2/3 native review, 2026-11-01.
-  Resolved: `RefreshSessionsService.check()` replaces `ownerOf` and refuses everything `rotate()` would refuse before its exchange (unknown, revoked, reused with family revocation, expired, grace spent) through one shared helper, so the use case no longer reads the user or signs for such a token; `rotate()` still decides races. The two refresh e2e suites share `test/helpers/in-memory-token-denylist.ts` and `test/helpers/env-snapshot.ts`. Done in `g3-reset-refresh` (PR 2/3, #502).
+  Resolved: `RefreshSessionsService.check()` replaces `ownerOf` and refuses a token whose session is over (unknown, revoked, or reused with family revocation) through a helper shared with `rotate()`, so the use case no longer reads the user or signs for such a token. An expired or grace-spent token still costs the user read (and the signing, when the user exists): its session may be live, and spec `authentication` "Live user" requires revoking a deleted user's session; two e2e tests pin it. The two refresh e2e suites share `test/helpers/in-memory-token-denylist.ts` and `test/helpers/env-snapshot.ts`. Done in `g3-reset-refresh` (PR 2/3, #502).
 
 - **EN-137** (api): tidy the refresh-token rejection reasons and docs. A
   logout that commits between `findByHash` and `exchange` makes both

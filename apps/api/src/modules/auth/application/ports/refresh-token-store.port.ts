@@ -37,8 +37,8 @@ export interface RefreshTokenStore {
   // 'rotation' sets rotatedAt, 'grace' sets graceUsedAt, each only if still
   // null) and, only when that wins, stores the successor. Returns false and
   // stores nothing when another request got there first or the token has
-  // been revoked meanwhile (a logout); the caller tells the two apart. If
-  // storing the successor fails, the consume is rolled back.
+  // been revoked meanwhile (for example by a logout); the caller tells the
+  // two apart. If storing the successor fails, the consume is rolled back.
   exchange(
     id: string,
     kind: RefreshExchangeKind,

@@ -449,4 +449,50 @@ describe('POST /auth/refresh with a grace window (e2e)', () => {
     await refreshCall(app, rotated).expect(200);
     await refreshCall(app, sibling).expect(200);
   });
+
+  // Spec "Live user": the session of a deleted user is revoked whatever
+  // state the presented token is in. Back as an active user, its successor
+  // stays dead: the session was revoked, not just turned away.
+  async function expectDeletedUserSessionRevoked(
+    user: LoggedInUser,
+    successor: string,
+  ): Promise<void> {
+    await users.softDeleteById(user.id);
+
+    const response = await refreshCall(app, user.refresh).expect(401);
+
+    expect(
+      cookiesOf(response).some((c) => c.startsWith('sf_refresh_token=;')),
+    ).toBe(true);
+    seedUser(users, user.id, user.email, user.passwordHash);
+    await refreshCall(app, successor).expect(401);
+  }
+
+  it('revokes the session of a deleted user who presents a token whose grace exchange is spent', async () => {
+    const user = await loggedInUser(app, users);
+    const rotation = await refreshCall(app, user.refresh).expect(200);
+    await refreshCall(app, user.refresh).expect(200);
+
+    await expectDeletedUserSessionRevoked(
+      user,
+      valueOf(rotation, 'sf_refresh_token') as string,
+    );
+  });
+
+  it('revokes the session of a deleted user who presents an expired token', async () => {
+    const user = await loggedInUser(app, users);
+    const rotation = await refreshCall(app, user.refresh).expect(200);
+    // Only the presented (consumed) token expires; its successor is live.
+    const store = app.get<InMemoryRefreshTokenStore>(REFRESH_TOKEN_STORE);
+    const consumed = [...store.tokens.values()].filter(
+      (token) => token.userId === user.id && token.rotatedAt !== null,
+    );
+    expect(consumed).toHaveLength(1);
+    consumed[0].expiresAt = new Date(Date.now() - 1000);
+
+    await expectDeletedUserSessionRevoked(
+      user,
+      valueOf(rotation, 'sf_refresh_token') as string,
+    );
+  });
 });

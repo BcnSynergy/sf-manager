@@ -70,7 +70,10 @@ export class RefreshSessionsService {
 
   async rotate(token: string): Promise<RotatedRefreshToken> {
     const now = this.clock.now();
-    const stored = await this.findExchangeable(token, now);
+    const stored = await this.findLive(token, now);
+    if (stored.expiresAt.getTime() <= now.getTime()) {
+      throw new RefreshRejectedError('expired');
+    }
     // A token consumed a moment ago (or by a request that wins the race right
     // now) gets one grace exchange, for two tabs refreshing at once. Once it
     // is spent, further attempts inside the window are turned away without
@@ -94,9 +97,9 @@ export class RefreshSessionsService {
       won = await this.store.exchange(stored.id, 'grace', now, issued.record);
     }
     if (!won) {
-      // EN-137: both exchanges also fail when a logout committed after the
-      // lookup. That is a revocation, not a lost race, and the cookie must
-      // go.
+      // EN-137: both exchanges also fail when the family was revoked after
+      // the lookup (for example by a logout). That is a revocation, not a
+      // lost race, and the cookie must go.
       if (await this.store.isFamilyEnded(stored.familyId)) {
         throw new RefreshRejectedError('revoked');
       }
@@ -105,13 +108,15 @@ export class RefreshSessionsService {
     return { ...issued.result, userId: stored.userId };
   }
 
-  // EN-138: the token's user and session, without consuming it, after the
-  // same checks rotate() runs before its exchange, so a caller can refuse an
-  // unusable token before doing work for it (reading the user, signing).
-  // Like rotate(), it revokes the family of a token reused after the grace
-  // window. rotate() still has the last word: the exchange decides races.
+  // EN-138: the token's user and session, without consuming it, so a caller
+  // can refuse a token whose session is over (or that never existed) before
+  // doing work for it (reading the user, signing). Like rotate(), it revokes
+  // the family of a token reused after the grace window. An expired or
+  // grace-spent token passes, because its session may still be live: the
+  // caller MUST read the user first, to revoke the session of a deleted one
+  // (spec "Live user"). rotate() refuses those tokens and decides races.
   async check(token: string): Promise<RefreshSessionOwner> {
-    const stored = await this.findExchangeable(token, this.clock.now());
+    const stored = await this.findLive(token, this.clock.now());
     return { userId: stored.userId, sessionId: stored.familyId };
   }
 
@@ -144,15 +149,11 @@ export class RefreshSessionsService {
     await this.store.deleteExpired(this.clock.now());
   }
 
-  // The rules that refuse a token without exchanging it, shared by check()
-  // and rotate(). Reuse is checked before expiry: an old stolen token still
-  // kills the family, even when it could no longer be exchanged itself. A
-  // consumed token whose one grace exchange is spent is turned away without
-  // revoking (a third tab must not log the user out everywhere).
-  private async findExchangeable(
-    token: string,
-    now: Date,
-  ): Promise<FoundRefreshToken> {
+  // The token, unless its family is over: the refusals check() and rotate()
+  // share, each of which leaves no live session behind. Reuse is checked
+  // here, before rotate() checks expiry: an old stolen token still kills the
+  // family, even when it could no longer be exchanged itself.
+  private async findLive(token: string, now: Date): Promise<FoundRefreshToken> {
     const stored = await this.store.findByHash(this.tokens.hash(token));
     if (!stored) {
       throw new RefreshRejectedError('unknown');
@@ -163,12 +164,6 @@ export class RefreshSessionsService {
     if (stored.rotatedAt !== null && !this.withinGrace(stored.rotatedAt, now)) {
       await this.store.revokeFamily(stored.familyId, now);
       throw new RefreshRejectedError('reused');
-    }
-    if (stored.expiresAt.getTime() <= now.getTime()) {
-      throw new RefreshRejectedError('expired');
-    }
-    if (stored.rotatedAt !== null && stored.graceUsedAt !== null) {
-      throw new RefreshRejectedError('superseded');
     }
     return stored;
   }
