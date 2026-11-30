@@ -236,8 +236,10 @@ projection.
 hydrostatic pressure test verifying structural integrity; naming the field
 in English per the project's naming convention, see
 [compliance doc](../compliance/ripci-extinguisher-maintenance-program.md))
-is tracked on `InspectableElement` directly, since it's a per-element clock,
-not a community-scheduled `ReviewSession`:
+is designed to be tracked on `InspectableElement` directly, since it's a
+per-element clock, not a community-scheduled `ReviewSession`. **Not built
+yet** (EN-268): neither the fields below nor the rules about them exist in
+the schema or the code.
 
 - `lastHydrostaticTestAt?`: date of the most recent test.
 - `hydrostaticTestCount`: how many times it's been done (default 0).
@@ -465,8 +467,9 @@ erDiagram
   practice.
 - Exact `ExtinguisherDetails` fields — placeholder until the extinguisher
   slice is actually implemented.
-- The hydrostatic test is tracked but has no workflow yet (who records
-  `lastHydrostaticTestAt`, from where) — deferred, see compliance doc.
+- The hydrostatic test is designed but not built, and it has no workflow
+  yet (who records `lastHydrostaticTestAt`, from where) — deferred (EN-268),
+  see compliance doc.
 - ~~If a `ChecklistQuestion`'s _text_ changes (not just which questions
   are bundled), should that force a new template version too, or edit the
   question in place (which would retroactively change the wording shown

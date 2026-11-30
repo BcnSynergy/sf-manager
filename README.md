@@ -1,8 +1,8 @@
 # SF-Manager
 
-SF-Manager helps property managers keep up with the periodic fire
-extinguisher reviews that Spanish fire safety rules
-([RIPCI](docs/compliance/README.md)) require. It shows where a review is
+SF-Manager helps property managers keep up with the quarterly and annual
+fire extinguisher reviews required by Spanish fire safety rules
+([RIPCI](docs/compliance/README.md)). It shows where a review is
 needed, guides whoever performs it, extinguisher by extinguisher, and keeps a
 signed, printable record of each one. Property managers, maintenance
 companies, technicians and community representatives work in the same web
@@ -35,24 +35,26 @@ The password of every account is **`sf-manager-demo-1`**.
 | `tecnico1b@demo.sf-manager.example`   | Technician                  | Finish and sign a review (steps below)                                            |
 | `presidente1@demo.sf-manager.example` | Community representative    | Review their own communities, and see their schedule and history                  |
 
-To finish and sign a review:
+To finish and sign a review (the steps use the English labels; you can
+choose the language on the login page):
 
-1. Log in as `tecnico1b@demo.sf-manager.example` and open the draft review
-   in **Review sessions**.
-2. Two of the five extinguishers are already recorded. Enter the codes of the
-   other three (`DEMJAEXT24`, `DEMJAEXT25` and `DEMJAEXT26`) and answer the
-   questions for each one.
-3. Choose **Sign and close**, confirm, and open the signed document from the
-   review history.
+1. Log in as `tecnico1b@demo.sf-manager.example`, open **Review sessions**
+   and choose **Resume** on the draft.
+2. Two of the five extinguishers are already recorded. For each of the other
+   three (`DEMJAEXT24`, `DEMJAEXT25` and `DEMJAEXT26`), enter its code,
+   answer the questions, choose **Save and continue**, then **Back to
+   session**.
+3. Choose **Sign and close** and confirm. Then open **Review history**,
+   choose **View** on that review, and **View document**.
 
 The demo is public: anyone can change its data, and it starts over every
 night (03:00 UTC by default) and after each new version, so someone may have
 finished that draft already. It sends no email, so the password reset cannot
-be tried there. It has no administrator account, so the administration pages
-(users, companies, communities, extinguishers, checklists, labels and the
-organization profile) are not available either: [run the app](#quick-start)
-to use them. [Demo dataset](#demo-dataset) lists every account and the rest of
-the data.
+be tried there. Its administrator account is private, so visitors cannot use
+the administration pages (users, companies, communities, extinguishers,
+checklists, labels and the organization profile): [run the
+app](#quick-start) to use them. [Demo dataset](#demo-dataset) lists every
+public account and the rest of the data.
 
 ## Main features
 
@@ -61,13 +63,13 @@ the data.
 | **Schedule**       | Shows each community in the user's scope as overdue, never reviewed, upcoming or up to date, from the quarterly and annual deadlines. The home page counts the ones that need attention.                  |
 | **Reviews**        | Guides a review from the active checklist: type or scan each extinguisher's QR code, answer the questions and attach photos. An extinguisher that was not reviewed needs a reason. Drafts can be resumed. |
 | **Signed records** | Signing needs the reviewer's registered signature and closes the review for good. The browser prints the document with the organization's details, its logo and the signature.                            |
-| **History**        | Lists past reviews by community and by extinguisher, limited to what each role may see.                                                                                                                   |
-| **Administration** | Manages communities, maintenance companies, users, extinguishers, versioned checklists and the organization profile, and prints each extinguisher's QR label.                                             |
+| **History**        | Lists the past reviews each role may see, with their community, and shows the history of each extinguisher.                                                                                               |
+| **Administration** | Lets administrators manage communities, maintenance companies, users, extinguishers, versioned checklists and the organization profile, and print each extinguisher's QR label.                           |
 | **Access**         | Five roles with scoped permissions, password reset by email and sessions that can be revoked.                                                                                                             |
 | **Languages**      | English, Spanish and Catalan.                                                                                                                                                                             |
 
-Not built yet: email reminders, label sheets for a whole community, offline
-use, and mobile and desktop apps. Extinguishers are the only equipment type
+Not built yet: tracking of the five-year pressure test, email reminders, label
+sheets for a whole community, offline use, and mobile and desktop apps. Extinguishers are the only equipment type
 so far. The
 [functional requirements](docs/requirements/functional-requirements.md) list
 the status of each one, and [`openspec/specs/`](openspec/specs) describes the
@@ -91,7 +93,8 @@ current behavior in detail.
 apps/
   api/             NestJS API: one module per domain, plus shared code, the
                    Prisma schema, the migrations and the seeds
-  web/             React web app: one folder per feature
+  web/             React web app: pages, API clients, shared components, and
+                   supporting code grouped by feature
 packages/
   validation/      Zod schemas and types the API and the web app share
   api-contracts/   Shared API types (empty for now, ADR-014)
@@ -125,9 +128,13 @@ app comes first
 ## Development with AI
 
 The author builds SF-Manager with Claude Code: the author decides what to
-build, and approves each push, merge and deployment. AI helps to build the
-app, but the app itself has no AI features. [`CLAUDE.md`](CLAUDE.md) holds
-the rules the agent follows:
+build, and the agent must ask for approval before each push and merge.
+Deployments through GitHub Actions also wait for the author's approval. AI
+helps to build the app, but the app itself has no AI features.
+
+[`CLAUDE.md`](CLAUDE.md) holds the project's rules for the agent, which also
+follows the author's general ODD rules, kept outside this repository.
+Together with the CI checks, they work like this:
 
 - **Specs describe the behavior.** A change in behavior updates
   [`openspec/specs/`](openspec/specs) in the same pull request. The project
@@ -136,17 +143,21 @@ the rules the agent follows:
   Development (ODD), which tracks larger changes in [`odd/tasks/`](odd/tasks).
 - **Small slices.** Each slice works end to end, and new domain features
   include their web pages.
-- **Tests first.** When a test can show the new behavior, it must fail before
-  the change and pass after it. Reviewers may also break the code on purpose
-  to check that the tests notice.
-- **Independent review.** A
+- **Tests first.** The ODD workflow
+  ([ADR-016](docs/adr/ADR-016-strict-tdd-in-sdd-apply-verify.md)) asks for a
+  failing test first: when a test can show the new behavior, it must fail
+  before the change and pass after it. Reviewers may also break the code on
+  purpose to check that the tests notice.
+- **Independent review.** The rule is that a
   [second agent](.claude/agents/fresh-reviewer.md) that has not seen the
-  conversation reviews each pull request before the push and again before
-  the merge. The only exception is Dependabot updates that change just an
-  image digest, which get a lighter check. In
+  conversation reviews each of the author's pull requests before the push
+  and again before the merge. The author has skipped this review for a few
+  very small changes. Dependabot pushes its own branches, so its updates are
+  reviewed before the merge; those that change just an image digest get a
+  lighter check. In
   [#502](https://github.com/BcnSynergy/sf-manager/pull/502), that review
-  found that the sessions of deleted users were not always revoked, even
-  though every test passed.
+  found, before the push, that the change would no longer always revoke the
+  sessions of deleted users, even though every test passed.
 - **Nothing gets lost.** Findings that are not fixed in the same pull request
   go to the [technical debt](docs/technical-debt.md) or
   [enhancements](docs/enhancements.md) register.
@@ -173,6 +184,7 @@ You need Git, Node.js 24 (24.15 or later), npm and Docker with Compose.
 
    ```sh
    docker compose up -d
+   npm run build -w packages/validation
    npm run prisma:generate -w apps/api
    npm exec -w apps/api -- prisma migrate dev
    npm exec -w apps/api -- prisma db seed
@@ -281,9 +293,11 @@ You need Git, Node.js 24 (24.15 or later), npm and Docker with Compose.
    ```
    docker compose up -d
    ```
-4. Generate the Prisma client, run the migration and seed an admin user:
+4. Build the shared validation package, generate the Prisma client, run the
+   migration and seed an admin user:
 
    ```
+   npm run build -w packages/validation
    npm run prisma:generate -w apps/api
    npm exec -w apps/api -- prisma migrate dev
    npm exec -w apps/api -- prisma db seed

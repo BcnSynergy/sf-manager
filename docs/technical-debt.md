@@ -24,6 +24,26 @@ project's Engram memory on 2026-10-09.
 
 ### Medium
 
+- **TD-57**: a `COMMUNITY_REPRESENTATIVE` can open, perform and sign an
+  `ANNUAL` review. According to
+  `docs/compliance/ripci-extinguisher-maintenance-program.md` ("Who can
+  perform each tier"), RIPCI's Tabla II reserves the annual tier for the
+  manufacturer's or a maintenance company's staff, never the owner or
+  occupant. ADR-011 also says that representatives perform quarterly
+  reviews. `OpenReviewSessionUseCase`
+  (`apps/api/src/modules/review-session/application/use-cases/open-review-session.use-case.ts`)
+  checks the community, the assignment and that the template is active, but
+  not the template's frequency against the performer's role;
+  representatives and technicians have the same `reviewSession:*`
+  permissions. Such a session counts as a completed annual review. No spec
+  has this rule, and the seeded annual sessions are all performed by
+  technicians. Fix: refuse it in the API (decide whether opening, completing
+  or both, and what happens to existing drafts), hide the option in the web
+  app, and add the rule to spec `review-session-management`. Decide first
+  how existing completed annual sessions by representatives, if any, should
+  count in the schedule. Origin: `readme-overview` PR 1 fresh review (N-5),
+  2026-11-30.
+
 - **TD-53**: Brevo rewrites the password-reset link through its click-tracking
   redirector (`…sendibt3.com/tr/cl/…`), so the single-use reset token (in
   the link's fragment) passes through and may be logged by Brevo before the
