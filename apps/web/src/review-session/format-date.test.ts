@@ -7,7 +7,9 @@ import { formatDocumentDate, formatDocumentDateTime, formatShortDateTime } from 
 // independent of the viewer's own device time zone, and the signing date
 // shows date + HH:mm.
 
-// Restores TZ, deleting it when the host had none set.
+// Restores the TZ variable, deleting it when the host had none set. On
+// Windows, deleting it does not reset the effective zone, so later tests in
+// this file may still run in the last stubbed zone.
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -34,7 +36,8 @@ describe('formatDocumentDateTime', () => {
 
 describe('fixed time zone regardless of the runtime time zone', () => {
   it('produces identical output no matter the process TZ env var', () => {
-    const date = new Date('2026-01-15T10:30:00Z');
+    // 15 January in Los Angeles, already 16 January in Madrid.
+    const date = new Date('2026-01-15T23:05:00Z');
     vi.stubEnv('TZ', 'America/Los_Angeles');
     const laDate = formatDocumentDate(date, 'en');
     const laDateTime = formatDocumentDateTime(date, 'en');
@@ -43,6 +46,7 @@ describe('fixed time zone regardless of the runtime time zone', () => {
     const tokyoDate = formatDocumentDate(date, 'en');
     const tokyoDateTime = formatDocumentDateTime(date, 'en');
 
+    expect(laDate).toBe('January 16, 2026');
     expect(laDate).toBe(tokyoDate);
     expect(laDateTime).toBe(tokyoDateTime);
   });

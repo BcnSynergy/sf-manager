@@ -1153,11 +1153,12 @@ content type`). Today that is the only 415 it raises, but a future one
   `td-57-annual-review-role` PR 1 fresh review (S-7), 2026-12-01.
 - **EN-271** (web tests): no test in `ReviewHistoryDetailPage.test.tsx`
   fails when the `active` guard is removed from the missing-session branch
-  or from the photo failure branch. The second one matters more: without
-  it, a late photo failure for an old session could replace the current
-  session's loaded photos (the photo session tag would hide that old
-  error, but the current photos would be gone). Both guards are in place
-  today. Evidence: `apps/web/src/pages/ReviewHistoryDetailPage.tsx`, the
+  or from the photo failure branch. Without the second one, a late photo
+  failure for an old session could drop the current session's loaded
+  photos, but only if one mounted view changed session. The real page
+  cannot do that: it remounts the view for each session (EN-230), and only
+  tests change `sessionId` on one view. Both guards are in place today, as
+  a second layer of protection. Evidence: `apps/web/src/pages/ReviewHistoryDetailPage.tsx`, the
   two effects. Origin: `review-labels` PR 1/2 fresh review (S-3),
   2026-12-01. EN-270 is reserved for PR 2/2.
 
