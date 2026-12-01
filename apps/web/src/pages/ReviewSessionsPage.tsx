@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { listOwnReviewSessions, type ReviewSession } from '../api/review-session';
 import { PageHeader } from '../components/PageHeader';
 import { mapApiErrorToMessageKey } from '../review-session/error-messages';
+import { formatShortDateTime } from '../review-session/format-date';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -18,7 +19,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // already-scoped list endpoint. Error messages come exclusively from
 // mapApiErrorToMessageKey — this page never reads `ApiError.message`.
 export function ReviewSessionsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [sessions, setSessions] = useState<ReviewSession[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
@@ -97,7 +98,9 @@ export function ReviewSessionsPage() {
             <tbody>
               {sessions.map((session) => (
                 <tr key={session.id} data-testid={`review-sessions-row-${session.id}`}>
-                  <td className="sf-data">{session.startedAt}</td>
+                  <td className="sf-data sf-date">
+                    {formatShortDateTime(new Date(session.startedAt), i18n.language)}
+                  </td>
                   <td>
                     <div className="sf-actions">
                       <Link

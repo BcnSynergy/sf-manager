@@ -1,0 +1,29 @@
+# review-labels
+
+Objective: make the review screens readable before the TFM video: short localized dates, then community, template, frequency and element names, in two PRs.
+Branches: `review-labels/01-readable-dates`, then one for PR 2 (stacked-to-main). Test runners: `npx vitest run <path>` in `apps/web` (Vitest); `npm test -- <path>` in `apps/api` (Jest, ESM), `npm run test:e2e`, `npm run test:integration`.
+
+## Specs
+
+- **S1** (EN-68, web only): the review sessions list, the review history list, the history detail and the element history show their date in the UI language with a short month ("Sep 28, 2026, 23:36", "28 sept 2026, 23:36", "28 de set. 2026, 23:36"), HH:mm, always Europe/Madrid. The signed document and the home page's recent activity stay unchanged. Specs: `review-history-ui`, `review-session-ui`.
+- **S2** (EN-68): a date in a table does not break into two lines; the table's container scrolls sideways on narrow screens. Checked in the browser in three languages and at phone width.
+- **S3** (EN-270, to be registered; API and web): the sessions list and the session page show the community, the template and the frequency. In the list, the community's name is shown only if the caller is still assigned to it. Specs: `review-session-management`, `review-session-ui`.
+- **S4** (EN-72, API and web): each recorded element row shows the element's code and name. Same specs as S3.
+- **S5**: fields are only added to the list and by-id responses; the `POST /review-sessions` response does not change. When a value cannot be resolved, the web shows a neutral localized text. No migration or permission change.
+- **S6**: `ReviewDocumentNameDirectory` must not be reused (spec `review-document`). `review-session-management` ("byte-unchanged") and `review-session-ui` (by-id view "MUST be left as it is") gain only these exceptions.
+
+Out of scope: the list of pending elements. After both PRs: one demo deploy, with its own OK.
+
+## Tasks
+
+| ID  | Specs | Route  | Status      | Commit |
+| --- | ----- | ------ | ----------- | ------ |
+| T1  | S1-S2 | inline | in progress |        |
+| T2  | S3-S6 | inline | pending     |        |
+
+## Log
+
+- **L1** (2026-12-01, user): on the proposed two-PR scope and spec edits: "En el PR 1 las fechas seran mas legibles, pero no tendran un tamano excesivo?"; then, on the shorter format with the short month, the full scope and the three spec changes: "adelante".
+- L2: decision: `formatDocumentDateTime` was dropped for S1 because its long month gives up to 30 characters against 24 for the raw string. The short format gives 19-22 on the same date.
+- L3: T1 evidence. RED: the 4 helper cases and 4 page assertions, then one Catalan test per page, failed for the missing format (the detail page's Catalan test first failed on a missing `i18n` import, and was rerun after fixing it). The Catalan tests also caught that `timeStyle: 'short'` shows "3:00" in es and ca, so the time is formatted apart. GREEN: 101/101 in the five files. The detail page's race tests told sessions apart by an invalid `completedAt`, which can no longer be formatted; they now use `performedByEmail`.
+- L4 (2026-12-01): browser check (Chrome, dev server). Desktop frame (1280 px), English and Spanish: history list, history detail and element history show the date on one line. Catalan at desktop width: only the history list's text and `nowrap` were checked, with the real language selector. Phone frame (375 px), all four views in en, es and ca (language changed with the real selector and confirmed through `html lang`): one line per date, table wider than its container only inside the wrap, no sideways page scroll. An earlier Catalan run that set `localStorage` directly was discarded, because it showed the Spanish date (cause not found). The dev database has no draft, so the sessions list used a response simulated in the page and was checked only at 375 px. Screenshots timed out, so nothing was judged by eye. Checks: web 2002/2002, lint, `tsc -b` and `format:check` ok. Risk: none (`formatTime` was extracted from `formatDocumentDateTime`, whose exact-output tests pass unchanged).

@@ -215,7 +215,19 @@ describe('ReviewHistoryPage', () => {
     expect(open).not.toHaveClass('sf-btn-primary');
     expect(open.parentElement).toHaveClass('sf-actions');
     expect(
-      within(screen.getByTestId(`review-history-row-${row.id}`)).getByText(row.completedAt),
-    ).toHaveClass('sf-data');
+      within(screen.getByTestId(`review-history-row-${row.id}`)).getByText('Sep 1, 2026, 03:00'),
+    ).toHaveClass('sf-data', 'sf-date');
+  });
+
+  it('shows the date in the UI language', async () => {
+    mockedListReviewHistory.mockResolvedValue([row]);
+    await i18n.changeLanguage('ca');
+    try {
+      renderPage();
+
+      expect(await screen.findByText('1 de set. 2026, 03:00')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

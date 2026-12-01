@@ -312,8 +312,8 @@ describe('ElementReviewHistoryPage', () => {
 
       const reviewedRow = await screen.findByTestId('element-review-history-entry-session-1');
       const reviewedCells = within(reviewedRow).getAllByRole('cell');
-      expect(reviewedCells[0]).toHaveClass('sf-data');
-      expect(reviewedCells[0]).toHaveTextContent('2026-09-01T00:30:00.000Z');
+      expect(reviewedCells[0]).toHaveClass('sf-data', 'sf-date');
+      expect(reviewedCells[0]).toHaveTextContent(/^Sep 1, 2026, 02:30$/);
       expect(reviewedCells[1]).toHaveTextContent('tech@sf-manager.example');
       expect(within(reviewedCells[2]).getByText('Reviewed')).toHaveClass(
         'sf-badge',
@@ -334,5 +334,17 @@ describe('ElementReviewHistoryPage', () => {
       expect(open).not.toHaveClass('sf-btn-primary');
       expect(open.parentElement).toHaveClass('sf-actions');
     });
+  });
+
+  it('shows the date in the UI language', async () => {
+    mockedReadElementReviewHistory.mockResolvedValue(activeElementHistory);
+    await i18n.changeLanguage('ca');
+    try {
+      renderPage();
+
+      expect(await screen.findByText('1 de set. 2026, 02:30')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

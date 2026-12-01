@@ -13,6 +13,7 @@ import { PageHeader } from '../components/PageHeader';
 import { PhotoLink } from '../components/PhotoLink';
 import { mapAnswerValueToLabelKey } from '../review-session/answer-value-labels';
 import { mapApiErrorToMessageKey } from '../review-session/error-messages';
+import { formatShortDateTime } from '../review-session/format-date';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 // The photos of one session, tagged with that session's id so a result is
@@ -58,7 +59,7 @@ export function ReviewHistoryDetailPage() {
 // pin the guards below (EN-229 out-of-order detail, EN-164 photo session
 // tag), which the page's remount alone no longer exercises.
 export function ReviewHistoryDetailView({ sessionId }: { sessionId: string | undefined }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [detail, setDetail] = useState<ReviewHistoryDetail | null>(null);
@@ -190,7 +191,7 @@ export function ReviewHistoryDetailView({ sessionId }: { sessionId: string | und
         <dl>
           <dt>{t('reviewHistory.detail.fieldCompletedAt')}</dt>
           <dd className="sf-data" data-testid="review-history-detail-completed-at">
-            {detail.completedAt}
+            {formatShortDateTime(new Date(detail.completedAt), i18n.language)}
           </dd>
           <dt>{t('reviewHistory.detail.fieldPerformer')}</dt>
           <dd data-testid="review-history-detail-performer">

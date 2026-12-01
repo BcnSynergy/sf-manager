@@ -17,10 +17,10 @@ Out of scope (stay open): EN-22 (needs rewording: production exists now), EN-23 
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                 | Commit                 |
-| --- | ----- | ------ | ---------------------- | ---------------------- |
-| T1  | S1-S4 | inline | done (merged)          | PR #496, merge fbe591a |
-| T2  | S5-S7 | inline | done (PR #497 planned) | see L12                |
+| ID  | Specs | Route  | Status        | Commit                          |
+| --- | ----- | ------ | ------------- | ------------------------------- |
+| T1  | S1-S4 | inline | done (merged) | PR #496, merge fbe591a          |
+| T2  | S5-S7 | inline | done (merged) | PR #497, merge c0ff9af; see L12 |
 
 ## Log
 

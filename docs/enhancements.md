@@ -422,21 +422,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   by hand in Chrome. Cover it with a real-browser test (Playwright) if the
   web E2E suite grows one. Origin: `en-62-confirm-dialog-restyle` PR 1
   native review, finding `R3-cancel-initial-focus-unproved`, 2026-10-17.
-- **EN-68** (web UI): The review history list and the review history detail
-  show `completedAt`, the review sessions list shows `startedAt`, and the
-  element review history shows each entry's `recordedAt`, as the raw ISO
-  string the API returns (for example `2026-10-08T09:36:36.272Z`), in every
-  locale. A localized date and time would read better. Neither the
-  `review-history-ui` nor the `review-session-ui` spec says anything about
-  the format, so changing it is observable behavior and edits the spec.
-  Evidence: `apps/web/src/pages/ReviewHistoryPage.tsx` completed-at cell,
-  `apps/web/src/pages/ReviewHistoryDetailPage.tsx` completed-at field,
-  `apps/web/src/pages/ReviewSessionsPage.tsx` started-at cell and
-  `apps/web/src/pages/ElementReviewHistoryPage.tsx` recorded-at cell.
-  Origin: `ui-restyle-review-history` PR 1 browser pass, 2026-10-17; widened
-  in `ui-restyle-review-sessions` PR 1, 2026-10-18,
-  `ui-restyle-element-history` PR 1, 2026-10-20, and
-  `ui-restyle-review-history-detail` PR 1, 2026-10-20.
 - **EN-70** (web a11y): Six list tables leave their link column header
   empty (`<th scope="col"></th>`), so a screen reader announces a blank
   header for the actions cells. Give it a `visually-hidden` label
@@ -1168,6 +1153,26 @@ content type`). Today that is the only 415 it raises, but a future one
   `td-57-annual-review-role` PR 1 fresh review (S-7), 2026-12-01.
 
 ## Done
+
+- **EN-68** (web UI): The review history list and the review history detail
+  show `completedAt`, the review sessions list shows `startedAt`, and the
+  element review history shows each entry's `recordedAt`, as the raw ISO
+  string the API returns (for example `2026-10-08T09:36:36.272Z`), in every
+  locale. A localized date and time would read better. Neither the
+  `review-history-ui` nor the `review-session-ui` spec says anything about
+  the format, so changing it is observable behavior and edits the spec.
+  Evidence: `apps/web/src/pages/ReviewHistoryPage.tsx` completed-at cell,
+  `apps/web/src/pages/ReviewHistoryDetailPage.tsx` completed-at field,
+  `apps/web/src/pages/ReviewSessionsPage.tsx` started-at cell and
+  `apps/web/src/pages/ElementReviewHistoryPage.tsx` recorded-at cell.
+  Origin: `ui-restyle-review-history` PR 1 browser pass, 2026-10-17; widened
+  in `ui-restyle-review-sessions` PR 1, 2026-10-18,
+  `ui-restyle-element-history` PR 1, 2026-10-20, and
+  `ui-restyle-review-history-detail` PR 1, 2026-10-20.
+  Resolved: the four views show a short localized date and time in
+  Europe/Madrid (`formatShortDateTime`), and the dates in the tables do
+  not wrap. Specs: `review-history-ui` and `review-session-ui`. Done in
+  `review-labels` (PR 1/2).
 
 - **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2
   cumulative review. README's `THROTTLE_KEY_SECRET` and `TRUST_PROXY` rows

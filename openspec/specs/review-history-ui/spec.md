@@ -816,6 +816,44 @@ to add, replace or remove a photo.
 - WHEN its controls are enumerated
 - THEN none MUST offer to add, replace or remove a photo
 
+### Requirement: Review Dates Are Short and Localized
+
+The completion date on the history list and on the read-only session
+view, and the recorded date on the element history page, MUST be shown as
+a date with a short month name and a 24-hour time (HH:mm), in the viewer's
+UI language and always in the Europe/Madrid time zone, whatever the
+viewer's device time zone. The raw ISO string the API returns MUST NOT be
+shown.
+
+In the two tables (the history list and the element history page) a date
+MUST stay on one line. When the table is wider than the screen, the table
+area scrolls and the page itself MUST NOT scroll sideways because of it.
+
+This sets the format of those dates only. The rendering of entries,
+answers, observations and photos, the order of rows, and the dates on the
+review document (`review-document-ui`) and on the home page MUST be
+unchanged.
+(Previously: no date format was specified for these views, and they
+showed the raw ISO string.)
+
+#### Scenario: Dates follow the UI language
+
+- GIVEN a session completed at `2026-09-28T21:36:36.272Z`
+- WHEN its history list row or its read-only view renders in English, Spanish or Catalan
+- THEN the date MUST read `Sep 28, 2026, 23:36`, `28 sept 2026, 23:36` or `28 de set. 2026, 23:36` respectively
+
+#### Scenario: The time zone is fixed
+
+- GIVEN an element entry recorded at `2026-01-15T23:05:00Z` and a viewer whose device is in another time zone
+- WHEN the element history page renders
+- THEN the date MUST be 16 January 2026 at 00:05, in the viewer's UI language
+
+#### Scenario: A date does not wrap on a narrow screen
+
+- GIVEN the history list or the element history page on a phone-width screen
+- WHEN the table is wider than the screen
+- THEN each date MUST stay on one line and the table area MUST scroll sideways instead of the page
+
 ### Requirement: An Unreachable Session Gets One Uniform Message
 
 The UI MUST show a single, identical message whether a requested session

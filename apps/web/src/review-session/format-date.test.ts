@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDocumentDate, formatDocumentDateTime } from './format-date';
+import { formatDocumentDate, formatDocumentDateTime, formatShortDateTime } from './format-date';
 
 // spec: review-document-ui "Dates render in a fixed time zone regardless of
 // the viewer's own" + "The signing date shows both date and time" —
@@ -66,4 +66,25 @@ describe('locale support', () => {
       expect(formatDocumentDateTime(date, locale)).toBe(expectedDateTime);
     },
   );
+});
+
+// spec: review-history-ui "Review Dates Are Short and Localized" and
+// review-session-ui "The Draft List Shows a Short, Localized Start Date"
+// (EN-68). The exact strings come from ICU/CLDR data, as above.
+describe('formatShortDateTime', () => {
+  it.each([
+    ['en', 'Sep 28, 2026, 23:36'],
+    ['es', '28 sept 2026, 23:36'],
+    ['ca', '28 de set. 2026, 23:36'],
+  ])('formats in %s with a short month and HH:mm in Europe/Madrid', (locale, expected) => {
+    expect(formatShortDateTime(new Date('2026-09-28T21:36:36.272Z'), locale)).toBe(expected);
+  });
+
+  it.each([
+    ['en', 'Jan 16, 2026, 00:05'],
+    ['es', '16 ene 2026, 00:05'],
+    ['ca', '16 de gen. 2026, 00:05'],
+  ])('moves to the next Madrid day and shows midnight as 00 in %s', (locale, expected) => {
+    expect(formatShortDateTime(new Date('2026-01-15T23:05:00Z'), locale)).toBe(expected);
+  });
 });

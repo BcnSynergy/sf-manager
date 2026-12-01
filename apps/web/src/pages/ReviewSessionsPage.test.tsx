@@ -155,7 +155,21 @@ describe('ReviewSessionsPage', () => {
     expect(resume).not.toHaveClass('sf-btn-primary');
     expect(resume.parentElement).toHaveClass('sf-actions');
     expect(
-      within(screen.getByTestId(`review-sessions-row-${session.id}`)).getByText(session.startedAt),
-    ).toHaveClass('sf-data');
+      within(screen.getByTestId(`review-sessions-row-${session.id}`)).getByText(
+        'Sep 8, 2026, 02:00',
+      ),
+    ).toHaveClass('sf-data', 'sf-date');
+  });
+
+  it('shows the date in the UI language', async () => {
+    mockedListOwnReviewSessions.mockResolvedValue([session]);
+    await i18n.changeLanguage('ca');
+    try {
+      renderPage();
+
+      expect(await screen.findByText('8 de set. 2026, 02:00')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { listReviewHistory, type ReviewHistoryRow } from '../api/review-history';
 import { PageHeader } from '../components/PageHeader';
+import { formatShortDateTime } from '../review-session/format-date';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -22,7 +23,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // that case either, same as every other role. The Performer column
 // (design.md Decision 8) renders for every role unconditionally.
 export function ReviewHistoryPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [rows, setRows] = useState<ReviewHistoryRow[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
 
@@ -91,7 +92,9 @@ export function ReviewHistoryPage() {
                   <td data-testid={`review-history-performer-${row.id}`}>
                     {row.performedByEmail || t('reviewHistory.list.performerUnknown')}
                   </td>
-                  <td className="sf-data">{row.completedAt}</td>
+                  <td className="sf-data sf-date">
+                    {formatShortDateTime(new Date(row.completedAt), i18n.language)}
+                  </td>
                   <td>
                     <div className="sf-actions">
                       <Link
