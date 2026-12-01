@@ -5,6 +5,7 @@ import { InMemoryReviewTemplateRepository } from '../../../review-template/appli
 import { ReviewTemplate } from '../../../review-template/domain/review-template.entity';
 import { Community } from '../../../community/domain/community.entity';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
+import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { CommunityNotInScopeError } from '../../domain/errors/community-not-in-scope.error';
 import { OpenDraftAlreadyExistsError } from '../../domain/errors/open-draft-already-exists.error';
 import { InMemoryReviewSessionRepository } from './testing/in-memory-review-session.repository';
@@ -273,4 +274,76 @@ describe('OpenReviewSessionUseCase', () => {
     );
     expect(stored?.performedByCompanyId).toBe('company-2');
   });
+
+  // spec.md "A representative cannot open an annual review".
+  it('rejects an ANNUAL template for a representative and stores nothing', async () => {
+    communityRepository.seed(community());
+    templateRepository.seed(activeTemplate({ frequency: 'ANNUAL' }));
+    scopeChecker.assign('user-2', 'community-1');
+    idGenerator.generate.mockReturnValue('session-1');
+
+    await expect(
+      useCase.execute({
+        communityId: 'community-1',
+        templateId: 'template-1',
+        performedById: 'user-2',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(AnnualReviewNotAllowedError);
+
+    expect(
+      await sessionRepository.findByIdForPerformer('session-1', 'user-2'),
+    ).toBeNull();
+  });
+
+  // spec.md "A technician performs an annual review".
+  it('opens an ANNUAL template for a technician', async () => {
+    communityRepository.seed(community());
+    templateRepository.seed(activeTemplate({ frequency: 'ANNUAL' }));
+    scopeChecker.assign('user-1', 'community-1');
+    idGenerator.generate.mockReturnValue('session-1');
+
+    const result = await useCase.execute({
+      communityId: 'community-1',
+      templateId: 'template-1',
+      performedById: 'user-1',
+      role: 'MAINTENANCE_TECHNICIAN',
+    });
+
+    expect(result.status).toBe('draft');
+  });
+
+  // spec.md "The opening checks run in order": the frequency of a template
+  // is never revealed to a caller outside the community.
+  it('rejects an ANNUAL template for an unassigned representative as out of scope', async () => {
+    communityRepository.seed(community());
+    templateRepository.seed(activeTemplate({ frequency: 'ANNUAL' }));
+
+    await expect(
+      useCase.execute({
+        communityId: 'community-1',
+        templateId: 'template-1',
+        performedById: 'user-2',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(CommunityNotInScopeError);
+  });
+
+  it.each(['draft', 'retired'] as const)(
+    'rejects a %s ANNUAL template for a representative as not found',
+    async (status) => {
+      communityRepository.seed(community());
+      templateRepository.seed(activeTemplate({ frequency: 'ANNUAL', status }));
+      scopeChecker.assign('user-2', 'community-1');
+
+      await expect(
+        useCase.execute({
+          communityId: 'community-1',
+          templateId: 'template-1',
+          performedById: 'user-2',
+          role: 'COMMUNITY_REPRESENTATIVE',
+        }),
+      ).rejects.toThrow(ActiveTemplateNotFoundError);
+    },
+  );
 });

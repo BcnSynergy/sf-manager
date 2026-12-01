@@ -25,7 +25,8 @@ as `RD-513-2017-RIPCI-consolidado.pdf` / `ripci.txt` in this folder. Retrieved
   the owner/occupant. Matches
   [ADR-011](../adr/ADR-011-expanded-roles-and-auth-architecture.md)'s
   `MAINTENANCE_TECHNICIAN`-only assumption for `ANNUAL`-frequency reviews.
-  The app does not enforce this yet (TD-57).
+  The app enforces this when an annual review is opened and when it is
+  signed (TD-57).
 
 ## Quarterly (Tabla I, "cada tres meses") — fire extinguishers
 

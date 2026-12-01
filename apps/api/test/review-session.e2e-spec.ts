@@ -34,6 +34,7 @@ import { COMMUNITY_REPOSITORY } from '../src/modules/community/application/ports
 import { InMemoryCommunityRepository } from '../src/modules/community/application/use-cases/testing/in-memory-community.repository';
 import { COMMUNITY_TECHNICIAN_REPOSITORY } from '../src/modules/community/application/ports/community-technician.repository.port';
 import { InMemoryCommunityTechnicianRepository } from '../src/modules/community/application/use-cases/testing/in-memory-community-technician.repository';
+import { ReviewSession } from '../src/modules/review-session/domain/review-session.entity';
 import { COMMUNITY_REPRESENTATIVE_REPOSITORY } from '../src/modules/community/application/ports/community-representative.repository.port';
 import { InMemoryCommunityRepresentativeRepository } from '../src/modules/community/application/use-cases/testing/in-memory-community-representative.repository';
 import {
@@ -332,12 +333,13 @@ interface QuestionBody {
 async function createQuestion(
   adminAgent: Agent,
   text: string,
+  frequency: 'QUARTERLY' | 'ANNUAL' = 'QUARTERLY',
 ): Promise<QuestionBody> {
   const response = await adminAgent
     .post('/checklist-questions')
     .send({
       elementType: 'EXTINGUISHER',
-      frequencies: ['QUARTERLY'],
+      frequencies: [frequency],
       text,
     })
     .expect(201);
@@ -352,11 +354,12 @@ async function createActiveTemplate(
   adminAgent: Agent,
   name: string,
   questionIds: string[],
+  frequency: 'QUARTERLY' | 'ANNUAL' = 'QUARTERLY',
 ): Promise<TemplateBody> {
   const draft = (
     await adminAgent
       .post('/review-templates')
-      .send({ elementType: 'EXTINGUISHER', frequency: 'QUARTERLY', name })
+      .send({ elementType: 'EXTINGUISHER', frequency, name })
       .expect(201)
   ).body as TemplateBody;
   await adminAgent
@@ -1822,6 +1825,147 @@ describe('Review Sessions (e2e)', () => {
       expect(built.sessionRepository.signatureStorageKeyOf(session.id)).toBe(
         key,
       );
+    });
+  });
+
+  // review-session-management "Annual Reviews Are Reserved for Maintenance
+  // Technicians" (TD-57).
+  describe('Annual reviews are reserved for technicians (TD-57)', () => {
+    let built: BuiltApp;
+    let communityId: string;
+    let annualId: string;
+    let quarterlyId: string;
+    const adminEmail = 'rs-annual-admin@example.com';
+    const technicianEmail = 'rs-annual-technician@example.com';
+    const representativeEmail = 'rs-annual-representative@example.com';
+    const technicianId = '00000000-0000-7000-8000-0000000006a1';
+    const representativeId = '00000000-0000-7000-8000-0000000006a2';
+
+    beforeAll(async () => {
+      built = await buildApp({
+        users: [
+          await buildSeedUser({
+            id: '00000000-0000-7000-8000-0000000006a0',
+            email: adminEmail,
+            role: 'SYSTEM_ADMIN',
+          }),
+          await buildSeedUser({
+            id: technicianId,
+            email: technicianEmail,
+            role: 'MAINTENANCE_TECHNICIAN',
+          }),
+          await buildSeedUser({
+            id: representativeId,
+            email: representativeEmail,
+            role: 'COMMUNITY_REPRESENTATIVE',
+          }),
+        ],
+      });
+      await seedSignatures(built.fileStorage, built.signatures, [
+        technicianId,
+        representativeId,
+      ]);
+
+      const adminAgent = await loginAgent(built.app, adminEmail);
+      communityId = (await createCommunity(adminAgent, 'Annual community')).id;
+      await assignTechnician(adminAgent, communityId, technicianId);
+      await adminAgent
+        .post(`/communities/${communityId}/representatives`)
+        .send({ userId: representativeId })
+        .expect(201);
+      const annualQuestion = await createQuestion(
+        adminAgent,
+        'Annual question',
+        'ANNUAL',
+      );
+      annualId = (
+        await createActiveTemplate(
+          adminAgent,
+          'Annual template',
+          [annualQuestion.id],
+          'ANNUAL',
+        )
+      ).id;
+      const quarterlyQuestion = await createQuestion(
+        adminAgent,
+        'Quarterly question',
+      );
+      quarterlyId = (
+        await createActiveTemplate(adminAgent, 'Quarterly template', [
+          quarterlyQuestion.id,
+        ])
+      ).id;
+    });
+
+    afterAll(async () => {
+      await built.app.close();
+    });
+
+    async function offeredTemplateIds(agent: Agent): Promise<string[]> {
+      const response = await agent.get('/review-scope').expect(200);
+      return (response.body as { templates: TemplateBody[] }).templates.map(
+        (template) => template.id,
+      );
+    }
+
+    it('offers a representative only the quarterly template and answers 403 ANNUAL_REVIEW_NOT_ALLOWED when they open the annual one', async () => {
+      const agent = await loginAgent(built.app, representativeEmail);
+
+      expect(await offeredTemplateIds(agent)).toEqual([quarterlyId]);
+
+      const response = await agent
+        .post('/review-sessions')
+        .send({ communityId, templateId: annualId })
+        .expect(403);
+      expect((response.body as ErrorBody).code).toBe(
+        'ANNUAL_REVIEW_NOT_ALLOWED',
+      );
+      const own = await agent.get('/review-sessions').expect(200);
+      expect(own.body).toEqual([]);
+    });
+
+    it('answers 403 ANNUAL_REVIEW_NOT_ALLOWED when a representative signs an existing annual draft, which can still be discarded', async () => {
+      const agent = await loginAgent(built.app, representativeEmail);
+      // Seeded directly: no route can create this draft any more.
+      const sessionId = '00000000-0000-7000-8000-0000000006b1';
+      built.sessionRepository.seed(
+        new ReviewSession({
+          id: sessionId,
+          communityId,
+          templateId: annualId,
+          performedById: representativeId,
+          status: 'draft',
+          startedAt: new Date(),
+          completedAt: null,
+        }),
+      );
+
+      const response = await agent
+        .post(`/review-sessions/${sessionId}/complete`)
+        .expect(403);
+
+      expect((response.body as ErrorBody).code).toBe(
+        'ANNUAL_REVIEW_NOT_ALLOWED',
+      );
+      expect(built.sessionRepository.signatureStorageKeyOf(sessionId)).toBe(
+        null,
+      );
+      const stored = await agent
+        .get(`/review-sessions/${sessionId}`)
+        .expect(200);
+      expect((stored.body as SessionBody).status).toBe('draft');
+      await agent.delete(`/review-sessions/${sessionId}`).expect(204);
+    });
+
+    it('offers a technician both templates and lets them open and sign the annual one', async () => {
+      const agent = await loginAgent(built.app, technicianEmail);
+
+      expect((await offeredTemplateIds(agent)).sort()).toEqual(
+        [annualId, quarterlyId].sort(),
+      );
+
+      const session = await openSession(agent, communityId, annualId);
+      await agent.post(`/review-sessions/${session.id}/complete`).expect(200);
     });
   });
 });

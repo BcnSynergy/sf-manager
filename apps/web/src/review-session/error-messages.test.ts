@@ -16,6 +16,7 @@ describe('mapApiErrorToMessageKey (review-session)', () => {
       ['MISSING_ANSWERS', 'reviewSession.error.missingAnswers'],
       ['UNREVIEWED_ELEMENTS_WITHOUT_REASON', 'reviewSession.error.unreviewedElementsWithoutReason'],
       ['SIGNATURE_REQUIRED', 'reviewSession.error.signatureRequired'],
+      ['ANNUAL_REVIEW_NOT_ALLOWED', 'reviewSession.error.annualReviewNotAllowed'],
     ];
 
     for (const [code, key] of cases) {

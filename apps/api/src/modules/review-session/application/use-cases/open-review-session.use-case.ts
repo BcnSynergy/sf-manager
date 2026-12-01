@@ -17,7 +17,9 @@ import {
   type ReviewTemplateRepository,
 } from '../../../review-template/application/ports/review-template.repository.port';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
+import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { CommunityNotInScopeError } from '../../domain/errors/community-not-in-scope.error';
+import { canPerformReview } from '../../domain/review-performer.policy';
 import { ReviewSession } from '../../domain/review-session.entity';
 import {
   REVIEW_SESSION_REPOSITORY,
@@ -102,6 +104,10 @@ export class OpenReviewSessionUseCase {
     const template = await this.templateRepository.findById(input.templateId);
     if (!template || template.status !== 'active') {
       throw new ActiveTemplateNotFoundError();
+    }
+
+    if (!canPerformReview(input.role, template.frequency)) {
+      throw new AnnualReviewNotAllowedError();
     }
 
     // design.md Decision 1: snapshotted ONCE, here, at creation — no other

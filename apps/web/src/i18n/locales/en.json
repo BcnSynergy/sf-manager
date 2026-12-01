@@ -432,7 +432,7 @@
       "loading": "Loading your assigned communities...",
       "error": "Something went wrong loading your assigned communities.",
       "communitiesEmpty": "You are not assigned to any community yet.",
-      "templatesEmpty": "No active review template exists yet.",
+      "templatesEmpty": "No active review template is available to you yet.",
       "communityLabel": "Community",
       "templateLabel": "Review template",
       "submitLabel": "Start session",
@@ -519,6 +519,7 @@
     "error": {
       "communityNotInScope": "This community is not available to you.",
       "activeTemplateNotFound": "No active review template exists for this selection.",
+      "annualReviewNotAllowed": "Only a maintenance technician can perform an annual review.",
       "openDraftAlreadyExists": "You already have an open session for this community and template.",
       "sessionNotFound": "This session could not be found.",
       "sessionNotEditable": "This session is already completed and cannot be changed.",

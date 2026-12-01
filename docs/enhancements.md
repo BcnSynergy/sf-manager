@@ -1159,6 +1159,14 @@ content type`). Today that is the only 415 it raises, but a future one
   can be built. Origin: `readme-overview` PR 1 fresh review (W-1),
   2026-11-30.
 
+- **EN-269** (specs): in spec `authorization`, _Technician and
+  Representative Become Operational_ explains their equal permissions with
+  "both perform sessions through the identical flow". The permission rules
+  are still correct, but only technicians can perform `ANNUAL` reviews since
+  TD-57. Add a cross-reference to `review-session-management`, _Annual
+  Reviews Are Reserved for Maintenance Technicians_. Origin:
+  `td-57-annual-review-role` PR 1 fresh review (S-7), 2026-12-01.
+
 ## Done
 
 - **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2

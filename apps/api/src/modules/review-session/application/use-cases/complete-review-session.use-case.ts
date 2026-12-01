@@ -20,10 +20,12 @@ import {
   type ReviewTemplateRepository,
 } from '../../../review-template/application/ports/review-template.repository.port';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
+import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
 import { SignatureRequiredError } from '../../domain/errors/signature-required.error';
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
 import { computeUncoveredElements } from '../../domain/completion-coverage';
+import { canPerformReview } from '../../domain/review-performer.policy';
 import { REVIEW_SIGNATURE_DIRECTORY } from '../../domain/review-session.entity';
 import {
   Actor,
@@ -48,16 +50,19 @@ export interface CompleteReviewSessionResult {
 // SessionAccess (Decision 4, Layer 3); `session.complete()` (Decision 8) is
 // the primary immutability enforcement, and `repository.complete()`'s own
 // `WHERE status='draft'` is the concurrency backstop for a lost race.
+// After the draft guard and before coverage, `canPerformReview` refuses an
+// ANNUAL session to anyone but a technician (TD-57).
 //
 // reviewer-signature T2 (review-session-management "Completion Is the Signing
-// Act"): after those two checks, the performer's CURRENT signature is copied
+// Act"): after those checks, the performer's CURRENT signature is copied
 // to a fresh session-owned key `review-signatures/<sessionId>-<id>.<ext>`
 // (fresh per attempt, so a concurrent attempt that loses the race deletes
 // only its own copy, never the one the winner recorded) and that key is
 // recorded in the SAME write that completes the session, so replacing the
 // signature later never alters a signed session. No signature (or a recorded
 // file that is gone) rejects with SignatureRequiredError before anything is
-// written; a lost race or a failed write deletes the copy again.
+// written. A lost race deletes the copy again; a thrown write keeps it
+// (TD-55).
 @Injectable()
 export class CompleteReviewSessionUseCase {
   constructor(
@@ -98,6 +103,13 @@ export class CompleteReviewSessionUseCase {
     );
     if (!template) {
       throw new ActiveTemplateNotFoundError();
+    }
+
+    // Opening already refuses this; completing is the signing act, so a draft
+    // that exists anyway must not become a signed annual review. Checked
+    // before coverage: the performer cannot fix it by filling gaps.
+    if (!canPerformReview(actor.role, template.frequency)) {
+      throw new AnnualReviewNotAllowedError();
     }
 
     // design.md Decision 2: "active elements of (community, elementType)" —

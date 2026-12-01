@@ -68,7 +68,7 @@ describe('GetReviewScopeUseCase', () => {
       }),
     );
 
-    const result = await useCase.execute('user-1');
+    const result = await useCase.execute('user-1', 'MAINTENANCE_TECHNICIAN');
 
     expect(result.communities).toEqual([
       { id: 'community-1', name: 'Building A' },
@@ -110,7 +110,7 @@ describe('GetReviewScopeUseCase', () => {
       }),
     );
 
-    const result = await useCase.execute('user-1');
+    const result = await useCase.execute('user-1', 'MAINTENANCE_TECHNICIAN');
 
     expect(result.communities).toEqual([
       { id: 'community-1', name: 'Building A' },
@@ -136,8 +136,52 @@ describe('GetReviewScopeUseCase', () => {
       }),
     );
 
-    const result = await useCase.execute('user-1');
+    const result = await useCase.execute('user-1', 'MAINTENANCE_TECHNICIAN');
 
     expect(result.communities).toEqual([]);
+  });
+
+  // review-session-ui "Open a Session From Assigned Communities Only".
+  describe('annual templates', () => {
+    function seedTemplate(id: string, frequency: 'QUARTERLY' | 'ANNUAL') {
+      templateRepository.seed(
+        new ReviewTemplate({
+          id,
+          elementType: 'EXTINGUISHER',
+          frequency,
+          name: id,
+          version: 1,
+          status: 'active',
+          draftQuestionIds: [],
+          createdAt: new Date(),
+          deletedAt: null,
+        }),
+      );
+    }
+
+    beforeEach(() => {
+      seedTemplate('quarterly', 'QUARTERLY');
+      seedTemplate('annual', 'ANNUAL');
+    });
+
+    it('are not offered to a representative', async () => {
+      const result = await useCase.execute(
+        'user-1',
+        'COMMUNITY_REPRESENTATIVE',
+      );
+
+      expect(result.templates.map((template) => template.id)).toEqual([
+        'quarterly',
+      ]);
+    });
+
+    it('are offered to a technician', async () => {
+      const result = await useCase.execute('user-1', 'MAINTENANCE_TECHNICIAN');
+
+      expect(result.templates.map((template) => template.id).sort()).toEqual([
+        'annual',
+        'quarterly',
+      ]);
+    });
   });
 });

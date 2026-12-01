@@ -35,6 +35,7 @@ import { uuidParamPipe } from '../../../shared/presentation/http/uuid-param.pipe
 import { sessionIdPipe } from './session-id.pipe';
 import { InspectableElementNotFoundError } from '../../inspectable-element/domain/errors/inspectable-element-not-found.error';
 import { ActiveTemplateNotFoundError } from '../domain/errors/active-template-not-found.error';
+import { AnnualReviewNotAllowedError } from '../domain/errors/annual-review-not-allowed.error';
 import { AnswersDoNotMatchTemplateError } from '../domain/errors/answers-do-not-match-template.error';
 import { CommunityNotInScopeError } from '../domain/errors/community-not-in-scope.error';
 import { MissingAnswersError } from '../domain/errors/missing-answers.error';
@@ -94,7 +95,7 @@ export class ReviewSessionController {
   async getScope(
     @CurrentUser() user: VerifiedAccessToken,
   ): Promise<ReviewScopeResponseDto> {
-    return this.getReviewScopeUseCase.execute(user.sub);
+    return this.getReviewScopeUseCase.execute(user.sub, user.role);
   }
 
   @Post('review-sessions')
@@ -114,9 +115,10 @@ export class ReviewSessionController {
   @ApiUnauthorizedResponse({ description: 'No valid session.' })
   @ApiForbiddenResponse({
     description:
-      'Caller lacks reviewSession:create, or the community does not ' +
-      'exist / the actor is not actively assigned to it. Body carries ' +
-      'code: COMMUNITY_NOT_IN_SCOPE.',
+      'Caller lacks reviewSession:create; the community does not exist / ' +
+      'the actor is not actively assigned to it (code: ' +
+      'COMMUNITY_NOT_IN_SCOPE); or the template is ANNUAL and the actor is ' +
+      'not a maintenance technician (code: ANNUAL_REVIEW_NOT_ALLOWED).',
   })
   @ApiNotFoundResponse({
     description:
@@ -348,7 +350,12 @@ export class ReviewSessionController {
   @RequirePermission('reviewSession:complete')
   @ApiOkResponse({ type: ReviewSessionResponseDto })
   @ApiUnauthorizedResponse({ description: 'No valid session.' })
-  @ApiForbiddenResponse({ description: 'Caller lacks reviewSession:complete.' })
+  @ApiForbiddenResponse({
+    description:
+      'Caller lacks reviewSession:complete, or the session is ANNUAL and ' +
+      'the actor is not a maintenance technician (code: ' +
+      'ANNUAL_REVIEW_NOT_ALLOWED).',
+  })
   @ApiBadRequestResponse({
     description:
       'sessionId is not a well-formed UUID. Body carries code: ' +
@@ -392,6 +399,13 @@ export class ReviewSessionController {
         HttpStatus.NOT_FOUND,
         error.message,
         'ACTIVE_TEMPLATE_NOT_FOUND',
+      );
+    }
+    if (error instanceof AnnualReviewNotAllowedError) {
+      return buildCodedError(
+        HttpStatus.FORBIDDEN,
+        error.message,
+        'ANNUAL_REVIEW_NOT_ALLOWED',
       );
     }
     if (error instanceof OpenDraftAlreadyExistsError) {

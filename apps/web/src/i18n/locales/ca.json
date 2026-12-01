@@ -432,7 +432,7 @@
       "loading": "Carregant les teves comunitats assignades...",
       "error": "Alguna cosa ha fallat en carregar les teves comunitats assignades.",
       "communitiesEmpty": "Encara no estàs assignat a cap comunitat.",
-      "templatesEmpty": "Encara no existeix cap plantilla de revisió activa.",
+      "templatesEmpty": "Encara no tens disponible cap plantilla de revisió activa.",
       "communityLabel": "Comunitat",
       "templateLabel": "Plantilla de revisió",
       "submitLabel": "Iniciar sessió",
@@ -519,6 +519,7 @@
     "error": {
       "communityNotInScope": "Aquesta comunitat no està disponible per a tu.",
       "activeTemplateNotFound": "No existeix cap plantilla de revisió activa per a aquesta selecció.",
+      "annualReviewNotAllowed": "Només un tècnic de manteniment pot fer una revisió anual.",
       "openDraftAlreadyExists": "Ja tens una sessió oberta per a aquesta comunitat i plantilla.",
       "sessionNotFound": "Aquesta sessió no s'ha pogut trobar.",
       "sessionNotEditable": "Aquesta sessió ja està completada i no es pot modificar.",

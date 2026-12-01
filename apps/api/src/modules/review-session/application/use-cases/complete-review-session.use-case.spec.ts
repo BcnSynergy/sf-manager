@@ -11,6 +11,7 @@ import { InspectableElement } from '../../../inspectable-element/domain/inspecta
 import { ReviewSession } from '../../domain/review-session.entity';
 import { ElementReviewEntry } from '../../domain/element-review-entry.entity';
 import { QuestionAnswer } from '../../domain/question-answer.entity';
+import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { ReviewSessionNotFoundError } from '../../domain/errors/review-session-not-found.error';
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
@@ -32,7 +33,9 @@ function draftSession(overrides: Partial<ReviewSession> = {}): ReviewSession {
   });
 }
 
-function frozenTemplate(): ReviewTemplate {
+function frozenTemplate(
+  overrides: Partial<ReviewTemplate> = {},
+): ReviewTemplate {
   return new ReviewTemplate({
     id: 'template-1',
     elementType: 'EXTINGUISHER',
@@ -43,6 +46,7 @@ function frozenTemplate(): ReviewTemplate {
     draftQuestionIds: [],
     createdAt: new Date(),
     deletedAt: null,
+    ...overrides,
   });
 }
 
@@ -576,5 +580,57 @@ describe('CompleteReviewSessionUseCase', () => {
         ReviewSessionNotEditableError,
       );
     });
+  });
+
+  // spec.md "A representative cannot sign an existing annual draft". The
+  // element has no entry, so this also pins the check before the coverage
+  // rule.
+  it('rejects an ANNUAL draft for a representative before the coverage rule, keeping it a draft and storing nothing', async () => {
+    sessionRepository.seed(draftSession());
+    scopeChecker.assign('user-1', 'community-1');
+    templateRepository.seed(frozenTemplate({ frequency: 'ANNUAL' }));
+    elementRepository.seed(element());
+
+    await expect(
+      useCase.execute('session-1', {
+        userId: 'user-1',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(AnnualReviewNotAllowedError);
+
+    const stored = await sessionRepository.findByIdForPerformer(
+      'session-1',
+      'user-1',
+    );
+    expect(stored?.status).toBe('draft');
+    expect(storage.keys()).toEqual(['signatures/user-1.png']);
+  });
+
+  // spec.md "A technician performs an annual review".
+  it('completes an ANNUAL draft for a technician', async () => {
+    sessionRepository.seed(draftSession());
+    scopeChecker.assign('user-1', 'community-1');
+    templateRepository.seed(frozenTemplate({ frequency: 'ANNUAL' }));
+
+    const result = await useCase.execute('session-1', actor);
+
+    expect(result.status).toBe('completed');
+  });
+
+  // spec.md "A completed annual session stays not editable": the draft
+  // status is checked before the role.
+  it('rejects a completed ANNUAL session for a representative as not editable', async () => {
+    sessionRepository.seed(
+      draftSession({ status: 'completed', completedAt: new Date() }),
+    );
+    scopeChecker.assign('user-1', 'community-1');
+    templateRepository.seed(frozenTemplate({ frequency: 'ANNUAL' }));
+
+    await expect(
+      useCase.execute('session-1', {
+        userId: 'user-1',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(ReviewSessionNotEditableError);
   });
 });

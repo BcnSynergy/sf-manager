@@ -432,7 +432,7 @@
       "loading": "Cargando tus comunidades asignadas...",
       "error": "Algo ha fallado al cargar tus comunidades asignadas.",
       "communitiesEmpty": "Todavía no estás asignado a ninguna comunidad.",
-      "templatesEmpty": "Todavía no existe ninguna plantilla de revisión activa.",
+      "templatesEmpty": "Todavía no tienes disponible ninguna plantilla de revisión activa.",
       "communityLabel": "Comunidad",
       "templateLabel": "Plantilla de revisión",
       "submitLabel": "Iniciar sesión",
@@ -519,6 +519,7 @@
     "error": {
       "communityNotInScope": "Esta comunidad no está disponible para ti.",
       "activeTemplateNotFound": "No existe ninguna plantilla de revisión activa para esta selección.",
+      "annualReviewNotAllowed": "Solo un técnico de mantenimiento puede realizar una revisión anual.",
       "openDraftAlreadyExists": "Ya tienes una sesión abierta para esta comunidad y plantilla.",
       "sessionNotFound": "Esta sesión no se ha podido encontrar.",
       "sessionNotEditable": "Esta sesión ya está completada y no se puede modificar.",
