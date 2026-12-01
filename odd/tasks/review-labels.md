@@ -16,10 +16,10 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                            | Commit   |
-| --- | ----- | ------ | --------------------------------- | -------- |
-| T1  | S1-S2 | inline | implemented, fresh review pending | e3d67160 |
-| T2  | S3-S6 | inline | pending                           |          |
+| ID  | Specs | Route  | Status                                   | Commit   |
+| --- | ----- | ------ | ---------------------------------------- | -------- |
+| T1  | S1-S2 | inline | fresh review APPROVE, follow-ups applied | e3d67160 |
+| T2  | S3-S6 | inline | pending                                  |          |
 
 ## Log
 
@@ -28,3 +28,5 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 - L3: T1 evidence. RED: the 4 helper cases and 4 page assertions, then one Catalan test per page, failed for the missing format (the detail page's Catalan test first failed on a missing `i18n` import, and was rerun after fixing it). The Catalan tests also caught that `timeStyle: 'short'` shows "3:00" in es and ca, so the time is formatted apart. GREEN: 101/101 in the five files. The detail page's race tests told sessions apart by an invalid `completedAt`, which can no longer be formatted; they now use `performedByEmail`.
 - L4 (2026-12-01): browser check (Chrome, dev server). Desktop frame (1280 px), English and Spanish: history list, history detail and element history show the date on one line. Catalan at desktop width: only the history list's text and `nowrap` were checked, with the real language selector. Phone frame (375 px), all four views in en, es and ca (language changed with the real selector and confirmed through `html lang`): one line per date, table wider than its container only inside the wrap, no sideways page scroll. An earlier Catalan run that set `localStorage` directly was discarded, because it showed the Spanish date (cause not found). The dev database has no draft, so the sessions list used a response simulated in the page and was checked only at 375 px. Screenshots timed out, so nothing was judged by eye. Checks: web 2002/2002, lint, `tsc -b` and `format:check` ok. Risk: none (`formatTime` was extracted from `formatDocumentDateTime`, whose exact-output tests pass unchanged).
 - L5 (2026-12-01): `gentle-ai review assess` on e476b1a..e3d67160: medium, `review_due` false (`under_budget`), so no native review was started. Next: fresh-reviewer, then push and PR 1/2, each with the user's OK.
+- L6 (2026-12-01): fresh-reviewer (Opus, worktree, head 20e092cf, approved by the user: "si"): APPROVE, no blockers; S1 and S2 covered, with no automated check of the layout. Its full web suite (2002/2002), lint, `tsc -b` and `prettier --check` passed on that head, after the last Prettier pass. `formatDocumentDateTime` matched the base on 27,804 instants. The detail page's guard probes failed the same tests on base and head, so the new marker weakened none. Applied: W-1 (`index-css-date-nowrap.test.ts` pins `nowrap` and the wrap's `overflow-x`; it fails without `nowrap`) and S-1 (the midnight test runs with the host in Los Angeles and in Tokyo, and TZ is restored properly; run alone, it fails in all three languages without the date part's time zone). S-2: the PR number is added to EN-68 once the PR is open. S-3: registered as EN-271. S-4: the longest short date the reviewer found has 23 characters ("28 de febr. 2026, 22:36"), so the 19-22 in L2 holds only for that date. The review worktree was inspected (clean) and removed.
+- L7 (2026-12-01): the Catalan question in L4. With `ca` stored before any module loads (browser language `es-ES`), the reviewer's jsdom tests showed Catalan dates and a Catalan label on first render in all four views; a control with `es` showed Spanish. Labels and dates read the same i18next instance, and there is no `storage` listener. No product bug was found. A test artifact is likelier but not proven, and the cause is unknown; real Chrome, iframes and the full `main.tsx` startup were not tested.
