@@ -1185,6 +1185,17 @@ content type`). Today that is the only 415 it raises, but a future one
   weights and adjust the rules. Read in the CSS, not checked by eye.
   Evidence: `apps/web/src/index.css`. Origin: `review-labels` PR 2/2 fresh
   review (S-3), 2026-12-01.
+- **EN-277** (api tests): the integration spec of
+  `PrismaInspectableElementRepository` never calls `findAllByCommunity`,
+  and the seed integration spec, which does, has no decommissioned
+  element. The session page now relies on that query keeping
+  decommissioned elements (EN-72). If it filtered on `deactivatedAt`, they
+  would show as "Unknown element" and no test would fail, because the unit
+  and e2e tests use the in-memory repository. The query is correct today.
+  Add an integration test with active, decommissioned and soft-deleted
+  elements. Evidence:
+  `apps/api/src/modules/inspectable-element/infrastructure/persistence/prisma-inspectable-element.repository.ts`.
+  Origin: `review-labels` PR 2/2 pre-merge review (S-1), 2026-12-01.
 
 ## Done
 
