@@ -1153,6 +1153,14 @@ content type`). Today that is the only 415 it raises, but a future one
   a second layer of protection. Evidence: `apps/web/src/pages/ReviewHistoryDetailPage.tsx`, the
   two effects. Origin: `review-labels` PR 1/2 fresh review (S-3),
   2026-12-01.
+- **EN-272** (web UI, mobile): on a phone-width screen (375 px), the review
+  sessions list is 601 px wide in English and 647 px in Catalan, inside a
+  326 px table area, so each draft's **Resume** button is off screen until
+  the table is scrolled sideways. It stays reachable, as
+  `review-session-ui` allows. Keeping it in view (for example with a link
+  in the first column, or a stacked layout) would save that step. Evidence:
+  `apps/web/src/pages/ReviewSessionsPage.tsx`. Origin: `review-labels` PR
+  2/2 browser check, 2026-12-01.
 
 ## Done
 
