@@ -97,6 +97,16 @@ project's Engram memory on 2026-10-09.
   are only in the repository, and nothing copies them into the build. Copy
   them into the build, as `manual/astro.config.mjs` does, and check it.
   Origin: `user-manual` PR 1, 2026-12-01 (the gap is older).
+- **TD-59**: the user manual's build does not include the license notices
+  of the third-party code it contains, except for the fonts. It contains
+  parts of Starlight, Astro and Pagefind (MIT, which asks for the notice to
+  go with copies or substantial portions), and also Svelte, mark.js,
+  Pagefind's wasm and interface icons, whose exact notices are not confirmed.
+  Nothing is published yet, so **resolve this before the manual is published
+  (`user-manual` T2)**: find what the build contains, publish the notices
+  with the site and check them. This is not legal advice. Evidence:
+  `manual/astro.config.mjs`. Origin: `user-manual` PR 1 fresh review (W-2),
+  2026-12-01.
 
 ## Resolved
 

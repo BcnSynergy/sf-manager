@@ -77,60 +77,84 @@
 }
 
 :root {
-  --sf-ground: #141312;
-  --sf-surface: #1d1c1a;
-  --sf-surface-sunken: #0e0d0c;
-  --sf-hover: #262421;
-  --sf-border: #34312d;
-  --sf-border-strong: #7a7368;
-  --sf-ink: #f2efea;
-  --sf-ink-muted: #aaa398;
-  --sf-brand: #f0675d;
-  --sf-focus: #8db8ee;
-
   --sl-font: 'Public Sans';
   --sl-font-mono: 'IBM Plex Mono';
   --sl-text-h1: var(--sl-text-3xl);
   --sl-text-h2: var(--sl-text-2xl);
   --sl-text-h3: var(--sl-text-xl);
-
-  --sl-color-white: var(--sf-ink);
-  --sl-color-gray-1: var(--sf-ink);
-  --sl-color-gray-2: var(--sf-ink);
-  --sl-color-gray-3: var(--sf-ink-muted);
-  --sl-color-gray-4: var(--sf-border-strong);
-  --sl-color-gray-5: var(--sf-border);
-  --sl-color-gray-6: var(--sf-surface);
-  --sl-color-gray-7: var(--sf-surface-sunken);
-  --sl-color-black: var(--sf-ground);
-
-  /* Links and the current page use the app's link and selection colors. */
-  --sl-color-accent-low: var(--sf-hover);
-  --sl-color-accent: var(--sf-focus);
-  --sl-color-accent-high: var(--sf-focus);
-  --sl-color-text: var(--sf-ink);
-  --sl-color-text-accent: var(--sf-focus);
-  --sl-color-text-invert: var(--sf-ground);
-  --sl-color-bg-nav: var(--sf-surface);
-  --sl-color-bg-sidebar: var(--sf-surface);
-  --sl-color-bg-inline-code: var(--sf-surface-sunken);
-  --sl-color-bg-accent: var(--sf-focus);
-  --sl-color-hairline: var(--sf-border);
-  --sl-color-hairline-light: var(--sf-border);
-  --sl-color-hairline-shade: var(--sf-border);
 }
 
-:root[data-theme='light'] {
-  --sf-ground: #f6f5f2;
-  --sf-surface: #ffffff;
-  --sf-surface-sunken: #eeece7;
-  --sf-hover: #f2f0ec;
-  --sf-border: #dedad2;
-  --sf-border-strong: #8c857a;
-  --sf-ink: #1d1b18;
-  --sf-ink-muted: #5c564e;
-  --sf-brand: #c5052a;
-  --sf-focus: #1f5fa8;
+/* Only on screen: printed, the page keeps Starlight's own light colors. */
+@media screen {
+  :root {
+    --sf-ground: #141312;
+    --sf-surface: #1d1c1a;
+    --sf-surface-sunken: #0e0d0c;
+    --sf-hover: #262421;
+    --sf-border: #34312d;
+    --sf-border-strong: #7a7368;
+    --sf-ink: #f2efea;
+    --sf-ink-muted: #aaa398;
+    --sf-brand: #f0675d;
+    --sf-focus: #8db8ee;
+
+    --sl-color-white: var(--sf-ink);
+    --sl-color-gray-1: var(--sf-ink);
+    --sl-color-gray-2: var(--sf-ink);
+    --sl-color-gray-3: var(--sf-ink-muted);
+    --sl-color-gray-4: var(--sf-border-strong);
+    --sl-color-gray-5: var(--sf-border);
+    --sl-color-gray-6: var(--sf-surface);
+    --sl-color-gray-7: var(--sf-surface-sunken);
+    --sl-color-black: var(--sf-ground);
+
+    /* Links and the current page use the app's link and selection colors. */
+    --sl-color-accent-low: var(--sf-hover);
+    --sl-color-accent: var(--sf-focus);
+    --sl-color-accent-high: var(--sf-focus);
+    --sl-color-text: var(--sf-ink);
+    --sl-color-text-accent: var(--sf-focus);
+    --sl-color-text-invert: var(--sf-ground);
+    --sl-color-bg-nav: var(--sf-surface);
+    --sl-color-bg-sidebar: var(--sf-surface);
+    --sl-color-bg-inline-code: var(--sf-surface-sunken);
+    --sl-color-bg-accent: var(--sf-focus);
+    --sl-color-hairline: var(--sf-border);
+    --sl-color-hairline-light: var(--sf-border);
+    --sl-color-hairline-shade: var(--sf-border);
+  }
+
+  :root[data-theme='light'] {
+    --sf-ground: #f6f5f2;
+    --sf-surface: #ffffff;
+    --sf-surface-sunken: #eeece7;
+    --sf-hover: #f2f0ec;
+    --sf-border: #dedad2;
+    --sf-border-strong: #8c857a;
+    --sf-ink: #1d1b18;
+    --sf-ink-muted: #5c564e;
+    --sf-brand: #c5052a;
+    --sf-focus: #1f5fa8;
+  }
+
+  .site-title {
+    color: var(--sf-ink);
+  }
+
+  /* As in the app's navigation: a brand-red marker beside the current page. */
+  .sidebar-content a[aria-current='page'],
+  .sidebar-content a[aria-current='page']:hover {
+    color: var(--sf-ink);
+    background: var(--sf-hover);
+    box-shadow: inset 3px 0 0 var(--sf-brand);
+  }
+}
+
+/* Otherwise the browser prints the margins in its dark page color. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
 }
 
 h1,
@@ -139,16 +163,4 @@ h3,
 h4,
 .site-title {
   font-family: 'Montserrat', var(--__sl-font);
-}
-
-.site-title {
-  color: var(--sf-ink);
-}
-
-/* As in the app's navigation: a brand-red marker beside the current page. */
-.sidebar-content a[aria-current='page'],
-.sidebar-content a[aria-current='page']:hover {
-  color: var(--sf-ink);
-  background: var(--sf-hover);
-  box-shadow: inset 3px 0 0 var(--sf-brand);
 }

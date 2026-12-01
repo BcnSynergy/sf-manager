@@ -52,11 +52,11 @@ A CI run MUST execute, in this order, install, build, lint, unit tests, API e2e 
 
 ### Requirement: Manual check
 
-Every CI run whose build succeeds and that is not cancelled MUST install
-the user manual's own dependencies from its lockfile, build it and run its checks (`user-manual`) in the `ci` job,
-whatever files the change touches, because the manual also depends on the
-app's files, such as its colors, fonts and marks. A failure in any of these
-steps MUST fail the run.
+Every CI run whose build succeeds and that is not cancelled MUST install the
+user manual's own dependencies from its lockfile, build it and run its
+checks (`user-manual`) in the `ci` job, whatever files the change touches,
+because the manual also depends on the app's files, such as its colors,
+fonts and marks. A failure in any of these steps MUST fail the run.
 
 #### Scenario: A change breaks the manual
 

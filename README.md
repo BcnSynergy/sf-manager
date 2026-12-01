@@ -470,10 +470,10 @@ Every pull request and every push to `main` runs the `ci` job
 test or seed helper reached the API build output, lint, format check,
 ShellCheck, API typecheck, unit tests, API e2e tests, API integration tests,
 the user manual's install, build and checks, the deploy script tests and the
-image smoke test (see "Images in CI"), in that order. The integration tier runs against a throwaway Postgres service
-container, and the `ci` job uses no secrets and a read-only token. Only the
-`publish` job, which runs on `main` alone, gets write access to packages
-(see "Images in CI").
+image smoke test (see "Images in CI"), in that order. The integration tier
+runs against a throwaway Postgres service container, and the `ci` job uses
+no secrets and a read-only token. Only the `publish` job, which runs on
+`main` alone, gets write access to packages (see "Images in CI").
 
 Branch protection on `main` is applied once the `ci` check has run green
 there (see ADR-017). From then on, the `ci` check is required for everyone,

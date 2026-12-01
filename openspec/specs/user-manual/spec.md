@@ -71,7 +71,9 @@ the public demo accounts' shared one.
 ### Requirement: The App's Look, on Any Screen
 
 The manual MUST use the app's fonts, marks and color values. It MUST follow
-the visitor's light or dark mode unless they choose one on the site. Every
+the visitor's light or dark mode unless they choose one on the site. A
+printed page MUST be light in either mode, and MAY use Starlight's own
+print colors instead of the app's. Every
 page MUST be usable at phone width without the page scrolling sideways;
 wide content, such as a table or an image, MAY scroll inside its own area.
 Every image that conveys information MUST have alternative text in the
@@ -90,6 +92,12 @@ publish the license of each font family it uses.
 - GIVEN a visitor whose device uses dark mode and who has chosen no mode on the site
 - WHEN they open a page
 - THEN the page MUST use the app's dark colors
+
+#### Scenario: Printing in dark mode
+
+- GIVEN a visitor whose page is in dark mode
+- WHEN they print it
+- THEN the printed page MUST have dark text on a light background, with no dark margins
 
 #### Scenario: A page on a phone
 
