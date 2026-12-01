@@ -10,7 +10,8 @@
 # CI's Postgres service image (.github/workflows/ci.yml) is not covered
 # (EN-107).
 #
-# npm (TD-32): minor and patch updates arrive as one grouped PR each week,
+# npm (TD-32), for the workspaces; the user manual has its own entry below:
+# minor and patch updates arrive as one grouped PR each week,
 # except Prisma (its own group) and `@nestjs/throttler` (see the groups
 # below); majors arrive as separate PRs, since each may need code changes.
 # GitHub Actions (TD-32): workflows pin major tags (`@v7`), so every update

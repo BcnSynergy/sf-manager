@@ -11,13 +11,13 @@ document signat.
 
 ## Què pots fer
 
-| Àrea                       | Per a què serveix                                                                                    |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Calendari de revisions** | Veure quines comunitats necessiten una revisió i quines estan al dia.                                |
-| **Sessions de revisió**    | Escanejar l'etiqueta de cada extintor o escriure'n el codi, respondre preguntes i adjuntar-hi fotos. |
-| **La meva signatura**      | Desar la signatura que es farà servir en tancar les teves revisions.                                 |
-| **Historial de revisions** | Consultar les revisions acabades i el seu document signat.                                           |
-| **Administració**          | Gestionar comunitats, extintors, usuaris, empreses de manteniment, preguntes i plantilles.           |
+| Àrea                             | Per a què serveix                                                                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Calendari de revisions**       | Veure quines comunitats necessiten una revisió i quines estan al dia.                                                               |
+| **Sessions de revisió**          | Escanejar l'etiqueta de cada extintor o escriure'n el codi, respondre preguntes i adjuntar-hi fotos.                                |
+| **La meva signatura**            | Desar la signatura que es farà servir en tancar les teves revisions.                                                                |
+| **Historial de revisions**       | Consultar les revisions acabades i el seu document signat.                                                                          |
+| **Configuració i administració** | Gestionar comunitats, extintors, empreses de manteniment, plantilles i preguntes de revisió, usuaris i el perfil de l'organització. |
 
 Cada persona veu només el que li permet el seu rol.
 

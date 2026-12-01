@@ -18,9 +18,11 @@ function filesIn(directory) {
     .filter((path) => statSync(path).isFile());
 }
 
+// Only pages: not images kept beside them, nor partials (`_name.mdx`).
 const slugsOf = (locale) =>
   filesIn(join(docs, locale))
     .map((path) => relative(join(docs, locale), path).split(sep).join('/'))
+    .filter((path) => /(?:^|\/)[^_/][^/]*\.mdx?$/.test(path))
     .map((path) => path.replace(/\.mdx?$/, ''))
     .sort();
 
@@ -30,6 +32,18 @@ const read = (...path) => readFileSync(join(dist, ...path), 'utf8');
 // The value of each `name="..."` attribute in some HTML.
 const attributes = (html, name) =>
   [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map((match) => match[1]);
+
+// HTML shown as a code example loads nothing and links nowhere. Its copy
+// button repeats it in `data-code`.
+const withoutCode = (html) =>
+  html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '').replace(/\sdata-code="[^"]*"/g, '');
+
+test('every page belongs to a language, except the redirect and the 404 page', () => {
+  const outside = pages()
+    .map((path) => relative(dist, path).split(sep).join('/'))
+    .filter((path) => !LOCALES.some((locale) => path.startsWith(`${locale}/`)));
+  assert.deepEqual(outside.sort(), ['404.html', 'index.html']);
+});
 
 test('the three languages have the same pages', () => {
   const expected = slugsOf('es');
@@ -55,19 +69,51 @@ test('each language has its own page language and interface text', () => {
   }
 });
 
-test('search has an index for each language', () => {
-  const entry = JSON.parse(read('pagefind', 'pagefind-entry.json'));
-  assert.deepEqual(Object.keys(entry.languages).sort(), [...LOCALES].sort());
+// Starlight's own Catalan text for these links is in English, so
+// src/content/i18n/ca.json replaces it. Screen readers announce it.
+test('heading links are labelled in the page language', () => {
+  for (const [locale, label] of [
+    ['es', 'Sección titulada «'],
+    ['ca', 'Secció titulada «'],
+    ['en', 'Section titled “'],
+  ]) {
+    const labels = [
+      ...read(locale, 'index.html').matchAll(
+        /class="sl-anchor-link"[\s\S]*?class="sr-only"[^>]*>([^<]*)</g,
+      ),
+    ].map((match) => match[1]);
+    assert.ok(labels.length > 0, `${locale}: no heading links found`);
+    for (const text of labels) assert.ok(text.startsWith(label), `${locale}: ${text}`);
+  }
+});
+
+test('search has an index with every page of each language', () => {
+  const { languages } = JSON.parse(read('pagefind', 'pagefind-entry.json'));
+  assert.deepEqual(Object.keys(languages).sort(), [...LOCALES].sort());
+  for (const locale of LOCALES) {
+    assert.equal(languages[locale].page_count, slugsOf(locale).length, locale);
+  }
 });
 
 test('the address without a language leads to Spanish', () => {
   assert.match(read('index.html'), /url=\/sf-manager\/es\/?"/);
 });
 
-test('every internal link, image, script and style exists under the base path', () => {
+test('every internal link, image, script, style and font exists under the base path', () => {
   const broken = [];
+  for (const sheet of filesIn(dist).filter((path) => path.endsWith('.css'))) {
+    const sheetUrl = new URL(BASE + relative(dist, sheet).split(sep).join('/'), ORIGIN);
+    const urls = readFileSync(sheet, 'utf8').matchAll(/url\(\s*["']?([^"')]+)/g);
+    for (const [, target] of urls) {
+      const url = new URL(target, sheetUrl);
+      if (url.origin !== ORIGIN) continue;
+      const found =
+        url.pathname.startsWith(BASE) && existsSync(join(dist, url.pathname.slice(BASE.length)));
+      if (!found) broken.push(`${relative(dist, sheet)} -> ${target}`);
+    }
+  }
   for (const page of pages()) {
-    let html = readFileSync(page, 'utf8');
+    let html = withoutCode(readFileSync(page, 'utf8'));
     // Starlight's 404 page names per-language addresses of itself that do not
     // exist, in search engine metadata only.
     if (relative(dist, page) === '404.html') {
@@ -86,9 +132,13 @@ test('every internal link, image, script and style exists under the base path', 
       if (url.origin !== ORIGIN) continue;
       const path = decodeURIComponent(url.pathname);
       const file = join(dist, path.slice(BASE.length));
-      const found =
-        path.startsWith(BASE) &&
-        (path.endsWith('/') ? existsSync(join(file, 'index.html')) : existsSync(file));
+      const targetFile = path.endsWith('/') ? join(file, 'index.html') : file;
+      let found = path.startsWith(BASE) && existsSync(targetFile);
+      // A link to a section needs that section in the target page.
+      if (found && url.hash.length > 1 && targetFile.endsWith('.html')) {
+        const ids = attributes(readFileSync(targetFile, 'utf8'), 'id');
+        found = ids.includes(decodeURIComponent(url.hash.slice(1)));
+      }
       if (!found) broken.push(`${relative(dist, page)} -> ${target}`);
     }
   }
@@ -140,7 +190,7 @@ test('the license of each font family is published with the fonts', () => {
 
 test('every image has an alt attribute', () => {
   const missing = pages().flatMap((page) =>
-    [...readFileSync(page, 'utf8').matchAll(/<img\b[^>]*>/g)]
+    [...withoutCode(readFileSync(page, 'utf8')).matchAll(/<img\b[^>]*>/g)]
       .map((match) => match[0])
       .filter((tag) => !/\salt(?:=|\s|>|\/)/.test(tag))
       .map((tag) => `${relative(dist, page)}: ${tag}`),

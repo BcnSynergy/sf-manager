@@ -5,19 +5,19 @@ sidebar:
   label: Home
 ---
 
-SF-Manager helps residential communities **keep track of every fire
+SF-Manager helps residential communities **never forget a fire
 extinguisher review**. Each review can be done on a phone and ends with a
 signed document.
 
 ## What you can do
 
-| Area                | What it is for                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| **Review schedule** | See which communities need a review and which are up to date.                                    |
-| **Review sessions** | Scan each extinguisher's label or type its code, answer the questions and attach photos.         |
-| **My signature**    | Save the signature used when you close your reviews.                                             |
-| **Review history**  | Read finished reviews and their signed documents.                                                |
-| **Administration**  | Manage communities, extinguishers, users, maintenance companies, review questions and templates. |
+| Area                         | What it is for                                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Review schedule**          | See which communities need a review and which are up to date.                                                                           |
+| **Review sessions**          | Scan each extinguisher's label or type its code, answer the questions and attach photos.                                                |
+| **My signature**             | Save the signature used when you close your reviews.                                                                                    |
+| **Review history**           | Read finished reviews and their signed documents.                                                                                       |
+| **Setup and administration** | Manage communities, extinguishers, maintenance companies, review templates and checklist questions, users and the organization profile. |
 
 Each person sees only what their role allows.
 

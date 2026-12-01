@@ -11,13 +11,13 @@ termina con un documento firmado.
 
 ## Qué puedes hacer
 
-| Área                         | Para qué sirve                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Calendario de revisiones** | Ver qué comunidades necesitan una revisión y cuáles están al día.                                 |
-| **Sesiones de revisión**     | Escanear la etiqueta de cada extintor o escribir su código, responder preguntas y adjuntar fotos. |
-| **Mi firma**                 | Guardar la firma que se usará al cerrar tus revisiones.                                           |
-| **Historial de revisiones**  | Consultar las revisiones terminadas y su documento firmado.                                       |
-| **Administración**           | Gestionar comunidades, extintores, usuarios, empresas de mantenimiento, preguntas y plantillas.   |
+| Área                               | Para qué sirve                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Calendario de revisiones**       | Ver qué comunidades necesitan una revisión y cuáles están al día.                                                                          |
+| **Sesiones de revisión**           | Escanear la etiqueta de cada extintor o escribir su código, responder preguntas y adjuntar fotos.                                          |
+| **Mi firma**                       | Guardar la firma que se usará al cerrar tus revisiones.                                                                                    |
+| **Historial de revisiones**        | Consultar las revisiones terminadas y su documento firmado.                                                                                |
+| **Configuración y administración** | Gestionar comunidades, extintores, empresas de mantenimiento, plantillas y preguntas de revisión, usuarios y el perfil de la organización. |
 
 Cada persona ve solo lo que le permite su rol.
 

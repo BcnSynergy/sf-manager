@@ -1196,6 +1196,23 @@ content type`). Today that is the only 415 it raises, but a future one
   elements. Evidence:
   `apps/api/src/modules/inspectable-element/infrastructure/persistence/prisma-inspectable-element.repository.ts`.
   Origin: `review-labels` PR 2/2 pre-merge review (S-1), 2026-12-01.
+- **EN-278** (manual checks): `manual/test/site.test.mjs` misses some
+  faults, found by changing the built site: single-quoted or unquoted
+  attributes; external resources in `iframe`, `video` or SVG `image`
+  elements, in upper case, in `image-set` or imported by a script; a missing
+  video poster; body text in the wrong language, or untranslated interface
+  text that no check looks for; a missing language selector; an image whose
+  `title` contains ` alt=`; an app color redefined later in its stylesheet;
+  and colors or fonts set outside the checked tokens. It also rejects some
+  valid content: a page with its own `slug` in the frontmatter, and a
+  `data:` address in `srcset`. Cover the ones that new pages need. Origin:
+  `user-manual` PR 1 independent verification, 2026-12-01.
+- **EN-279** (CI speed): the npm cache of the `ci` job uses only the root
+  lockfile for its key (from how `setup-node` is documented to work; not
+  measured), so it may not save the user manual's packages until the root
+  lockfile changes. `npm ci` still checks their hashes. Add both lockfiles
+  to `cache-dependency-path`. Evidence: `.github/workflows/ci.yml`. Origin:
+  `user-manual` PR 1 independent verification, 2026-12-01.
 
 ## Done
 
