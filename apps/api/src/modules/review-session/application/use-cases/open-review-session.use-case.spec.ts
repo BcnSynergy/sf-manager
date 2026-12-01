@@ -312,4 +312,38 @@ describe('OpenReviewSessionUseCase', () => {
 
     expect(result.status).toBe('draft');
   });
+
+  // spec.md "The opening checks run in order": the frequency of a template
+  // is never revealed to a caller outside the community.
+  it('rejects an ANNUAL template for an unassigned representative as out of scope', async () => {
+    communityRepository.seed(community());
+    templateRepository.seed(activeTemplate({ frequency: 'ANNUAL' }));
+
+    await expect(
+      useCase.execute({
+        communityId: 'community-1',
+        templateId: 'template-1',
+        performedById: 'user-2',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(CommunityNotInScopeError);
+  });
+
+  it.each(['draft', 'retired'] as const)(
+    'rejects a %s ANNUAL template for a representative as not found',
+    async (status) => {
+      communityRepository.seed(community());
+      templateRepository.seed(activeTemplate({ frequency: 'ANNUAL', status }));
+      scopeChecker.assign('user-2', 'community-1');
+
+      await expect(
+        useCase.execute({
+          communityId: 'community-1',
+          templateId: 'template-1',
+          performedById: 'user-2',
+          role: 'COMMUNITY_REPRESENTATIVE',
+        }),
+      ).rejects.toThrow(ActiveTemplateNotFoundError);
+    },
+  );
 });

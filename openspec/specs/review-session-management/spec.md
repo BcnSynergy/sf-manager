@@ -47,8 +47,8 @@ that fails MUST decide the response: the session is the caller's and is a
 `draft` (_Completed Sessions Are Immutable_), the performer's role may
 perform it (_Annual Reviews Are Reserved for Maintenance Technicians_),
 every active element is covered (_Complete a Session With Explained Gaps
-Only_), then the signature. A performer with no registered signature, or whose recorded
-signature file cannot be read, MUST be rejected with 409 and
+Only_), then the signature. A performer with no registered signature, or
+whose recorded signature file cannot be read, MUST be rejected with 409 and
 `{ code: SIGNATURE_REQUIRED }`; the session MUST remain a `draft` and
 nothing MUST be stored. When the file is missing, the performer's signature
 MUST be read again once, because a replacement that is still being recorded
@@ -234,7 +234,8 @@ When opening, the check MUST run after the community scope and the
 `active` template checks, and no session MUST be persisted. When
 completing, it MUST run where _Completion Is the Signing Act_ places it;
 the session MUST remain a `draft` and nothing MUST be stored. Discarding
-such a draft MUST stay allowed.
+such a draft MUST stay allowed, and this rule MUST NOT restrict recording
+answers or reasons on it.
 (Previously: a `COMMUNITY_REPRESENTATIVE` could open and complete a
 session for any `active` template. Changed by TD-57.)
 
@@ -249,6 +250,18 @@ session for any `active` template. Changed by TD-57.)
 - GIVEN a `COMMUNITY_REPRESENTATIVE` actively assigned to community C and an `active` `ANNUAL` template
 - WHEN they attempt to open a session for C and that template
 - THEN the response MUST be 403 with `{ code: ANNUAL_REVIEW_NOT_ALLOWED }` and no session MUST be persisted
+
+#### Scenario: The opening checks run in order
+
+- GIVEN a `COMMUNITY_REPRESENTATIVE` and an `ANNUAL` template
+- WHEN they attempt to open a session for that template, either for a community they are not assigned to, or for their own community while the template is not `active`
+- THEN the response MUST be 403 `COMMUNITY_NOT_IN_SCOPE` in the first case and 404 `ACTIVE_TEMPLATE_NOT_FOUND` in the second, never `ANNUAL_REVIEW_NOT_ALLOWED`
+
+#### Scenario: A completed annual session stays not editable
+
+- GIVEN a `completed` session of a `COMMUNITY_REPRESENTATIVE` bound to an `ANNUAL` template
+- WHEN they attempt to complete it again
+- THEN the response MUST be 409 `REVIEW_SESSION_NOT_EDITABLE`, not `ANNUAL_REVIEW_NOT_ALLOWED`
 
 #### Scenario: A representative cannot sign an existing annual draft
 
@@ -868,8 +881,9 @@ unreviewed reason. Completion MUST transition the session to `completed`.
 Decommissioned and soft-deleted elements MUST NOT be required for
 completion. Before the coverage rule, completion checks that the
 performer's role may perform the review (_Annual Reviews Are Reserved for
-Maintenance Technicians_). It also requires the performer's registered signature,
-checked after the coverage rule (_Completion Is the Signing Act_).
+Maintenance Technicians_). It also requires the performer's registered
+signature, checked after the coverage rule (_Completion Is the Signing
+Act_).
 (Previously: completion had no signature precondition.)
 
 #### Scenario: A partial session with explained gaps completes

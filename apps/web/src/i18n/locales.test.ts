@@ -449,6 +449,7 @@ describe('locale key-set parity (en/es/ca)', () => {
     // error-messages.ts mapping targets
     'reviewSession.error.communityNotInScope',
     'reviewSession.error.activeTemplateNotFound',
+    'reviewSession.error.annualReviewNotAllowed',
     'reviewSession.error.openDraftAlreadyExists',
     'reviewSession.error.sessionNotFound',
     'reviewSession.error.sessionNotEditable',
@@ -456,6 +457,7 @@ describe('locale key-set parity (en/es/ca)', () => {
     'reviewSession.error.answersDoNotMatchTemplate',
     'reviewSession.error.missingObservations',
     'reviewSession.error.missingAnswers',
+    'reviewSession.error.signatureRequired',
     'reviewSession.error.unreviewedElementsWithoutReason',
     'reviewSession.error.validationFailed',
   ];

@@ -456,20 +456,34 @@ describe('ReviewSessionDetailPage', () => {
 
   // review-session-ui "Signing an annual draft as a representative is
   // explained" (TD-57).
-  it('explains ANNUAL_REVIEW_NOT_ALLOWED when signing and still offers discarding', async () => {
-    mockedReadReviewSession.mockResolvedValue(draftSession);
-    mockedCompleteReviewSession.mockRejectedValue(new ApiError(403, 'ANNUAL_REVIEW_NOT_ALLOWED'));
+  it.each([
+    ['en', 'Only a maintenance technician can perform an annual review.'],
+    ['es', 'Solo un técnico de mantenimiento puede realizar una revisión anual.'],
+    ['ca', 'Només un tècnic de manteniment pot fer una revisió anual.'],
+  ])(
+    'explains ANNUAL_REVIEW_NOT_ALLOWED in %s when signing and still offers discarding',
+    async (language, message) => {
+      mockedReadReviewSession.mockResolvedValue(draftSession);
+      mockedCompleteReviewSession.mockRejectedValue(new ApiError(403, 'ANNUAL_REVIEW_NOT_ALLOWED'));
 
-    renderPage();
+      renderPage();
 
-    fireEvent.click(await screen.findByTestId('review-session-detail-complete'));
-    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      fireEvent.click(await screen.findByTestId('review-session-detail-complete'));
+      fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
-    expect(await screen.findByTestId('review-session-detail-complete-error')).toHaveTextContent(
-      'Only a maintenance technician can perform an annual review.',
-    );
-    expect(screen.getByTestId('review-session-detail-discard')).toBeEnabled();
-  });
+      await screen.findByTestId('review-session-detail-complete-error');
+
+      await act(() => i18n.changeLanguage(language));
+      try {
+        expect(screen.getByTestId('review-session-detail-complete-error')).toHaveTextContent(
+          message,
+        );
+        expect(screen.getByTestId('review-session-detail-discard')).toBeEnabled();
+      } finally {
+        await act(() => i18n.changeLanguage('en'));
+      }
+    },
+  );
 
   it('shows no signature link for another completion error', async () => {
     mockedReadReviewSession.mockResolvedValue(draftSession);

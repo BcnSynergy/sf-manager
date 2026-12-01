@@ -616,4 +616,21 @@ describe('CompleteReviewSessionUseCase', () => {
 
     expect(result.status).toBe('completed');
   });
+
+  // spec.md "A completed annual session stays not editable": the draft
+  // status is checked before the role.
+  it('rejects a completed ANNUAL session for a representative as not editable', async () => {
+    sessionRepository.seed(
+      draftSession({ status: 'completed', completedAt: new Date() }),
+    );
+    scopeChecker.assign('user-1', 'community-1');
+    templateRepository.seed(frozenTemplate({ frequency: 'ANNUAL' }));
+
+    await expect(
+      useCase.execute('session-1', {
+        userId: 'user-1',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(ReviewSessionNotEditableError);
+  });
 });

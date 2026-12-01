@@ -9,8 +9,8 @@ resuming and discarding a draft. This is the **first** surface in the app
 reachable by a non-`SYSTEM_ADMIN` role — both `MAINTENANCE_TECHNICIAN` and
 `COMMUNITY_REPRESENTATIVE` use the **same** flow, with no simplified
 representative variant; only the templates offered differ (see _Open a
-Session From Assigned Communities Only_). Codes are typed, or scanned from the element's QR
-label with the device camera (EN-163). Behaviour of the
+Session From Assigned Communities Only_). Codes are typed, or scanned from
+the element's QR label with the device camera (EN-163). Behaviour of the
 underlying operations is owned by `review-session-management`; permission
 and community-scope rules by `authorization`. A history list and a
 read-only historical-session view now exist, owned by the separate
@@ -138,10 +138,10 @@ the ones the API returns for the user's role, so a
 (`review-session-management`, _Annual Reviews Are Reserved for Maintenance
 Technicians_). When no `active` template is available to the user for the
 chosen element type, a distinct, actionable message MUST be shown and no
-session MUST be started. When opening or completing is rejected with
-`ANNUAL_REVIEW_NOT_ALLOWED`, the error alert of that action MUST say that
-only a maintenance technician can perform an annual review, in English,
-Spanish and Catalan, and the message MUST be chosen by the error code.
+session MUST be started. When opening is rejected with
+`ANNUAL_REVIEW_NOT_ALLOWED`, the form's error alert MUST say that only a
+maintenance technician can perform an annual review, in English, Spanish
+and Catalan, and the message MUST be chosen by the error code.
 (Previously: every `active` template was offered to both roles. Changed by
 TD-57.)
 
@@ -162,12 +162,6 @@ TD-57.)
 - GIVEN the same two templates
 - WHEN a `MAINTENANCE_TECHNICIAN` opens the session-start view
 - THEN both MUST be offered
-
-#### Scenario: Signing an annual draft as a representative is explained
-
-- GIVEN a `COMMUNITY_REPRESENTATIVE` viewing their own `ANNUAL` draft
-- WHEN they confirm with **Sign and close** and the API answers 403 `ANNUAL_REVIEW_NOT_ALLOWED`
-- THEN the danger alert MUST say that only a maintenance technician can perform an annual review, and discarding the draft MUST still be offered
 
 #### Scenario: No active template is reported clearly
 
@@ -433,6 +427,12 @@ MUST be chosen by the error code, never by the server's message text. The
 session MUST remain a `draft` with its answers and reasons intact. The link
 MUST be offered only for this error and MUST disappear when completion is
 tried again. Every other completion error MUST be shown as before.
+
+When the completion is rejected with `ANNUAL_REVIEW_NOT_ALLOWED`
+(`review-session-management`, _Annual Reviews Are Reserved for Maintenance
+Technicians_), the same danger alert MUST say that only a maintenance
+technician can perform an annual review, in English, Spanish and Catalan,
+chosen by the error code, and discarding the draft MUST still be offered.
 (Previously: a rejected completion could only name the unexplained elements
 or show a generic error.)
 
@@ -472,6 +472,12 @@ or show a generic error.)
 - WHEN the user confirms with **Sign and close** and the API answers 409 `SIGNATURE_REQUIRED`
 - THEN the danger alert MUST say that a signature must be registered before signing a review
 - AND a link labelled **My signature** to `/my-signature` MUST be offered, and the session MUST remain a `draft`
+
+#### Scenario: Signing an annual draft as a representative is explained
+
+- GIVEN a `COMMUNITY_REPRESENTATIVE` viewing their own `ANNUAL` draft
+- WHEN they confirm with **Sign and close** and the API answers 403 `ANNUAL_REVIEW_NOT_ALLOWED`
+- THEN the danger alert MUST say that only a maintenance technician can perform an annual review, and discarding the draft MUST still be offered
 
 #### Scenario: The signature message and link are translated
 

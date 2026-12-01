@@ -100,10 +100,10 @@ project's Engram memory on 2026-10-09.
   rule, `canPerformReview`
   (`apps/api/src/modules/review-session/domain/review-performer.policy.ts`),
   now allows `ANNUAL` only to a `MAINTENANCE_TECHNICIAN`. Opening and
-  completing answer 403 `ANNUAL_REVIEW_NOT_ALLOWED` to anyone else, and
-  `GET /review-scope` does not offer them annual templates, so the web app
-  hides the option. An existing draft cannot be signed but can be
-  discarded. Decided 2026-12-01: no migration and no change to the schedule
+  completing answer 403 `ANNUAL_REVIEW_NOT_ALLOWED` to any other role that
+  can reach them, and `GET /review-scope` does not offer it annual
+  templates, so the web app hides the option. An existing draft cannot be
+  signed, but it can still be answered or discarded. Decided 2026-12-01: no migration and no change to the schedule
   (`review-schedule`), because no such sessions are expected: none were
   found in the dev database or in either seed dataset (the live demo and
   production databases were not checked). Specs:

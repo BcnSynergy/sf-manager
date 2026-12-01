@@ -68,10 +68,9 @@ public account and summarizes the rest of the data.
 | **Access**         | Five roles with scoped permissions, password reset by email and sessions that the server ends on logout or after a password reset.                                                                                                                               |
 | **Languages**      | English, Spanish and Catalan.                                                                                                                                                                                                                                    |
 
-Not built yet: tracking of the five-year pressure test,
-email reminders, label sheets for a whole community, offline use, and mobile
-and desktop apps. Extinguishers are the only equipment type
-so far. The
+Not built yet: tracking of the five-year pressure test, email reminders,
+label sheets for a whole community, offline use, and mobile and desktop
+apps. Extinguishers are the only equipment type so far. The
 [functional requirements](docs/requirements/functional-requirements.md) list
 the status of each one, and [`openspec/specs/`](openspec/specs) describes the
 current behavior in detail.

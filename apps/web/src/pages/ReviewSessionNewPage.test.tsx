@@ -116,6 +116,21 @@ describe('ReviewSessionNewPage', () => {
     expect(screen.queryByTestId('detail-page')).not.toBeInTheDocument();
   });
 
+  // review-session-ui "Open a Session From Assigned Communities Only" (TD-57).
+  it('explains ANNUAL_REVIEW_NOT_ALLOWED without navigating', async () => {
+    mockedGetReviewScope.mockResolvedValue(scope);
+    mockedOpenReviewSession.mockRejectedValue(new ApiError(403, 'ANNUAL_REVIEW_NOT_ALLOWED'));
+
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('review-session-new-submit'));
+
+    expect(await screen.findByTestId('review-session-new-error-message')).toHaveTextContent(
+      'Only a maintenance technician can perform an annual review.',
+    );
+    expect(screen.queryByTestId('detail-page')).not.toBeInTheDocument();
+  });
+
   describe('design system', () => {
     it('renders the loading, error and empty states in empty-state boxes under a page header', async () => {
       mockedGetReviewScope.mockReturnValue(new Promise(() => {}));
