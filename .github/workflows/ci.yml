@@ -93,6 +93,14 @@ jobs:
       - name: Integration
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:integration -w apps/api
+      # The user manual (spec `user-manual`) is outside the npm workspaces, with
+      # its own lockfile. It always runs: it also uses the app's files.
+      - name: Manual
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: manual
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm ci && npm run build && npm test
       # Run the backup and off-site copy scripts against throwaway
       # containers (EN-105).
       - name: Backup script

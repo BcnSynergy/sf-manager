@@ -78,6 +78,22 @@ updates:
       prefix: build
       include: scope
 
+  # The user manual has its own lockfile, outside the npm workspaces.
+  # Starlight is still 0.x, so a minor can need changes here: CI builds and
+  # checks the manual on every PR.
+  - package-ecosystem: npm
+    directory: /manual
+    schedule:
+      interval: weekly
+    groups:
+      manual-minor-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build
+      include: scope
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
