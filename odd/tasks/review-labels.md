@@ -16,10 +16,10 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                                         | Commit                                |
-| --- | ----- | ------ | -------------------------------------------------------------- | ------------------------------------- |
-| T1  | S1-S2 | inline | PR #507 open, pre-merge review APPROVE, its fixes pending push | e3d67160, d816113d, and the L9 commit |
-| T2  | S3-S6 | inline | pending                                                        |                                       |
+| ID  | Specs | Route  | Status                                                                    | Commit                       |
+| --- | ----- | ------ | ------------------------------------------------------------------------- | ---------------------------- |
+| T1  | S1-S2 | inline | PR #507 open, pre-merge review APPROVE, short review of its fixes pending | e3d67160, d816113d, 8c180b00 |
+| T2  | S3-S6 | inline | pending                                                                   |                              |
 
 ## Log
 
@@ -32,3 +32,4 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 - L7 (2026-12-01): the Catalan question in L4. With `ca` stored before any module loads (browser language `es-ES`), the reviewer's jsdom tests showed Catalan dates and a Catalan label on first render in all four views; a control with `es` showed Spanish. Labels and dates read the same i18next instance, and there is no `storage` listener. No product bug was found. A test artifact is likelier but not proven, and the cause is unknown; real Chrome, iframes and the full `main.tsx` startup were not tested.
 - L8 (2026-12-01, user): on the push, the PR and its size (423 lines): "pushea". PR #507 opened from d816113d; its number was added to EN-68 (S-2). Next: CI, then the pre-merge fresh review (it must cover d816113d and later commits) and the merge, each with the user's OK.
 - L9 (2026-12-01): CI passed on e5abe156. Pre-merge fresh review (Opus, worktree, approved by the user: "si") of 20e092cf..e5abe156, with a quick look at the whole PR: APPROVE, no blockers; no application code or spec changed after 20e092cf. Its fixes, in tests and docs only: W-1 (the older Los Angeles/Tokyo test now uses 2026-01-15T23:05:00Z and asserts the exact Madrid date, so it fails if `formatDocumentDate` loses its time zone), W-2 (EN-271 says the photo problem cannot happen on the real page, which remounts the view for each session), W-3 (on Windows, with TZ unset at the start, the variable is restored but the effective zone stays on the last stubbed one: comment and L6 reworded) and S-1 (the CSS test reuses `topLevelStyleRules` and checks every value declared for the selector; seven broken cases fail, five of which passed before, and two harmless ones pass; rules inside at-rules or with a differently written selector are still not read). S-2 (two sentences in the PR description) is pending. The review worktree was inspected (clean) and removed. These fixes came after that review, so it did not cover them.
+- L10 (2026-12-01, user): on the size (438 lines at 8c180b00), the push, the PR description update and a short review of the fixes: "si". The L9 fixes are in 8c180b00; on it, web 2004/2004, lint, `tsc -b` and `format:check` pass, and `gentle-ai review assess` on e476b1a..8c180b00 gives medium, `review_due` false. S-2 is applied in the PR description. Next: CI, the short review, then the merge with its own OK.
