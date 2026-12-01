@@ -16,10 +16,10 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 
 ## Tasks
 
-| ID  | Specs | Route  | Status      | Commit |
-| --- | ----- | ------ | ----------- | ------ |
-| T1  | S1-S2 | inline | in progress |        |
-| T2  | S3-S6 | inline | pending     |        |
+| ID  | Specs | Route  | Status                            | Commit   |
+| --- | ----- | ------ | --------------------------------- | -------- |
+| T1  | S1-S2 | inline | implemented, fresh review pending | e3d67160 |
+| T2  | S3-S6 | inline | pending                           |          |
 
 ## Log
 
@@ -27,3 +27,4 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 - L2: decision: `formatDocumentDateTime` was dropped for S1 because its long month gives up to 30 characters against 24 for the raw string. The short format gives 19-22 on the same date.
 - L3: T1 evidence. RED: the 4 helper cases and 4 page assertions, then one Catalan test per page, failed for the missing format (the detail page's Catalan test first failed on a missing `i18n` import, and was rerun after fixing it). The Catalan tests also caught that `timeStyle: 'short'` shows "3:00" in es and ca, so the time is formatted apart. GREEN: 101/101 in the five files. The detail page's race tests told sessions apart by an invalid `completedAt`, which can no longer be formatted; they now use `performedByEmail`.
 - L4 (2026-12-01): browser check (Chrome, dev server). Desktop frame (1280 px), English and Spanish: history list, history detail and element history show the date on one line. Catalan at desktop width: only the history list's text and `nowrap` were checked, with the real language selector. Phone frame (375 px), all four views in en, es and ca (language changed with the real selector and confirmed through `html lang`): one line per date, table wider than its container only inside the wrap, no sideways page scroll. An earlier Catalan run that set `localStorage` directly was discarded, because it showed the Spanish date (cause not found). The dev database has no draft, so the sessions list used a response simulated in the page and was checked only at 375 px. Screenshots timed out, so nothing was judged by eye. Checks: web 2002/2002, lint, `tsc -b` and `format:check` ok. Risk: none (`formatTime` was extracted from `formatDocumentDateTime`, whose exact-output tests pass unchanged).
+- L5 (2026-12-01): `gentle-ai review assess` on e476b1a..e3d67160: medium, `review_due` false (`under_budget`), so no native review was started. Next: fresh-reviewer, then push and PR 1/2, each with the user's OK.
