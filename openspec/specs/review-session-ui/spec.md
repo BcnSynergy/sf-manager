@@ -427,14 +427,16 @@ MUST be chosen by the error code, never by the server's message text. The
 session MUST remain a `draft` with its answers and reasons intact. The link
 MUST be offered only for this error and MUST disappear when completion is
 tried again. Every other completion error MUST be shown as before.
+(Previously: a rejected completion could only name the unexplained elements
+or show a generic error.)
 
 When the completion is rejected with `ANNUAL_REVIEW_NOT_ALLOWED`
 (`review-session-management`, _Annual Reviews Are Reserved for Maintenance
 Technicians_), the same danger alert MUST say that only a maintenance
 technician can perform an annual review, in English, Spanish and Catalan,
 chosen by the error code, and discarding the draft MUST still be offered.
-(Previously: a rejected completion could only name the unexplained elements
-or show a generic error.)
+(Previously: the API never rejected a completion for this reason. Changed
+by TD-57.)
 
 #### Scenario: Completion collects a reason for each unreviewed element
 
@@ -473,15 +475,9 @@ or show a generic error.)
 - THEN the danger alert MUST say that a signature must be registered before signing a review
 - AND a link labelled **My signature** to `/my-signature` MUST be offered, and the session MUST remain a `draft`
 
-#### Scenario: Signing an annual draft as a representative is explained
-
-- GIVEN a `COMMUNITY_REPRESENTATIVE` viewing their own `ANNUAL` draft
-- WHEN they confirm with **Sign and close** and the API answers 403 `ANNUAL_REVIEW_NOT_ALLOWED`
-- THEN the danger alert MUST say that only a maintenance technician can perform an annual review, and discarding the draft MUST still be offered
-
 #### Scenario: The signature message and link are translated
 
-- GIVEN the same rejection with the interface in Spanish or in Catalan
+- GIVEN the same `SIGNATURE_REQUIRED` rejection with the interface in Spanish or in Catalan
 - WHEN the alert and the link render
 - THEN both MUST be shown in that language, and neither MUST fall back to the English text
 
@@ -490,6 +486,12 @@ or show a generic error.)
 - GIVEN a completion rejected for any other reason, such as a network failure
 - WHEN the alert renders
 - THEN no link to `/my-signature` MUST be offered
+
+#### Scenario: Signing an annual draft as a representative is explained
+
+- GIVEN a `COMMUNITY_REPRESENTATIVE` viewing their own `ANNUAL` draft
+- WHEN they confirm with **Sign and close** and the API answers 403 `ANNUAL_REVIEW_NOT_ALLOWED`
+- THEN the danger alert MUST say that only a maintenance technician can perform an annual review, and discarding the draft MUST still be offered
 
 #### Scenario: Cancelling leaves the session a draft
 

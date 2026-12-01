@@ -22,8 +22,9 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // `scope.templates` already contains only those templates, so an empty
 // list IS "no active template is available to the user" (each template
 // already names its own elementType — Decision 7 — there is no separate
-// elementType-only step to pick before naming a template). Error messages come exclusively from
-// mapApiErrorToMessageKey — this page never reads `ApiError.message`.
+// elementType-only step to pick before naming a template). Error messages
+// come exclusively from mapApiErrorToMessageKey — this page never reads
+// `ApiError.message`.
 export function ReviewSessionNewPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();

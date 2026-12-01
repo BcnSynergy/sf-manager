@@ -30,7 +30,9 @@ function draftSession(
   });
 }
 
-function frozenTemplate(): ReviewTemplate {
+function frozenTemplate(
+  overrides: Partial<ReviewTemplate> = {},
+): ReviewTemplate {
   return new ReviewTemplate({
     id: 'template-1',
     elementType: 'EXTINGUISHER',
@@ -41,6 +43,7 @@ function frozenTemplate(): ReviewTemplate {
     draftQuestionIds: [],
     createdAt: new Date(),
     deletedAt: null,
+    ...overrides,
   });
 }
 
@@ -177,6 +180,43 @@ describe('RecordEntryUseCase', () => {
 
     expect(result.reviewed).toBe(false);
     expect(result.observations).toBe('sealed room, no access');
+  });
+
+  // spec.md "Annual Reviews Are Reserved for Maintenance Technicians": the
+  // rule restricts opening and completing, never recording.
+  it('records answers and a reason on an ANNUAL draft for a representative', async () => {
+    const representative = {
+      userId: 'user-1',
+      role: 'COMMUNITY_REPRESENTATIVE' as const,
+    };
+    sessionRepository.seed(draftSession());
+    templateRepository.seed(frozenTemplate({ frequency: 'ANNUAL' }), [
+      { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
+    ]);
+    elementRepository.seed(element());
+    elementRepository.seed(element({ id: 'element-2', code: 'X2' }));
+
+    await useCase.execute(
+      'session-1',
+      'element-1',
+      {
+        kind: 'reviewed',
+        answers: [{ questionId: 'question-1', value: 'YES' }],
+      },
+      representative,
+    );
+    await useCase.execute(
+      'session-1',
+      'element-2',
+      { kind: 'unreviewed', observations: 'sealed room, no access' },
+      representative,
+    );
+
+    const stored = await sessionRepository.findByIdForPerformer(
+      'session-1',
+      'user-1',
+    );
+    expect(stored?.entries).toHaveLength(2);
   });
 
   it('rejects a blank observations reason with MissingObservationsError', async () => {
