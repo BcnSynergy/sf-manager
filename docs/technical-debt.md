@@ -107,10 +107,9 @@ project's Engram memory on 2026-10-09.
   no migration and no change to the schedule (`review-schedule`), because
   no such sessions are expected: none were found in the dev database or in
   either seed dataset (the live demo and production databases were not
-  checked). Specs:
-  `review-session-management` and `review-session-ui`. Done in
-  `td-57-annual-review-role` (PR 1/1, #506). Origin: `readme-overview` PR 1
-  fresh review (N-5), 2026-11-30.
+  checked). Specs: `review-session-management` and `review-session-ui`.
+  Done in `td-57-annual-review-role` (PR 1/1, #506). Origin:
+  `readme-overview` PR 1 fresh review (N-5), 2026-11-30.
 
 - **TD-55**: in `CompleteReviewSessionUseCase`
   (`apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`),
