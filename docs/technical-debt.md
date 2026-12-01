@@ -109,7 +109,7 @@ project's Engram memory on 2026-10-09.
   either seed dataset (the live demo and production databases were not
   checked). Specs:
   `review-session-management` and `review-session-ui`. Done in
-  `td-57-annual-review-role` (PR 1/1). Origin: `readme-overview` PR 1
+  `td-57-annual-review-role` (PR 1/1, #506). Origin: `readme-overview` PR 1
   fresh review (N-5), 2026-11-30.
 
 - **TD-55**: in `CompleteReviewSessionUseCase`
