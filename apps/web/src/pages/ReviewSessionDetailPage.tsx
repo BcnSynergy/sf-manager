@@ -8,6 +8,7 @@ import {
   readReviewSession,
   type ReviewSessionDetail,
 } from '../api/review-session';
+import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
@@ -302,6 +303,22 @@ export function ReviewSessionDetailPage() {
 
       <div className="sf-panel">
         <dl>
+          <dt>{t('reviewSession.names.community')}</dt>
+          <dd data-testid="review-session-detail-community">
+            {session.communityName ?? t('reviewSession.names.communityUnknown')}
+          </dd>
+          <dt>{t('reviewSession.names.template')}</dt>
+          <dd data-testid="review-session-detail-template">
+            {session.templateName ?? t('reviewSession.names.templateUnknown')}
+          </dd>
+          <dt>{t('reviewSession.names.frequency')}</dt>
+          <dd data-testid="review-session-detail-frequency">
+            {t(
+              session.frequency === null
+                ? 'reviewSession.names.frequencyUnknown'
+                : mapReviewFrequencyToLabelKey(session.frequency),
+            )}
+          </dd>
           <dt>{t('reviewSession.detail.statusLabel')}</dt>
           <dd data-testid="review-session-detail-status">
             <span className={isDraft ? 'sf-badge sf-badge-draft' : 'sf-badge sf-badge-success'}>
@@ -336,6 +353,7 @@ export function ReviewSessionDetailPage() {
               </caption>
               <thead>
                 <tr>
+                  <th scope="col">{t('reviewSession.names.element')}</th>
                   <th scope="col">{t('reviewSession.detail.columnResult')}</th>
                   <th scope="col">{t('reviewSession.detail.columnObservations')}</th>
                 </tr>
@@ -346,6 +364,15 @@ export function ReviewSessionDetailPage() {
                     key={entry.inspectableElementId}
                     data-testid={`review-session-detail-entry-${entry.inspectableElementId}`}
                   >
+                    <td>
+                      {entry.elementCode === null ? (
+                        t('reviewSession.names.elementUnknown')
+                      ) : (
+                        <>
+                          <span className="sf-data">{entry.elementCode}</span> {entry.elementName}
+                        </>
+                      )}
+                    </td>
                     <td>
                       {entry.reviewed ? (
                         <span className="sf-badge sf-badge-success">

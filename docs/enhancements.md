@@ -441,14 +441,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   returns to the field hears no error. Set both while `codeError` is shown.
   Evidence: `apps/web/src/pages/ReviewSessionDetailPage.tsx` code form.
   Origin: `ui-restyle-review-session-detail` PR 1 fresh review, 2026-10-20.
-- **EN-72** (web UI): The review session's recorded elements table shows
-  only each entry's result and observations, not which element it is, so
-  its rows (on screen and to a screen reader) cannot be told apart. The
-  session detail response carries `inspectableElementId` but no code or
-  name; showing one needs an API and `review-session-ui` spec change.
-  Evidence:
-  `apps/web/src/pages/ReviewSessionDetailPage.tsx` entries table. Origin:
-  `ui-restyle-review-session-detail` PR 1 fresh review, 2026-10-20.
 - **EN-214** (delivery tests): the `Deploy` workflow's glue around
   `deploy/resolve-commit.sh` (stderr captured in `resolve.err`, lines
   joined with spaces into one `::error::` annotation, `exit 1`) has no
@@ -1160,10 +1152,29 @@ content type`). Today that is the only 415 it raises, but a future one
   tests change `sessionId` on one view. Both guards are in place today, as
   a second layer of protection. Evidence: `apps/web/src/pages/ReviewHistoryDetailPage.tsx`, the
   two effects. Origin: `review-labels` PR 1/2 fresh review (S-3),
-  2026-12-01. EN-270 is reserved for PR 2/2.
+  2026-12-01.
 
 ## Done
 
+- **EN-72** (web UI): The review session's recorded elements table shows
+  only each entry's result and observations, not which element it is, so
+  its rows (on screen and to a screen reader) cannot be told apart. The
+  session detail response carries `inspectableElementId` but no code or
+  name; showing one needs an API and `review-session-ui` spec change.
+  Evidence:
+  `apps/web/src/pages/ReviewSessionDetailPage.tsx` entries table. Origin:
+  `ui-restyle-review-session-detail` PR 1 fresh review, 2026-10-20.
+  Resolved: the session read returns each recorded element's code and
+  name, and the table shows them in a new Element column. Specs:
+  `review-session-management` and `review-session-ui`. Done in
+  `review-labels` (PR 2/2).
+- **EN-270** (api and web UI): The review sessions list showed only each
+  draft's start date, and the session page only its status and coverage,
+  so drafts for different communities or templates could not be told
+  apart. Origin: demo check before the TFM video, 2026-12-01.
+  Resolved: both reads return, and both pages show, the community, the
+  template and the frequency. Specs: `review-session-management` and
+  `review-session-ui`. Done in `review-labels` (PR 2/2).
 - **EN-68** (web UI): The review history list and the review history detail
   show `completedAt`, the review sessions list shows `startedAt`, and the
   element review history shows each entry's `recordedAt`, as the raw ISO

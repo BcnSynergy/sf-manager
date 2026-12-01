@@ -1,4 +1,9 @@
-import type { AnswerValue, RecordEntryRequest, ReviewSessionStatus } from '@sf-manager/validation';
+import type {
+  AnswerValue,
+  RecordEntryRequest,
+  ReviewFrequency,
+  ReviewSessionStatus,
+} from '@sf-manager/validation';
 import { apiFetch } from './client';
 
 // Mirrors apps/api/src/modules/review-session/presentation/
@@ -35,8 +40,8 @@ export type ReviewScope = {
 };
 
 // Mirrors ReviewSessionResponseDto — the shape shared by POST
-// /review-sessions, each item of GET /review-sessions, and the trimmed
-// return of POST .../complete.
+// /review-sessions and the trimmed return of POST .../complete, and the base
+// of the two reads below.
 export type ReviewSession = {
   id: string;
   communityId: string;
@@ -47,22 +52,36 @@ export type ReviewSession = {
   completedAt: string | null;
 };
 
+// What the two reads add (EN-270). `null` when it cannot be resolved: the
+// pages show a neutral text instead.
+export type ReviewSessionNames = {
+  communityName: string | null;
+  templateName: string | null;
+  frequency: ReviewFrequency | null;
+};
+
+// Mirrors OwnReviewSessionResponseDto (each item of GET /review-sessions).
+export type OwnReviewSession = ReviewSession & ReviewSessionNames;
+
 export type OpenReviewSessionPayload = { communityId: string; templateId: string };
 
 // Mirrors ReviewSessionDetailResponseDto (GET /review-sessions/:sessionId).
 export type ReviewSessionEntryAnswer = { questionId: string; answer: AnswerValue };
 export type ReviewSessionEntry = {
   inspectableElementId: string;
+  elementCode: string | null;
+  elementName: string | null;
   reviewed: boolean;
   observations: string | null;
   answers: ReviewSessionEntryAnswer[];
   recordedAt: string;
 };
 export type ReviewSessionCoverage = { reviewed: number; unreviewed: number };
-export type ReviewSessionDetail = ReviewSession & {
-  entries: ReviewSessionEntry[];
-  coverage: ReviewSessionCoverage;
-};
+export type ReviewSessionDetail = ReviewSession &
+  ReviewSessionNames & {
+    entries: ReviewSessionEntry[];
+    coverage: ReviewSessionCoverage;
+  };
 
 // Mirrors ResolveElementResponseDto (GET .../elements/:code) — design.md
 // Decision 11: element identity, the frozen question snapshot, and any
@@ -106,8 +125,8 @@ export function openReviewSession(payload: OpenReviewSessionPayload): Promise<Re
   });
 }
 
-export function listOwnReviewSessions(): Promise<ReviewSession[]> {
-  return apiFetch<ReviewSession[]>('/review-sessions');
+export function listOwnReviewSessions(): Promise<OwnReviewSession[]> {
+  return apiFetch<OwnReviewSession[]>('/review-sessions');
 }
 
 export function readReviewSession(sessionId: string): Promise<ReviewSessionDetail> {

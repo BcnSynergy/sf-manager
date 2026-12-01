@@ -1,7 +1,7 @@
 # review-labels
 
 Objective: make the review screens readable before the TFM video: short localized dates, then community, template, frequency and element names, in two PRs.
-Branches: `review-labels/01-readable-dates`, then one for PR 2 (stacked-to-main). Test runners: `npx vitest run <path>` in `apps/web` (Vitest); `npm test -- <path>` in `apps/api` (Jest, ESM), `npm run test:e2e`, `npm run test:integration`.
+Branches: `review-labels/01-readable-dates`, then `review-labels/02-names` (stacked-to-main). Test runners: `npx vitest run <path>` in `apps/web` (Vitest); `npm test -- <path>` in `apps/api` (Jest, ESM), `npm run test:e2e`, `npm run test:integration`.
 
 ## Specs
 
@@ -16,10 +16,10 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                                                     | Commit                       |
-| --- | ----- | ------ | -------------------------------------------------------------------------- | ---------------------------- |
-| T1  | S1-S2 | inline | PR #507 open, both pre-merge reviews APPROVE, last fixes and merge pending | e3d67160, d816113d, 8c180b00 |
-| T2  | S3-S6 | inline | pending                                                                    |                              |
+| ID  | Specs | Route  | Status                                  | Commit                                 |
+| --- | ----- | ------ | --------------------------------------- | -------------------------------------- |
+| T1  | S1-S2 | inline | done: PR #507 merged as 85d47f2f        | e3d67160, d816113d, 8c180b00, f71c2a1f |
+| T2  | S3-S6 | inline | in progress on `review-labels/02-names` |                                        |
 
 ## Log
 
@@ -34,3 +34,6 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 - L9 (2026-12-01): CI passed on e5abe156. Pre-merge fresh review (Opus, worktree, approved by the user: "si") of 20e092cf..e5abe156, with a quick look at the whole PR: APPROVE, no blockers; no application code or spec changed after 20e092cf. Its fixes, in tests and docs only: W-1 (the older Los Angeles/Tokyo test now uses 2026-01-15T23:05:00Z and asserts the exact Madrid date, so it fails if `formatDocumentDate` loses its time zone), W-2 (EN-271 says the photo problem cannot happen on the real page, which remounts the view for each session), W-3 (on Windows, with TZ unset at the start, the variable is restored but the effective zone stays on the last stubbed one: comment and L6 reworded) and S-1 (the CSS test reuses `topLevelStyleRules` and checks every value declared for the selector; six broken CSS cases fail, four of which passed before, and two harmless ones pass; rules inside at-rules or with a differently written selector are still not read). S-2 (two sentences in the PR description) is pending. The review worktree was inspected (clean) and removed. These fixes came after that review, so it did not cover them.
 - L10 (2026-12-01, user): on the size (438 lines at 8c180b00), the push, the PR description update and a short review of the fixes: "si". The L9 fixes are in 8c180b00; on it, web 2004/2004, lint, `tsc -b` and `format:check` pass, and `gentle-ai review assess` on e476b1a..8c180b00 gives medium, `review_due` false. S-2 is applied in the PR description. Next: CI, the short review, then the merge with its own OK.
 - L11 (2026-12-01): CI passed on 8c9fafc6. Short fresh review (Opus, worktree) of e5abe156..8c9fafc6: APPROVE, no blockers; S1 and S2 still covered. Applied, in this test and document only: W-1 (the CSS test also fails if the wrap gets the `overflow` shorthand, and its comment states its limits: related properties such as `text-wrap` are still not read), S-1 (nested and upper-case declarations are in those limits) and W-2 (L9 counted the formatter probe as a CSS case: six broken CSS cases, four of which passed before; corrected in L9, still pending in the PR description). The review worktree was inspected (clean) and removed. No review covers these last edits. Next: push, the description, CI and the merge, with the user's OK.
+- **L12** (2026-12-01): f71c2a1f was pushed, the PR description was corrected and CI passed. On the question of merging without another review, with f71c2a1f unreviewed (test and task log only), the user answered "mergea": PR #507 was merged as 85d47f2f. Main CI (run 46678069185) and the image publish jobs passed. T1 is done.
+- L13 (2026-12-01): T2 decisions. Unresolved values are `null`. The list looks up a community's name only if `listAssignedCommunityIds` includes it. The by-id read uses `findAllByCommunity`, which keeps decommissioned elements (`findActiveByCommunityAndType`, used by the history, drops them), so they are still named. The POST response keeps its DTO, and the list has its own (`OwnReviewSessionResponseDto`). In the web, code and name share one Element column.
+- L14 (2026-12-01): T2 RED/GREEN. API unit tests, RED: 6 failed. One was the older list test, which failed because the use case now takes the actor; the other 5 are new. GREEN: 336/336 in `modules/review-session`. API e2e, RED: the lifecycle test failed at the named list (its new checks on the by-id read had not run yet). The exact POST response check just before it passed, so that response is unchanged. GREEN: 232/232 in `review-session`, `review-history` and `review-photos`. Web, RED: 21 failed (missing columns, fields and translation keys). GREEN: 508/508 in the two page test files and the locale test.

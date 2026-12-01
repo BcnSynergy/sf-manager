@@ -6,7 +6,7 @@ import i18n from '../i18n';
 import * as reviewScheduleApi from '../api/review-schedule';
 import type { ReviewScheduleRow, ReviewScheduleStatus } from '../api/review-schedule';
 import * as reviewSessionApi from '../api/review-session';
-import type { ReviewSession } from '../api/review-session';
+import type { OwnReviewSession } from '../api/review-session';
 import { HomeAlerts } from './HomeAlerts';
 
 vi.mock('../api/review-schedule');
@@ -37,10 +37,13 @@ function schedule(counts: Partial<Record<ReviewScheduleStatus, number>>): Review
   );
 }
 
-function drafts(count: number): ReviewSession[] {
+function drafts(count: number): OwnReviewSession[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `session-${index}`,
     communityId: 'community-1',
+    communityName: 'Community 1',
+    templateName: 'Template 1',
+    frequency: 'QUARTERLY',
     templateId: 'template-1',
     performedById: 'user-1',
     status: 'draft',

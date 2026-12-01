@@ -13,7 +13,10 @@ const mockedListOwnReviewSessions = vi.mocked(reviewSessionApi.listOwnReviewSess
 const session = {
   id: 'session-1',
   communityId: 'c1',
+  communityName: 'Building A',
   templateId: 't1',
+  templateName: 'Quarterly checks',
+  frequency: 'QUARTERLY' as const,
   performedById: 'u1',
   status: 'draft' as const,
   startedAt: '2026-09-08T00:00:00.000Z',
@@ -95,7 +98,13 @@ describe('ReviewSessionsPage', () => {
     const table = await screen.findByRole('table', { name: i18n.t('reviewSession.entry.title') });
     expect(table.querySelector('caption')).toHaveClass('visually-hidden');
     const headers = within(table).getAllByRole('columnheader');
-    expect(headers).toHaveLength(2);
+    expect(headers.map((header) => header.textContent)).toEqual([
+      'Community',
+      'Template',
+      'Frequency',
+      'Started',
+      '',
+    ]);
     for (const header of headers) {
       expect(header).toHaveAttribute('scope', 'col');
     }
@@ -168,6 +177,50 @@ describe('ReviewSessionsPage', () => {
       renderPage();
 
       expect(await screen.findByText('8 de set. 2026, 02:00')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
+  function rowTexts() {
+    return within(screen.getByTestId(`review-sessions-row-${session.id}`))
+      .getAllByRole('cell')
+      .slice(0, 3)
+      .map((cell) => cell.textContent);
+  }
+
+  it.each([
+    ['en', 'Quarterly'],
+    ['es', 'Trimestral'],
+    ['ca', 'Trimestral'],
+  ])('names the community, the template and the frequency (%s)', async (locale, frequency) => {
+    mockedListOwnReviewSessions.mockResolvedValue([session]);
+    await i18n.changeLanguage(locale);
+    try {
+      renderPage();
+
+      await screen.findByTestId(`review-sessions-row-${session.id}`);
+      expect(rowTexts()).toEqual(['Building A', 'Quarterly checks', frequency]);
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
+  it.each([
+    ['en', ['Unknown community', 'Unknown template', 'Unknown frequency']],
+    ['es', ['Comunidad desconocida', 'Plantilla desconocida', 'Frecuencia desconocida']],
+    ['ca', ['Comunitat desconeguda', 'Plantilla desconeguda', 'Freqüència desconeguda']],
+  ])('shows a neutral text for what cannot be resolved (%s)', async (locale, texts) => {
+    mockedListOwnReviewSessions.mockResolvedValue([
+      { ...session, communityName: null, templateName: null, frequency: null },
+    ]);
+    await i18n.changeLanguage(locale);
+    try {
+      renderPage();
+
+      await screen.findByTestId(`review-sessions-row-${session.id}`);
+      expect(rowTexts()).toEqual(texts);
+      expect(screen.getByTestId(`review-sessions-resume-${session.id}`)).toBeInTheDocument();
     } finally {
       await i18n.changeLanguage('en');
     }

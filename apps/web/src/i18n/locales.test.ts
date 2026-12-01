@@ -384,6 +384,15 @@ describe('locale key-set parity (en/es/ca)', () => {
     'reviewSession.entry.empty',
     'reviewSession.entry.startLink',
     'reviewSession.entry.columnStarted',
+    // names shared by the entry point and the walk (EN-270, EN-72)
+    'reviewSession.names.community',
+    'reviewSession.names.communityUnknown',
+    'reviewSession.names.template',
+    'reviewSession.names.templateUnknown',
+    'reviewSession.names.frequency',
+    'reviewSession.names.frequencyUnknown',
+    'reviewSession.names.element',
+    'reviewSession.names.elementUnknown',
     'reviewSession.entry.resumeLink',
     // review-history entry-point link (review-history change, Phase 5)
     'reviewSession.entry.historyLink',

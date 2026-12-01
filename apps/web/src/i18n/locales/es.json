@@ -417,6 +417,16 @@
     }
   },
   "reviewSession": {
+    "names": {
+      "community": "Comunidad",
+      "communityUnknown": "Comunidad desconocida",
+      "template": "Plantilla",
+      "templateUnknown": "Plantilla desconocida",
+      "frequency": "Frecuencia",
+      "frequencyUnknown": "Frecuencia desconocida",
+      "element": "Elemento",
+      "elementUnknown": "Elemento desconocido"
+    },
     "entry": {
       "title": "Sesiones de revisión",
       "loading": "Cargando tus sesiones...",
