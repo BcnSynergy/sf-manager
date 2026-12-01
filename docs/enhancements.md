@@ -1199,20 +1199,20 @@ content type`). Today that is the only 415 it raises, but a future one
   Resolved: the session read returns each recorded element's code and
   name, and the table shows them in a new Element column. Specs:
   `review-session-management` and `review-session-ui`. Done in
-  `review-labels` (PR 2/2).
+  `review-labels` (PR 2/2, #508).
 - **EN-272** (web UI, mobile): with the columns EN-270 added, each draft's
   **Resume** button in the review sessions list was off screen on a
   phone-width screen (375 px) until the table was scrolled sideways.
   Origin: `review-labels` PR 2/2 browser check, 2026-12-01.
   Resolved: the button is in the first column (EN-273 tracks moving it
-  back). Spec: `review-session-ui`. Done in `review-labels` (PR 2/2).
+  back). Spec: `review-session-ui`. Done in `review-labels` (PR 2/2, #508).
 - **EN-270** (api and web UI): The review sessions list showed only each
   draft's start date, and the session page only its status and coverage,
   so drafts for different communities or templates could not be told
   apart. Origin: demo check before the TFM video, 2026-12-01.
   Resolved: both reads return, and both pages show, the community, the
   template and the frequency. Specs: `review-session-management` and
-  `review-session-ui`. Done in `review-labels` (PR 2/2).
+  `review-session-ui`. Done in `review-labels` (PR 2/2, #508).
 - **EN-68** (web UI): The review history list and the review history detail
   show `completedAt`, the review sessions list shows `startedAt`, and the
   element review history shows each entry's `recordedAt`, as the raw ISO
