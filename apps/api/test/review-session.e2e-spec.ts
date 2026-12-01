@@ -467,7 +467,28 @@ describe('Review Sessions (e2e)', () => {
         community.id,
         template.id,
       );
-      expect(session.status).toBe('draft');
+      // EN-270: the names are only on the reads, never on this response.
+      const { id, startedAt } = session;
+      expect(session).toEqual({
+        id,
+        communityId: community.id,
+        templateId: template.id,
+        performedById: 'rs-lifecycle-technician-id',
+        status: 'draft',
+        startedAt,
+        completedAt: null,
+      });
+
+      // LIST — the draft is named
+      const own = await technicianAgent.get('/review-sessions').expect(200);
+      expect(own.body).toEqual([
+        {
+          ...session,
+          communityName: 'Lifecycle community',
+          templateName: 'Lifecycle template',
+          frequency: 'QUARTERLY',
+        },
+      ]);
 
       // RESOLVE + RECORD (element A, answered)
       const resolvedA = await technicianAgent
@@ -499,6 +520,17 @@ describe('Review Sessions (e2e)', () => {
         entries: Array<{ inspectableElementId: string; reviewed: boolean }>;
       };
       expect(resumedBody.entries).toHaveLength(2);
+      expect(resumed.body).toMatchObject({
+        communityName: 'Lifecycle community',
+        templateName: 'Lifecycle template',
+        frequency: 'QUARTERLY',
+      });
+      expect(
+        resumedBody.entries.find((e) => e.inspectableElementId === elementA.id),
+      ).toMatchObject({
+        elementCode: elementA.code,
+        elementName: 'Extinguisher A',
+      });
       expect(
         resumedBody.entries.find((e) => e.inspectableElementId === elementA.id)
           ?.reviewed,

@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import type { ReviewFrequency } from '@sf-manager/validation';
 import { ANSWER_VALUES } from '../../domain/answer-value';
 
 // design.md Decision 11: "GET /review-sessions/:sessionId returns entries
@@ -21,6 +22,12 @@ export class ReviewSessionEntryAnswerDto {
 export class ReviewSessionEntryDto {
   @ApiProperty()
   inspectableElementId!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  elementCode!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  elementName!: string | null;
 
   @ApiProperty()
   reviewed!: boolean;
@@ -50,8 +57,20 @@ export class ReviewSessionDetailResponseDto {
   @ApiProperty()
   communityId!: string;
 
+  @ApiProperty({ type: String, nullable: true })
+  communityName!: string | null;
+
   @ApiProperty()
   templateId!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  templateName!: string | null;
+
+  @ApiProperty({
+    enum: ['MONTHLY', 'QUARTERLY', 'SEMIANNUAL', 'ANNUAL'],
+    nullable: true,
+  })
+  frequency!: ReviewFrequency | null;
 
   @ApiProperty()
   performedById!: string;

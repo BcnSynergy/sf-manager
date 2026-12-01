@@ -407,6 +407,57 @@ between users is out of scope for this slice.
 - WHEN they are inspected
 - THEN none MUST transfer a session's ownership from one user to another
 
+### Requirement: Own Session Reads Name Their Context
+
+Each item of `GET /review-sessions` and the body of
+`GET /review-sessions/:sessionId` MUST carry the community's name
+(`communityName`), the bound template's name (`templateName`) and its
+review frequency (`frequency`). Each recorded entry of the by-id read MUST
+also carry its element's `elementCode` and `elementName`, including when
+the element was decommissioned after it was recorded. A value that cannot
+be resolved, such as the name of a soft-deleted community or element, MUST
+be `null` and MUST NOT fail the read or drop the row.
+
+`GET /review-sessions` still returns the caller's own drafts whatever
+their current assignments are, but it MUST resolve a community's name only
+while the caller is actively assigned to that community; otherwise
+`communityName` MUST be `null`. The by-id read keeps its own rule: without
+an active assignment it is rejected as a whole. These fields are only
+added to the two reads: which sessions they return MUST NOT change, and
+the `POST /review-sessions` response MUST NOT carry them. The names MUST
+NOT be resolved through the review document's name lookup
+(`review-document`).
+
+#### Scenario: The list and the by-id read name the community, the template and the frequency
+
+- GIVEN user U, actively assigned to community C, holds a `draft` session for C bound to a `QUARTERLY` template
+- WHEN U reads their session list and that session by id
+- THEN both MUST carry C's name, the template's name and `QUARTERLY`
+
+#### Scenario: A recorded element is named
+
+- GIVEN U recorded two elements in a session, and one of them was decommissioned afterwards
+- WHEN U reads the session by id
+- THEN both entries MUST carry their element's code and name
+
+#### Scenario: The list does not name a community the caller is no longer assigned to
+
+- GIVEN U holds a `draft` session for community C, and U's assignment to C has since been deactivated
+- WHEN U reads their session list
+- THEN the draft MUST still be listed, with `communityName` set to `null`
+
+#### Scenario: What cannot be resolved is null
+
+- GIVEN a draft whose community was soft-deleted while the caller's assignment to it stays active, with a recorded element that was soft-deleted
+- WHEN the caller reads the session list and that session by id
+- THEN both reads MUST succeed, the community name MUST be `null` in both, and the by-id read's entry MUST carry a `null` code and name
+
+#### Scenario: Opening a session does not return the names
+
+- GIVEN a user who may open a session
+- WHEN `POST /review-sessions` succeeds
+- THEN the response MUST NOT contain `communityName`, `templateName` or `frequency`
+
 ### Requirement: Discard a Draft Session
 
 The system MUST allow the user who opened a `draft` session to discard it.
@@ -984,7 +1035,10 @@ document ships in the separate `review-document` and
 `review-schedule-ui` capabilities. Everything below still MUST NOT be
 introduced, and none of it MUST be introduced by **this** capability,
 which still owns the write flow only and whose own reads MUST stay
-byte-unchanged.
+byte-unchanged, apart from the fields that _Own Session Reads Name Their
+Context_ adds.
+(Previously: its own reads had to stay byte-unchanged, with no
+exception.)
 (Previously: the FR-008 row deferred global review visibility for
 `MANAGER` — any `ManagerCapability` / `User.managerCapabilities` /
 `VIEW_ALL_REVIEWS` mechanism and any `MANAGER` review visibility rule —
@@ -1045,7 +1099,7 @@ anywhere.)
 
 - GIVEN the routes, use cases and repository reads belonging to the field write flow after this change
 - WHEN they are inspected
-- THEN each MUST still read at most the caller's own session — the shipped performer-scoped, status-agnostic by-id read stays exactly as it is — and every read of a session the caller did not perform, and every cross-session list of completed sessions, MUST live in the `review-history` capability instead
+- THEN each MUST still read at most the caller's own session — the shipped performer-scoped, status-agnostic by-id read keeps its scope exactly as it is, and _Own Session Reads Name Their Context_ only adds names to it — and every read of a session the caller did not perform, and every cross-session list of completed sessions, MUST live in the `review-history` capability instead
 
 #### Scenario: No scheduling or due-date logic exists in this capability
 
