@@ -10,6 +10,7 @@ import { apiFetch } from './client';
 export type ReviewSessionErrorCode =
   | 'COMMUNITY_NOT_IN_SCOPE'
   | 'ACTIVE_TEMPLATE_NOT_FOUND'
+  | 'ANNUAL_REVIEW_NOT_ALLOWED'
   | 'OPEN_DRAFT_ALREADY_EXISTS'
   | 'REVIEW_SESSION_NOT_FOUND'
   | 'REVIEW_SESSION_NOT_EDITABLE'

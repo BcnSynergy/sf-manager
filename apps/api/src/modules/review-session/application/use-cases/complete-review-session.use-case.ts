@@ -20,10 +20,12 @@ import {
   type ReviewTemplateRepository,
 } from '../../../review-template/application/ports/review-template.repository.port';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
+import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
 import { SignatureRequiredError } from '../../domain/errors/signature-required.error';
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
 import { computeUncoveredElements } from '../../domain/completion-coverage';
+import { canPerformReview } from '../../domain/review-performer.policy';
 import { REVIEW_SIGNATURE_DIRECTORY } from '../../domain/review-session.entity';
 import {
   Actor,
@@ -98,6 +100,13 @@ export class CompleteReviewSessionUseCase {
     );
     if (!template) {
       throw new ActiveTemplateNotFoundError();
+    }
+
+    // Opening already refuses this; completing is the signing act, so a draft
+    // that exists anyway must not become a signed annual review. Checked
+    // before coverage: the performer cannot fix it by filling gaps.
+    if (!canPerformReview(actor.role, template.frequency)) {
+      throw new AnnualReviewNotAllowedError();
     }
 
     // design.md Decision 2: "active elements of (community, elementType)" —

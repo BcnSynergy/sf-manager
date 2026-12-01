@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ElementType, ReviewFrequency } from '@sf-manager/validation';
+import type { Role } from '../../../users/domain/role';
+import { canPerformReview } from '../../domain/review-performer.policy';
 import { ELEMENT_TYPES } from '../../../inspectable-element/domain/element-type';
 import {
   COMMUNITY_TECHNICIAN_REPOSITORY,
@@ -45,6 +47,8 @@ export interface ReviewScopeResult {
 // (currently one: EXTINGUISHER) via findActiveByElementType, independent of
 // the caller's assigned communities — the open-form re-validates the
 // chosen (community, template) pair itself (OpenReviewSessionUseCase).
+// Only templates the caller's role may perform are offered
+// (canPerformReview, TD-57).
 @Injectable()
 export class GetReviewScopeUseCase {
   constructor(
@@ -58,7 +62,7 @@ export class GetReviewScopeUseCase {
     private readonly templateRepository: ReviewTemplateRepository,
   ) {}
 
-  async execute(userId: string): Promise<ReviewScopeResult> {
+  async execute(userId: string, role: Role): Promise<ReviewScopeResult> {
     const [technicianAssignments, representativeAssignments] =
       await Promise.all([
         this.technicianRepository.findActiveByUser(userId),
@@ -83,12 +87,14 @@ export class GetReviewScopeUseCase {
       const active =
         await this.templateRepository.findActiveByElementType(elementType);
       templates.push(
-        ...active.map((template) => ({
-          id: template.id,
-          elementType: template.elementType,
-          frequency: template.frequency,
-          name: template.name,
-        })),
+        ...active
+          .filter((template) => canPerformReview(role, template.frequency))
+          .map((template) => ({
+            id: template.id,
+            elementType: template.elementType,
+            frequency: template.frequency,
+            name: template.name,
+          })),
       );
     }
 

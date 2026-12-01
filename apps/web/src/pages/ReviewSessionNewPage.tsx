@@ -14,12 +14,12 @@ type LoadState = 'loading' | 'loaded' | 'error';
 
 // review-session-ui spec "Open a Session From Assigned Communities Only":
 // GET /review-scope is already limited to the actor's actively-assigned
-// communities and the active-template catalog (get-review-scope.use-case.ts,
-// design.md Decision 5) — this page performs no client-side filtering of
-// its own. "No active template exists for the chosen element type" is
+// communities and to the active templates their role may perform (annual
+// ones only for technicians, TD-57; get-review-scope.use-case.ts, design.md
+// Decision 5) — this page performs no client-side filtering of its own. "No active template exists for the chosen element type" is
 // satisfied structurally rather than by a separate per-selection check:
-// `scope.templates` already contains only active templates, so an empty
-// list IS "no active template exists" (each template already names its own
+// `scope.templates` already contains only those templates, so an empty
+// list IS "no active template is available to the user" (each template already names its own
 // elementType — Decision 7 — there is no separate elementType-only step to
 // pick before naming a template). Error messages come exclusively from
 // mapApiErrorToMessageKey — this page never reads `ApiError.message`.

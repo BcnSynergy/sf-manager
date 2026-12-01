@@ -18,6 +18,7 @@ import type { MessageKey } from '../i18n/message-key';
 const CODE_MESSAGE_KEYS: Record<ReviewSessionErrorCode, MessageKey> = {
   COMMUNITY_NOT_IN_SCOPE: 'reviewSession.error.communityNotInScope',
   ACTIVE_TEMPLATE_NOT_FOUND: 'reviewSession.error.activeTemplateNotFound',
+  ANNUAL_REVIEW_NOT_ALLOWED: 'reviewSession.error.annualReviewNotAllowed',
   OPEN_DRAFT_ALREADY_EXISTS: 'reviewSession.error.openDraftAlreadyExists',
   REVIEW_SESSION_NOT_FOUND: 'reviewSession.error.sessionNotFound',
   REVIEW_SESSION_NOT_EDITABLE: 'reviewSession.error.sessionNotEditable',

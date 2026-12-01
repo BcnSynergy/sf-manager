@@ -58,18 +58,17 @@ public account and summarizes the rest of the data.
 
 ## Main features
 
-| Area               | What it does                                                                                                                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Schedule**       | For every role except company managers, shows each community in the user's scope that has active extinguishers as overdue, never reviewed, upcoming or up to date, from the quarterly and annual deadlines. The home page counts the ones that need attention. |
-| **Reviews**        | Guides a review from the active checklist: type each extinguisher's code or scan its QR label, answer the questions and attach photos. An extinguisher that was not reviewed needs a reason. Drafts can be resumed.                                            |
-| **Signed records** | Signing needs the reviewer's registered signature and closes the review for good. The browser prints the document with the organization's details, its logo and the signature.                                                                                 |
-| **History**        | Lists the past reviews each role may see, with their community, and shows the history of each extinguisher.                                                                                                                                                    |
-| **Administration** | Lets administrators manage communities, maintenance companies, users, extinguishers, versioned checklists and the organization profile, and print each extinguisher's QR label.                                                                                |
-| **Access**         | Five roles with scoped permissions, password reset by email and sessions that the server ends on logout or after a password reset.                                                                                                                             |
-| **Languages**      | English, Spanish and Catalan.                                                                                                                                                                                                                                  |
+| Area               | What it does                                                                                                                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule**       | For every role except company managers, shows each community in the user's scope that has active extinguishers as overdue, never reviewed, upcoming or up to date, from the quarterly and annual deadlines. The home page counts the ones that need attention.   |
+| **Reviews**        | Guides a review from the active checklist: type each extinguisher's code or scan its QR label, answer the questions and attach photos. Only technicians can perform annual reviews. An extinguisher that was not reviewed needs a reason. Drafts can be resumed. |
+| **Signed records** | Signing needs the reviewer's registered signature and closes the review for good. The browser prints the document with the organization's details, its logo and the signature.                                                                                   |
+| **History**        | Lists the past reviews each role may see, with their community, and shows the history of each extinguisher.                                                                                                                                                      |
+| **Administration** | Lets administrators manage communities, maintenance companies, users, extinguishers, versioned checklists and the organization profile, and print each extinguisher's QR label.                                                                                  |
+| **Access**         | Five roles with scoped permissions, password reset by email and sessions that the server ends on logout or after a password reset.                                                                                                                               |
+| **Languages**      | English, Spanish and Catalan.                                                                                                                                                                                                                                    |
 
-Not built yet: limiting annual reviews to maintenance technicians
-([TD-57](docs/technical-debt.md)), tracking of the five-year pressure test,
+Not built yet: tracking of the five-year pressure test,
 email reminders, label sheets for a whole community, offline use, and mobile
 and desktop apps. Extinguishers are the only equipment type
 so far. The

@@ -44,9 +44,10 @@ the signature precondition and the signature copy below.)
 Completion MUST require the performer's own registered signature
 (`reviewer-signature`). The checks MUST run in this order, and the first
 that fails MUST decide the response: the session is the caller's and is a
-`draft` (_Completed Sessions Are Immutable_), every active element is
-covered (_Complete a Session With Explained Gaps Only_), then the
-signature. A performer with no registered signature, or whose recorded
+`draft` (_Completed Sessions Are Immutable_), the performer's role may
+perform it (_Annual Reviews Are Reserved for Maintenance Technicians_),
+every active element is covered (_Complete a Session With Explained Gaps
+Only_), then the signature. A performer with no registered signature, or whose recorded
 signature file cannot be read, MUST be rejected with 409 and
 `{ code: SIGNATURE_REQUIRED }`; the session MUST remain a `draft` and
 nothing MUST be stored. When the file is missing, the performer's signature
@@ -188,8 +189,8 @@ persisted.
 
 #### Scenario: A representative opens a session through the identical flow
 
-- GIVEN a `COMMUNITY_REPRESENTATIVE` is actively assigned to community C and an `active` frozen template exists for element type T
-- WHEN they open a session for C and T using the same operation a technician uses
+- GIVEN a `COMMUNITY_REPRESENTATIVE` is actively assigned to community C and an `active` frozen template that is not `ANNUAL` exists for element type T
+- WHEN they open a session for C and that template using the same operation a technician uses
 - THEN the response MUST be 2xx and the resulting session MUST be indistinguishable in shape from a technician-opened session
 
 #### Scenario: No active template for the element type
@@ -215,6 +216,52 @@ persisted.
 - GIVEN more than one `active` template exists for element type T across different frequency lineages
 - WHEN a user opens a session for T
 - THEN the system MUST NOT choose one arbitrarily; the requester MUST identify which template applies, or the request MUST be rejected
+
+### Requirement: Annual Reviews Are Reserved for Maintenance Technicians
+
+Only a `MAINTENANCE_TECHNICIAN` MUST be able to open or complete a session
+whose template's frequency is `ANNUAL`, because RIPCI's Tabla II reserves
+that tier for the manufacturer's or a maintenance company's staff, never
+the owner or occupant
+(`docs/compliance/ripci-extinguisher-maintenance-program.md`). Any other
+role that can reach either operation MUST be rejected with 403 and
+`{ code: ANNUAL_REVIEW_NOT_ALLOWED }`. One domain rule MUST decide both
+operations and the templates that `GET /review-scope` offers, which MUST
+NOT include an `ANNUAL` template for a role that cannot perform it. Other
+frequencies MUST NOT be restricted by this rule.
+
+When opening, the check MUST run after the community scope and the
+`active` template checks, and no session MUST be persisted. When
+completing, it MUST run where _Completion Is the Signing Act_ places it;
+the session MUST remain a `draft` and nothing MUST be stored. Discarding
+such a draft MUST stay allowed.
+(Previously: a `COMMUNITY_REPRESENTATIVE` could open and complete a
+session for any `active` template. Changed by TD-57.)
+
+#### Scenario: A technician performs an annual review
+
+- GIVEN a `MAINTENANCE_TECHNICIAN` actively assigned to community C, with a registered signature, and an `active` `ANNUAL` template
+- WHEN they open a session for C and that template, and complete it with every active element covered
+- THEN both responses MUST be 2xx and the session MUST be `completed`
+
+#### Scenario: A representative cannot open an annual review
+
+- GIVEN a `COMMUNITY_REPRESENTATIVE` actively assigned to community C and an `active` `ANNUAL` template
+- WHEN they attempt to open a session for C and that template
+- THEN the response MUST be 403 with `{ code: ANNUAL_REVIEW_NOT_ALLOWED }` and no session MUST be persisted
+
+#### Scenario: A representative cannot sign an existing annual draft
+
+- GIVEN a `draft` session of a `COMMUNITY_REPRESENTATIVE` bound to an `ANNUAL` template, with an unexplained gap
+- WHEN they attempt to complete it
+- THEN the response MUST be 403 with `{ code: ANNUAL_REVIEW_NOT_ALLOWED }`, not `UNREVIEWED_ELEMENTS_WITHOUT_REASON`, the session MUST remain `draft` and no file MUST be stored under `review-signatures/`
+- AND they MUST still be able to discard it
+
+#### Scenario: Annual templates are offered only to technicians
+
+- GIVEN one `active` `QUARTERLY` template and one `active` `ANNUAL` template
+- WHEN a `COMMUNITY_REPRESENTATIVE` and a `MAINTENANCE_TECHNICIAN` each request `GET /review-scope`
+- THEN the representative MUST receive only the `QUARTERLY` template and the technician MUST receive both
 
 ### Requirement: A Session Records the Company on Whose Behalf It Was Performed
 
@@ -819,7 +866,9 @@ rejected when any active, non-soft-deleted element of the session's
 community and element type is neither reviewed nor carries a recorded
 unreviewed reason. Completion MUST transition the session to `completed`.
 Decommissioned and soft-deleted elements MUST NOT be required for
-completion. Completion also requires the performer's registered signature,
+completion. Before the coverage rule, completion checks that the
+performer's role may perform the review (_Annual Reviews Are Reserved for
+Maintenance Technicians_). It also requires the performer's registered signature,
 checked after the coverage rule (_Completion Is the Signing Act_).
 (Previously: completion had no signature precondition.)
 

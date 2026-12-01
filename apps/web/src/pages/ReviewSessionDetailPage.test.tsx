@@ -454,6 +454,23 @@ describe('ReviewSessionDetailPage', () => {
     },
   );
 
+  // review-session-ui "Signing an annual draft as a representative is
+  // explained" (TD-57).
+  it('explains ANNUAL_REVIEW_NOT_ALLOWED when signing and still offers discarding', async () => {
+    mockedReadReviewSession.mockResolvedValue(draftSession);
+    mockedCompleteReviewSession.mockRejectedValue(new ApiError(403, 'ANNUAL_REVIEW_NOT_ALLOWED'));
+
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('review-session-detail-complete'));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(await screen.findByTestId('review-session-detail-complete-error')).toHaveTextContent(
+      'Only a maintenance technician can perform an annual review.',
+    );
+    expect(screen.getByTestId('review-session-detail-discard')).toBeEnabled();
+  });
+
   it('shows no signature link for another completion error', async () => {
     mockedReadReviewSession.mockResolvedValue(draftSession);
     mockedCompleteReviewSession.mockRejectedValue(new ApiError(0));

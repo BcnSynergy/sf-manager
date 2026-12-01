@@ -8,7 +8,8 @@ answer that element's questions → repeat → pause or complete, plus
 resuming and discarding a draft. This is the **first** surface in the app
 reachable by a non-`SYSTEM_ADMIN` role — both `MAINTENANCE_TECHNICIAN` and
 `COMMUNITY_REPRESENTATIVE` use the **same** flow, with no simplified
-representative variant. Codes are typed, or scanned from the element's QR
+representative variant; only the templates offered differ (see _Open a
+Session From Assigned Communities Only_). Codes are typed, or scanned from the element's QR
 label with the device camera (EN-163). Behaviour of the
 underlying operations is owned by `review-session-management`; permission
 and community-scope rules by `authorization`. A history list and a
@@ -50,7 +51,7 @@ unauthenticated visitor MUST be redirected to `/login`.
 
 - GIVEN the caller is authenticated as `COMMUNITY_REPRESENTATIVE`
 - WHEN they navigate to a review-session route
-- THEN the same flow MUST be shown, with no reduced or alternative variant
+- THEN the same flow MUST be shown, with no reduced or alternative variant other than the templates offered
 
 #### Scenario: Another role is denied with an explicit message
 
@@ -131,9 +132,18 @@ serves and for the three it must not.)
 
 The system MUST let the user start a session by choosing a community and
 an element type. The community choices offered MUST be limited to
-communities the user is actively assigned to. When no `active` template
-exists for the chosen element type, a distinct, actionable message MUST be
-shown and no session MUST be started.
+communities the user is actively assigned to. The templates offered MUST be
+the ones the API returns for the user's role, so a
+`COMMUNITY_REPRESENTATIVE` MUST NOT be offered an `ANNUAL` template
+(`review-session-management`, _Annual Reviews Are Reserved for Maintenance
+Technicians_). When no `active` template is available to the user for the
+chosen element type, a distinct, actionable message MUST be shown and no
+session MUST be started. When opening or completing is rejected with
+`ANNUAL_REVIEW_NOT_ALLOWED`, the error alert of that action MUST say that
+only a maintenance technician can perform an annual review, in English,
+Spanish and Catalan, and the message MUST be chosen by the error code.
+(Previously: every `active` template was offered to both roles. Changed by
+TD-57.)
 
 #### Scenario: Only assigned communities are offered
 
@@ -141,9 +151,27 @@ shown and no session MUST be started.
 - WHEN they open the session-start view
 - THEN C MUST be offered and D MUST NOT appear
 
+#### Scenario: A representative is not offered annual templates
+
+- GIVEN one `active` `QUARTERLY` template and one `active` `ANNUAL` template
+- WHEN a `COMMUNITY_REPRESENTATIVE` opens the session-start view
+- THEN the `QUARTERLY` template MUST be offered and the `ANNUAL` one MUST NOT appear
+
+#### Scenario: A technician is offered annual templates
+
+- GIVEN the same two templates
+- WHEN a `MAINTENANCE_TECHNICIAN` opens the session-start view
+- THEN both MUST be offered
+
+#### Scenario: Signing an annual draft as a representative is explained
+
+- GIVEN a `COMMUNITY_REPRESENTATIVE` viewing their own `ANNUAL` draft
+- WHEN they confirm with **Sign and close** and the API answers 403 `ANNUAL_REVIEW_NOT_ALLOWED`
+- THEN the danger alert MUST say that only a maintenance technician can perform an annual review, and discarding the draft MUST still be offered
+
 #### Scenario: No active template is reported clearly
 
-- GIVEN the chosen element type has no `active` template
+- GIVEN the chosen element type has no `active` template available to the user
 - WHEN the user attempts to start the session
 - THEN a distinct message MUST be shown and no session MUST be started
 
