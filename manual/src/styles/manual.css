@@ -110,11 +110,11 @@
   --sl-color-accent-high: var(--sf-focus);
   --sl-color-text: var(--sf-ink);
   --sl-color-text-accent: var(--sf-focus);
-  --sl-color-text-invert: var(--sf-ink);
+  --sl-color-text-invert: var(--sf-ground);
   --sl-color-bg-nav: var(--sf-surface);
   --sl-color-bg-sidebar: var(--sf-surface);
   --sl-color-bg-inline-code: var(--sf-surface-sunken);
-  --sl-color-bg-accent: var(--sf-hover);
+  --sl-color-bg-accent: var(--sf-focus);
   --sl-color-hairline: var(--sf-border);
   --sl-color-hairline-light: var(--sf-border);
   --sl-color-hairline-shade: var(--sf-border);

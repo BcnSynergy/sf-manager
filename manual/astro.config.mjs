@@ -1,4 +1,4 @@
-import { cp } from 'node:fs/promises';
+import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 
@@ -11,11 +11,12 @@ const FONTS = new URL('../apps/web/src/assets/fonts/', import.meta.url);
 const fontLicenses = {
   name: 'font-licenses',
   hooks: {
-    'astro:build:done': ({ dir }) =>
-      cp(FONTS, new URL('fonts/', dir), {
-        recursive: true,
-        filter: (path) => !/\.[^.]+$/.test(path) || path.endsWith('-OFL.txt'),
-      }),
+    'astro:build:done': async ({ dir }) => {
+      const target = new URL('fonts/', dir);
+      await mkdir(target, { recursive: true });
+      const names = (await readdir(FONTS)).filter((name) => name.endsWith('-OFL.txt'));
+      await Promise.all(names.map((name) => copyFile(new URL(name, FONTS), new URL(name, target))));
+    },
   },
 };
 

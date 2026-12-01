@@ -97,21 +97,34 @@ test('every internal link, image, script and style exists under the base path', 
 
 test('scripts, styles, fonts and images load only from the manual', () => {
   const external = [];
+  const isExternal = (target) => /^(?:https?:)?\/\//.test(target);
+  // `url(...)` values and `@import "..."` strings.
+  const loadsExternal = (css) =>
+    /(?:url\(\s*["']?|@import\s*["'])(?:https?:)?\/\//.test(
+      css.replaceAll('&quot;', '"').replaceAll('&#39;', "'"),
+    );
   for (const page of pages()) {
+    const name = relative(dist, page);
     const html = readFileSync(page, 'utf8');
     const loaded = [...html.matchAll(/<(?:script|img|source|link)\b[^>]*>/g)]
       .map((match) => match[0])
       .filter((tag) => !/rel="(?:canonical|alternate|sitemap)"/.test(tag));
     for (const tag of loaded) {
-      for (const target of [...attributes(tag, 'src'), ...attributes(tag, 'href')]) {
-        if (/^(?:https?:)?\/\//.test(target)) external.push(`${relative(dist, page)}: ${target}`);
-      }
+      const targets = [
+        ...attributes(tag, 'src'),
+        ...attributes(tag, 'href'),
+        ...attributes(tag, 'srcset').flatMap((set) => set.split(',').map((part) => part.trim())),
+      ];
+      external.push(...targets.filter(isExternal).map((target) => `${name}: ${target}`));
     }
+    const inline = [
+      ...[...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]),
+      ...attributes(html, 'style'),
+    ];
+    external.push(...inline.filter(loadsExternal).map((css) => `${name}: ${css}`));
   }
   for (const file of filesIn(dist).filter((path) => path.endsWith('.css'))) {
-    if (/url\(["']?(?:https?:)?\/\//.test(readFileSync(file, 'utf8'))) {
-      external.push(relative(dist, file));
-    }
+    if (loadsExternal(readFileSync(file, 'utf8'))) external.push(relative(dist, file));
   }
   assert.deepEqual(external, []);
 });
@@ -137,25 +150,61 @@ test('every image has an alt attribute', () => {
 
 // src/styles/manual.css repeats the app's color tokens (`--sf-ground` and so
 // on), because the app's only stylesheet cannot be loaded here.
+const manualCss = () => readFileSync(join(root, 'src', 'styles', 'manual.css'), 'utf8');
+
+// The custom properties whose name starts with `prefix`, whatever their value.
+// The first value of each name wins.
+const tokens = (css, prefix) =>
+  new Map(
+    [...css.matchAll(new RegExp(`^\\s*--${prefix}([a-z-]+):\\s*([^;]+);`, 'gm'))]
+      .map((match) => [match[1], match[2].trim()])
+      .reverse(),
+  );
+
+// Each theme's part of the stylesheet. As in Starlight, the dark values come
+// first.
+function manualThemes() {
+  const css = manualCss();
+  const lightAt = css.indexOf(":root[data-theme='light']");
+  assert.ok(lightAt > 0);
+  return { light: css.slice(lightAt), dark: css.slice(0, lightAt) };
+}
+
 test('the colors match the app', () => {
   const app = readFileSync(join(root, '..', 'apps', 'web', 'src', 'index.css'), 'utf8');
-  const manual = readFileSync(join(root, 'src', 'styles', 'manual.css'), 'utf8');
-  const appDarkAt = app.indexOf('@media (prefers-color-scheme: dark)');
-  const manualLightAt = manual.indexOf("[data-theme='light']");
-  assert.ok(appDarkAt > 0 && manualLightAt > 0);
-  // The app's light values come first; the manual's dark ones do, as in Starlight.
-  const themes = {
-    light: [app.slice(0, appDarkAt), manual.slice(manualLightAt)],
-    dark: [app.slice(appDarkAt), manual.slice(0, manualLightAt)],
-  };
-  const tokens = (css, prefix) =>
-    [...css.matchAll(new RegExp(`^\\s*--${prefix}([a-z-]+):\\s*(#[0-9a-f]{6});`, 'gm'))].map(
-      (match) => [match[1], match[2]],
-    );
-  for (const [theme, [appCss, manualCss]] of Object.entries(themes)) {
-    const expected = new Map(tokens(appCss, '').reverse());
-    const copied = tokens(manualCss, 'sf-');
-    assert.ok(copied.length >= 8, `${theme}: ${copied.length} colors`);
+  const darkAt = app.indexOf('@media (prefers-color-scheme: dark)');
+  assert.ok(darkAt > 0);
+  const appThemes = { light: app.slice(0, darkAt), dark: app.slice(darkAt) };
+  const used = [...new Set([...manualCss().matchAll(/var\(--sf-([a-z-]+)/g)].map((m) => m[1]))];
+  for (const [theme, css] of Object.entries(manualThemes())) {
+    const copied = tokens(css, 'sf-');
+    assert.deepEqual([...copied.keys()].sort(), used.sort(), `${theme}: colors used`);
+    const expected = tokens(appThemes[theme], '');
     for (const [name, value] of copied) assert.equal(value, expected.get(name), `${theme} ${name}`);
+  }
+});
+
+// Starlight puts its inverted text on these two backgrounds, for example in
+// the "Skip to content" link, which only shows on keyboard focus.
+test('inverted text is readable on its backgrounds', () => {
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const starlight = tokens(manualCss(), 'sl-color-');
+  for (const [theme, css] of Object.entries(manualThemes())) {
+    const colors = tokens(css, 'sf-');
+    const color = (name) => {
+      const hex = colors.get(/^var\(--sf-([a-z-]+)\)$/.exec(starlight.get(name))?.[1]);
+      assert.match(hex ?? '', /^#[0-9a-f]{6}$/, `${theme} ${name}`);
+      return luminance(hex);
+    };
+    for (const background of ['text-accent', 'bg-accent']) {
+      const [dark, light] = [color('text-invert'), color(background)].sort((a, b) => a - b);
+      const contrast = (light + 0.05) / (dark + 0.05);
+      assert.ok(contrast >= 4.5, `${theme} ${background}: ${contrast.toFixed(1)}:1`);
+    }
   }
 });
