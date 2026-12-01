@@ -421,6 +421,10 @@ recorded element on the session page MUST show the element's code and
 name. When the API returns `null` for one of these values, the UI MUST
 show a neutral localized text in its place, such as "Unknown community",
 never an empty cell; the row and its controls MUST stay available.
+
+In the session list, each row's **Resume** control MUST be in the first
+column at every screen width, so that a phone-width screen shows it
+without scrolling the table.
 (Previously: the list showed only the start date, and the recorded
 elements showed only their result and observations, so their rows could
 not be told apart.)
@@ -430,6 +434,12 @@ not be told apart.)
 - GIVEN the user holds drafts for two communities
 - WHEN their session list renders
 - THEN each row MUST show its community, its template and its localized frequency
+
+#### Scenario: Resume is visible on a phone without scrolling the table
+
+- GIVEN the user's own session list on a phone-width screen, with a table wider than its table area
+- WHEN the list renders
+- THEN each row's **Resume** control MUST be fully visible before the table is scrolled sideways
 
 #### Scenario: The session page names its session and its recorded elements
 

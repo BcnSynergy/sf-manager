@@ -99,11 +99,11 @@ describe('ReviewSessionsPage', () => {
     expect(table.querySelector('caption')).toHaveClass('visually-hidden');
     const headers = within(table).getAllByRole('columnheader');
     expect(headers.map((header) => header.textContent)).toEqual([
+      '',
       'Community',
       'Template',
       'Frequency',
       'Started',
-      '',
     ]);
     for (const header of headers) {
       expect(header).toHaveAttribute('scope', 'col');
@@ -163,6 +163,11 @@ describe('ReviewSessionsPage', () => {
     expect(resume).toHaveClass('sf-btn');
     expect(resume).not.toHaveClass('sf-btn-primary');
     expect(resume.parentElement).toHaveClass('sf-actions');
+    // EN-272: first, so a phone shows it without scrolling the table.
+    const [firstCell] = within(
+      screen.getByTestId(`review-sessions-row-${session.id}`),
+    ).getAllByRole('cell');
+    expect(firstCell).toContainElement(resume);
     expect(
       within(screen.getByTestId(`review-sessions-row-${session.id}`)).getByText(
         'Sep 8, 2026, 02:00',
@@ -185,7 +190,7 @@ describe('ReviewSessionsPage', () => {
   function rowTexts() {
     return within(screen.getByTestId(`review-sessions-row-${session.id}`))
       .getAllByRole('cell')
-      .slice(0, 3)
+      .slice(1, 4)
       .map((cell) => cell.textContent);
   }
 

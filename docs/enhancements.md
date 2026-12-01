@@ -1153,14 +1153,14 @@ content type`). Today that is the only 415 it raises, but a future one
   a second layer of protection. Evidence: `apps/web/src/pages/ReviewHistoryDetailPage.tsx`, the
   two effects. Origin: `review-labels` PR 1/2 fresh review (S-3),
   2026-12-01.
-- **EN-272** (web UI, mobile): on a phone-width screen (375 px), the review
-  sessions list is 601 px wide in English and 647 px in Catalan, inside a
-  326 px table area, so each draft's **Resume** button is off screen until
-  the table is scrolled sideways. It stays reachable, as
-  `review-session-ui` allows. Keeping it in view (for example with a link
-  in the first column, or a stacked layout) would save that step. Evidence:
-  `apps/web/src/pages/ReviewSessionsPage.tsx`. Origin: `review-labels` PR
-  2/2 browser check, 2026-12-01.
+- **EN-273** (web UI): once a mobile application exists, move the
+  **Resume** button of the review sessions list back to the last column,
+  to keep the app's look consistent: the other lists keep their row
+  actions last. EN-272 moved it first only so that a phone browser shows
+  it without scrolling the table. Edit the `review-session-ui` requirement
+  _Sessions and Recorded Elements Are Named_ in the same PR. Evidence:
+  `apps/web/src/pages/ReviewSessionsPage.tsx`. Origin: user request,
+  2026-12-01.
 
 ## Done
 
@@ -1176,6 +1176,12 @@ content type`). Today that is the only 415 it raises, but a future one
   name, and the table shows them in a new Element column. Specs:
   `review-session-management` and `review-session-ui`. Done in
   `review-labels` (PR 2/2).
+- **EN-272** (web UI, mobile): with the columns EN-270 added, each draft's
+  **Resume** button in the review sessions list was off screen on a
+  phone-width screen (375 px) until the table was scrolled sideways.
+  Origin: `review-labels` PR 2/2 browser check, 2026-12-01.
+  Resolved: the button is in the first column (EN-273 tracks moving it
+  back). Spec: `review-session-ui`. Done in `review-labels` (PR 2/2).
 - **EN-270** (api and web UI): The review sessions list showed only each
   draft's start date, and the session page only its status and coverage,
   so drafts for different communities or templates could not be told

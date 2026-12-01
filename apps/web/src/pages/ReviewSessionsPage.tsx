@@ -92,16 +92,29 @@ export function ReviewSessionsPage() {
             <caption className="visually-hidden">{t('reviewSession.entry.title')}</caption>
             <thead>
               <tr>
+                <th scope="col"></th>
                 <th scope="col">{t('reviewSession.names.community')}</th>
                 <th scope="col">{t('reviewSession.names.template')}</th>
                 <th scope="col">{t('reviewSession.names.frequency')}</th>
                 <th scope="col">{t('reviewSession.entry.columnStarted')}</th>
-                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>
               {sessions.map((session) => (
                 <tr key={session.id} data-testid={`review-sessions-row-${session.id}`}>
+                  {/* EN-272: first, so a phone shows it without scrolling the
+                      table. EN-273 moves it back once a mobile app exists. */}
+                  <td>
+                    <div className="sf-actions">
+                      <Link
+                        to={`/review-sessions/${session.id}`}
+                        className="sf-btn"
+                        data-testid={`review-sessions-resume-${session.id}`}
+                      >
+                        {t('reviewSession.entry.resumeLink')}
+                      </Link>
+                    </div>
+                  </td>
                   <td>{session.communityName ?? t('reviewSession.names.communityUnknown')}</td>
                   <td>{session.templateName ?? t('reviewSession.names.templateUnknown')}</td>
                   <td>
@@ -113,17 +126,6 @@ export function ReviewSessionsPage() {
                   </td>
                   <td className="sf-data sf-date">
                     {formatShortDateTime(new Date(session.startedAt), i18n.language)}
-                  </td>
-                  <td>
-                    <div className="sf-actions">
-                      <Link
-                        to={`/review-sessions/${session.id}`}
-                        className="sf-btn"
-                        data-testid={`review-sessions-resume-${session.id}`}
-                      >
-                        {t('reviewSession.entry.resumeLink')}
-                      </Link>
-                    </div>
                   </td>
                 </tr>
               ))}
