@@ -90,6 +90,13 @@ project's Engram memory on 2026-10-09.
   reach `minimatch` 11, or Prisma moves to `effect` 3.22.1+, and do not
   force either with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
+- **TD-58**: the built web app serves its fonts without their licenses. The
+  OFL requires them, `apps/web/src/assets/fonts/README.md` says they "must
+  ship with them", and `web-visual-foundation` (_Fonts Load From the App's
+  Own Origin_) asks for them "alongside" the fonts. The `*-OFL.txt` files
+  are only in the repository, and nothing copies them into the build. Copy
+  them into the build, as `manual/astro.config.mjs` does, and check it.
+  Origin: `user-manual` PR 1, 2026-12-01 (the gap is older).
 
 ## Resolved
 

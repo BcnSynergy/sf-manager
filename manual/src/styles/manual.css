@@ -1,0 +1,154 @@
+/* The manual's look: the app's fonts and colors on Starlight's layout.
+
+   The colors repeat the app's tokens (apps/web/src/index.css, its source of
+   truth), because that stylesheet cannot be loaded here; test/site.test.mjs
+   fails if a value differs. The fonts are the app's own files, with the same
+   `unicode-range` values. Starlight's dark theme is its default, so the dark
+   values come first. */
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../apps/web/src/assets/fonts/montserrat-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../apps/web/src/assets/fonts/montserrat-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../apps/web/src/assets/fonts/public-sans-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../../../apps/web/src/assets/fonts/public-sans-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../apps/web/src/assets/fonts/ibm-plex-mono-latin-ext-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../../apps/web/src/assets/fonts/ibm-plex-mono-latin-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --sf-ground: #141312;
+  --sf-surface: #1d1c1a;
+  --sf-surface-sunken: #0e0d0c;
+  --sf-hover: #262421;
+  --sf-border: #34312d;
+  --sf-border-strong: #7a7368;
+  --sf-ink: #f2efea;
+  --sf-ink-muted: #aaa398;
+  --sf-brand: #f0675d;
+  --sf-focus: #8db8ee;
+
+  --sl-font: 'Public Sans';
+  --sl-font-mono: 'IBM Plex Mono';
+  --sl-text-h1: var(--sl-text-3xl);
+  --sl-text-h2: var(--sl-text-2xl);
+  --sl-text-h3: var(--sl-text-xl);
+
+  --sl-color-white: var(--sf-ink);
+  --sl-color-gray-1: var(--sf-ink);
+  --sl-color-gray-2: var(--sf-ink);
+  --sl-color-gray-3: var(--sf-ink-muted);
+  --sl-color-gray-4: var(--sf-border-strong);
+  --sl-color-gray-5: var(--sf-border);
+  --sl-color-gray-6: var(--sf-surface);
+  --sl-color-gray-7: var(--sf-surface-sunken);
+  --sl-color-black: var(--sf-ground);
+
+  /* Links and the current page use the app's link and selection colors. */
+  --sl-color-accent-low: var(--sf-hover);
+  --sl-color-accent: var(--sf-focus);
+  --sl-color-accent-high: var(--sf-focus);
+  --sl-color-text: var(--sf-ink);
+  --sl-color-text-accent: var(--sf-focus);
+  --sl-color-text-invert: var(--sf-ink);
+  --sl-color-bg-nav: var(--sf-surface);
+  --sl-color-bg-sidebar: var(--sf-surface);
+  --sl-color-bg-inline-code: var(--sf-surface-sunken);
+  --sl-color-bg-accent: var(--sf-hover);
+  --sl-color-hairline: var(--sf-border);
+  --sl-color-hairline-light: var(--sf-border);
+  --sl-color-hairline-shade: var(--sf-border);
+}
+
+:root[data-theme='light'] {
+  --sf-ground: #f6f5f2;
+  --sf-surface: #ffffff;
+  --sf-surface-sunken: #eeece7;
+  --sf-hover: #f2f0ec;
+  --sf-border: #dedad2;
+  --sf-border-strong: #8c857a;
+  --sf-ink: #1d1b18;
+  --sf-ink-muted: #5c564e;
+  --sf-brand: #c5052a;
+  --sf-focus: #1f5fa8;
+}
+
+h1,
+h2,
+h3,
+h4,
+.site-title {
+  font-family: 'Montserrat', var(--__sl-font);
+}
+
+.site-title {
+  color: var(--sf-ink);
+}
+
+/* As in the app's navigation: a brand-red marker beside the current page. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  color: var(--sf-ink);
+  background: var(--sf-hover);
+  box-shadow: inset 3px 0 0 var(--sf-brand);
+}
