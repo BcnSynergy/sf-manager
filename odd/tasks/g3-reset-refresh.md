@@ -16,11 +16,11 @@ Branches: `g3-reset-refresh/01-reset-robustness`, `g3-reset-refresh/02-refresh-f
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                   | Commit                                                                                       |
-| --- | ----- | ------ | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501)           | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
-| T2  | S4-S7 | inline | done (merged f468157, PR #502)           | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
-| T3  | S8    | inline | implemented, PR #503 open, merge pending | fe87d9c, 897e004, cf6fee6, 73f7242, 9829ebc                                                  |
+| ID  | Specs | Route  | Status                         | Commit                                                                                       |
+| --- | ----- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------- |
+| T1  | S1-S3 | inline | done (merged 7cf1fdc, PR #501) | dd1cde3, d32a32f, 9d080fc, 355bf08, 942583a, 6c111e0, 47d1985, eccc552, + fresh-review fixes |
+| T2  | S4-S7 | inline | done (merged f468157, PR #502) | fe87d60, 4426ec1, 4684a4c, ba76696, 71f5f44, 85332ef, fa151c9                                |
+| T3  | S8    | inline | done (merged 14ee63f, PR #503) | fe87d9c, 897e004, cf6fee6, 73f7242, 9829ebc                                                  |
 
 Route evidence: no Writer trigger (units depend on each other's branch order and run one after another), so the parent works inline.
 
@@ -63,3 +63,4 @@ Route evidence: no Writer trigger (units depend on each other's branch order and
 - L35: after the suggestions: format, lint and API typecheck ok; refresh store parity spec 3/3, both token store integration suites 24/24. Putting `FOR UPDATE` back fails only the strengthened login test, with 55P03 (adapter restored). The review worktree was inspected (clean) and removed.
 - L36: `gentle-ai review assess` on 37e577a..73f7242: medium, `review_due` false (`under_budget`), so no native review was started for it; that slice is tests and docs only. Next: push and PR 3/3 with the user's OK.
 - L37 (2026-11-30): PR #503 opened with the user's OK (size accepted: "si"); the predicted number was right. CI green on 2cc96a2 (unit 2087, e2e 694, integration 340). Pre-merge fresh review of 605062f..2cc96a2 (approved by the user: "si"): APPROVE, no blockers or warnings. S-1: the login test asserts that the storing transaction is still open, not the row lock itself (this corrects L34's S-4); in the probe with the lock removed, before S-4, only the race test failed, and the login test detects `FOR UPDATE`. Comment reworded in 9829ebc, pushed with the user's OK ("si"). S-2: this row and entry. Next: CI, a short pre-merge review of the new head and the merge, each review and merge with the user's OK. The merge itself is recorded on the next touch of `odd/tasks`.
+- L38 (2026-11-30): final fresh review of PR #503: APPROVE on 8c4fb12. Merged as 14ee63f; main CI and the image publish jobs passed. T3 and the feature are complete.

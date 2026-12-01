@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, RouterProvider, Routes, createMemoryRouter } from 'react-router';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import '../i18n';
+import i18n from '../i18n';
 import { ApiError } from '../api/client';
 import * as reviewHistoryApi from '../api/review-history';
 import { ReviewHistoryDetailPage, ReviewHistoryDetailView } from './ReviewHistoryDetailPage';
@@ -308,7 +308,7 @@ describe('ReviewHistoryDetailPage', () => {
         'Coverage',
       ]);
       expect(completedAt).toHaveClass('sf-data');
-      expect(completedAt).toHaveTextContent(/^2026-09-01T01:00:00\.000Z$/);
+      expect(completedAt).toHaveTextContent(/^Sep 1, 2026, 03:00$/);
       expect(screen.getByTestId('review-history-detail-performer')).toHaveTextContent(
         /^tech@sf-manager\.example$/,
       );
@@ -410,25 +410,25 @@ describe('ReviewHistoryDetailPage', () => {
         ? new Promise((resolve) => {
             resolveB = resolve;
           })
-        : Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+        : Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
     );
     const router = createMemoryRouter(
       [{ path: '/review-history/:sessionId', element: <ReviewHistoryDetailPage /> }],
       { initialEntries: ['/review-history/session-a'] },
     );
     render(<RouterProvider router={router} />);
-    await screen.findByText('completed-session-a');
+    await screen.findByText('performer-session-a');
 
     await act(() => router.navigate('/review-history/session-b'));
     await act(() => router.navigate('/review-history/session-c'));
-    await screen.findByText('completed-session-c');
+    await screen.findByText('performer-session-c');
     await act(async () => {
-      resolveB({ ...detail, id: 'session-b', completedAt: 'completed-session-b' });
+      resolveB({ ...detail, id: 'session-b', performedByEmail: 'performer-session-b' });
       await Promise.resolve();
     });
 
-    expect(screen.getByText('completed-session-c')).toBeInTheDocument();
-    expect(screen.queryByText('completed-session-b')).not.toBeInTheDocument();
+    expect(screen.getByText('performer-session-c')).toBeInTheDocument();
+    expect(screen.queryByText('performer-session-b')).not.toBeInTheDocument();
   });
 
   // EN-230 review W-1: the page remounts its view on a session change, so
@@ -459,21 +459,21 @@ describe('ReviewHistoryDetailPage', () => {
           ? new Promise((resolve) => {
               resolveB = resolve;
             })
-          : Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+          : Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
       );
       const { rerender } = renderView('session-a');
-      await screen.findByText('completed-session-a');
+      await screen.findByText('performer-session-a');
 
       rerenderView(rerender, 'session-b');
       rerenderView(rerender, 'session-c');
-      await screen.findByText('completed-session-c');
+      await screen.findByText('performer-session-c');
       await act(async () => {
-        resolveB({ ...detail, id: 'session-b', completedAt: 'completed-session-b' });
+        resolveB({ ...detail, id: 'session-b', performedByEmail: 'performer-session-b' });
         await Promise.resolve();
       });
 
-      expect(screen.getByText('completed-session-c')).toBeInTheDocument();
-      expect(screen.queryByText('completed-session-b')).not.toBeInTheDocument();
+      expect(screen.getByText('performer-session-c')).toBeInTheDocument();
+      expect(screen.queryByText('performer-session-b')).not.toBeInTheDocument();
     });
 
     // EN-233: pins the guard on the failure branch of the detail read.
@@ -484,24 +484,24 @@ describe('ReviewHistoryDetailPage', () => {
           ? new Promise((_resolve, reject) => {
               rejectA = reject;
             })
-          : Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+          : Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
       );
       const { rerender } = renderView('session-a');
 
       rerenderView(rerender, 'session-b');
-      await screen.findByText('completed-session-b');
+      await screen.findByText('performer-session-b');
       await act(async () => {
         rejectA(new ApiError(0));
         await Promise.resolve();
       });
 
-      expect(screen.getByText('completed-session-b')).toBeInTheDocument();
+      expect(screen.getByText('performer-session-b')).toBeInTheDocument();
       expect(screen.queryByTestId('review-history-detail-error')).not.toBeInTheDocument();
     });
 
     it("never shows the previous session's photos next to the next session's record", async () => {
       mockedReadReviewHistory.mockImplementation((id) =>
-        Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+        Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
       );
       mockedListPhotos.mockImplementation((id) =>
         id === 'session-a'
@@ -514,14 +514,14 @@ describe('ReviewHistoryDetailPage', () => {
       await screen.findByTestId('review-history-detail-photos-e1');
 
       rerenderView(rerender, 'session-b');
-      await screen.findByText('completed-session-b');
+      await screen.findByText('performer-session-b');
 
       expect(screen.queryAllByRole('img')).toHaveLength(0);
     });
 
     it('keeps the current session photos when the previous session photo list arrives late', async () => {
       mockedReadReviewHistory.mockImplementation((id) =>
-        Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+        Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
       );
       let resolveA: (value: reviewHistoryApi.ReviewHistoryPhoto[]) => void = () => {};
       mockedListPhotos.mockImplementation((id) =>
@@ -534,7 +534,7 @@ describe('ReviewHistoryDetailPage', () => {
             ]),
       );
       const { rerender } = renderView('session-a');
-      await screen.findByText('completed-session-a');
+      await screen.findByText('performer-session-a');
 
       rerenderView(rerender, 'session-b');
       const photosB = await screen.findByTestId('review-history-detail-photos-e1');
@@ -562,7 +562,7 @@ describe('ReviewHistoryDetailPage', () => {
     mockedReadReviewHistory.mockImplementation((id) =>
       id === 'session-b'
         ? new Promise(() => {})
-        : Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+        : Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
     );
     mockedListPhotos.mockResolvedValue([
       { id: 'p1', inspectableElementId: 'e1', createdAt: '2026-09-01T00:10:00.000Z' },
@@ -577,7 +577,7 @@ describe('ReviewHistoryDetailPage', () => {
     await act(() => router.navigate('/review-history/session-b'));
 
     expect(screen.getByTestId('review-history-detail-loading')).toBeInTheDocument();
-    expect(screen.queryByText('completed-session-a')).not.toBeInTheDocument();
+    expect(screen.queryByText('performer-session-a')).not.toBeInTheDocument();
     expect(screen.queryAllByRole('img')).toHaveLength(0);
   });
 
@@ -774,7 +774,7 @@ describe('ReviewHistoryDetailPage', () => {
 
     it("never shows a previous session's photos after the route moves to another session", async () => {
       mockedReadReviewHistory.mockImplementation((id) =>
-        Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+        Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
       );
       mockedListPhotos.mockImplementation((id) =>
         id === SESSION_ID ? Promise.resolve(photos) : new Promise(() => {}),
@@ -788,7 +788,7 @@ describe('ReviewHistoryDetailPage', () => {
 
       await act(() => router.navigate('/review-history/session-2'));
 
-      expect(await screen.findByText('completed-session-2')).toBeInTheDocument();
+      expect(await screen.findByText('performer-session-2')).toBeInTheDocument();
       expect(mockedListPhotos).toHaveBeenLastCalledWith('session-2');
       expect(screen.queryByTestId('review-history-detail-photos-e1')).not.toBeInTheDocument();
       expect(screen.queryAllByRole('img')).toHaveLength(0);
@@ -796,7 +796,7 @@ describe('ReviewHistoryDetailPage', () => {
 
     it("never shows a previous session's photo error note after the route moves to another session", async () => {
       mockedReadReviewHistory.mockImplementation((id) =>
-        Promise.resolve({ ...detail, id, completedAt: `completed-${id}` }),
+        Promise.resolve({ ...detail, id, performedByEmail: `performer-${id}` }),
       );
       mockedListPhotos.mockImplementation((id) =>
         id === SESSION_ID ? Promise.reject(new ApiError(0)) : new Promise(() => {}),
@@ -810,7 +810,7 @@ describe('ReviewHistoryDetailPage', () => {
 
       await act(() => router.navigate('/review-history/session-2'));
 
-      expect(await screen.findByText('completed-session-2')).toBeInTheDocument();
+      expect(await screen.findByText('performer-session-2')).toBeInTheDocument();
       expect(screen.queryByTestId('review-history-detail-photos-error')).not.toBeInTheDocument();
     });
 
@@ -824,5 +824,17 @@ describe('ReviewHistoryDetailPage', () => {
       expect(screen.queryAllByRole('button')).toHaveLength(0);
       expect(document.querySelector('input, form')).toBeNull();
     });
+  });
+
+  it('shows the date in the UI language', async () => {
+    mockedReadReviewHistory.mockResolvedValue(detail);
+    await i18n.changeLanguage('ca');
+    try {
+      renderPage();
+
+      expect(await screen.findByText('1 de set. 2026, 03:00')).toBeInTheDocument();
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

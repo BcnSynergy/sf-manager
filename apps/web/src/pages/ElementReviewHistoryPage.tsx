@@ -6,6 +6,7 @@ import { readElementReviewHistory, type ElementReviewHistory } from '../api/revi
 import { PageHeader } from '../components/PageHeader';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 import { mapApiErrorToMessageKey } from '../inspectable-element/error-messages';
+import { formatShortDateTime } from '../review-session/format-date';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
@@ -27,7 +28,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // reused as-is (it already maps INSPECTABLE_ELEMENT_NOT_FOUND to a generic
 // not-found key) rather than duplicating a second mapper for the same code.
 export function ElementReviewHistoryPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { communityId, elementId } = useParams<{ communityId: string; elementId: string }>();
 
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -150,7 +151,9 @@ export function ElementReviewHistoryPage() {
                     key={entry.reviewSessionId}
                     data-testid={`element-review-history-entry-${entry.reviewSessionId}`}
                   >
-                    <td className="sf-data">{entry.recordedAt}</td>
+                    <td className="sf-data sf-date">
+                      {formatShortDateTime(new Date(entry.recordedAt), i18n.language)}
+                    </td>
                     <td>
                       {entry.performedByEmail || t('reviewHistory.elementHistory.performerUnknown')}
                     </td>

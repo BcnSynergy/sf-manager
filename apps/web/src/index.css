@@ -535,6 +535,10 @@ code {
 .sf-table-wrap td.sf-data {
   font-weight: 400;
 }
+/* A date stays on one line; the wrap scrolls if the table is wider. */
+.sf-table-wrap td.sf-date {
+  white-space: nowrap;
+}
 
 /* ConfirmDialog: the native modal <dialog> that confirms a consequential
    action, and the only element with a shadow. `display` is set only while

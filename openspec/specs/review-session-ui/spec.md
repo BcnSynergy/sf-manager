@@ -388,6 +388,30 @@ offer a discard action for a draft, behind an explicit confirmation.
 - WHEN they trigger discard
 - THEN an explicit confirmation MUST be required, and only on confirming MUST the draft be discarded
 
+### Requirement: The Draft List Shows a Short, Localized Start Date
+
+Each row of the user's own session list MUST show when the session was
+started as a date with a short month name and a 24-hour time (HH:mm), in
+the viewer's UI language and always in the Europe/Madrid time zone,
+whatever the viewer's device time zone. The raw ISO string the API returns
+MUST NOT be shown. The date MUST stay on one line; when the table is wider
+than the screen, the table area scrolls and the page itself MUST NOT
+scroll sideways because of it.
+(Previously: no date format was specified, and the list showed the raw
+ISO string.)
+
+#### Scenario: The start date follows the UI language
+
+- GIVEN the user's own draft started at `2026-09-28T21:36:36.272Z`
+- WHEN their session list renders in English, Spanish or Catalan
+- THEN its start date MUST read `Sep 28, 2026, 23:36`, `28 sept 2026, 23:36` or `28 de set. 2026, 23:36` respectively
+
+#### Scenario: The start date does not wrap on a narrow screen
+
+- GIVEN the user's own session list on a phone-width screen
+- WHEN the table is wider than the screen
+- THEN each start date MUST stay on one line and the table area MUST scroll sideways instead of the page
+
 ### Requirement: Complete a Session and Explain Its Gaps
 
 The system MUST let the user complete an open session, and completing
