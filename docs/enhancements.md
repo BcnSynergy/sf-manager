@@ -1161,6 +1161,30 @@ content type`). Today that is the only 415 it raises, but a future one
   _Sessions and Recorded Elements Are Named_ in the same PR. Evidence:
   `apps/web/src/pages/ReviewSessionsPage.tsx`. Origin: user request,
   2026-12-01.
+- **EN-274** (api performance): each `GET /review-sessions/:sessionId`
+  loads every non-deleted element of the community, of every type, to name
+  the recorded ones, even when the session has no entries.
+  `ReviewSessionElementPage` also makes this read and uses only the
+  status. It is one query on an indexed column, so it is fine at the
+  current scale. Skipping it when there are no entries, or looking up only
+  the recorded ids, would read less. Evidence:
+  `apps/api/src/modules/review-session/application/use-cases/read-review-session.use-case.ts`.
+  Origin: `review-labels` PR 2/2 fresh review (S-1), 2026-12-01.
+- **EN-275** (web accessibility): every link of the review sessions list
+  has the same accessible name, "Resume", and since EN-272 it comes before
+  the text that identifies its row, under an empty first header. Describe
+  each link with its community and template (for example with
+  `aria-describedby`) and give the header visually hidden text. Evidence:
+  `apps/web/src/pages/ReviewSessionsPage.tsx`. Origin: `review-labels` PR
+  2/2 fresh review (S-2), 2026-12-01.
+- **EN-276** (web UI, cosmetic): `.sf-table-wrap td:first-child` makes the
+  first column bold. In the review sessions list that is now the Resume
+  cell, so the community name is regular. On the session page it also
+  applies to the element code, because the rule that keeps data regular
+  matches only `td.sf-data`, not a `span` inside the cell. Decide the
+  weights and adjust the rules. Read in the CSS, not checked by eye.
+  Evidence: `apps/web/src/index.css`. Origin: `review-labels` PR 2/2 fresh
+  review (S-3), 2026-12-01.
 
 ## Done
 

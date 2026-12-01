@@ -116,6 +116,63 @@ describe('ListOwnReviewSessionsUseCase', () => {
     });
   });
 
+  it("gives each of several drafts its own names, and no name to the one outside the caller's communities", async () => {
+    const pairs = [
+      ['1', 'Building A', 'Quarterly checks', 'QUARTERLY'],
+      ['2', 'Building B', 'Annual checks', 'ANNUAL'],
+      ['3', 'Building C', 'Monthly checks', 'MONTHLY'],
+    ] as const;
+    for (const [n, communityName, templateName, frequency] of pairs) {
+      repository.seed(
+        session({
+          id: `session-${n}`,
+          communityId: `community-${n}`,
+          templateId: `template-${n}`,
+        }),
+      );
+      communityRepository.seed(
+        new Community({
+          id: `community-${n}`,
+          name: communityName,
+          address: '1 Main St',
+          locale: 'en',
+          deletedAt: null,
+        }),
+      );
+      templateRepository.seed(
+        new ReviewTemplate({
+          id: `template-${n}`,
+          elementType: 'EXTINGUISHER',
+          frequency,
+          name: templateName,
+          version: 1,
+          status: 'active',
+          draftQuestionIds: [],
+          createdAt: new Date(),
+          deletedAt: null,
+        }),
+      );
+    }
+    scopeChecker.assign('user-1', 'community-1');
+    scopeChecker.assign('user-1', 'community-3');
+
+    const rows = await useCase.execute(actor);
+
+    const named = new Map(
+      rows.map((row) => [
+        row.id,
+        [row.communityName, row.templateName, row.frequency],
+      ]),
+    );
+    expect(named).toEqual(
+      new Map([
+        ['session-1', ['Building A', 'Quarterly checks', 'QUARTERLY']],
+        ['session-2', [null, 'Annual checks', 'ANNUAL']],
+        ['session-3', ['Building C', 'Monthly checks', 'MONTHLY']],
+      ]),
+    );
+  });
+
   it('lists a draft of a community the caller is no longer assigned to, without its name', async () => {
     repository.seed(session());
     scopeChecker.assign('user-1', 'community-2');

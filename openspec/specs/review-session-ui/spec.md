@@ -420,14 +420,17 @@ template's name and the review frequency as a localized label. Each
 recorded element on the session page MUST show the element's code and
 name. When the API returns `null` for one of these values, the UI MUST
 show a neutral localized text in its place, such as "Unknown community",
-never an empty cell; the row and its controls MUST stay available.
+never an empty cell; the row and its controls MUST stay available. An
+element's code and name are `null` together, so one neutral text MUST
+stand for both.
+(Previously: the list showed only the start date, and the recorded
+elements showed only their result and observations, so their rows could
+not be told apart.)
 
 In the session list, each row's **Resume** control MUST be in the first
 column at every screen width, so that a phone-width screen shows it
 without scrolling the table.
-(Previously: the list showed only the start date, and the recorded
-elements showed only their result and observations, so their rows could
-not be told apart.)
+(Previously: **Resume** was in the last column.)
 
 #### Scenario: Drafts can be told apart in the list
 
@@ -636,7 +639,8 @@ meaning of this requirement.
 (Previously: the field flow MUST NOT add "a signing or export action" at
 all, and the by-id detail view MUST be left exactly as it is. Completion
 is now the signing act, presented as **Sign and close** — the only change
-to that view. Export stays forbidden; print, download, send and any
+to that view until _Sessions and Recorded Elements Are Named_ added the
+names. Export stays forbidden; print, download, send and any
 document link are now named explicitly, because the only link to the
 review document lives on `review-history-ui`. The prohibition on "a
 company-wide or global review view" is narrowed to a company-wide or global

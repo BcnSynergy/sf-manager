@@ -416,7 +416,8 @@ review frequency (`frequency`). Each recorded entry of the by-id read MUST
 also carry its element's `elementCode` and `elementName`, including when
 the element was decommissioned after it was recorded. A value that cannot
 be resolved, such as the name of a soft-deleted community or element, MUST
-be `null` and MUST NOT fail the read or drop the row.
+be `null` and MUST NOT fail the read or drop the row. An element's code and
+name MUST be `null` together or not at all.
 
 `GET /review-sessions` still returns the caller's own drafts whatever
 their current assignments are, but it MUST resolve a community's name only
