@@ -1181,7 +1181,7 @@ content type`). Today that is the only 415 it raises, but a future one
   Resolved: the four views show a short localized date and time in
   Europe/Madrid (`formatShortDateTime`), and the dates in the tables do
   not wrap. Specs: `review-history-ui` and `review-session-ui`. Done in
-  `review-labels` (PR 1/2).
+  `review-labels` (PR 1/2, #507).
 
 - **EN-201** (api docs and hygiene): leftovers of the `password-reset` T2
   cumulative review. README's `THROTTLE_KEY_SECRET` and `TRUST_PROXY` rows

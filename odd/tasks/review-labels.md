@@ -16,10 +16,10 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 
 ## Tasks
 
-| ID  | Specs | Route  | Status                                   | Commit   |
-| --- | ----- | ------ | ---------------------------------------- | -------- |
-| T1  | S1-S2 | inline | fresh review APPROVE, follow-ups applied | e3d67160 |
-| T2  | S3-S6 | inline | pending                                  |          |
+| ID  | Specs | Route  | Status                                 | Commit             |
+| --- | ----- | ------ | -------------------------------------- | ------------------ |
+| T1  | S1-S2 | inline | PR #507 open, pre-merge review pending | e3d67160, d816113d |
+| T2  | S3-S6 | inline | pending                                |                    |
 
 ## Log
 
@@ -30,3 +30,4 @@ Out of scope: the list of pending elements. After both PRs: one demo deploy, wit
 - L5 (2026-12-01): `gentle-ai review assess` on e476b1a..e3d67160: medium, `review_due` false (`under_budget`), so no native review was started. Next: fresh-reviewer, then push and PR 1/2, each with the user's OK.
 - L6 (2026-12-01): fresh-reviewer (Opus, worktree, head 20e092cf, approved by the user: "si"): APPROVE, no blockers; S1 and S2 covered, with no automated check of the layout. Its full web suite (2002/2002), lint, `tsc -b` and `prettier --check` passed on that head, after the last Prettier pass. `formatDocumentDateTime` matched the base on 27,804 instants. The detail page's guard probes failed the same tests on base and head, so the new marker weakened none. Applied: W-1 (`index-css-date-nowrap.test.ts` pins `nowrap` and the wrap's `overflow-x`; it fails without `nowrap`) and S-1 (the midnight test runs with the host in Los Angeles and in Tokyo, and TZ is restored properly; run alone, it fails in all three languages without the date part's time zone). S-2: the PR number is added to EN-68 once the PR is open. S-3: registered as EN-271. S-4: the longest short date the reviewer found has 23 characters ("28 de febr. 2026, 22:36"), so the 19-22 in L2 holds only for that date. The review worktree was inspected (clean) and removed.
 - L7 (2026-12-01): the Catalan question in L4. With `ca` stored before any module loads (browser language `es-ES`), the reviewer's jsdom tests showed Catalan dates and a Catalan label on first render in all four views; a control with `es` showed Spanish. Labels and dates read the same i18next instance, and there is no `storage` listener. No product bug was found. A test artifact is likelier but not proven, and the cause is unknown; real Chrome, iframes and the full `main.tsx` startup were not tested.
+- L8 (2026-12-01, user): on the push, the PR and its size (423 lines): "pushea". PR #507 opened from d816113d; its number was added to EN-68 (S-2). Next: CI, then the pre-merge fresh review (it must cover d816113d and later commits) and the merge, each with the user's OK.
