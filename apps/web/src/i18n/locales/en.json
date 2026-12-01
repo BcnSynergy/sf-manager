@@ -417,6 +417,16 @@
     }
   },
   "reviewSession": {
+    "names": {
+      "community": "Community",
+      "communityUnknown": "Unknown community",
+      "template": "Template",
+      "templateUnknown": "Unknown template",
+      "frequency": "Frequency",
+      "frequencyUnknown": "Unknown frequency",
+      "element": "Element",
+      "elementUnknown": "Unknown element"
+    },
     "entry": {
       "title": "Review sessions",
       "loading": "Loading your sessions...",

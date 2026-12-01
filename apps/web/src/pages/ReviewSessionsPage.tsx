@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ApiError } from '../api/client';
-import { listOwnReviewSessions, type ReviewSession } from '../api/review-session';
+import { listOwnReviewSessions, type OwnReviewSession } from '../api/review-session';
+import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
 import { PageHeader } from '../components/PageHeader';
 import { mapApiErrorToMessageKey } from '../review-session/error-messages';
 import { formatShortDateTime } from '../review-session/format-date';
@@ -20,7 +21,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // mapApiErrorToMessageKey — this page never reads `ApiError.message`.
 export function ReviewSessionsPage() {
   const { t, i18n } = useTranslation();
-  const [sessions, setSessions] = useState<ReviewSession[]>([]);
+  const [sessions, setSessions] = useState<OwnReviewSession[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
 
@@ -91,16 +92,18 @@ export function ReviewSessionsPage() {
             <caption className="visually-hidden">{t('reviewSession.entry.title')}</caption>
             <thead>
               <tr>
-                <th scope="col">{t('reviewSession.entry.columnStarted')}</th>
                 <th scope="col"></th>
+                <th scope="col">{t('reviewSession.names.community')}</th>
+                <th scope="col">{t('reviewSession.names.template')}</th>
+                <th scope="col">{t('reviewSession.names.frequency')}</th>
+                <th scope="col">{t('reviewSession.entry.columnStarted')}</th>
               </tr>
             </thead>
             <tbody>
               {sessions.map((session) => (
                 <tr key={session.id} data-testid={`review-sessions-row-${session.id}`}>
-                  <td className="sf-data sf-date">
-                    {formatShortDateTime(new Date(session.startedAt), i18n.language)}
-                  </td>
+                  {/* EN-272: first, so a phone shows it without scrolling the
+                      table. EN-273 moves it back once a mobile app exists. */}
                   <td>
                     <div className="sf-actions">
                       <Link
@@ -111,6 +114,18 @@ export function ReviewSessionsPage() {
                         {t('reviewSession.entry.resumeLink')}
                       </Link>
                     </div>
+                  </td>
+                  <td>{session.communityName ?? t('reviewSession.names.communityUnknown')}</td>
+                  <td>{session.templateName ?? t('reviewSession.names.templateUnknown')}</td>
+                  <td>
+                    {t(
+                      session.frequency === null
+                        ? 'reviewSession.names.frequencyUnknown'
+                        : mapReviewFrequencyToLabelKey(session.frequency),
+                    )}
+                  </td>
+                  <td className="sf-data sf-date">
+                    {formatShortDateTime(new Date(session.startedAt), i18n.language)}
                   </td>
                 </tr>
               ))}

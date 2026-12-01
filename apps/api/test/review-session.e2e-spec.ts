@@ -467,7 +467,28 @@ describe('Review Sessions (e2e)', () => {
         community.id,
         template.id,
       );
-      expect(session.status).toBe('draft');
+      // EN-270: the names are only on the reads, never on this response.
+      const { id, startedAt } = session;
+      expect(session).toEqual({
+        id,
+        communityId: community.id,
+        templateId: template.id,
+        performedById: 'rs-lifecycle-technician-id',
+        status: 'draft',
+        startedAt,
+        completedAt: null,
+      });
+
+      // LIST — the draft is named
+      const own = await technicianAgent.get('/review-sessions').expect(200);
+      expect(own.body).toEqual([
+        {
+          ...session,
+          communityName: 'Lifecycle community',
+          templateName: 'Lifecycle template',
+          frequency: 'QUARTERLY',
+        },
+      ]);
 
       // RESOLVE + RECORD (element A, answered)
       const resolvedA = await technicianAgent
@@ -499,6 +520,17 @@ describe('Review Sessions (e2e)', () => {
         entries: Array<{ inspectableElementId: string; reviewed: boolean }>;
       };
       expect(resumedBody.entries).toHaveLength(2);
+      expect(resumed.body).toMatchObject({
+        communityName: 'Lifecycle community',
+        templateName: 'Lifecycle template',
+        frequency: 'QUARTERLY',
+      });
+      expect(
+        resumedBody.entries.find((e) => e.inspectableElementId === elementA.id),
+      ).toMatchObject({
+        elementCode: elementA.code,
+        elementName: 'Extinguisher A',
+      });
       expect(
         resumedBody.entries.find((e) => e.inspectableElementId === elementA.id)
           ?.reviewed,
@@ -1826,6 +1858,86 @@ describe('Review Sessions (e2e)', () => {
         key,
       );
     });
+  });
+
+  // review-session-management "Own Session Reads Name Their Context"
+  // (EN-270): through the real CommunityScopeChecker, with the caller's role.
+  describe('Community name in the own session list (EN-270)', () => {
+    let built: BuiltApp;
+    let communityId: string;
+    let templateId: string;
+    const adminEmail = 'rs-names-admin@example.com';
+    const technicianId = '00000000-0000-7000-8000-0000000007a1';
+    const representativeId = '00000000-0000-7000-8000-0000000007a2';
+
+    beforeAll(async () => {
+      built = await buildApp({
+        users: [
+          await buildSeedUser({
+            id: 'rs-names-admin-id',
+            email: adminEmail,
+            role: 'SYSTEM_ADMIN',
+          }),
+          await buildSeedUser({
+            id: technicianId,
+            email: 'rs-names-technicians@example.com',
+            role: 'MAINTENANCE_TECHNICIAN',
+          }),
+          await buildSeedUser({
+            id: representativeId,
+            email: 'rs-names-representatives@example.com',
+            role: 'COMMUNITY_REPRESENTATIVE',
+          }),
+        ],
+      });
+      const adminAgent = await loginAgent(built.app, adminEmail);
+      communityId = (await createCommunity(adminAgent, 'Named community')).id;
+      const question = await createQuestion(adminAgent, 'Is it charged?');
+      templateId = (
+        await createActiveTemplate(adminAgent, 'Named template', [question.id])
+      ).id;
+    });
+
+    afterAll(async () => {
+      await built.app.close();
+    });
+
+    it.each([
+      ['technicians', technicianId],
+      ['representatives', representativeId],
+    ])(
+      'names the community while the assignment (%s) is active, and keeps the draft without the name afterwards',
+      async (kind, userId) => {
+        const adminAgent = await loginAgent(built.app, adminEmail);
+        await adminAgent
+          .post(`/communities/${communityId}/${kind}`)
+          .send({ userId })
+          .expect(201);
+        const agent = await loginAgent(
+          built.app,
+          `rs-names-${kind}@example.com`,
+        );
+        const session = await openSession(agent, communityId, templateId);
+
+        const assigned = await agent.get('/review-sessions').expect(200);
+        expect(assigned.body).toMatchObject([
+          { id: session.id, communityName: 'Named community' },
+        ]);
+
+        await adminAgent
+          .delete(`/communities/${communityId}/${kind}/${userId}`)
+          .expect(204);
+
+        const unassigned = await agent.get('/review-sessions').expect(200);
+        expect(unassigned.body).toMatchObject([
+          {
+            id: session.id,
+            communityName: null,
+            templateName: 'Named template',
+          },
+        ]);
+      },
+    );
   });
 
   // review-session-management "Annual Reviews Are Reserved for Maintenance

@@ -417,6 +417,16 @@
     }
   },
   "reviewSession": {
+    "names": {
+      "community": "Comunitat",
+      "communityUnknown": "Comunitat desconeguda",
+      "template": "Plantilla",
+      "templateUnknown": "Plantilla desconeguda",
+      "frequency": "Freqüència",
+      "frequencyUnknown": "Freqüència desconeguda",
+      "element": "Element",
+      "elementUnknown": "Element desconegut"
+    },
     "entry": {
       "title": "Sessions de revisió",
       "loading": "Carregant les teves sessions...",

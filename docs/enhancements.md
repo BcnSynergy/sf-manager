@@ -441,14 +441,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   returns to the field hears no error. Set both while `codeError` is shown.
   Evidence: `apps/web/src/pages/ReviewSessionDetailPage.tsx` code form.
   Origin: `ui-restyle-review-session-detail` PR 1 fresh review, 2026-10-20.
-- **EN-72** (web UI): The review session's recorded elements table shows
-  only each entry's result and observations, not which element it is, so
-  its rows (on screen and to a screen reader) cannot be told apart. The
-  session detail response carries `inspectableElementId` but no code or
-  name; showing one needs an API and `review-session-ui` spec change.
-  Evidence:
-  `apps/web/src/pages/ReviewSessionDetailPage.tsx` entries table. Origin:
-  `ui-restyle-review-session-detail` PR 1 fresh review, 2026-10-20.
 - **EN-214** (delivery tests): the `Deploy` workflow's glue around
   `deploy/resolve-commit.sh` (stderr captured in `resolve.err`, lines
   joined with spaces into one `::error::` annotation, `exit 1`) has no
@@ -1160,10 +1152,78 @@ content type`). Today that is the only 415 it raises, but a future one
   tests change `sessionId` on one view. Both guards are in place today, as
   a second layer of protection. Evidence: `apps/web/src/pages/ReviewHistoryDetailPage.tsx`, the
   two effects. Origin: `review-labels` PR 1/2 fresh review (S-3),
-  2026-12-01. EN-270 is reserved for PR 2/2.
+  2026-12-01.
+- **EN-273** (web UI): once a mobile application exists, move the
+  **Resume** button of the review sessions list back to the last column,
+  to keep the app's look consistent: the other lists keep their row
+  actions last. EN-272 moved it first only so that a phone browser shows
+  it without scrolling the table. Edit the `review-session-ui` requirement
+  _Sessions and Recorded Elements Are Named_ in the same PR. Evidence:
+  `apps/web/src/pages/ReviewSessionsPage.tsx`. Origin: user request,
+  2026-12-01.
+- **EN-274** (api performance): each `GET /review-sessions/:sessionId`
+  loads every non-deleted element of the community, of every type, to name
+  the recorded ones, even when the session has no entries.
+  `ReviewSessionElementPage` also makes this read and uses only the
+  status. It is one query on an indexed column, so it is fine at the
+  current scale. Skipping it when there are no entries, or looking up only
+  the recorded ids, would read less. Evidence:
+  `apps/api/src/modules/review-session/application/use-cases/read-review-session.use-case.ts`.
+  Origin: `review-labels` PR 2/2 fresh review (S-1), 2026-12-01.
+- **EN-275** (web accessibility): every link of the review sessions list
+  has the same accessible name, "Resume", and since EN-272 it comes before
+  the text that identifies its row, under an empty first header. Describe
+  each link with its community and template (for example with
+  `aria-describedby`) and give the header visually hidden text. Evidence:
+  `apps/web/src/pages/ReviewSessionsPage.tsx`. Origin: `review-labels` PR
+  2/2 fresh review (S-2), 2026-12-01.
+- **EN-276** (web UI, cosmetic): `.sf-table-wrap td:first-child` makes the
+  first column bold. In the review sessions list that is now the Resume
+  cell, so the community name is regular. On the session page it also
+  applies to the element code, because the rule that keeps data regular
+  matches only `td.sf-data`, not a `span` inside the cell. Decide the
+  weights and adjust the rules. Read in the CSS, not checked by eye.
+  Evidence: `apps/web/src/index.css`. Origin: `review-labels` PR 2/2 fresh
+  review (S-3), 2026-12-01.
+- **EN-277** (api tests): the integration spec of
+  `PrismaInspectableElementRepository` never calls `findAllByCommunity`,
+  and the seed integration spec, which does, has no decommissioned
+  element. The session page now relies on that query keeping
+  decommissioned elements (EN-72). If it filtered on `deactivatedAt`, they
+  would show as "Unknown element" and no test would fail, because the unit
+  and e2e tests use the in-memory repository. The query is correct today.
+  Add an integration test with active, decommissioned and soft-deleted
+  elements. Evidence:
+  `apps/api/src/modules/inspectable-element/infrastructure/persistence/prisma-inspectable-element.repository.ts`.
+  Origin: `review-labels` PR 2/2 pre-merge review (S-1), 2026-12-01.
 
 ## Done
 
+- **EN-72** (web UI): The review session's recorded elements table shows
+  only each entry's result and observations, not which element it is, so
+  its rows (on screen and to a screen reader) cannot be told apart. The
+  session detail response carries `inspectableElementId` but no code or
+  name; showing one needs an API and `review-session-ui` spec change.
+  Evidence:
+  `apps/web/src/pages/ReviewSessionDetailPage.tsx` entries table. Origin:
+  `ui-restyle-review-session-detail` PR 1 fresh review, 2026-10-20.
+  Resolved: the session read returns each recorded element's code and
+  name, and the table shows them in a new Element column. Specs:
+  `review-session-management` and `review-session-ui`. Done in
+  `review-labels` (PR 2/2, #508).
+- **EN-272** (web UI, mobile): with the columns EN-270 added, each draft's
+  **Resume** button in the review sessions list was off screen on a
+  phone-width screen (375 px) until the table was scrolled sideways.
+  Origin: `review-labels` PR 2/2 browser check, 2026-12-01.
+  Resolved: the button is in the first column (EN-273 tracks moving it
+  back). Spec: `review-session-ui`. Done in `review-labels` (PR 2/2, #508).
+- **EN-270** (api and web UI): The review sessions list showed only each
+  draft's start date, and the session page only its status and coverage,
+  so drafts for different communities or templates could not be told
+  apart. Origin: demo check before the TFM video, 2026-12-01.
+  Resolved: both reads return, and both pages show, the community, the
+  template and the frequency. Specs: `review-session-management` and
+  `review-session-ui`. Done in `review-labels` (PR 2/2, #508).
 - **EN-68** (web UI): The review history list and the review history detail
   show `completedAt`, the review sessions list shows `startedAt`, and the
   element review history shows each entry's `recordedAt`, as the raw ISO

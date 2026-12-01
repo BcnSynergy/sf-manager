@@ -47,7 +47,10 @@ const SESSION_ID = 'session-1';
 const draftSession = {
   id: SESSION_ID,
   communityId: 'c1',
+  communityName: 'Building A',
   templateId: 't1',
+  templateName: 'Quarterly checks',
+  frequency: 'QUARTERLY' as const,
   performedById: 'u1',
   status: 'draft' as const,
   startedAt: '2026-09-08T00:00:00.000Z',
@@ -541,6 +544,8 @@ describe('ReviewSessionDetailPage', () => {
       entries: [
         {
           inspectableElementId: 'e1',
+          elementCode: 'AB3456789C',
+          elementName: 'Lobby extinguisher',
           reviewed: true,
           observations: null,
           answers: [],
@@ -548,6 +553,8 @@ describe('ReviewSessionDetailPage', () => {
         },
         {
           inspectableElementId: 'e2',
+          elementCode: null,
+          elementName: null,
           reviewed: false,
           observations: 'Access blocked',
           answers: [],
@@ -602,7 +609,7 @@ describe('ReviewSessionDetailPage', () => {
         within(list as HTMLElement)
           .getAllByRole('term')
           .map((term) => term.textContent),
-      ).toEqual(['Status', 'Coverage']);
+      ).toEqual(['Community', 'Template', 'Frequency', 'Status', 'Coverage']);
       expect(within(status).getByText(/^In progress$/)).toHaveClass('sf-badge', 'sf-badge-draft');
       expect(screen.getByTestId('review-session-detail-coverage')).toHaveTextContent(
         /^1 reviewed, 1 not reviewed$/,
@@ -634,25 +641,28 @@ describe('ReviewSessionDetailPage', () => {
         within(table)
           .getAllByRole('columnheader')
           .map((header) => header.textContent),
-      ).toEqual(['Result', 'Observations']);
+      ).toEqual(['Element', 'Result', 'Observations']);
 
       const reviewed = within(screen.getByTestId('review-session-detail-entry-e1')).getAllByRole(
         'cell',
       );
-      expect(within(reviewed[0]).getByText(/^Reviewed$/)).toHaveClass(
+      expect(within(reviewed[1]).getByText(/^Reviewed$/)).toHaveClass(
         'sf-badge',
         'sf-badge-success',
       );
-      expect(reviewed[1]).toBeEmptyDOMElement();
+      expect(reviewed[2]).toBeEmptyDOMElement();
+      expect(reviewed[0]).toHaveTextContent(/^AB3456789C Lobby extinguisher$/);
+      expect(within(reviewed[0]).getByText('AB3456789C')).toHaveClass('sf-data');
 
       const unreviewed = within(screen.getByTestId('review-session-detail-entry-e2')).getAllByRole(
         'cell',
       );
-      expect(within(unreviewed[0]).getByText(/^Not reviewed$/)).toHaveClass(
+      expect(within(unreviewed[1]).getByText(/^Not reviewed$/)).toHaveClass(
         'sf-badge',
         'sf-badge-warning',
       );
-      expect(unreviewed[1]).toHaveTextContent(/^Access blocked$/);
+      expect(unreviewed[2]).toHaveTextContent(/^Access blocked$/);
+      expect(unreviewed[0]).toHaveTextContent(/^Unknown element$/);
     });
 
     it('renders the empty entries state in an empty-state box', async () => {
@@ -716,4 +726,68 @@ describe('ReviewSessionDetailPage', () => {
       expect(error).toHaveAttribute('role', 'alert');
     });
   });
+
+  function contextTexts() {
+    return ['community', 'template', 'frequency'].map(
+      (field) => screen.getByTestId(`review-session-detail-${field}`).textContent,
+    );
+  }
+
+  it('names the community, the template and the frequency of a draft and of a completed session', async () => {
+    mockedReadReviewSession.mockResolvedValueOnce(draftSession);
+    const draft = renderPage();
+    await screen.findByTestId('review-session-detail-status');
+    expect(contextTexts()).toEqual(['Building A', 'Quarterly checks', 'Quarterly']);
+    draft.unmount();
+
+    mockedReadReviewSession.mockResolvedValueOnce(completedSession);
+    renderPage();
+    await screen.findByTestId('review-session-detail-status');
+    expect(contextTexts()).toEqual(['Building A', 'Quarterly checks', 'Quarterly']);
+  });
+
+  it.each([
+    ['en', ['Unknown community', 'Unknown template', 'Unknown frequency'], 'Unknown element'],
+    [
+      'es',
+      ['Comunidad desconocida', 'Plantilla desconocida', 'Frecuencia desconocida'],
+      'Elemento desconocido',
+    ],
+    [
+      'ca',
+      ['Comunitat desconeguda', 'Plantilla desconeguda', 'Freqüència desconeguda'],
+      'Element desconegut',
+    ],
+  ])(
+    'shows a neutral text for what cannot be resolved (%s)',
+    async (locale, texts, elementText) => {
+      mockedReadReviewSession.mockResolvedValue({
+        ...draftSession,
+        communityName: null,
+        templateName: null,
+        frequency: null,
+        entries: [
+          {
+            inspectableElementId: 'e1',
+            elementCode: null,
+            elementName: null,
+            reviewed: true,
+            observations: null,
+            answers: [],
+            recordedAt: '2026-09-08T00:10:00.000Z',
+          },
+        ],
+      });
+      await i18n.changeLanguage(locale);
+      try {
+        renderPage();
+
+        const row = await screen.findByTestId('review-session-detail-entry-e1');
+        expect(contextTexts()).toEqual(texts);
+        expect(within(row).getAllByRole('cell')[0]).toHaveTextContent(elementText);
+      } finally {
+        await i18n.changeLanguage('en');
+      }
+    },
+  );
 });

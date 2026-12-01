@@ -412,6 +412,50 @@ ISO string.)
 - WHEN the table is wider than the screen
 - THEN each start date MUST stay on one line and the table area MUST scroll sideways instead of the page
 
+### Requirement: Sessions and Recorded Elements Are Named
+
+Each row of the user's own session list, and the session page for a draft
+and a completed session alike, MUST show the community's name, the
+template's name and the review frequency as a localized label. Each
+recorded element on the session page MUST show the element's code and
+name. When the API returns `null` for one of these values, the UI MUST
+show a neutral localized text in its place, such as "Unknown community",
+never an empty cell; the row and its controls MUST stay available. An
+element's code and name are `null` together, so one neutral text MUST
+stand for both.
+(Previously: the list showed only the start date, and the recorded
+elements showed only their result and observations, so their rows could
+not be told apart.)
+
+In the session list, each row's **Resume** control MUST be in the first
+column at every screen width, so that a phone-width screen shows it
+without scrolling the table.
+(Previously: **Resume** was in the last column.)
+
+#### Scenario: Drafts can be told apart in the list
+
+- GIVEN the user holds drafts for two communities
+- WHEN their session list renders
+- THEN each row MUST show its community, its template and its localized frequency
+
+#### Scenario: Resume is visible on a phone without scrolling the table
+
+- GIVEN the user's own session list on a phone-width screen, with a table wider than its table area
+- WHEN the list renders
+- THEN each row's **Resume** control MUST be fully visible before the table is scrolled sideways
+
+#### Scenario: The session page names its session and its recorded elements
+
+- GIVEN a session with two recorded elements
+- WHEN the session page renders
+- THEN it MUST show the community, the template and the localized frequency, and each recorded element's row MUST show that element's code and name
+
+#### Scenario: A value that cannot be resolved shows a neutral text
+
+- GIVEN the API returns `null` for a session's community name, template name and frequency, and for a recorded element's code and name
+- WHEN the list and the session page render in English, Spanish or Catalan
+- THEN each missing value MUST show a neutral text in that language, and the draft's **Resume** control MUST still be offered
+
 ### Requirement: Complete a Session and Explain Its Gaps
 
 The system MUST let the user complete an open session, and completing
@@ -572,7 +616,8 @@ did not perform, belong to `review-history-ui`, and this flow's only
 relationship to it MAY be a navigation entry point. The shipped
 performer-scoped, status-agnostic by-id detail view is **not** a history
 view and MUST be left as it is, apart from the **Sign and close**
-relabel. The field flow MUST NOT add a due-date or overdue indicator, a
+relabel and the names _Sessions and Recorded Elements Are Named_ adds. The
+field flow MUST NOT add a due-date or overdue indicator, a
 signing action other than the completion action itself, an export,
 print, download or send action, any link to the review document, or an
 attachment control other than the element photo control (_Element
@@ -594,7 +639,8 @@ meaning of this requirement.
 (Previously: the field flow MUST NOT add "a signing or export action" at
 all, and the by-id detail view MUST be left exactly as it is. Completion
 is now the signing act, presented as **Sign and close** — the only change
-to that view. Export stays forbidden; print, download, send and any
+to that view until _Sessions and Recorded Elements Are Named_ added the
+names. Export stays forbidden; print, download, send and any
 document link are now named explicitly, because the only link to the
 review document lives on `review-history-ui`. The prohibition on "a
 company-wide or global review view" is narrowed to a company-wide or global
@@ -614,7 +660,7 @@ outright; the element photo control is now the one permitted exception.)
 
 - GIVEN every view belonging to the review-session field flow — session start, code entry, answering, completion, draft list and draft detail
 - WHEN its own controls and rendered data are enumerated, the global navigation's items excluded
-- THEN none MUST add a list of completed sessions, nor any read of a session the caller did not perform — the shipped performer-scoped, status-agnostic by-id detail view stays unchanged apart from the **Sign and close** relabel and its confirmation copy — and the flow's only permitted reference to history MUST be a navigation control leading to the `review-history-ui` surface
+- THEN none MUST add a list of completed sessions, nor any read of a session the caller did not perform — the shipped performer-scoped, status-agnostic by-id detail view stays unchanged apart from the **Sign and close** relabel, its confirmation copy and the names _Sessions and Recorded Elements Are Named_ adds — and the flow's only permitted reference to history MUST be a navigation control leading to the `review-history-ui` surface
   (Previously: "WHEN its controls and rendered data are enumerated", with no exclusion of the global navigation.)
 
 #### Scenario: No scheduling, signing or attachment control exists in the field flow

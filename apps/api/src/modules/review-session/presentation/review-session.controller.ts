@@ -58,7 +58,10 @@ import {
 } from '../application/use-cases/record-entry.use-case';
 import type { OpenReviewSessionRequestDto } from './dto/open-review-session-request.dto';
 import { ReviewScopeResponseDto } from './dto/review-scope-response.dto';
-import { ReviewSessionResponseDto } from './dto/review-session-response.dto';
+import {
+  OwnReviewSessionResponseDto,
+  ReviewSessionResponseDto,
+} from './dto/review-session-response.dto';
 import { ReviewSessionDetailResponseDto } from './dto/review-session-detail-response.dto';
 import { ResolveElementResponseDto } from './dto/resolve-element-response.dto';
 import { RecordEntryResponseDto } from './dto/record-entry-response.dto';
@@ -150,22 +153,16 @@ export class ReviewSessionController {
 
   @Get('review-sessions')
   @RequirePermission('reviewSession:read')
-  @ApiOkResponse({ type: ReviewSessionResponseDto, isArray: true })
+  @ApiOkResponse({ type: OwnReviewSessionResponseDto, isArray: true })
   @ApiUnauthorizedResponse({ description: 'No valid session.' })
   @ApiForbiddenResponse({ description: 'Caller lacks reviewSession:read.' })
   async listOwn(
     @CurrentUser() user: VerifiedAccessToken,
-  ): Promise<ReviewSessionResponseDto[]> {
-    const sessions = await this.listOwnReviewSessionsUseCase.execute(user.sub);
-    return sessions.map((session) => ({
-      id: session.id,
-      communityId: session.communityId,
-      templateId: session.templateId,
-      performedById: session.performedById,
-      status: session.status,
-      startedAt: session.startedAt,
-      completedAt: session.completedAt,
-    }));
+  ): Promise<OwnReviewSessionResponseDto[]> {
+    return this.listOwnReviewSessionsUseCase.execute({
+      userId: user.sub,
+      role: user.role,
+    });
   }
 
   @Get('review-sessions/:sessionId')
