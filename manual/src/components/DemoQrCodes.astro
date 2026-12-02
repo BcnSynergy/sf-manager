@@ -48,9 +48,25 @@ const matrix = (code: string) => {
       <p>{community.address}</p>
       <dl>
         <dt>{text.technicians}</dt>
-        <dd>{community.technicians.map((email) => <code>{email}</code>)}</dd>
+        <dd data-accounts="technicians">
+          <ul>
+            {community.technicians.map((email) => (
+              <li>
+                <code>{email}</code>
+              </li>
+            ))}
+          </ul>
+        </dd>
         <dt>{text.representatives}</dt>
-        <dd>{community.representatives.map((email) => <code>{email}</code>)}</dd>
+        <dd data-accounts="representatives">
+          <ul>
+            {community.representatives.map((email) => (
+              <li>
+                <code>{email}</code>
+              </li>
+            ))}
+          </ul>
+        </dd>
       </dl>
       <ul class="demo-qr-list">
         {community.extinguishers.map((element) => {
@@ -66,7 +82,7 @@ const matrix = (code: string) => {
                 role="img"
                 aria-label={`${text.qr} ${element.code}`}
               >
-                <rect x={-QUIET} y={-QUIET} width={side} height={side} fill="#fff" />
+                <rect class="quiet" x={-QUIET} y={-QUIET} width={side} height={side} fill="#fff" />
                 {dark.map(({ x, y }) => (
                   <rect class="m" x={x} y={y} width="1" height="1" fill="#000" />
                 ))}
@@ -84,8 +100,8 @@ const matrix = (code: string) => {
 }
 
 <style>
-  .demo-community dd code {
-    margin-inline-end: 0.5rem;
+  .demo-community dd ul {
+    margin: 0;
   }
   .demo-qr-list {
     display: grid;

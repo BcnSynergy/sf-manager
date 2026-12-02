@@ -1271,6 +1271,15 @@ content type`). Today that is the only 415 it raises, but a future one
   `manual/src/components/DemoQrCodes.astro`. Origin: `user-manual` PR 3
   browser check, 2026-12-02.
 
+- **EN-285** (manual): the demo QR page draws about 5,400 squares per
+  language, each with Astro's scoped-style attribute, so each page is about
+  540 KB (20 KB compressed). One path per QR, or a global style, would make
+  it smaller. Also, the checks that look for e-mail addresses on the pages
+  would also match text such as `qrcode@1.5.4` if a page ever showed one.
+  Evidence: `manual/src/components/DemoQrCodes.astro`,
+  `manual/test/site.test.mjs`. Origin: `user-manual` PR 3 fresh review (S-3,
+  S-4), 2026-12-02.
+
 ## Done
 
 - **EN-72** (web UI): The review session's recorded elements table shows

@@ -28,7 +28,9 @@ export function demoQrData() {
       technicians: assigned(name, 'TECHNICIAN'),
       representatives: assigned(name, 'REPRESENTATIVE'),
       extinguishers: elements
-        .filter((e) => e.communityName === name)
+        .filter(
+          (e) => e.communityName === name && e.elementType === 'EXTINGUISHER',
+        )
         .map(({ code, name: elementName, location }) => ({
           code,
           name: elementName,

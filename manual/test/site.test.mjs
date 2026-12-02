@@ -403,9 +403,12 @@ function qrCodesOn(html) {
   for (const [, code, body] of html.matchAll(
     /<svg\b[^>]*\bdata-code="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g,
   )) {
-    const modules = [...body.matchAll(/<rect\b[^>]*\bclass="m"[^>]*>/g)].map(
-      ([tag]) => `${attributes(tag, 'x')[0]},${attributes(tag, 'y')[0]}`,
-    );
+    // Dark modules on a white quiet zone, as a reader needs them.
+    const quiet = /<rect\b[^>]*\bclass="quiet"[^>]*>/.exec(body)?.[0] ?? '';
+    assert.equal(attributes(quiet, 'fill')[0], '#fff', `${code}: quiet zone`);
+    const tags = [...body.matchAll(/<rect\b[^>]*\bclass="m"[^>]*>/g)].map(([tag]) => tag);
+    for (const tag of tags) assert.equal(attributes(tag, 'fill')[0], '#000', `${code}: module`);
+    const modules = tags.map((tag) => `${attributes(tag, 'x')[0]},${attributes(tag, 'y')[0]}`);
     assert.ok(!found.has(code), `${code} appears twice`);
     found.set(code, new Set(modules));
   }
@@ -447,10 +450,19 @@ test('the QR page names, for each community, the accounts that can use its codes
         .map((other) => section.indexOf(`>${other.name}<`, 1))
         .filter((at) => at > 0);
       const own = section.slice(0, next.length ? Math.min(...next) : undefined);
-      // Exactly its own accounts: none missing and no other one.
-      const shown = new Set(own.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []);
+      // Exactly its own accounts, each under its own role: none missing,
+      // none in the wrong list and no other one.
+      for (const role of ['technicians', 'representatives']) {
+        const list = new RegExp(`<dd\\b[^>]*data-accounts="${role}"[^>]*>([\\s\\S]*?)</dd>`).exec(
+          own,
+        );
+        assert.ok(list, `${locale}: ${community.name}: ${role}`);
+        const shown = new Set(list[1].match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []);
+        assert.deepEqual(shown, new Set(community[role]), `${locale}: ${community.name}: ${role}`);
+      }
+      const all = new Set(own.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []);
       const expected = new Set([...community.technicians, ...community.representatives]);
-      assert.deepEqual(shown, expected, `${locale}: ${community.name}`);
+      assert.deepEqual(all, expected, `${locale}: ${community.name}`);
     }
   }
 });

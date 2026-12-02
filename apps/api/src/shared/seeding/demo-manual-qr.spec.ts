@@ -16,6 +16,30 @@ describe("the manual's demo QR data", () => {
     expect(manual).toEqual(demoQrData());
   });
 
+  // Fixed facts of the approved demo dataset (demo-instance S8-S11), so a
+  // wrong projection cannot pass by writing its own wrong output.
+  it('puts each account under its own role and community', () => {
+    const byName = new Map(demoQrData().communities.map((c) => [c.name, c]));
+    expect(byName.get('Comunidad de Propietarios Mar Azul')).toMatchObject({
+      technicians: ['tecnico1a@demo.sf-manager.example'],
+      representatives: ['presidente1@demo.sf-manager.example'],
+    });
+    expect(
+      byName.get('Comunitat de Propietaris Jardins Augusta'),
+    ).toMatchObject({
+      technicians: [
+        'tecnico1a@demo.sf-manager.example',
+        'tecnico1b@demo.sf-manager.example',
+      ],
+      representatives: ['presidente1@demo.sf-manager.example'],
+    });
+    expect(
+      byName
+        .get('Comunidad de Propietarios Mar Azul')
+        ?.extinguishers.map((e) => e.code),
+    ).toEqual(['DEMMAEXT22', 'DEMMAEXT23', 'DEMMAEXT24']);
+  });
+
   it('gives every extinguisher its fixed code', () => {
     const codes = demoQrData().communities.flatMap((c) =>
       c.extinguishers.map((e) => e.code),

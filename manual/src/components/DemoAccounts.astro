@@ -49,7 +49,7 @@ const roleName = (role: string) => text.roles[role as keyof typeof text.roles] ?
 
 <table>
   <thead>
-    <tr><th>{text.role}</th><th>{text.account}</th></tr>
+    <tr><th scope="col">{text.role}</th><th scope="col">{text.account}</th></tr>
   </thead>
   <tbody>
     {
