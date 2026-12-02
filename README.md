@@ -376,6 +376,14 @@ environment variables.
   (the demo's communities, extinguisher codes and accounts, for the manual's
   QR page and demo tour) after a change to the demo dataset, then run
   `npm run format`. An API test fails until the two match.
+- In `manual/`, `node scripts/capture.mjs --set pilot --locales es,ca,en
+--out <folder>` takes the manual's screenshots from a throwaway local copy of
+  the app: for each language it creates the `sfmanager_manual` database in the
+  docker compose Postgres, seeds the public demo dataset, starts the built API
+  (port 3100) and the web app (port 5180) with their own settings, signs in
+  with the demo accounts, and then drops the database and its files. It refuses
+  any other database, reads nothing from `apps/api/.env`, and needs the API
+  built, Docker running and Google Chrome installed.
 - `npm run test:integration -w apps/api` — run the API's real-database
   integration suite (`src/**/*.integration.spec.ts` plus
   `test/app.integration.spec.ts`). Each run gets its own freshly created and
