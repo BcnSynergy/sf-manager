@@ -1,0 +1,102 @@
+---
+title: Acceso, contraseña e idioma
+description: Cómo iniciar y cerrar sesión, recuperar la contraseña y elegir el idioma de SF-Manager.
+sidebar:
+  label: Acceso, contraseña e idioma
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Cualquier usuario de SF-Manager entra con su correo electrónico y su
+contraseña. El administrador del sistema crea la cuenta; la contraseña se
+puede cambiar en cualquier momento desde la pantalla de acceso.
+
+## Iniciar sesión
+
+1. Abre la aplicación. Si no has iniciado sesión, aparece la pantalla de
+   acceso.
+2. Escribe tu **Correo electrónico** y tu **Contraseña**.
+3. Pulsa **Iniciar sesión**. Llegarás a la página de **Inicio**.
+
+<Screenshot
+  name="login"
+  lang="es"
+  alt="Pantalla de acceso con los campos Correo electrónico y Contraseña, el botón Iniciar sesión, el enlace ¿Has olvidado tu contraseña? y las cuentas de la demo."
+/>
+
+En la [demo pública](https://sfmanager.demo.bcnsynergy.com), la pantalla de
+acceso muestra además las cuentas de prueba y su contraseña.
+
+Para salir, pulsa **Cerrar sesión**, al pie del menú. Solo se cierra la sesión
+de ese navegador; las que tengas abiertas en otros dispositivos siguen activas.
+
+## Recuperar la contraseña
+
+1. En la pantalla de acceso, pulsa **¿Has olvidado tu contraseña?**.
+2. Escribe tu correo y pulsa **Enviar enlace**. La página siempre responde
+   **Si existe una cuenta con ese correo, hemos enviado un enlace; caduca en 30
+   minutos.**, exista o no la cuenta.
+
+   <Screenshot
+     name="password-reset-request"
+     lang="es"
+     alt="Página ¿Has olvidado tu contraseña?, con el campo Correo electrónico y el botón Enviar enlace."
+   />
+
+3. Abre el enlace del correo. El correo llega en el idioma que tenías elegido
+   al pedirlo.
+4. Escribe la **Contraseña nueva** dos veces y pulsa **Cambiar contraseña**.
+   Debe tener un mínimo de 10 caracteres, con al menos una letra y un número.
+
+   <Screenshot
+     name="new-password"
+     lang="es"
+     alt="Página Crea una contraseña nueva, con los campos Contraseña nueva y Repite la contraseña nueva y el botón Cambiar contraseña."
+   />
+
+5. Vuelves a la pantalla de acceso, con el aviso **Tu contraseña se ha
+   cambiado. Inicia sesión con la nueva.**
+
+## Elegir el idioma
+
+SF-Manager está en español, catalán e inglés. El selector de idioma está en la
+pantalla de acceso, en las páginas de recuperar la contraseña y al pie del
+menú. Los idiomas siempre aparecen con su propio nombre: **Español**,
+**Català** y **English**.
+
+<Screenshot
+  name="language-selector"
+  lang="es"
+  alt="Pie del menú con el correo de la cuenta, el selector de idioma en Español y el botón Cerrar sesión."
+/>
+
+El cambio se aplica al momento, sin recargar la página, y se guarda en ese
+navegador. Si nunca has elegido ninguno, se usa el idioma del navegador si es
+uno de los tres; si no, el inglés.
+
+## Reglas importantes
+
+- Tras 5 intentos fallidos en 15 minutos, ese correo queda bloqueado hasta que
+  pasan los 15 minutos, aunque después escribas la contraseña correcta.
+- La sesión se cierra sola tras 8 horas sin usar la aplicación, o 7 días
+  después de iniciarla.
+- El enlace para recuperar la contraseña caduca en 30 minutos y solo sirve una
+  vez. Si pides otro, el anterior deja de funcionar.
+- Al cambiar la contraseña se cierran todas tus sesiones, en todos los
+  dispositivos.
+- El idioma se guarda en cada navegador, no en tu cuenta.
+
+## Errores frecuentes
+
+- **Correo electrónico o contraseña incorrectos.** Revisa los dos campos. El
+  mensaje es el mismo si el correo no existe o si la cuenta está desactivada.
+- **Demasiados intentos de inicio de sesión. Vuelve a intentarlo más tarde.**
+  Espera unos 15 minutos. Cambiar la contraseña no levanta el bloqueo antes.
+- **No se puede conectar con el servidor. Vuelve a intentarlo en un momento.**
+  El problema es la conexión o el servidor, no tu contraseña.
+- **Tu sesión ha terminado. Vuelve a iniciar sesión.** La sesión ha caducado o
+  se ha cerrado, por ejemplo al cambiar la contraseña.
+- **Este enlace no es válido o ha caducado.** El enlace ha caducado, ya se ha
+  usado o has pedido uno más nuevo. Pulsa **Solicitar un enlace nuevo**.
+- **No llega el correo.** Revisa la carpeta de correo no deseado y que el
+  correo esté bien escrito. Una cuenta desactivada no recibe ningún correo.

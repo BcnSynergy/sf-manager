@@ -96,6 +96,15 @@ export default defineConfig({
       sidebar: [
         { slug: 'index' },
         {
+          label: 'Introducción',
+          translations: { ca: 'Introducció', en: 'Introduction' },
+          items: [
+            { slug: 'introduction/overview' },
+            { slug: 'introduction/roles' },
+            { slug: 'introduction/access' },
+          ],
+        },
+        {
           label: 'Pruébalo',
           translations: { ca: 'Prova-ho', en: 'Try it' },
           items: [{ slug: 'demo/tour' }, { slug: 'demo/qr' }],

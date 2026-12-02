@@ -1,0 +1,105 @@
+---
+title: Accés, contrasenya i idioma
+description: Com iniciar i tancar la sessió, recuperar la contrasenya i triar l'idioma de SF-Manager.
+sidebar:
+  label: Accés, contrasenya i idioma
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Qualsevol usuari de SF-Manager hi entra amb el seu correu electrònic i la seva
+contrasenya. L'administrador del sistema crea el compte; la contrasenya es pot
+canviar en qualsevol moment des de la pantalla d'accés.
+
+## Iniciar la sessió
+
+1. Obre l'aplicació. Si no has iniciat la sessió, apareix la pantalla d'accés.
+2. Escriu el teu **Correu electrònic** i la teva **Contrasenya**.
+3. Prem **Inicia sessió**. Arribaràs a la pàgina d'**Inici**.
+
+<Screenshot
+  name="login"
+  lang="ca"
+  alt="Pantalla d'accés amb els camps Correu electrònic i Contrasenya, el botó Inicia sessió, l'enllaç Has oblidat la contrasenya? i els comptes de la demo."
+/>
+
+A la [demo pública](https://sfmanager.demo.bcnsynergy.com), la pantalla
+d'accés també mostra els comptes de prova i la seva contrasenya.
+
+Per sortir, prem **Tanca sessió**, al peu del menú. Només es tanca la sessió
+d'aquell navegador; les que tinguis obertes en altres dispositius continuen
+actives.
+
+## Recuperar la contrasenya
+
+1. A la pantalla d'accés, prem **Has oblidat la contrasenya?**.
+2. Escriu el teu correu i prem **Envia l'enllaç**. La pàgina sempre respon
+   **Si existeix un compte amb aquest correu, hem enviat un enllaç; caduca
+   d'aquí a 30 minuts.**, tant si el compte existeix com si no.
+
+   <Screenshot
+     name="password-reset-request"
+     lang="ca"
+     alt="Pàgina Has oblidat la contrasenya?, amb el camp Correu electrònic i el botó Envia l'enllaç."
+   />
+
+3. Obre l'enllaç del correu. El correu arriba en l'idioma que tenies triat quan
+   el vas demanar.
+4. Escriu la **Contrasenya nova** dues vegades i prem **Canvia la
+   contrasenya**. Ha de tenir un mínim de 10 caràcters, amb almenys una lletra
+   i un número.
+
+   <Screenshot
+     name="new-password"
+     lang="ca"
+     alt="Pàgina Crea una contrasenya nova, amb els camps Contrasenya nova i Repeteix la contrasenya nova i el botó Canvia la contrasenya."
+   />
+
+5. Tornes a la pantalla d'accés, amb l'avís **La teva contrasenya s'ha
+   canviat. Inicia la sessió amb la nova.**
+
+## Triar l'idioma
+
+SF-Manager està en castellà, català i anglès. El selector d'idioma és a la
+pantalla d'accés, a les pàgines de recuperar la contrasenya i al peu del
+menú. Els idiomes sempre apareixen amb el seu propi nom: **Español**,
+**Català** i **English**.
+
+<Screenshot
+  name="language-selector"
+  lang="ca"
+  alt="Peu del menú amb el correu del compte, el selector d'idioma en Català i el botó Tanca sessió."
+/>
+
+El canvi s'aplica al moment, sense tornar a carregar la pàgina, i es desa en
+aquell navegador. Si no n'has triat mai cap, es fa servir l'idioma del
+navegador si és un dels tres; si no, l'anglès.
+
+## Regles importants
+
+- Després de 5 intents fallits en 15 minuts, aquell correu queda bloquejat fins
+  que passen els 15 minuts, encara que després escriguis la contrasenya
+  correcta.
+- La sessió es tanca sola després de 8 hores sense fer servir l'aplicació, o 7
+  dies després d'iniciar-la.
+- L'enllaç per recuperar la contrasenya caduca d'aquí a 30 minuts i només
+  serveix una vegada. Si en demanes un altre, l'anterior deixa de funcionar.
+- En canviar la contrasenya es tanquen totes les teves sessions, a tots els
+  dispositius.
+- L'idioma es desa a cada navegador, no al teu compte.
+
+## Errors freqüents
+
+- **Correu electrònic o contrasenya incorrectes.** Revisa els dos camps. El
+  missatge és el mateix si el correu no existeix o si el compte està
+  desactivat.
+- **Massa intents d'inici de sessió. Torna-ho a provar més tard.** Espera
+  uns 15 minuts. Canviar la contrasenya no aixeca el bloqueig abans.
+- **No es pot connectar amb el servidor. Torna-ho a provar d'aquí a un
+  moment.** El problema és la connexió o el servidor, no la teva contrasenya.
+- **La teva sessió ha acabat. Torna a iniciar la sessió.** La sessió ha
+  caducat o s'ha tancat, per exemple en canviar la contrasenya.
+- **Aquest enllaç no és vàlid o ha caducat.** L'enllaç ha caducat, ja s'ha
+  fet servir o n'has demanat un de més nou. Prem **Sol·licita un enllaç nou**.
+- **No arriba el correu.** Revisa la carpeta de correu brossa i que el correu
+  estigui ben escrit. Un compte desactivat no rep cap correu.

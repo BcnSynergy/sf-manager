@@ -1,7 +1,7 @@
 // Takes the manual's screenshots from a local, throwaway copy of the app
 // (spec `user-manual`; S6 and S7 in odd/tasks/user-manual.md).
 //
-//   node scripts/capture.mjs --set pilot --locales es,ca,en --out <folder>
+//   node scripts/capture.mjs --set introduction --locales es,ca,en --out <folder>
 //
 // For each language it creates the database `sfmanager_manual` in the
 // docker compose Postgres, migrates it, seeds the public demo dataset and a
@@ -34,13 +34,11 @@ import {
   environment,
   parseLocales,
 } from './copy.mjs';
-import { SETS } from './shots.mjs';
+import { SETS, VIEWPORTS } from './shots.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
-const VIEWPORTS = {
-  desktop: { width: 1440, height: 900 },
-  mobile: { width: 390, height: 844 },
-};
+// The margin around a clipped element, in CSS pixels.
+const CLIP_MARGIN = 16;
 const DEMO_PASSWORD = 'sf-manager-demo-1';
 
 const run = (command, args, env, label) => {
@@ -136,6 +134,21 @@ async function signIn(page, email) {
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
 }
 
+// The area of the element, with a margin, inside the page.
+async function clipAround(page, selector) {
+  const box = await page.locator(selector).boundingBox();
+  if (!box) throw new Error(`${selector} is not visible`);
+  const x = Math.max(0, box.x - CLIP_MARGIN);
+  const y = Math.max(0, box.y - CLIP_MARGIN);
+  const { width, height } = page.viewportSize();
+  return {
+    x,
+    y,
+    width: Math.min(width, box.x + box.width + CLIP_MARGIN) - x,
+    height: Math.min(height, box.y + box.height + CLIP_MARGIN) - y,
+  };
+}
+
 async function capture(browser, locale, shots, out) {
   for (const shot of shots) {
     const context = await browser.newContext({
@@ -161,7 +174,8 @@ async function capture(browser, locale, shots, out) {
     // Lossless WebP (the user's choice in L41): about 29% of the PNG's size,
     // pixel for pixel the same image.
     const file = join(out, locale, `${shot.name}.webp`);
-    await sharp(await page.screenshot())
+    const clip = shot.clip && (await clipAround(page, shot.clip));
+    await sharp(await page.screenshot({ clip }))
       .webp({ lossless: true })
       .toFile(file);
     console.log(`  ${locale}/${shot.name}.webp`);

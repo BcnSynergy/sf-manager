@@ -1,0 +1,100 @@
+---
+title: Access, password and language
+description: How to sign in and log out, recover your password, and choose the language of SF-Manager.
+sidebar:
+  label: Access, password and language
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Every SF-Manager user signs in with their email and password. The system
+administrator creates the account; the password can be changed at any time
+from the sign-in screen.
+
+## Signing in
+
+1. Open the app. If you are not signed in, the sign-in screen appears.
+2. Type your **Email** and **Password**.
+3. Press **Sign in**. You reach the **Home** page.
+
+<Screenshot
+  name="login"
+  lang="en"
+  alt="Sign-in screen with the Email and Password fields, the Sign in button, the Forgot your password? link and the demo accounts."
+/>
+
+In the [public demo](https://sfmanager.demo.bcnsynergy.com), the sign-in
+screen also shows the test accounts and their password.
+
+To leave, press **Log out** at the foot of the menu. Only that browser's
+session ends; the ones open on other devices stay active.
+
+## Recovering your password
+
+1. On the sign-in screen, press **Forgot your password?**.
+2. Type your email and press **Send link**. The page always answers **If an
+   account exists for that email, we have sent a link; it expires in 30
+   minutes.**, whether or not the account exists.
+
+   <Screenshot
+     name="password-reset-request"
+     lang="en"
+     alt="Forgot your password? page, with the Email field and the Send link button."
+   />
+
+3. Open the link in the email. The email comes in the language you had chosen
+   when you asked for it.
+4. Type the **New password** twice and press **Change password**. It needs at
+   least 10 characters, with at least one letter and one digit.
+
+   <Screenshot
+     name="new-password"
+     lang="en"
+     alt="Set a new password page, with the New password and Repeat the new password fields and the Change password button."
+   />
+
+5. You are back on the sign-in screen, with the notice **Your password has
+   been changed. Sign in with the new one.**
+
+## Choosing the language
+
+SF-Manager is in Spanish, Catalan and English. The language selector is on the
+sign-in screen, on the password recovery pages and at the foot of the menu.
+The languages always appear under their own names: **Español**, **Català**
+and **English**.
+
+<Screenshot
+  name="language-selector"
+  lang="en"
+  alt="Foot of the menu with the account's email, the language selector set to English and the Log out button."
+/>
+
+The change applies at once, without reloading the page, and is saved in that
+browser. If you have never chosen one, the browser's language is used if it
+is one of the three; otherwise, English.
+
+## Important rules
+
+- After 5 failed attempts in 15 minutes, that email is blocked until the 15
+  minutes have passed, even if you then type the right password.
+- The session ends by itself after 8 hours without using the app, or 7 days
+  after signing in.
+- The password recovery link expires in 30 minutes and works only once. If
+  you ask for another one, the earlier one stops working.
+- Changing your password ends all your sessions, on every device.
+- The language is saved in each browser, not in your account.
+
+## Common errors
+
+- **Invalid email or password.** Check both fields. The message is the same
+  if the email does not exist or the account is deactivated.
+- **Too many login attempts. Please try again later.** Wait about 15 minutes.
+  Changing your password does not lift the block sooner.
+- **Cannot reach the server. Please try again in a moment.** The problem is
+  the connection or the server, not your password.
+- **Your session has ended. Please sign in again.** The session expired or
+  was ended, for example by a password change.
+- **This link is invalid or has expired.** The link expired, was already used,
+  or you asked for a newer one. Press **Request a new link**.
+- **The email does not arrive.** Check your spam folder and that the email
+  address is spelled right. A deactivated account receives no email.
