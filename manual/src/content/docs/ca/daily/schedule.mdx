@@ -1,0 +1,65 @@
+---
+title: Calendari de revisions
+description: Quines comunitats necessiten una revisió, quines estan al dia i com es calcula cada estat.
+sidebar:
+  label: Calendari de revisions
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+El **Calendari de revisions** diu on cal una revisió. Cada fila és una
+comunitat i un tipus d'element, amb el seu estat, el motiu i la data de la
+darrera revisió. És només de consulta: les revisions es fan a **Sessions de
+revisió** (pàgina [Fer una revisió](../review/)).
+
+## Qui el veu
+
+- L'**administrador del sistema** i el **gestor** amb el permís de veure
+  totes les revisions veuen totes les comunitats.
+- El **tècnic de manteniment** i el **representant de la comunitat** veuen les
+  seves comunitats assignades.
+- El **gestor d'empresa de manteniment** no té calendari.
+
+## Consultar-lo
+
+1. Al menú, obre **Calendari de revisions**.
+2. Comença per dalt: les files van del pitjor estat al millor.
+3. Llegeix el **Motiu** de cada fila vençuda o propera: diu quina revisió falta
+   i fins quan.
+
+<Screenshot
+  name="review-schedule"
+  lang="ca"
+  alt="Calendari de revisions de les sis comunitats de la demo, amb una fila Vençuda, tres Propera (una amb la marca En curs) i dues Al dia, el motiu de cadascuna i la data de la darrera revisió."
+/>
+
+## Els estats
+
+| Estat             | Què vol dir                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Vençuda**       | El trimestre anterior va quedar sense revisió i aquest encara no en té cap, o ha passat la data de la revisió anual. |
+| **Sense revisar** | La comunitat encara no té cap revisió acabada.                                                                       |
+| **Propera**       | Falta la revisió d'aquest trimestre, o l'anual venç dins d'aquest trimestre.                                         |
+| **Al dia**        | Ara per ara no falta cap revisió.                                                                                    |
+
+La marca **En curs** indica que algú té un esborrany obert per a aquella
+comunitat. No canvia l'estat.
+
+## Regles importants
+
+- Una revisió compta només quan la seva sessió està signada. Els esborranys no
+  compten.
+- Només compten les revisions trimestrals i anuals. Una revisió anual també
+  cobreix el trimestre en què es fa.
+- La revisió anual venç 12 mesos després de la darrera revisió anual. Si no se
+  n'ha fet mai cap, venç al final del trimestre actual.
+- No importa qui faci la revisió: compta per a la comunitat.
+- Les dates es calculen amb l'hora de Madrid.
+
+## Errors freqüents
+
+- **No tens cap revisió programada.** No tens cap comunitat assignada amb
+  extintors actius; si ets gestor, potser et falta el permís de veure totes les
+  revisions.
+- _He acabat una revisió i la comunitat continua com a Propera._ Comprova que
+  la sessió està signada i que la seva plantilla és trimestral o anual.

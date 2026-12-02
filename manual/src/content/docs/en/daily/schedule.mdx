@@ -1,0 +1,64 @@
+---
+title: Review schedule
+description: Which communities need a review, which are up to date, and how each status is worked out.
+sidebar:
+  label: Review schedule
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+The **Review schedule** tells you where a review is needed. Each row is a
+community and an element type, with its status, the reason and the date of
+the last review. It is read-only: reviews are done in **Review sessions**
+(the [Doing a review](../review/) page).
+
+## Who sees it
+
+- The **system administrator** and a **manager** with the permission to see
+  every review see all communities.
+- The **maintenance technician** and the **community representative** see
+  their assigned communities.
+- The **maintenance company manager** has no schedule.
+
+## Reading it
+
+1. In the menu, open **Review schedule**.
+2. Start at the top: rows go from the worst status to the best.
+3. Read the **Reason** of each overdue or upcoming row: it says which review
+   is missing and by when.
+
+<Screenshot
+  name="review-schedule"
+  lang="en"
+  alt="Review schedule of the demo's six communities, with one Overdue row, three Upcoming (one marked In progress) and two Up to date, the reason for each and the date of the last review."
+/>
+
+## The statuses
+
+| Status             | Meaning                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------- |
+| **Overdue**        | The previous quarter had no review and this one has none yet, or the annual review's date has passed. |
+| **Never reviewed** | The community has no completed review yet.                                                            |
+| **Upcoming**       | This quarter's review is missing, or the annual one falls due this quarter.                           |
+| **Up to date**     | No review is missing for now.                                                                         |
+
+The **In progress** mark means someone has an open draft for that community.
+It does not change the status.
+
+## Important rules
+
+- A review counts only once its session is signed. Drafts do not count.
+- Only quarterly and annual reviews count. An annual review also covers the
+  quarter it is done in.
+- The annual review falls due 12 months after the last annual review. If none
+  has ever been done, it falls due at the end of the current quarter.
+- It does not matter who does the review: it counts for the community.
+- Dates follow Madrid time.
+
+## Common errors
+
+- **No reviews are scheduled for you.** You have no assigned community with
+  active extinguishers; if you are a manager, you may lack the permission to
+  see every review.
+- _I finished a review and the community is still Upcoming._ Check that the
+  session is signed and that its template is quarterly or annual.

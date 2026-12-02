@@ -6,12 +6,21 @@ sidebar:
 ---
 
 import DemoAccounts from '../../../../components/DemoAccounts.astro';
+import Screenshot from '../../../../components/Screenshot.astro';
 
 La [demo pública](https://sfmanager.demo.bcnsynergy.com) es la aplicación real
 con datos ficticios. Cualquiera puede usar estas cuentas, también a la vez, y
 los datos se restablecen cada noche.
 
 <DemoAccounts lang="es" />
+
+La pantalla de acceso de la demo muestra estas mismas cuentas:
+
+<Screenshot
+  name="login"
+  lang="es"
+  alt="Pantalla de acceso con las cuentas de la demo y su contraseña."
+/>
 
 ## Qué probar con cada rol
 
@@ -40,3 +49,11 @@ los datos se restablecen cada noche.
 
 La revisión cerrada aparece en el **Historial de revisiones**, con su documento
 firmado.
+
+Así se ve una sesión en curso en el móvil. La página [Hacer una revisión](../../daily/review/) lo explica paso a paso.
+
+<Screenshot
+  name="session-progress"
+  lang="es"
+  alt="Sesión de revisión en curso en el móvil, con un extintor revisado y los botones Introducir elemento y Escanear."
+/>

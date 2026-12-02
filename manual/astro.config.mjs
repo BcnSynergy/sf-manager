@@ -116,6 +116,16 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Trabajo diario',
+          translations: { ca: 'Treball diari', en: 'Daily work' },
+          items: [
+            { slug: 'daily/schedule' },
+            { slug: 'daily/review' },
+            { slug: 'daily/signing' },
+            { slug: 'daily/history' },
+          ],
+        },
+        {
           label: 'Pruébalo',
           translations: { ca: 'Prova-ho', en: 'Try it' },
           items: [{ slug: 'demo/tour' }, { slug: 'demo/qr' }],

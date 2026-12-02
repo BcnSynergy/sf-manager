@@ -1,0 +1,84 @@
+---
+title: Historial y documento firmado
+description: Cómo consultar las revisiones terminadas, por sesión y por extintor, y su documento firmado.
+sidebar:
+  label: Historial y documento
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+El **Historial de revisiones** guarda todas las revisiones firmadas: quién las
+hizo, cuándo y qué respondió para cada extintor. Desde él se abre el
+**Documento de revisión**, con la firma, para imprimirlo.
+
+## Quién ve qué
+
+| Rol                                    | Revisiones que ve                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| **Administrador del sistema**          | Todas.                                                                  |
+| **Gestor**                             | Todas, si tiene el permiso de verlas; si no, ninguna.                   |
+| **Gestor de empresa de mantenimiento** | Las hechas en nombre de su empresa.                                     |
+| **Técnico de mantenimiento**           | Las que ha hecho él.                                                    |
+| **Representante de la comunidad**      | Las de sus comunidades, las haga quien las haga, y las que ha hecho él. |
+
+## Por sesión
+
+1. Abre **Historial de revisiones**. Cada fila es una revisión, con la
+   comunidad, quién la hizo y cuándo se completó.
+2. Pulsa **Ver** para abrir su detalle: la cobertura y, para cada extintor, sus
+   respuestas o el motivo por el que no se revisó.
+
+<Screenshot
+  name="history-list"
+  lang="es"
+  alt="Historial de revisiones con las revisiones de la demo, la comunidad, quién la realizó, la fecha en que se completó y el botón Ver."
+/>
+
+<Screenshot
+  name="history-detail"
+  lang="es"
+  alt="Detalle del historial de revisión con la fecha, quién la realizó, la cobertura y las respuestas del primer extintor, con los botones Ver documento y Ver historial del elemento."
+/>
+
+## Por extintor
+
+En el detalle, pulsa **Ver historial del elemento** en un extintor. Verás sus
+datos y el **Registro de revisiones** de ese extintor, con un enlace a cada
+sesión.
+
+<Screenshot
+  name="element-history"
+  lang="es"
+  alt="Historial de revisión del elemento Extintor 1, con su código, tipo, ubicación, comunidad y estado, y su registro de revisiones con el botón Ver sesión."
+/>
+
+## El documento firmado
+
+1. En el detalle, pulsa **Ver documento**.
+2. Revisa el **Documento de revisión**: el membrete con los datos y el logo de
+   la organización, los **Datos de la sesión**, el **Registro** con las
+   respuestas y las fotos, y la firma de quien la hizo.
+3. Pulsa **Imprimir**. Para guardarlo como PDF, elige esa opción en la ventana
+   de impresión del navegador.
+
+<Screenshot
+  name="review-document"
+  lang="es"
+  alt="Documento de revisión con el logo y los datos de Finques Mediterrània, los datos de la sesión y el inicio del registro de respuestas."
+/>
+
+## Reglas importantes
+
+- Solo aparecen las revisiones firmadas.
+- El documento lo ve quien puede ver esa revisión en el historial.
+- La aplicación no genera ni envía archivos: el documento se imprime desde el
+  navegador.
+- Si el perfil de la organización está incompleto, el documento muestra un
+  aviso en pantalla que no sale al imprimir.
+
+## Errores frecuentes
+
+- _No encuentro una revisión._ Comprueba que está firmada y que tu rol puede
+  verla (tabla de arriba).
+- _El botón Imprimir no responde enseguida._ Se activa cuando han terminado de
+  cargarse las fotos del registro.

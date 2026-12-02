@@ -1,0 +1,84 @@
+---
+title: Historial i document signat
+description: Com consultar les revisions acabades, per sessió i per extintor, i el seu document signat.
+sidebar:
+  label: Historial i document
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+L'**Historial de revisions** desa totes les revisions signades: qui les va
+fer, quan i què va respondre per a cada extintor. Des d'aquí s'obre el
+**Document de revisió**, amb la signatura, per imprimir-lo.
+
+## Qui veu què
+
+| Rol                                 | Revisions que veu                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| **Administrador del sistema**       | Totes.                                                                    |
+| **Gestor**                          | Totes, si té el permís de veure-les; si no, cap.                          |
+| **Gestor d'empresa de manteniment** | Les fetes en nom de la seva empresa.                                      |
+| **Tècnic de manteniment**           | Les que ha fet ell.                                                       |
+| **Representant de la comunitat**    | Les de les seves comunitats, les faci qui les faci, i les que ha fet ell. |
+
+## Per sessió
+
+1. Obre **Historial de revisions**. Cada fila és una revisió, amb la
+   comunitat, qui la va fer i quan es va completar.
+2. Prem **Veure** per obrir-ne el detall: la cobertura i, per a cada extintor,
+   les seves respostes o el motiu pel qual no es va revisar.
+
+<Screenshot
+  name="history-list"
+  lang="ca"
+  alt="Historial de revisions amb les revisions de la demo, la comunitat, qui la va realitzar, la data en què es va completar i el botó Veure."
+/>
+
+<Screenshot
+  name="history-detail"
+  lang="ca"
+  alt="Detall de l'historial de revisió amb la data, qui la va realitzar, la cobertura i les respostes del primer extintor, amb els botons Veure document i Veure historial de l'element."
+/>
+
+## Per extintor
+
+Al detall, prem **Veure historial de l'element** en un extintor. Veuràs les
+seves dades i el **Registre de revisions** d'aquell extintor, amb un enllaç a
+cada sessió.
+
+<Screenshot
+  name="element-history"
+  lang="ca"
+  alt="Historial de revisió de l'element Extintor 1, amb el seu codi, tipus, ubicació, comunitat i estat, i el seu registre de revisions amb el botó Veure sessió."
+/>
+
+## El document signat
+
+1. Al detall, prem **Veure document**.
+2. Revisa el **Document de revisió**: la capçalera amb les dades i el
+   logotip de l'organització, les **Dades de la sessió**, el **Registre** amb
+   les respostes i les fotos, i la signatura de qui la va fer.
+3. Prem **Imprimeix**. Per desar-lo com a PDF, tria aquesta opció a la
+   finestra d'impressió del navegador.
+
+<Screenshot
+  name="review-document"
+  lang="ca"
+  alt="Document de revisió amb el logotip i les dades de Finques Mediterrània, les dades de la sessió i l'inici del registre de respostes."
+/>
+
+## Regles importants
+
+- Només hi apareixen les revisions signades.
+- El document el veu qui pot veure aquella revisió a l'historial.
+- L'aplicació no genera ni envia fitxers: el document s'imprimeix des del
+  navegador.
+- Si el perfil de l'organització està incomplet, el document mostra un avís a
+  la pantalla que no surt en imprimir.
+
+## Errors freqüents
+
+- _No trobo una revisió._ Comprova que està signada i que el teu rol la pot
+  veure (taula de dalt).
+- _El botó Imprimeix no respon de seguida._ S'activa quan s'han acabat de
+  carregar les fotos del registre.
