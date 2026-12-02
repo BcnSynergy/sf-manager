@@ -1,0 +1,72 @@
+---
+title: Comunidades y asignaciones
+description: Cómo el administrador da de alta las comunidades y les asigna su representante y sus técnicos.
+sidebar:
+  label: Comunidades y asignaciones
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Cada comunidad de propietarios tiene su representante y los técnicos que la
+revisan. Solo ven y revisan una comunidad los usuarios **asignados** a ella.
+El **administrador del sistema** crea las comunidades y hace las
+asignaciones, en **Configuración** › **Comunidades**.
+
+## Crear una comunidad
+
+1. En **Comunidades**, pulsa **Nueva comunidad**.
+2. Rellena **Nombre**, **Dirección** e **Idioma**: el idioma de la comunidad
+   (español, catalán o inglés).
+3. Pulsa **Crear comunidad**.
+
+<Screenshot
+  name="communities-list"
+  lang="es"
+  alt="Lista de Comunidades con las seis comunidades de la demo, su dirección, su idioma y los botones Ver, Editar y Eliminar."
+/>
+
+## Asignar el representante y los técnicos
+
+1. En **Comunidades**, pulsa **Ver** en la fila de la comunidad. Se abren los
+   **Detalles de la comunidad**.
+2. En **Representantes**, elige un usuario en **Asignar representante** y pulsa
+   el botón **Asignar representante**.
+3. En **Técnicos**, elige un usuario en **Asignar técnico** y pulsa el botón
+   **Asignar técnico**. Repítelo para cada técnico.
+
+<Screenshot
+  name="community-detail"
+  lang="es"
+  alt="Detalles de la Comunidad de Propietarios Mar Azul, con su representante y su técnico activos, sus botones Desactivar y los selectores para asignar un representante y un técnico."
+/>
+
+Para quitar una asignación, pulsa **Desactivar** en su fila y confirma. La
+fila queda como **Desactivado** y se puede volver a activar con
+**Reactivar**.
+
+Desde los detalles, **Ver elementos inspeccionables** lleva a los extintores
+de la comunidad (página [Extintores y etiquetas QR](../elements/)).
+
+## Reglas importantes
+
+- Como representante solo se puede asignar a un usuario con el rol
+  **Representante de la comunidad**, y como técnico, a uno con el rol
+  **Técnico de mantenimiento**.
+- Una comunidad tiene un solo representante activo: al asignar otro, el
+  anterior queda desactivado. Puede tener varios técnicos a la vez.
+- Una misma persona puede estar asignada a varias comunidades.
+- Una asignación desactivada deja de dar acceso en la siguiente acción del
+  usuario.
+- Cambiar el rol de un usuario no cambia sus asignaciones.
+- Una comunidad no se puede eliminar mientras tenga elementos inspeccionables
+  activos.
+
+## Errores frecuentes
+
+- **El usuario no aparece en el selector.** No tiene el rol adecuado, o ya
+  tiene una fila en esa sección: si está desactivado, pulsa **Reactivar**.
+- **El rol actual de este usuario no permite esta asignación.** Cambia antes
+  su rol en **Usuarios**.
+- **Esta comunidad todavía tiene elementos inspeccionables activos.
+  Elimínalos primero.** Elimina sus extintores antes de eliminar la
+  comunidad.

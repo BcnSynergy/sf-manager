@@ -1,0 +1,104 @@
+---
+title: Preguntas y plantillas de revisión
+description: Cómo el administrador prepara el banco de preguntas y las plantillas que se usan en cada revisión.
+sidebar:
+  label: Preguntas y plantillas
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Cada revisión sigue una **plantilla**: la lista ordenada de preguntas que se
+responden para cada extintor. Las preguntas salen del **banco de preguntas**.
+El **administrador del sistema** gestiona las dos cosas, en **Configuración**
+› **Preguntas de revisión** y **Plantillas de revisión**.
+
+## El banco de preguntas
+
+1. En **Preguntas de revisión**, pulsa **Nueva pregunta de revisión**.
+2. Elige el **Tipo de elemento**, marca una o varias **Frecuencia de
+   revisión** (**Mensual**, **Trimestral**, **Semestral**, **Anual**) y
+   escribe el **Texto de la pregunta**.
+3. Pulsa **Crear pregunta de revisión**.
+
+<Screenshot
+  name="questions-list"
+  lang="es"
+  alt="Lista de Preguntas de revisión de los extintores, con la frecuencia de cada pregunta (Trimestral, Anual) y los botones Editar y Eliminar."
+/>
+
+<Screenshot
+  name="question-create"
+  lang="es"
+  alt="Formulario Nueva pregunta de revisión con el Tipo de elemento, las casillas de Frecuencia de revisión, el Texto de la pregunta y el botón Crear pregunta de revisión."
+/>
+
+La frecuencia sirve para proponer la pregunta en las plantillas de esa
+frecuencia.
+
+## Crear una plantilla
+
+1. En **Plantillas de revisión**, pulsa **Nueva plantilla de revisión**.
+2. Elige el **Tipo de elemento** y la **Frecuencia de revisión**, escribe el
+   **Nombre** y pulsa **Crear borrador**. La plantilla nace como **Borrador**,
+   sin preguntas.
+
+<Screenshot
+  name="templates-list"
+  lang="es"
+  alt="Lista de Plantillas de revisión agrupada por frecuencia, con las plantillas trimestral y anual de los extintores, su versión 1, el estado Activa y el botón Ver."
+/>
+
+<Screenshot
+  name="template-create"
+  lang="es"
+  alt="Formulario Nueva plantilla de revisión con el Tipo de elemento, la Frecuencia de revisión, el Nombre y el botón Crear borrador."
+/>
+
+## Elegir las preguntas y activar
+
+1. En la lista, pulsa **Ver** en el borrador.
+2. En **Añadir preguntas del banco**, pulsa **Añadir** en cada pregunta. Solo
+   se proponen las de la frecuencia de la plantilla; marca **Mostrar preguntas
+   de todas las frecuencias de revisión** para ver el resto.
+3. Ordénalas con **Subir** y **Bajar**, o quítalas con **Quitar**.
+4. Pulsa **Guardar selección**.
+5. Pulsa **Activar** y confirma. Desde ese momento, las nuevas revisiones de
+   ese tipo y frecuencia usan esta plantilla.
+
+<Screenshot
+  name="template-draft"
+  lang="es"
+  alt="Borrador de plantilla trimestral con tres preguntas, los botones Subir, Bajar y Quitar, el banco de preguntas para añadir más y los botones Activar y Eliminar borrador."
+/>
+
+Una plantilla activa ya no se puede cambiar: muestra sus preguntas, sin
+botones.
+
+<Screenshot
+  name="template-active"
+  lang="es"
+  alt="Plantilla anual de extintores activa, versión 1, con su lista de preguntas y sin botones para cambiarla."
+/>
+
+## Reglas importantes
+
+- Para cada tipo de elemento y frecuencia hay una sola plantilla activa y como
+  mucho un borrador.
+- Para cambiar una plantilla activa, crea un borrador nuevo de ese tipo y
+  frecuencia y actívalo: la versión anterior queda **Retirada** y la nueva
+  recibe el número de versión siguiente.
+- Al activar, la plantilla guarda el texto de sus preguntas tal como está.
+  Cambiar o eliminar una pregunta después no cambia las plantillas activas.
+  Eliminarla sí la quita de los borradores.
+- Solo se puede eliminar un borrador.
+- El tipo de elemento de una pregunta no se puede cambiar después de crearla.
+
+## Errores frecuentes
+
+- **El botón Activar no se puede pulsar.** Guarda antes la selección de
+  preguntas con **Guardar selección**.
+- **Añade al menos una pregunta antes de activar.** El borrador está vacío.
+- **Ya existe un borrador para este tipo de elemento y frecuencia de
+  revisión.** Termina o elimina el borrador que ya existe.
+- **No veo la pregunta que quiero añadir.** Es de otra frecuencia: marca
+  **Mostrar preguntas de todas las frecuencias de revisión**.

@@ -1,0 +1,62 @@
+---
+title: Perfil de l'organització i logotip
+description: Com l'administrador manté les dades i el logotip de l'organització que apareixen als documents de revisió.
+sidebar:
+  label: Perfil de l'organització
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+El **Perfil de l'organització** desa les dades de l'empresa que gestiona les
+comunitats: les que apareixen a la capçalera de cada document de revisió,
+juntament amb el seu logotip. Només el veu i l'edita l'**administrador del
+sistema**, a **Administració** › **Perfil de l'organització**.
+
+## Editar les dades
+
+1. Obre **Perfil de l'organització**.
+2. Omple o canvia les **Dades de l'organització**: **Nom**, **Raó social**,
+   **NIF/CIF**, **Adreça**, **Telèfon** i **Correu electrònic**.
+3. Prem **Desa**.
+
+<Screenshot
+  name="organization-profile"
+  lang="ca"
+  alt="Pàgina Perfil de l'organització amb el logotip, el botó Canvia el logotip i els camps Nom, Raó social, NIF/CIF i Adreça omplerts amb les dades de la demo."
+/>
+
+Si surts de la pàgina amb canvis sense desar, l'aplicació et demana que ho
+confirmis.
+
+## Canviar el logotip
+
+1. Al perfil, prem **Canvia el logotip**.
+2. Tria la **Imatge del logotip (PNG, JPEG, WebP o SVG, fins a 2 MB)** i prem
+   **Puja el logotip**. El logotip es desa al moment, sense prémer **Desa** al
+   perfil.
+3. Per treure'l, prem **Treu el logotip** i confirma-ho. Desapareix del perfil
+   i dels documents de revisió.
+4. Prem **Torna al perfil**.
+
+<Screenshot
+  name="organization-logo"
+  lang="ca"
+  alt="Pàgina Logotip de l'organització amb el logotip actual, el camp per triar la imatge i els botons Puja el logotip i Treu el logotip."
+/>
+
+## Regles importants
+
+- Hi ha un sol perfil: no es crea ni s'esborra, només s'edita.
+- Un camp que ja té un valor no es pot deixar buit; només es pot canviar.
+- El format del logotip es comprova pel seu contingut, no per l'extensió del
+  fitxer.
+- Un perfil incomplet no bloqueja res a l'aplicació.
+
+## Errors freqüents
+
+- **Un camp que ja té un valor desat no es pot buidar. Modifica'l en lloc
+  d'això.** Escriu el valor correcte en lloc d'esborrar-lo.
+- **El logotip ha d'ocupar 2 MB o menys.** Redueix la mida de la imatge.
+- **El logotip ha de ser una imatge PNG, JPEG, WebP o SVG.** Fes servir un
+  d'aquests formats. Un SVG amb elements no permesos també es rebutja amb
+  aquest missatge.

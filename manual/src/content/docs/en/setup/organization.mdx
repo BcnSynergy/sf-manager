@@ -1,0 +1,62 @@
+---
+title: Organization profile and logo
+description: How the administrator keeps the organization's details and logo, which appear on the review documents.
+sidebar:
+  label: Organization profile
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+The **Organization profile** holds the details of the company that manages
+the communities: the ones in the letterhead of every review document,
+together with its logo. Only the **system administrator** sees and edits it,
+in **Administration** › **Organization profile**.
+
+## Editing the details
+
+1. Open **Organization profile**.
+2. Fill in or change the **Organization details**: **Name**, **Legal name**,
+   **Tax ID**, **Address**, **Phone** and **Email**.
+3. Press **Save**.
+
+<Screenshot
+  name="organization-profile"
+  lang="en"
+  alt="Organization profile page with the logo, the Change logo button and the Name, Legal name, Tax ID and Address fields filled in with the demo's details."
+/>
+
+If you leave the page with unsaved changes, the app asks you to confirm.
+
+## Changing the logo
+
+1. In the profile, press **Change logo**.
+2. Choose the **Logo image (PNG, JPEG, WebP or SVG, up to 2 MB)** and press
+   **Upload logo**. The logo is saved at once, without pressing **Save** in
+   the profile.
+3. To remove it, press **Remove logo** and confirm. It disappears from the
+   profile and from the review documents.
+4. Press **Back to profile**.
+
+<Screenshot
+  name="organization-logo"
+  lang="en"
+  alt="Organization logo page with the current logo, the field to choose an image and the Upload logo and Remove logo buttons."
+/>
+
+## Important rules
+
+- There is a single profile: it is not created or deleted, only edited.
+- A field that already has a value cannot be left empty; it can only be
+  changed.
+- The logo's format is checked from its content, not from the file
+  extension.
+- An incomplete profile blocks nothing in the app.
+
+## Common errors
+
+- **A field that already has a saved value cannot be cleared. Change it
+  instead.** Type the right value instead of deleting it.
+- **The logo must be 2 MB or smaller.** Make the image smaller.
+- **The logo must be a PNG, JPEG, WebP or SVG image.** Use one of those
+  formats. An SVG with elements that are not allowed is also rejected with
+  this message.

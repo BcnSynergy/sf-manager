@@ -105,6 +105,17 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Configuración y administración',
+          translations: { ca: 'Configuració i administració', en: 'Setup and administration' },
+          items: [
+            { slug: 'setup/organization' },
+            { slug: 'setup/users' },
+            { slug: 'setup/communities' },
+            { slug: 'setup/elements' },
+            { slug: 'setup/templates' },
+          ],
+        },
+        {
           label: 'Pruébalo',
           translations: { ca: 'Prova-ho', en: 'Try it' },
           items: [{ slug: 'demo/tour' }, { slug: 'demo/qr' }],

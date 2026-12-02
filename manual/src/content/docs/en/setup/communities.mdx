@@ -1,0 +1,69 @@
+---
+title: Communities and assignments
+description: How the administrator adds the communities and assigns their representative and technicians.
+sidebar:
+  label: Communities and assignments
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Each homeowners' community has its representative and the technicians who
+review it. Only users **assigned** to a community see and review it. The
+**system administrator** creates the communities and makes the assignments,
+in **Setup** › **Communities**.
+
+## Creating a community
+
+1. In **Communities**, press **New community**.
+2. Fill in **Name**, **Address** and **Locale**: the community's language
+   (Spanish, Catalan or English).
+3. Press **Create community**.
+
+<Screenshot
+  name="communities-list"
+  lang="en"
+  alt="Communities list with the demo's six communities, their address, their locale and the View, Edit and Delete buttons."
+/>
+
+## Assigning the representative and technicians
+
+1. In **Communities**, press **View** on the community's row. The
+   **Community details** open.
+2. In **Representatives**, choose a user under **Assign representative** and
+   press the **Assign representative** button.
+3. In **Technicians**, choose a user under **Assign technician** and press
+   the **Assign technician** button. Repeat for each technician.
+
+<Screenshot
+  name="community-detail"
+  lang="en"
+  alt="Details of Comunidad de Propietarios Mar Azul, with its active representative and technician, their Deactivate buttons and the selectors to assign a representative and a technician."
+/>
+
+To remove an assignment, press **Deactivate** on its row and confirm. The
+row stays as **Deactivated** and can be turned back on with **Reactivate**.
+
+From the details, **View inspectable elements** leads to the community's
+extinguishers (the [Extinguishers and QR labels](../elements/) page).
+
+## Important rules
+
+- Only a user with the **Community representative** role can be assigned as
+  representative, and only one with the **Maintenance technician** role as
+  technician.
+- A community has one active representative: assigning another one
+  deactivates the previous one. It can have several technicians at once.
+- The same person can be assigned to several communities.
+- A deactivated assignment stops giving access on the user's next action.
+- Changing a user's role does not change their assignments.
+- A community cannot be deleted while it has active inspectable elements.
+
+## Common errors
+
+- **The user does not appear in the selector.** They do not have the right
+  role, or already have a row in that section: if it is deactivated, press
+  **Reactivate**.
+- **This user's current role does not allow this assignment.** Change their
+  role in **Users** first.
+- **This community still has active inspectable elements. Remove them
+  first.** Delete its extinguishers before deleting the community.

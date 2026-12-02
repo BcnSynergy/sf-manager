@@ -1,0 +1,91 @@
+---
+title: Extinguishers and QR labels
+description: How the administrator adds each community's extinguishers, decommissions them and prints their QR code label.
+sidebar:
+  label: Extinguishers and QR labels
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Each extinguisher of a community is an **inspectable element**. When it is
+created, SF-Manager gives it a code, which goes on its label with a QR code:
+the technician or the representative scans it during the review. Only the
+**system administrator** manages extinguishers.
+
+## Seeing a community's extinguishers
+
+1. In **Communities**, press **View** on the community's row.
+2. Press **View inspectable elements**.
+
+The list shows each extinguisher's **Code** and its state: **Active** or
+**Decommissioned**.
+
+<Screenshot
+  name="elements-list"
+  lang="en"
+  alt="Inspectable elements list of Comunidad de Propietarios Mar Azul, with three active extinguishers, their location, serial number, installation date and code, and the Edit, Print and History buttons."
+/>
+
+## Adding an extinguisher
+
+1. In the list, press **New inspectable element**.
+2. Fill in **Name**, **Location** and **Installed on**. **Description
+   (optional)** and **Serial number (optional)** can be left empty.
+3. Press **Create inspectable element**. The code is created by itself.
+
+<Screenshot
+  name="element-create"
+  lang="en"
+  alt="New inspectable element form with the Type, Name, Description, Location, Serial number and Installed on fields, and the Create inspectable element button."
+/>
+
+## Decommissioning an extinguisher
+
+A retired extinguisher is **decommissioned**: it is no longer expected in new
+review sessions, but keeps its code and its history.
+
+1. In the list, press **Edit** on the extinguisher's row.
+2. Press **Decommission element** and confirm.
+3. To use it again, press **Reactivate element**.
+
+<Screenshot
+  name="element-edit"
+  lang="en"
+  alt="Edit inspectable element form of an extinguisher, with its details, the Save changes button and the Decommission element and Delete inspectable element buttons."
+/>
+
+Its details are changed in the same form, with **Save changes**. **Delete
+inspectable element** is not the same as decommissioning: the extinguisher
+disappears from the list.
+
+## Printing the QR label
+
+1. In the list, press **Print** on the extinguisher's row.
+2. Check the **Element label**: the QR code, the written code, the name, the
+   location and the community.
+3. Press **Print** and stick the label on the extinguisher.
+
+<Screenshot
+  name="element-label"
+  lang="en"
+  alt="Element label page with the QR code of extinguisher DEMMAEXT22, its name, location, community and the Print button."
+/>
+
+## Important rules
+
+- The code has 10 characters, is unique across the whole installation and
+  never changes. It does not use the characters that are easily confused: 0,
+  O, 1, I and L.
+- The QR code holds only that code, with no web address.
+- Labels are printed one at a time. If a label is lost, it is printed again
+  with the same code.
+- The element type cannot be changed after it is created.
+- The name, location and serial number can repeat.
+
+## Common errors
+
+- **When the label is scanned, the review does not accept the code.** Check
+  that the session is for the extinguisher's community and that the
+  extinguisher is not decommissioned.
+- **A decommissioned extinguisher does not appear in the review.** That is
+  expected: reactivate it with **Edit** › **Reactivate element**.

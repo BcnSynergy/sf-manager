@@ -34,11 +34,14 @@ import {
   environment,
   parseLocales,
 } from './copy.mjs';
-import { SETS, VIEWPORTS } from './shots.mjs';
+import { ADMIN, SETS, VIEWPORTS } from './shots.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 // The margin around a clipped element, in CSS pixels.
 const CLIP_MARGIN = 16;
+// The browser's own language, so native fields (dates, file pickers) match
+// the app's.
+const BROWSER_LOCALES = { es: 'es-ES', ca: 'ca-ES', en: 'en-GB' };
 const DEMO_PASSWORD = 'sf-manager-demo-1';
 
 const run = (command, args, env, label) => {
@@ -126,10 +129,10 @@ async function waitFor(url, child) {
   throw new Error(`${child.label} did not start:\n${child.log}`);
 }
 
-async function signIn(page, email) {
+async function signIn(page, { email, password }) {
   await page.goto(`http://localhost:${WEB_PORT}/login`);
   await page.fill('#login-email-input', email);
-  await page.fill('#login-password-input', DEMO_PASSWORD);
+  await page.fill('#login-password-input', password);
   await page.click('[data-testid="login-submit"]');
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));
 }
@@ -149,12 +152,18 @@ async function clipAround(page, selector) {
   };
 }
 
-async function capture(browser, locale, shots, out) {
+// The demo accounts share the public password; ADMIN is the copy's own
+// fictitious administrator, whose password stays in memory.
+const credentials = (account, admin) =>
+  account === ADMIN ? admin : { email: account, password: DEMO_PASSWORD };
+
+async function capture(browser, locale, shots, out, admin) {
   for (const shot of shots) {
     const context = await browser.newContext({
       viewport: VIEWPORTS[shot.viewport],
       deviceScaleFactor: 2,
       colorScheme: 'light',
+      locale: BROWSER_LOCALES[locale],
       isMobile: shot.viewport === 'mobile',
       hasTouch: shot.viewport === 'mobile',
     });
@@ -162,14 +171,19 @@ async function capture(browser, locale, shots, out) {
       localStorage.setItem('sf-manager.locale', value);
     }, locale);
     const page = await context.newPage();
-    if (shot.account) await signIn(page, shot.account);
+    if (shot.account) await signIn(page, credentials(shot.account, admin));
     await page.goto(`http://localhost:${WEB_PORT}${shot.path}`);
+    // Reaches the record the shot shows, or sets it up, from that page.
+    if (shot.prepare) await shot.prepare(page);
     await page.waitForSelector(shot.ready);
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => document.fonts.ready);
-    // On a phone the menu comes first; show the page's own content.
+    // On a phone the menu comes first; show the page's own content. On a
+    // desktop, show the page from its top, whatever a prepare step clicked.
     if (shot.viewport === 'mobile') {
       await page.evaluate(() => document.querySelector('main')?.scrollIntoView());
+    } else {
+      await page.evaluate(() => window.scrollTo(0, 0));
     }
     // Lossless WebP (the user's choice in L41): about 29% of the PNG's size,
     // pixel for pixel the same image.
@@ -266,9 +280,15 @@ async function captureLocale(locale, shots, out) {
     assertNothingLoaded(api.log, 'API');
 
     mkdirSync(join(out, locale), { recursive: true });
-    const browser = await chromium.launch({ channel: 'chrome' });
+    const browser = await chromium.launch({
+      channel: 'chrome',
+      args: [`--lang=${BROWSER_LOCALES[locale]}`],
+    });
     try {
-      await capture(browser, locale, shots, out);
+      await capture(browser, locale, shots, out, {
+        email: env.SEED_ADMIN_EMAIL,
+        password: env.SEED_ADMIN_PASSWORD,
+      });
     } finally {
       await browser.close();
     }

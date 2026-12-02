@@ -1,0 +1,99 @@
+---
+title: Usuaris i empreses de manteniment
+description: Com l'administrador crea i edita usuaris, els dona el seu rol i gestiona les empreses de manteniment.
+sidebar:
+  label: Usuaris i empreses
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+L'**administrador del sistema** crea els comptes de qui fa servir SF-Manager i
+els dona el seu rol, i manté la llista d'**Empreses de manteniment** a què
+pertanyen els tècnics. La pàgina [Rols i permisos](../../introduction/roles/)
+explica què pot fer cada rol.
+
+## Empreses de manteniment
+
+Crea primer l'empresa, perquè els tècnics i els gestors d'empresa en
+necessiten una.
+
+1. A **Configuració** › **Empreses de manteniment**, prem **Empresa de
+   manteniment nova**.
+2. Omple **Nom**, **NIF/CIF** i **Informació de contacte**; tots tres són
+   obligatoris.
+3. Prem **Crea l'empresa de manteniment**.
+
+<Screenshot
+  name="companies-list"
+  lang="ca"
+  alt="Llista d'Empreses de manteniment amb les tres empreses de la demo, el seu NIF/CIF, la seva informació de contacte i un botó Edita a cadascuna."
+/>
+
+Per canviar o eliminar una empresa, prem **Edita** a la seva fila; des d'allà
+hi ha **Desa els canvis** i **Elimina**.
+
+## Crear un usuari
+
+1. A **Administració** › **Usuaris**, prem **Usuari nou**.
+2. Escriu el **Correu electrònic** i una **Contrasenya** d'almenys 10
+   caràcters, amb almenys una lletra i un número.
+3. Tria el **Rol**. Per a un tècnic de manteniment o un gestor d'empresa de
+   manteniment, tria també la seva **Empresa de manteniment**.
+4. Prem **Crear usuari** i fes arribar la contrasenya a la persona per un
+   mitjà segur. La pot canviar amb **Has oblidat la contrasenya?**.
+
+<Screenshot
+  name="users-list"
+  lang="ca"
+  alt="Llista d'Usuaris amb el correu, el rol i l'empresa de manteniment de cada compte de la demo, i els botons Edita i Desactivar."
+/>
+
+<Screenshot
+  name="user-create"
+  lang="ca"
+  alt="Formulari Usuari nou amb els camps Correu electrònic, Contrasenya, Rol amb Tècnic de manteniment triat, Empresa de manteniment i el botó Crear usuari."
+/>
+
+## Editar o desactivar un usuari
+
+1. A **Usuaris**, prem **Edita** a la fila de l'usuari.
+2. Canvia el correu, el rol o l'empresa. Per a un gestor, marca aquí **Pot
+   veure totes les revisions completades i el calendari de revisions de la
+   instal·lació** si ha de tenir aquest permís.
+3. Prem **Desa els canvis**.
+
+<Screenshot
+  name="user-edit"
+  lang="ca"
+  alt="Formulari Edita l'usuari d'un tècnic de manteniment, amb el seu correu, el rol, la seva empresa de manteniment i el botó Desa els canvis."
+/>
+
+Perquè algú deixi d'entrar a l'aplicació, prem **Desactivar** a la seva fila
+d'**Usuaris** i confirma-ho. No es pot desfer des de l'aplicació.
+
+## Regles importants
+
+- El correu de cada usuari és únic.
+- L'edició no canvia la contrasenya: cada persona la canvia amb **Has
+  oblidat la contrasenya?**.
+- No pots canviar el teu propi rol ni desactivar-te a tu mateix.
+- No es pot desactivar ni canviar de rol l'últim administrador del sistema.
+- El permís del gestor només existeix per al rol **Gestor**, i es perd en
+  canviar a un altre rol.
+- Canviar el rol d'un usuari no canvia les seves assignacions a comunitats.
+- El NIF/CIF d'una empresa és únic entre les empreses actives.
+- Una empresa no es pot eliminar mentre tingui usuaris actius.
+
+## Errors freqüents
+
+- **Aquest correu electrònic ja està en ús per un altre usuari.** Ja hi ha un
+  compte amb aquest correu.
+- **Selecciona una empresa de manteniment.** El rol triat necessita una
+  empresa.
+- **No es pot eliminar l'últim administrador del sistema.** Crea abans un
+  altre administrador.
+- **Aquest NIF/CIF ja està en ús per una altra empresa de manteniment
+  activa.** Revisa el NIF/CIF; potser l'empresa ja existeix.
+- **Aquesta empresa de manteniment encara té usuaris actius. Reassigna'ls o
+  elimina'ls primer.** Canvia d'empresa o desactiva els seus usuaris abans
+  d'eliminar-la.

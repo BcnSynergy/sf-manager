@@ -1,0 +1,97 @@
+---
+title: Users and maintenance companies
+description: How the administrator creates and edits users, gives them their role and manages the maintenance companies.
+sidebar:
+  label: Users and companies
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+The **system administrator** creates the accounts of the people who use
+SF-Manager and gives them their role, and keeps the list of **Maintenance
+companies** that technicians belong to. The [Roles and
+permissions](../../introduction/roles/) page explains what each role can do.
+
+## Maintenance companies
+
+Create the company first, because technicians and company managers need one.
+
+1. In **Setup** › **Maintenance companies**, press **New maintenance
+   company**.
+2. Fill in **Name**, **Tax ID** and **Contact info**; all three are required.
+3. Press **Create maintenance company**.
+
+<Screenshot
+  name="companies-list"
+  lang="en"
+  alt="Maintenance companies list with the demo's three companies, their tax ID, their contact info and an Edit button on each."
+/>
+
+To change or delete a company, press **Edit** on its row; **Save changes**
+and **Delete** are there.
+
+## Creating a user
+
+1. In **Administration** › **Users**, press **New user**.
+2. Type the **Email** and a **Password** of at least 10 characters, with at
+   least one letter and one digit.
+3. Choose the **Role**. For a maintenance technician or a maintenance company
+   manager, also choose their **Maintenance company**.
+4. Press **Create user** and pass the password on to the person in a safe
+   way. They can change it with **Forgot your password?**.
+
+<Screenshot
+  name="users-list"
+  lang="en"
+  alt="Users list with the email, role and maintenance company of each demo account, and the Edit and Deactivate buttons."
+/>
+
+<Screenshot
+  name="user-create"
+  lang="en"
+  alt="New user form with the Email, Password and Role fields, Maintenance technician chosen as the role, the Maintenance company field and the Create user button."
+/>
+
+## Editing or deactivating a user
+
+1. In **Users**, press **Edit** on the user's row.
+2. Change the email, the role or the company. For a manager, tick **Can view
+   every completed review and the review schedule of the installation** here
+   if they should have that permission.
+3. Press **Save changes**.
+
+<Screenshot
+  name="user-edit"
+  lang="en"
+  alt="Edit user form of a maintenance technician, with their email, role, maintenance company and the Save changes button."
+/>
+
+To stop someone from signing in, press **Deactivate** on their row in
+**Users** and confirm. It cannot be undone from the app.
+
+## Important rules
+
+- Each user's email is unique.
+- Editing does not change the password: each person changes it with
+  **Forgot your password?**.
+- You cannot change your own role or deactivate yourself.
+- The last system administrator cannot be deactivated or given another
+  role.
+- The manager's permission exists only for the **Manager** role, and is lost
+  when the role changes.
+- Changing a user's role does not change their community assignments.
+- A company's tax ID is unique among active companies.
+- A company cannot be deleted while it has active users.
+
+## Common errors
+
+- **This email is already in use by another user.** There is already an
+  account with that email.
+- **Select a maintenance company.** The chosen role needs a company.
+- **The last system administrator cannot be removed.** Create another
+  administrator first.
+- **This tax ID is already in use by another active maintenance company.**
+  Check the tax ID; the company may already exist.
+- **This maintenance company still has active users. Reassign or remove them
+  first.** Move its users to another company or deactivate them before
+  deleting it.

@@ -1,0 +1,71 @@
+---
+title: Comunitats i assignacions
+description: Com l'administrador dona d'alta les comunitats i els assigna el seu representant i els seus tècnics.
+sidebar:
+  label: Comunitats i assignacions
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Cada comunitat de propietaris té el seu representant i els tècnics que la
+revisen. Només veuen i revisen una comunitat els usuaris **assignats** a
+ella. L'**administrador del sistema** crea les comunitats i fa les
+assignacions, a **Configuració** › **Comunitats**.
+
+## Crear una comunitat
+
+1. A **Comunitats**, prem **Comunitat nova**.
+2. Omple **Nom**, **Adreça** i **Idioma**: l'idioma de la comunitat (espanyol,
+   català o anglès).
+3. Prem **Crea la comunitat**.
+
+<Screenshot
+  name="communities-list"
+  lang="ca"
+  alt="Llista de Comunitats amb les sis comunitats de la demo, la seva adreça, el seu idioma i els botons Veure, Edita i Elimina."
+/>
+
+## Assignar el representant i els tècnics
+
+1. A **Comunitats**, prem **Veure** a la fila de la comunitat. S'obren els
+   **Detalls de la comunitat**.
+2. A **Representants**, tria un usuari a **Assigna un representant** i prem
+   el botó **Assigna un representant**.
+3. A **Tècnics**, tria un usuari a **Assigna un tècnic** i prem el botó
+   **Assigna un tècnic**. Repeteix-ho per a cada tècnic.
+
+<Screenshot
+  name="community-detail"
+  lang="ca"
+  alt="Detalls de la Comunidad de Propietarios Mar Azul, amb el seu representant i el seu tècnic actius, els seus botons Desactivar i els selectors per assignar un representant i un tècnic."
+/>
+
+Per treure una assignació, prem **Desactivar** a la seva fila i confirma-ho.
+La fila queda com a **Desactivat** i es pot tornar a activar amb
+**Reactivar**.
+
+Des dels detalls, **Veure elements inspeccionables** porta als extintors de
+la comunitat (pàgina [Extintors i etiquetes QR](../elements/)).
+
+## Regles importants
+
+- Com a representant només es pot assignar un usuari amb el rol
+  **Representant de la comunitat**, i com a tècnic, un amb el rol **Tècnic de
+  manteniment**.
+- Una comunitat té un sol representant actiu: en assignar-ne un altre,
+  l'anterior queda desactivat. Pot tenir diversos tècnics alhora.
+- Una mateixa persona pot estar assignada a diverses comunitats.
+- Una assignació desactivada deixa de donar accés a la següent acció de
+  l'usuari.
+- Canviar el rol d'un usuari no canvia les seves assignacions.
+- Una comunitat no es pot eliminar mentre tingui elements inspeccionables
+  actius.
+
+## Errors freqüents
+
+- **L'usuari no apareix al selector.** No té el rol adequat, o ja té una fila
+  en aquella secció: si està desactivat, prem **Reactivar**.
+- **El rol actual d'aquest usuari no permet aquesta assignació.** Canvia
+  abans el seu rol a **Usuaris**.
+- **Aquesta comunitat encara té elements inspeccionables actius. Elimina'ls
+  primer.** Elimina els seus extintors abans d'eliminar la comunitat.
