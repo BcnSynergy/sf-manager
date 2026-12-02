@@ -1211,7 +1211,9 @@ content type`). Today that is the only 415 it raises, but a future one
   case (not tested). The print check reads the stylesheet text, so a later
   print rule that sets a color directly (for example `h1 { color: #fff }`)
   would pass; a PDF printed by headless Chrome could check it once T2 brings
-  a browser to CI. Cover the ones that new pages need. Origin:
+  a browser to CI. The third-party notices check reads a fixed list of
+  packages, so a new package whose code the build ships is not detected
+  (TD-59). Cover the ones that new pages need. Origin:
   `user-manual` PR 1 independent verification and fresh reviews,
   2026-12-01 and 2026-12-02.
 - **EN-279** (CI speed): the npm cache of the `ci` job uses only the root

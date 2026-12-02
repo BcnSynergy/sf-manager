@@ -258,6 +258,39 @@ test('the license of each font family is published with the fonts', () => {
   }
 });
 
+// The packages whose code the build copies into the site (TD-59).
+const SHIPPED_PACKAGES = [
+  'astro',
+  '@astrojs/starlight',
+  'astro-expressive-code',
+  '@expressive-code/core',
+  '@expressive-code/plugin-frames',
+  '@expressive-code/plugin-shiki',
+  '@expressive-code/plugin-text-markers',
+  'pagefind',
+  '@pagefind/default-ui',
+];
+const installed = (name) =>
+  JSON.parse(readFileSync(join(root, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'))
+    .version;
+
+test('the third-party notices are published with the site', () => {
+  const notices = read('THIRD-PARTY-NOTICES.txt');
+  for (const name of SHIPPED_PACKAGES) {
+    assert.ok(notices.includes(`${name} ${installed(name)}\n`), `${name} ${installed(name)}`);
+  }
+  // The code inside Pagefind's files is listed for one Pagefind version.
+  const bundled = readFileSync(
+    join(root, 'licenses', `pagefind-${installed('pagefind')}.txt`),
+    'utf8',
+  );
+  assert.ok(notices.includes(bundled), 'licenses/pagefind-<version>.txt');
+  for (const name of ['Svelte', 'mark.js', 'pagefind_stem', 'Snowball', 'minicbor', 'Blue Oak']) {
+    assert.ok(bundled.includes(name), name);
+  }
+  assert.match(notices, /fonts\/\*-OFL\.txt/);
+});
+
 test('every image has an alt attribute', () => {
   const missing = pages().flatMap((page) =>
     [...withoutCode(readFileSync(page, 'utf8')).matchAll(/<img\b[^>]*>/g)]
