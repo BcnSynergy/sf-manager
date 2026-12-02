@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { LICENSE_OF, SHIPPED_PACKAGES } from '../shipped-packages.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -258,21 +259,20 @@ test('the license of each font family is published with the fonts', () => {
   }
 });
 
-// The packages whose code the build copies into the site (TD-59).
-const SHIPPED_PACKAGES = [
-  'astro',
-  '@astrojs/starlight',
-  'astro-expressive-code',
-  '@expressive-code/core',
-  '@expressive-code/plugin-frames',
-  '@expressive-code/plugin-shiki',
-  '@expressive-code/plugin-text-markers',
-  'pagefind',
-  '@pagefind/default-ui',
-];
 const installed = (name) =>
   JSON.parse(readFileSync(join(root, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'))
     .version;
+
+// The license text a package ships, read here on its own, not through the
+// build's code.
+function packageLicense(name) {
+  const folder = join(root, 'node_modules', ...(LICENSE_OF[name] ?? name).split('/'));
+  const file = ['LICENSE', 'LICENSE.md', join('LICENSE', 'LICENSE')]
+    .map((candidate) => join(folder, candidate))
+    .find((path) => existsSync(path) && statSync(path).isFile());
+  assert.ok(file, `${name}: no license file`);
+  return readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim();
+}
 
 test('the notices of the code inside Pagefind exist for the installed Pagefind', () => {
   const file = join(root, 'licenses', `pagefind-${installed('pagefind')}.txt`);
@@ -286,6 +286,7 @@ test('the third-party notices are published with the site', () => {
   const notices = read('THIRD-PARTY-NOTICES.txt');
   for (const name of SHIPPED_PACKAGES) {
     assert.ok(notices.includes(`${name} ${installed(name)}\n`), `${name} ${installed(name)}`);
+    assert.ok(notices.includes(packageLicense(name)), `${name}: license text`);
   }
   // The code inside Pagefind's files is listed for one Pagefind version.
   const bundled = readFileSync(

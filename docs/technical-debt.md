@@ -109,8 +109,8 @@ project's Engram memory on 2026-10-09.
 
 ## Resolved
 
-- **TD-59**: the user manual's build did not include the license notices
-  of the third-party code it contains. The build now writes
+- **TD-59**: the user manual's build did not include the license notices of
+  the third-party code it contains. The build now writes
   `THIRD-PARTY-NOTICES.txt` at the site's root: the license of each npm
   package whose code it ships (Astro, Starlight, Expressive Code, Pagefind
   and its interface), read from `node_modules` with the installed version,
@@ -118,12 +118,16 @@ project's Engram memory on 2026-10-09.
   files: Svelte 4.2.20, mark.js 8.11.1 and the Rust crates compiled into its
   WebAssembly (read from crates.io at the versions in Pagefind's lockfile,
   checksums verified), including minicbor (Blue Oak 1.0.0) and the Snowball
-  stemmers (BSD-3-Clause). The npm notices follow each update on their own, since the build reads the installed versions; when Pagefind changes version, the check fails until a `licenses/pagefind-<version>.txt` exists. Expressive Code's CSS also carries Night Owl theme colors (MIT, through Starlight); only color values ship, and they are not named. Starlight's icons state no
-  origin; they ship inside its MIT package. A package that starts shipping
-  code without being added to the list is not detected (EN-278). This is
-  not legal advice. Specs: `user-manual`. Done in `user-manual` PR 2/7.
-  Origin: `user-manual` PR 1 fresh review (W-2), 2026-12-01.
-
+  stemmers (BSD-3-Clause). The npm notices follow each update on their own,
+  since the build reads the installed versions; when Pagefind changes
+  version, the check fails until a `licenses/pagefind-<version>.txt` exists.
+  Expressive Code's CSS also carries Night Owl theme colors (MIT, through
+  Starlight); only color values ship, and they are not named. Starlight's
+  icons state no origin; they ship inside its MIT package. A package that
+  starts shipping code without being added to the list is not detected
+  (EN-278). This is not legal advice. Specs: `user-manual`. Done in
+  `user-manual` PR 2/7. Origin: `user-manual` PR 1 fresh review (W-2),
+  2026-12-01.
 - **TD-57**: a `COMMUNITY_REPRESENTATIVE` could open, perform and sign an
   `ANNUAL` review, a tier that RIPCI's Tabla II reserves for the
   manufacturer's or a maintenance company's staff

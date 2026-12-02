@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import { LICENSE_OF, SHIPPED_PACKAGES } from './shipped-packages.mjs';
 
 const REPOSITORY = 'https://github.com/BcnSynergy/sf-manager';
 const BASE = '/sf-manager';
@@ -21,21 +22,7 @@ const fontLicenses = {
   },
 };
 
-// The packages whose code the build copies into the site, with their license
-// notices (TD-59). @pagefind/default-ui has no license file of its own; it is
-// part of Pagefind and shares its MIT license.
-const SHIPPED_PACKAGES = [
-  'astro',
-  '@astrojs/starlight',
-  'astro-expressive-code',
-  '@expressive-code/core',
-  '@expressive-code/plugin-frames',
-  '@expressive-code/plugin-shiki',
-  '@expressive-code/plugin-text-markers',
-  'pagefind',
-  '@pagefind/default-ui',
-];
-const LICENSE_OF = { '@pagefind/default-ui': 'pagefind' };
+// The license notices of the third-party code in the site (TD-59).
 const MODULES = new URL('./node_modules/', import.meta.url);
 const LICENSES = new URL('./licenses/', import.meta.url);
 

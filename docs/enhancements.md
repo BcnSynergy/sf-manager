@@ -1242,12 +1242,26 @@ content type`). Today that is the only 415 it raises, but a future one
   without a page, and only a notice says that nothing was published. The
   check has to run in that job, right before deploying, to be correct, so
   the job cannot simply be skipped. If the deployment history gets noisy,
-  look for a way to skip the job earlier without losing that check.
-  Evidence: `.github/workflows/ci.yml`. With quick merges, the `pages` group also replaces a waiting
-  publish job with the newer one, so an intermediate commit's run ends as
-  cancelled (its required `ci` check still passes). Origin: `user-manual` PR 2 native
-  review (R4-superseded-runs-create-env-deployments,
-  R4-superseded-pending-publish-cancelled), 2026-12-02.
+  look for a way to skip the job earlier without losing that check. With
+  quick merges, the `pages` group also replaces a waiting publish job with
+  the newer one, so an intermediate commit's run ends as cancelled (its
+  required `ci` check still passes). And when a commit's `ci` fails after
+  main moved on to it, the previous run skips and the broken commit
+  publishes nothing, so the site stays behind until the next green push
+  (fixed forward, as with a red main). Evidence: `.github/workflows/ci.yml`.
+  Origin: `user-manual` PR 2 native review
+  (R4-superseded-runs-create-env-deployments,
+  R4-superseded-pending-publish-cancelled) and fresh review (S-2),
+  2026-12-02.
+- **EN-283** (CI): the head-of-main check in `manual (publish)` is a
+  hand-written shell branch (publish, notice, or error), and no automated
+  test covers it; it was only tried by hand (`user-manual` L29, L31). The job
+  has no checkout on purpose (nothing from the repository runs next to its
+  Pages token), so the script cannot simply move to a tested file. If it
+  changes again, add a test, for example a copy of the step checked against
+  the workflow text and run with a fake `git ls-remote`. Evidence:
+  `.github/workflows/ci.yml`. Origin: `user-manual` PR 2 native review
+  (R3-001), 2026-12-02.
 
 ## Done
 
