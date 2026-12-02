@@ -374,8 +374,8 @@ environment variables.
   `ASTRO_TELEMETRY_DISABLED=1` to turn off Astro's telemetry.
 - `npm run manual:demo-qr -w apps/api` — rewrite `manual/src/data/demo-qr.json`
   (the demo's communities, extinguisher codes and accounts, for the manual's
-  QR page and demo tour) after a change to the demo dataset. An API test fails
-  until the two match.
+  QR page and demo tour) after a change to the demo dataset, then run
+  `npm run format`. An API test fails until the two match.
 - `npm run test:integration -w apps/api` — run the API's real-database
   integration suite (`src/**/*.integration.spec.ts` plus
   `test/app.integration.spec.ts`). Each run gets its own freshly created and

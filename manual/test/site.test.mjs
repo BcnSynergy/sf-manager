@@ -447,9 +447,10 @@ test('the QR page names, for each community, the accounts that can use its codes
         .map((other) => section.indexOf(`>${other.name}<`, 1))
         .filter((at) => at > 0);
       const own = section.slice(0, next.length ? Math.min(...next) : undefined);
-      for (const email of [...community.technicians, ...community.representatives]) {
-        assert.ok(own.includes(email), `${locale}: ${community.name}: ${email}`);
-      }
+      // Exactly its own accounts: none missing and no other one.
+      const shown = new Set(own.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []);
+      const expected = new Set([...community.technicians, ...community.representatives]);
+      assert.deepEqual(shown, expected, `${locale}: ${community.name}`);
     }
   }
 });
