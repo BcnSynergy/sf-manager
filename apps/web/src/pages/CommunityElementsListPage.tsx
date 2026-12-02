@@ -13,11 +13,10 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // and error states (never a blank screen); the list request already
 // excludes soft-deleted elements (ADR-010, `SoftDeletableRepository`), so
 // this page performs no client-side filtering of its own (mirrors
-// MaintenanceCompaniesListPage.tsx's precedent). Edit/soft-delete are out of
-// scope for THIS page (tasks.md Phase 8: the edit form and its confirmed
-// soft-delete live on InspectableElementEditPage.tsx, per design.md
-// Decision 9 — the edit route does not exist yet, so no per-row link is
-// added here until Phase 8 registers it). Error messages come exclusively
+// MaintenanceCompaniesListPage.tsx's precedent). Editing, decommissioning,
+// reactivating and the confirmed soft-delete live on
+// InspectableElementEditPage.tsx; each row, decommissioned ones included,
+// links to it (spec "Per-Element Edit Entry Point"). Error messages come exclusively
 // from mapApiErrorToMessageKey (spec "No Server-Message String Coupling") —
 // this page never reads `ApiError.message`. `elementType` is rendered
 // exclusively through the label map (spec "Element Type Label Mapping") —
@@ -150,6 +149,13 @@ export function CommunityElementsListPage() {
                     </td>
                     <td>
                       <div className="sf-actions">
+                        <Link
+                          to={`/communities/${communityId}/inspectable-elements/${row.id}/edit`}
+                          className="sf-btn"
+                          data-testid={`community-elements-list-edit-${row.id}`}
+                        >
+                          {t('inspectableElement.list.editLink')}
+                        </Link>
                         {/* design.md Decision 6: print is per-element only — no
                           list-level "print all" control exists anywhere on
                           this page. */}

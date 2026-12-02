@@ -255,6 +255,7 @@
       "columnState": "State",
       "columnActions": "Actions",
       "createLink": "New inspectable element",
+      "editLink": "Edit",
       "printLink": "Print",
       "historyLink": "History",
       "stateActive": "Active",
