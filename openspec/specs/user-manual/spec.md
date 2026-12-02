@@ -116,3 +116,23 @@ built site under that path.
 - GIVEN a page with an internal link that leaves out `/sf-manager/` or leads to a page that does not exist
 - WHEN the site is built and checked
 - THEN the check MUST fail
+
+### Requirement: Third-Party License Notices
+
+The built site MUST publish, at `THIRD-PARTY-NOTICES.txt` under its path,
+the license notices of the third-party code it contains: each package whose
+code the build copies into the site, with its version, and the code that
+Pagefind writes into the site besides its own. The notices of the code inside
+Pagefind's files are kept for one Pagefind version.
+
+#### Scenario: A listed package is updated
+
+- GIVEN an update of a package whose code the site contains
+- WHEN the site is built and checked
+- THEN the notices MUST name the package's new version and its license
+
+#### Scenario: Pagefind is updated
+
+- GIVEN an update of Pagefind
+- WHEN the site is built and checked
+- THEN the check MUST fail until the notices of the code inside Pagefind's files are kept for the new version

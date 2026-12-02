@@ -475,6 +475,14 @@ runs against a throwaway Postgres service container, and the `ci` job uses
 no secrets and a read-only token. Only the `publish` job, which runs on
 `main` alone, gets write access to packages (see "Images in CI").
 
+After `ci`, the `manual (build)` job builds and checks the user manual again
+and uploads it as a Pages artifact, in pull requests too. On a push to
+`main`, while `main` still points at that commit, `manual (publish)` deploys
+it to <https://bcnsynergy.github.io/sf-manager/> through the `github-pages`
+environment (main only), with just the `pages: write` and `id-token: write`
+permissions. Pages must stay set to "GitHub Actions" in the repository
+settings.
+
 Branch protection on `main` is applied once the `ci` check has run green
 there (see ADR-017). From then on, the `ci` check is required for everyone,
 including the admin (no bypass). Branches do not have to be up to date with `main` before

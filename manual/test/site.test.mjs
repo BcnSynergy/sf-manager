@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { LICENSE_OF, SHIPPED_PACKAGES } from '../shipped-packages.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -256,6 +257,47 @@ test('the license of each font family is published with the fonts', () => {
   for (const name of licenses) {
     assert.equal(read('fonts', name), readFileSync(join(source, name), 'utf8'), name);
   }
+});
+
+const installed = (name) =>
+  JSON.parse(readFileSync(join(root, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'))
+    .version;
+
+// The license text a package ships, read here on its own, not through the
+// build's code.
+function packageLicense(name) {
+  const folder = join(root, 'node_modules', ...(LICENSE_OF[name] ?? name).split('/'));
+  const file = ['LICENSE', 'LICENSE.md', join('LICENSE', 'LICENSE')]
+    .map((candidate) => join(folder, candidate))
+    .find((path) => existsSync(path) && statSync(path).isFile());
+  assert.ok(file, `${name}: no license file`);
+  return readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim();
+}
+
+test('the notices of the code inside Pagefind exist for the installed Pagefind', () => {
+  const file = join(root, 'licenses', `pagefind-${installed('pagefind')}.txt`);
+  assert.ok(
+    existsSync(file),
+    `Pagefind ${installed('pagefind')}: write ${relative(root, file)} (see TD-59 in docs/technical-debt.md)`,
+  );
+});
+
+test('the third-party notices are published with the site', () => {
+  const notices = read('THIRD-PARTY-NOTICES.txt');
+  for (const name of SHIPPED_PACKAGES) {
+    assert.ok(notices.includes(`${name} ${installed(name)}\n`), `${name} ${installed(name)}`);
+    assert.ok(notices.includes(packageLicense(name)), `${name}: license text`);
+  }
+  // The code inside Pagefind's files is listed for one Pagefind version.
+  const bundled = readFileSync(
+    join(root, 'licenses', `pagefind-${installed('pagefind')}.txt`),
+    'utf8',
+  );
+  assert.ok(notices.includes(bundled), 'licenses/pagefind-<version>.txt');
+  for (const name of ['Svelte', 'mark.js', 'pagefind_stem', 'Snowball', 'minicbor', 'Blue Oak']) {
+    assert.ok(bundled.includes(name), name);
+  }
+  assert.match(notices, /fonts\/\*-OFL\.txt/);
 });
 
 test('every image has an alt attribute', () => {

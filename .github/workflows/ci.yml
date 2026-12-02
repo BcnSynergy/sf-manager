@@ -128,6 +128,80 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: sh deploy/smoke-test.sh
 
+  # The user manual on GitHub Pages (specs `user-manual` and
+  # `continuous-integration`). It is built and checked again here and handed
+  # to Pages as an artifact, in pull requests too, so that the upload is
+  # tested before it reaches main. Only a push to main publishes it, after
+  # `ci` passes, and only while main still points at this commit: the runs of
+  # two quick merges can finish out of order, and the later merge publishes
+  # its own manual.
+  manual-build:
+    name: manual (build)
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: manual/package-lock.json
+      - name: Build and check
+        working-directory: manual
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm ci && npm run build && npm test
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: manual/dist
+
+  manual-publish:
+    name: manual (publish)
+    needs: manual-build
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Only what deploy-pages needs. The environment allows main only.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # One publication at a time: a running one is never cancelled, and a newer
+    # job replaces one still waiting.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      # Checked here, right before deploying, and not when the build ends:
+      # this job can wait for its turn while a later merge publishes.
+      - name: Is this still the head of main?
+        id: current
+        # A failed or empty lookup fails the job instead of skipping the
+        # publication. The job has no checkout, so the lookup is anonymous
+        # and works while the repository is public; a private one needs a
+        # token here.
+        run: |
+          set -o pipefail
+          if ! head=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1) ||
+            [ -z "$head" ]; then
+            echo "::error::could not read the head of main"
+            exit 1
+          elif [ "$head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::Manual not published: main moved on to $head, whose own run publishes it"
+          fi
+      - id: deploy
+        if: ${{ steps.current.outputs.current == 'true' }}
+        uses: actions/deploy-pages@v5
+
   # Publishes the images to GitHub Container Registry once main is green
   # (EN-91). These are the only jobs allowed to write packages; `ci` stays
   # read-only. Each image is published for linux/amd64 and linux/arm64 (the

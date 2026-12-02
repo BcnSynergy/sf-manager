@@ -1211,7 +1211,9 @@ content type`). Today that is the only 415 it raises, but a future one
   case (not tested). The print check reads the stylesheet text, so a later
   print rule that sets a color directly (for example `h1 { color: #fff }`)
   would pass; a PDF printed by headless Chrome could check it once T2 brings
-  a browser to CI. Cover the ones that new pages need. Origin:
+  a browser to CI. The third-party notices check reads a fixed list of
+  packages, so a new package whose code the build ships is not detected
+  (TD-59). Cover the ones that new pages need. Origin:
   `user-manual` PR 1 independent verification and fresh reviews,
   2026-12-01 and 2026-12-02.
 - **EN-279** (CI speed): the npm cache of the `ci` job uses only the root
@@ -1234,6 +1236,32 @@ content type`). Today that is the only 415 it raises, but a future one
   a print rule if needed, when the first page with a code block arrives.
   Evidence: `manual/dist/_astro/ec.*.css` (built output). Origin:
   `user-manual` PR 1 pre-merge fresh review (S-2), 2026-12-02.
+
+- **EN-282** (CI): when `main` has moved on, `manual (publish)` still
+  starts, waits for the `pages` group and opens a `github-pages` deployment
+  without a page, and only a notice says that nothing was published. The
+  check has to run in that job, right before deploying, to be correct, so
+  the job cannot simply be skipped. If the deployment history gets noisy,
+  look for a way to skip the job earlier without losing that check. With
+  quick merges, the `pages` group also replaces a waiting publish job with
+  the newer one, so an intermediate commit's run ends as cancelled (its
+  required `ci` check still passes). And when a commit's `ci` fails after
+  main moved on to it, the previous run skips and the broken commit
+  publishes nothing, so the site stays behind until the next green push
+  (fixed forward, as with a red main). Evidence: `.github/workflows/ci.yml`.
+  Origin: `user-manual` PR 2 native review
+  (R4-superseded-runs-create-env-deployments,
+  R4-superseded-pending-publish-cancelled) and fresh review (S-2),
+  2026-12-02.
+- **EN-283** (CI): the head-of-main check in `manual (publish)` is a
+  hand-written shell branch (publish, notice, or error), and no automated
+  test covers it; it was only tried by hand (`user-manual` L29, L31). The job
+  has no checkout on purpose (nothing from the repository runs next to its
+  Pages token), so the script cannot simply move to a tested file. If it
+  changes again, add a test, for example a copy of the step checked against
+  the workflow text and run with a fake `git ls-remote`. Evidence:
+  `.github/workflows/ci.yml`. Origin: `user-manual` PR 2 native review
+  (R3-001), 2026-12-02.
 
 ## Done
 

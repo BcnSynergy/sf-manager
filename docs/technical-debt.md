@@ -97,19 +97,37 @@ project's Engram memory on 2026-10-09.
   are only in the repository, and nothing copies them into the build. Copy
   them into the build, as `manual/astro.config.mjs` does, and check it.
   Origin: `user-manual` PR 1, 2026-12-01 (the gap is older).
-- **TD-59**: the user manual's build does not include the license notices
-  of the third-party code it contains, except for the fonts. It contains
-  parts of Starlight, Astro and Pagefind (MIT, which asks for the notice to
-  go with copies or substantial portions), and also Svelte, mark.js,
-  Pagefind's wasm and interface icons, whose exact notices are not confirmed.
-  Nothing is published yet, so **resolve this before the manual is published
-  (`user-manual` T2)**: find what the build contains, publish the notices
-  with the site and check them. This is not legal advice. Evidence:
-  `manual/astro.config.mjs`. Origin: `user-manual` PR 1 fresh review (W-2),
-  2026-12-01.
+
+- **TD-60**: in CI's `publish` job, a failed `git ls-remote` (network,
+  outage, or a private repository) leaves `head` empty, because the step
+  runs without `pipefail`; the job then prints "main moved on" and does not
+  move the images' `main` tag, while it still passes. The manual's publish
+  job now fails in that case (`user-manual` PR 2); do the same here: fail
+  when the head cannot be read. Evidence: `.github/workflows/ci.yml`
+  (`Create multi-platform images`). Origin: `user-manual` PR 2 native review
+  (R4-lsremote-failure-silent-skip, R3-001), 2026-12-02 (the gap is older).
 
 ## Resolved
 
+- **TD-59**: the user manual's build did not include the license notices of
+  the third-party code it contains. The build now writes
+  `THIRD-PARTY-NOTICES.txt` at the site's root: the license of each npm
+  package whose code it ships (Astro, Starlight, Expressive Code, Pagefind
+  and its interface), read from `node_modules` with the installed version,
+  and `manual/licenses/pagefind-1.6.0.txt` for the code inside Pagefind's
+  files: Svelte 4.2.20, mark.js 8.11.1 and the Rust crates compiled into its
+  WebAssembly (read from crates.io at the versions in Pagefind's lockfile,
+  checksums verified), including minicbor (Blue Oak 1.0.0) and the Snowball
+  stemmers (BSD-3-Clause). The npm notices follow each update on their own,
+  since the build reads the installed versions; when Pagefind changes
+  version, the check fails until a `licenses/pagefind-<version>.txt` exists.
+  Expressive Code's CSS also carries Night Owl theme colors (MIT, through
+  Starlight); only color values ship, and they are not named. Starlight's
+  icons state no origin; they ship inside its MIT package. A package that
+  starts shipping code without being added to the list is not detected
+  (EN-278). This is not legal advice. Specs: `user-manual`. Done in
+  `user-manual` PR 2/7. Origin: `user-manual` PR 1 fresh review (W-2),
+  2026-12-01.
 - **TD-57**: a `COMMUNITY_REPRESENTATIVE` could open, perform and sign an
   `ANNUAL` review, a tier that RIPCI's Tabla II reserves for the
   manufacturer's or a maintenance company's staff
