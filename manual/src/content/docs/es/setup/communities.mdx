@@ -8,7 +8,8 @@ sidebar:
 import Screenshot from '../../../../components/Screenshot.astro';
 
 Cada comunidad de propietarios tiene su representante y los técnicos que la
-revisan. Solo ven y revisan una comunidad los usuarios **asignados** a ella.
+revisan. Solo los técnicos y representantes **asignados** a una comunidad la
+ven y la revisan.
 El **administrador del sistema** crea las comunidades y hace las
 asignaciones, en **Configuración** › **Comunidades**.
 
@@ -58,15 +59,16 @@ de la comunidad (página [Extintores y etiquetas QR](../elements/)).
 - Una asignación desactivada deja de dar acceso en la siguiente acción del
   usuario.
 - Cambiar el rol de un usuario no cambia sus asignaciones.
-- Una comunidad no se puede eliminar mientras tenga elementos inspeccionables
-  activos.
+- Una comunidad no se puede eliminar mientras tenga extintores sin eliminar,
+  aunque estén dados de baja.
 
 ## Errores frecuentes
 
-- **El usuario no aparece en el selector.** No tiene el rol adecuado, o ya
+- _El usuario no aparece en el selector._ No tiene el rol adecuado, o ya
   tiene una fila en esa sección: si está desactivado, pulsa **Reactivar**.
-- **El rol actual de este usuario no permite esta asignación.** Cambia antes
-  su rol en **Usuarios**.
+- **El rol actual de este usuario no permite asignaciones de representante.**
+  o **El rol actual de este usuario no permite asignaciones de técnico.**
+  Cambia antes su rol en **Usuarios**.
 - **Esta comunidad todavía tiene elementos inspeccionables activos.
   Elimínalos primero.** Elimina sus extintores antes de eliminar la
   comunidad.

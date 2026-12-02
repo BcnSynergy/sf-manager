@@ -58,5 +58,5 @@ If you leave the page with unsaved changes, the app asks you to confirm.
   instead.** Type the right value instead of deleting it.
 - **The logo must be 2 MB or smaller.** Make the image smaller.
 - **The logo must be a PNG, JPEG, WebP or SVG image.** Use one of those
-  formats. An SVG with elements that are not allowed is also rejected with
-  this message.
+  formats. An SVG is also rejected if its root is not `<svg>` in the SVG
+  namespace, or if it has a DOCTYPE or ENTITY declaration.

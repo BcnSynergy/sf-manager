@@ -8,8 +8,8 @@ sidebar:
 import Screenshot from '../../../../components/Screenshot.astro';
 
 Cada comunitat de propietaris té el seu representant i els tècnics que la
-revisen. Només veuen i revisen una comunitat els usuaris **assignats** a
-ella. L'**administrador del sistema** crea les comunitats i fa les
+revisen. Només els tècnics i representants que hi estan **assignats** veuen
+i revisen una comunitat. L'**administrador del sistema** crea les comunitats i fa les
 assignacions, a **Configuració** › **Comunitats**.
 
 ## Crear una comunitat
@@ -58,14 +58,15 @@ la comunitat (pàgina [Extintors i etiquetes QR](../elements/)).
 - Una assignació desactivada deixa de donar accés a la següent acció de
   l'usuari.
 - Canviar el rol d'un usuari no canvia les seves assignacions.
-- Una comunitat no es pot eliminar mentre tingui elements inspeccionables
-  actius.
+- Una comunitat no es pot eliminar mentre tingui extintors sense eliminar,
+  encara que estiguin donats de baixa.
 
 ## Errors freqüents
 
-- **L'usuari no apareix al selector.** No té el rol adequat, o ja té una fila
+- _L'usuari no apareix al selector._ No té el rol adequat, o ja té una fila
   en aquella secció: si està desactivat, prem **Reactivar**.
-- **El rol actual d'aquest usuari no permet aquesta assignació.** Canvia
+- **El rol actual d'aquest usuari no permet assignacions de representant.** o
+  **El rol actual d'aquest usuari no permet assignacions de tècnic.** Canvia
   abans el seu rol a **Usuaris**.
 - **Aquesta comunitat encara té elements inspeccionables actius. Elimina'ls
   primer.** Elimina els seus extintors abans d'eliminar la comunitat.

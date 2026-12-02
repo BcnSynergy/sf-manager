@@ -8,7 +8,8 @@ sidebar:
 import Screenshot from '../../../../components/Screenshot.astro';
 
 Each homeowners' community has its representative and the technicians who
-review it. Only users **assigned** to a community see and review it. The
+review it. Only the technicians and representatives **assigned** to a
+community see and review it. The
 **system administrator** creates the communities and makes the assignments,
 in **Setup** › **Communities**.
 
@@ -56,14 +57,16 @@ extinguishers (the [Extinguishers and QR labels](../elements/) page).
 - The same person can be assigned to several communities.
 - A deactivated assignment stops giving access on the user's next action.
 - Changing a user's role does not change their assignments.
-- A community cannot be deleted while it has active inspectable elements.
+- A community cannot be deleted while it has extinguishers that are not
+  deleted, even decommissioned ones.
 
 ## Common errors
 
-- **The user does not appear in the selector.** They do not have the right
+- _The user does not appear in the selector._ They do not have the right
   role, or already have a row in that section: if it is deactivated, press
   **Reactivate**.
-- **This user's current role does not allow this assignment.** Change their
-  role in **Users** first.
+- **This user's current role does not allow representative assignments.** or
+  **This user's current role does not allow technician assignments.** Change
+  their role in **Users** first.
 - **This community still has active inspectable elements. Remove them
   first.** Delete its extinguishers before deleting the community.
