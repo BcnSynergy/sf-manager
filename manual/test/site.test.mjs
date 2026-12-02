@@ -431,9 +431,15 @@ test('the QR page shows every demo extinguisher, each QR holding only its code',
 });
 
 test('the QR page names, for each community, the accounts that can use its codes', () => {
+  const ownCommunityOnly = {
+    es: 'Cada código solo funciona en una sesión de su propia comunidad.',
+    ca: 'Cada codi només funciona en una sessió de la seva pròpia comunitat.',
+    en: 'Each code works only in a session of its own community.',
+  };
   for (const locale of LOCALES) {
     const html = read(locale, 'demo', 'qr', 'index.html');
     assert.ok(html.includes(demo.password), `${locale}: password`);
+    assert.ok(html.includes(ownCommunityOnly[locale]), `${locale}: own community only`);
     for (const community of demo.communities) {
       const section = html.slice(html.indexOf(`>${community.name}<`));
       assert.ok(section.length < html.length, `${locale}: ${community.name}`);
