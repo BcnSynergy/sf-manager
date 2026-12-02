@@ -142,8 +142,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-    outputs:
-      current: ${{ steps.current.outputs.current }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -161,21 +159,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: manual/dist
-      - name: Is this still the head of main?
-        id: current
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        run: |
-          head=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$head" = "$GITHUB_SHA" ]; then
-            echo "current=true" >>"$GITHUB_OUTPUT"
-          else
-            echo "main moved on to $head; its own run publishes the manual"
-          fi
 
   manual-publish:
     name: manual (publish)
     needs: manual-build
-    if: ${{ needs.manual-build.outputs.current == 'true' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # Only what deploy-pages needs. The environment allows main only.
@@ -185,12 +173,25 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
-    # One publication at a time; a newer one waits instead of cancelling.
+    # One publication at a time: a running one is never cancelled, and a newer
+    # job replaces one still waiting.
     concurrency:
       group: pages
       cancel-in-progress: false
     steps:
+      # Checked here, right before deploying, and not when the build ends:
+      # this job can wait for its turn while a later merge publishes.
+      - name: Is this still the head of main?
+        id: current
+        run: |
+          head=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "main moved on to $head; its own run publishes the manual"
+          fi
       - id: deploy
+        if: ${{ steps.current.outputs.current == 'true' }}
         uses: actions/deploy-pages@v5
 
   # Publishes the images to GitHub Container Registry once main is green
