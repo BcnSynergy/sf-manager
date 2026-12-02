@@ -1,0 +1,105 @@
+---
+title: Checklist questions and review templates
+description: How the administrator prepares the question pool and the templates each review uses.
+sidebar:
+  label: Questions and templates
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Each review follows a **template**: the ordered list of questions answered
+for every extinguisher. The questions come from the **question pool**. The
+**system administrator** manages both, in **Setup** › **Checklist questions**
+and **Review templates**.
+
+## The question pool
+
+1. In **Checklist questions**, press **New checklist question**.
+2. Choose the **Element type**, tick one or more **Review frequency** boxes
+   (**Monthly**, **Quarterly**, **Semiannual**, **Annual**) and type the
+   **Question text**.
+3. Press **Create checklist question**.
+
+<Screenshot
+  name="questions-list"
+  lang="en"
+  alt="Checklist questions list for extinguishers, with each question's frequency (Quarterly, Annual) and the Edit and Delete buttons."
+/>
+
+<Screenshot
+  name="question-create"
+  lang="en"
+  alt="New checklist question form with the Element type, the Review frequency boxes, the Question text and the Create checklist question button."
+/>
+
+The frequency is used to suggest the question for templates of that
+frequency.
+
+## Creating a template
+
+1. In **Review templates**, press **New review template**.
+2. Choose the **Element type** and the **Review frequency**, type the
+   **Name** and press **Create draft**. The template starts as a **Draft**,
+   with no questions.
+
+<Screenshot
+  name="templates-list"
+  lang="en"
+  alt="Review templates list grouped by frequency, with the quarterly and annual extinguisher templates, their version 1, the Active status and the View button."
+/>
+
+<Screenshot
+  name="template-create"
+  lang="en"
+  alt="New review template form with the Element type, the Review frequency, the Name and the Create draft button."
+/>
+
+## Choosing the questions and activating
+
+1. In the list, press **View** on the draft.
+2. In **Add questions from the pool**, press **Add** on each question. Only
+   those of the template's frequency are offered; tick **Show questions from
+   all review frequencies** to see the rest.
+3. Order them with **Move up** and **Move down**, or take them out with
+   **Remove**.
+4. Press **Save selection**.
+5. Press **Activate** and confirm. From then on, new reviews of that type and
+   frequency use this template.
+
+<Screenshot
+  name="template-draft"
+  lang="en"
+  alt="Draft quarterly template with three questions, the Move up, Move down and Remove buttons, the question pool to add more, and the Activate and Delete draft buttons."
+/>
+
+An active template can no longer be changed: it shows its questions, with no
+buttons.
+
+<Screenshot
+  name="template-active"
+  lang="en"
+  alt="Active annual extinguisher template, version 1, with its list of questions and no buttons to change it."
+/>
+
+## Important rules
+
+- For each element type and frequency there is one active template and at
+  most one draft.
+- To change an active template, create a new draft of that type and
+  frequency and activate it: the previous version becomes **Retired** and the
+  new one gets the next version number.
+- On activation, the template keeps its questions' wording as it is.
+  Changing or deleting a question afterwards does not change active
+  templates. Deleting it does remove it from drafts.
+- Only a draft can be deleted.
+- A question's element type cannot be changed after it is created.
+
+## Common errors
+
+- _The Activate button cannot be pressed._ Save the question selection
+  with **Save selection** first.
+- **Add at least one question before activating.** The draft is empty.
+- **A draft already exists for this element type and review frequency.**
+  Finish or delete the existing draft.
+- _I cannot see the question I want to add._ It belongs to another
+  frequency: tick **Show questions from all review frequencies**.

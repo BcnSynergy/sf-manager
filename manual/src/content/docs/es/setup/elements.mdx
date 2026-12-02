@@ -1,0 +1,90 @@
+---
+title: Extintores y etiquetas QR
+description: Cómo el administrador da de alta los extintores de cada comunidad, los da de baja y les imprime su etiqueta con código QR.
+sidebar:
+  label: Extintores y etiquetas QR
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Cada extintor de una comunidad es un **elemento inspeccionable**. Al crearlo,
+SF-Manager le da un código, que va en su etiqueta con un código QR: el técnico
+o el representante lo escanea durante la revisión. Solo el **administrador
+del sistema** gestiona los extintores.
+
+## Ver los extintores de una comunidad
+
+1. En **Comunidades**, pulsa **Ver** en la fila de la comunidad.
+2. Pulsa **Ver elementos inspeccionables**.
+
+La lista muestra el **Código** de cada extintor y su estado: **Activo** o
+**Dado de baja**.
+
+<Screenshot
+  name="elements-list"
+  lang="es"
+  alt="Lista de Elementos inspeccionables de la Comunidad de Propietarios Mar Azul, con tres extintores activos, su ubicación, número de serie, fecha de instalación y código, y los botones Editar, Imprimir e Historial."
+/>
+
+## Dar de alta un extintor
+
+1. En la lista, pulsa **Nuevo elemento inspeccionable**.
+2. Rellena **Nombre**, **Ubicación** y **Fecha de instalación**. **Descripción
+   (opcional)** y **Número de serie (opcional)** se pueden dejar vacíos.
+3. Pulsa **Crear elemento inspeccionable**. El código se crea solo.
+
+<Screenshot
+  name="element-create"
+  lang="es"
+  alt="Formulario Nuevo elemento inspeccionable con los campos Tipo, Nombre, Descripción, Ubicación, Número de serie y Fecha de instalación, y el botón Crear elemento inspeccionable."
+/>
+
+## Dar de baja un extintor
+
+Un extintor retirado se **da de baja**: deja de esperarse en las nuevas
+sesiones de revisión, pero conserva su código y su historial.
+
+1. En la lista, pulsa **Editar** en la fila del extintor.
+2. Pulsa **Dar de baja el elemento** y confirma.
+3. Para volver a usarlo, pulsa **Reactivar el elemento**.
+
+<Screenshot
+  name="element-edit"
+  lang="es"
+  alt="Formulario Editar elemento inspeccionable de un extintor, con sus datos, el botón Guardar cambios y los botones Dar de baja el elemento y Eliminar elemento inspeccionable."
+/>
+
+En el mismo formulario se cambian sus datos con **Guardar cambios**.
+**Eliminar elemento inspeccionable** es distinto de darlo de baja: el extintor
+desaparece de la lista.
+
+## Imprimir la etiqueta QR
+
+1. En la lista, pulsa **Imprimir** en la fila del extintor.
+2. Revisa la **Etiqueta del elemento**: el código QR, el código escrito, el
+   nombre, la ubicación y la comunidad.
+3. Pulsa **Imprimir** y pega la etiqueta en el extintor.
+
+<Screenshot
+  name="element-label"
+  lang="es"
+  alt="Página Etiqueta del elemento con el código QR del extintor DEMMAEXT22, su nombre, su ubicación, su comunidad y el botón Imprimir."
+/>
+
+## Reglas importantes
+
+- El código tiene 10 caracteres, es único en toda la instalación y nunca
+  cambia. No usa los caracteres que se confunden: 0, O, 1, I y L.
+- El código QR contiene solo ese código, sin ninguna dirección web.
+- Se imprime una etiqueta cada vez. Si una etiqueta se pierde, se vuelve a
+  imprimir con el mismo código.
+- El tipo de elemento no se puede cambiar después de crearlo.
+- El nombre, la ubicación y el número de serie se pueden repetir.
+
+## Errores frecuentes
+
+- _Al escanear la etiqueta, la revisión no acepta el código._ Comprueba que
+  la sesión es de la comunidad del extintor y que el extintor no está dado de
+  baja.
+- _Un extintor dado de baja no aparece en la revisión._ Es lo esperado:
+  reactívalo con **Editar** › **Reactivar el elemento**.

@@ -1,0 +1,100 @@
+---
+title: Usuarios y empresas de mantenimiento
+description: Cómo el administrador crea y edita usuarios, les da su rol y gestiona las empresas de mantenimiento.
+sidebar:
+  label: Usuarios y empresas
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+El **administrador del sistema** crea las cuentas de quienes usan SF-Manager
+y les da su rol, y mantiene la lista de **Empresas de mantenimiento** a las
+que pertenecen los técnicos. La página [Roles y
+permisos](../../introduction/roles/) explica qué puede hacer cada rol.
+
+## Empresas de mantenimiento
+
+Crea primero la empresa, porque los técnicos y los gestores de empresa
+necesitan una.
+
+1. En **Configuración** › **Empresas de mantenimiento**, pulsa **Nueva empresa
+   de mantenimiento**.
+2. Rellena **Nombre**, **NIF/CIF** e **Información de contacto**; los tres son
+   obligatorios.
+3. Pulsa **Crear empresa de mantenimiento**.
+
+<Screenshot
+  name="companies-list"
+  lang="es"
+  alt="Lista de Empresas de mantenimiento con las tres empresas de la demo, su NIF/CIF, su información de contacto y un botón Editar en cada una."
+/>
+
+Para cambiar o eliminar una empresa, pulsa **Editar** en su fila; desde ahí
+están **Guardar cambios** y **Eliminar**.
+
+## Crear un usuario
+
+1. En **Administración** › **Usuarios**, pulsa **Nuevo usuario**.
+2. Escribe el **Correo electrónico** y una **Contraseña** de al menos 10
+   caracteres, con al menos una letra y un número.
+3. Elige el **Rol**. Para un técnico de mantenimiento o un gestor de empresa
+   de mantenimiento, elige también su **Empresa de mantenimiento**.
+4. Pulsa **Crear usuario** y comunica la contraseña a la persona por un medio
+   seguro. Puede cambiarla con **¿Has olvidado tu contraseña?**.
+
+<Screenshot
+  name="users-list"
+  lang="es"
+  alt="Lista de Usuarios con el correo, el rol y la empresa de mantenimiento de cada cuenta de la demo, y los botones Editar y Desactivar."
+/>
+
+<Screenshot
+  name="user-create"
+  lang="es"
+  alt="Formulario Nuevo usuario con los campos Correo electrónico, Contraseña, Rol con Técnico de mantenimiento elegido, Empresa de mantenimiento y el botón Crear usuario."
+/>
+
+## Editar o desactivar un usuario
+
+1. En **Usuarios**, pulsa **Editar** en la fila del usuario.
+2. Cambia el correo, el rol o la empresa. Para un gestor, marca aquí **Puede
+   ver todas las revisiones completadas y el calendario de revisiones de la
+   instalación** si debe tener ese permiso.
+3. Pulsa **Guardar cambios**.
+
+<Screenshot
+  name="user-edit"
+  lang="es"
+  alt="Formulario Editar usuario de un técnico de mantenimiento, con su correo, el rol, su empresa de mantenimiento y el botón Guardar cambios."
+/>
+
+Para que alguien deje de entrar en la aplicación, pulsa **Desactivar** en su
+fila de **Usuarios** y confirma. No se puede deshacer desde la aplicación.
+
+## Reglas importantes
+
+- El correo de cada usuario es único.
+- La edición no cambia la contraseña: cada persona la cambia con **¿Has
+  olvidado tu contraseña?**.
+- No puedes cambiar tu propio rol ni desactivarte a ti mismo.
+- No se puede desactivar ni cambiar de rol al último administrador del
+  sistema.
+- El permiso del gestor solo existe para el rol **Gestor**, y se pierde al
+  cambiar a otro rol.
+- Cambiar el rol de un usuario no cambia sus asignaciones a comunidades.
+- El NIF/CIF de una empresa es único entre las empresas activas.
+- Una empresa no se puede eliminar mientras tenga usuarios activos.
+
+## Errores frecuentes
+
+- **Este correo electrónico ya está en uso por otro usuario.** Ya hay una
+  cuenta con ese correo.
+- **Selecciona una empresa de mantenimiento.** El rol elegido necesita una
+  empresa.
+- **No se puede eliminar al último administrador del sistema.** Crea antes
+  otro administrador.
+- **Este NIF/CIF ya está en uso por otra empresa de mantenimiento activa.**
+  Revisa el NIF/CIF; quizá la empresa ya existe.
+- **Esta empresa de mantenimiento todavía tiene usuarios activos.
+  Reasígnalos o elimínalos primero.** Cambia de empresa o desactiva a sus
+  usuarios antes de eliminarla.

@@ -106,6 +106,16 @@ project's Engram memory on 2026-10-09.
   when the head cannot be read. Evidence: `.github/workflows/ci.yml`
   (`Create multi-platform images`). Origin: `user-manual` PR 2 native review
   (R4-lsremote-failure-silent-skip, R3-001), 2026-12-02 (the gap is older).
+- **TD-61**: the dialog that confirms deactivating a community's
+  representative or technician says "This cannot be undone." (es "Esta
+  acción no se puede deshacer.", ca "Aquesta acció no es pot desfer."), but
+  `community-assignments` makes both reversible and the page offers
+  Reactivate on the deactivated row. The text misleads an administrator
+  into thinking the assignment is lost. Fix the two messages in the three
+  languages. Evidence: `community.representatives.confirmMessage` and
+  `community.technicians.confirmMessage` in
+  `apps/web/src/i18n/locales/{es,ca,en}.json`. Origin: `user-manual` PR 6
+  fresh review (W-4), 2026-12-02.
 
 ## Resolved
 

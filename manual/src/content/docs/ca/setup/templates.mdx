@@ -1,0 +1,105 @@
+---
+title: Preguntes i plantilles de revisió
+description: Com l'administrador prepara el banc de preguntes i les plantilles que es fan servir a cada revisió.
+sidebar:
+  label: Preguntes i plantilles
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Cada revisió segueix una **plantilla**: la llista ordenada de preguntes que
+es responen per a cada extintor. Les preguntes surten del **banc de
+preguntes**. L'**administrador del sistema** gestiona totes dues coses, a
+**Configuració** › **Preguntes de revisió** i **Plantilles de revisió**.
+
+## El banc de preguntes
+
+1. A **Preguntes de revisió**, prem **Pregunta de revisió nova**.
+2. Tria el **Tipus d'element**, marca una o diverses **Freqüència de
+   revisió** (**Mensual**, **Trimestral**, **Semestral**, **Anual**) i
+   escriu el **Text de la pregunta**.
+3. Prem **Crea la pregunta de revisió**.
+
+<Screenshot
+  name="questions-list"
+  lang="ca"
+  alt="Llista de Preguntes de revisió dels extintors, amb la freqüència de cada pregunta (Trimestral, Anual) i els botons Edita i Elimina."
+/>
+
+<Screenshot
+  name="question-create"
+  lang="ca"
+  alt="Formulari Pregunta de revisió nova amb el Tipus d'element, les caselles de Freqüència de revisió, el Text de la pregunta i el botó Crea la pregunta de revisió."
+/>
+
+La freqüència serveix per proposar la pregunta a les plantilles d'aquella
+freqüència.
+
+## Crear una plantilla
+
+1. A **Plantilles de revisió**, prem **Plantilla de revisió nova**.
+2. Tria el **Tipus d'element** i la **Freqüència de revisió**, escriu el
+   **Nom** i prem **Crea l'esborrany**. La plantilla neix com a
+   **Esborrany**, sense preguntes.
+
+<Screenshot
+  name="templates-list"
+  lang="ca"
+  alt="Llista de Plantilles de revisió agrupada per freqüència, amb les plantilles trimestral i anual dels extintors, la seva versió 1, l'estat Activa i el botó Veure."
+/>
+
+<Screenshot
+  name="template-create"
+  lang="ca"
+  alt="Formulari Plantilla de revisió nova amb el Tipus d'element, la Freqüència de revisió, el Nom i el botó Crea l'esborrany."
+/>
+
+## Triar les preguntes i activar
+
+1. A la llista, prem **Veure** a l'esborrany.
+2. A **Afegeix preguntes del banc**, prem **Afegeix** a cada pregunta. Només
+   es proposen les de la freqüència de la plantilla; marca **Mostra preguntes
+   de totes les freqüències de revisió** per veure la resta.
+3. Ordena-les amb **Puja** i **Baixa**, o treu-les amb **Treu**.
+4. Prem **Desa la selecció**.
+5. Prem **Activa** i confirma-ho. Des d'aquell moment, les noves revisions
+   d'aquell tipus i freqüència fan servir aquesta plantilla.
+
+<Screenshot
+  name="template-draft"
+  lang="ca"
+  alt="Esborrany de plantilla trimestral amb tres preguntes, els botons Puja, Baixa i Treu, el banc de preguntes per afegir-ne més i els botons Activa i Elimina l'esborrany."
+/>
+
+Una plantilla activa ja no es pot canviar: mostra les seves preguntes, sense
+botons.
+
+<Screenshot
+  name="template-active"
+  lang="ca"
+  alt="Plantilla anual d'extintors activa, versió 1, amb la seva llista de preguntes i sense botons per canviar-la."
+/>
+
+## Regles importants
+
+- Per a cada tipus d'element i freqüència hi ha una sola plantilla activa i
+  com a màxim un esborrany.
+- Per canviar una plantilla activa, crea un esborrany nou d'aquell tipus i
+  freqüència i activa'l: la versió anterior queda **Retirada** i la nova rep
+  el número de versió següent.
+- En activar-la, la plantilla desa el text de les seves preguntes tal com és.
+  Canviar o eliminar una pregunta després no canvia les plantilles actives.
+  Eliminar-la sí que la treu dels esborranys.
+- Només es pot eliminar un esborrany.
+- El tipus d'element d'una pregunta no es pot canviar després de crear-la.
+
+## Errors freqüents
+
+- _El botó Activa no es pot prémer._ Desa abans la selecció de preguntes
+  amb **Desa la selecció**.
+- **Afegeix com a mínim una pregunta abans d'activar.** L'esborrany està
+  buit.
+- **Ja existeix un esborrany per a aquest tipus d'element i freqüència de
+  revisió.** Acaba o elimina l'esborrany que ja existeix.
+- _No veig la pregunta que vull afegir._ És d'una altra freqüència: marca
+  **Mostra preguntes de totes les freqüències de revisió**.

@@ -1,0 +1,90 @@
+---
+title: Extintors i etiquetes QR
+description: Com l'administrador dona d'alta els extintors de cada comunitat, els dona de baixa i n'imprimeix l'etiqueta amb codi QR.
+sidebar:
+  label: Extintors i etiquetes QR
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Cada extintor d'una comunitat és un **element inspeccionable**. En crear-lo,
+SF-Manager li dona un codi, que va a la seva etiqueta amb un codi QR: el
+tècnic o el representant l'escaneja durant la revisió. Només
+l'**administrador del sistema** gestiona els extintors.
+
+## Veure els extintors d'una comunitat
+
+1. A **Comunitats**, prem **Veure** a la fila de la comunitat.
+2. Prem **Veure elements inspeccionables**.
+
+La llista mostra el **Codi** de cada extintor i el seu estat: **Actiu** o
+**Donat de baixa**.
+
+<Screenshot
+  name="elements-list"
+  lang="ca"
+  alt="Llista d'Elements inspeccionables de la Comunidad de Propietarios Mar Azul, amb tres extintors actius, la seva ubicació, número de sèrie, data d'instal·lació i codi, i els botons Edita, Imprimeix i Historial."
+/>
+
+## Donar d'alta un extintor
+
+1. A la llista, prem **Element inspeccionable nou**.
+2. Omple **Nom**, **Ubicació** i **Data d'instal·lació**. **Descripció
+   (opcional)** i **Número de sèrie (opcional)** es poden deixar buits.
+3. Prem **Crea l'element inspeccionable**. El codi es crea sol.
+
+<Screenshot
+  name="element-create"
+  lang="ca"
+  alt="Formulari Element inspeccionable nou amb els camps Tipus, Nom, Descripció, Ubicació, Número de sèrie i Data d'instal·lació, i el botó Crea l'element inspeccionable."
+/>
+
+## Donar de baixa un extintor
+
+Un extintor retirat es **dona de baixa**: deixa d'esperar-se a les noves
+sessions de revisió, però conserva el seu codi i el seu historial.
+
+1. A la llista, prem **Edita** a la fila de l'extintor.
+2. Prem **Dona de baixa l'element** i confirma-ho.
+3. Per tornar-lo a fer servir, prem **Reactiva l'element**.
+
+<Screenshot
+  name="element-edit"
+  lang="ca"
+  alt="Formulari Edita l'element inspeccionable d'un extintor, amb les seves dades, el botó Desa els canvis i els botons Dona de baixa l'element i Elimina l'element inspeccionable."
+/>
+
+Al mateix formulari se'n canvien les dades amb **Desa els canvis**. **Elimina
+l'element inspeccionable** és diferent de donar-lo de baixa: l'extintor
+desapareix de la llista.
+
+## Imprimir l'etiqueta QR
+
+1. A la llista, prem **Imprimeix** a la fila de l'extintor.
+2. Revisa l'**Etiqueta de l'element**: el codi QR, el codi escrit, el nom,
+   la ubicació i la comunitat.
+3. Prem **Imprimeix** i enganxa l'etiqueta a l'extintor.
+
+<Screenshot
+  name="element-label"
+  lang="ca"
+  alt="Pàgina Etiqueta de l'element amb el codi QR de l'extintor DEMMAEXT22, el seu nom, la seva ubicació, la seva comunitat i el botó Imprimeix."
+/>
+
+## Regles importants
+
+- El codi té 10 caràcters, és únic a tota la instal·lació i no canvia mai. No
+  fa servir els caràcters que es confonen: 0, O, 1, I i L.
+- El codi QR conté només aquest codi, sense cap adreça web.
+- S'imprimeix una etiqueta cada vegada. Si una etiqueta es perd, es torna a
+  imprimir amb el mateix codi.
+- El tipus d'element no es pot canviar després de crear-lo.
+- El nom, la ubicació i el número de sèrie es poden repetir.
+
+## Errors freqüents
+
+- _En escanejar l'etiqueta, la revisió no accepta el codi._ Comprova que la
+  sessió és de la comunitat de l'extintor i que l'extintor no està donat de
+  baixa.
+- _Un extintor donat de baixa no apareix a la revisió._ És el que s'espera:
+  reactiva'l amb **Edita** › **Reactiva l'element**.
