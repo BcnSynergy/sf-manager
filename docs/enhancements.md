@@ -1237,6 +1237,15 @@ content type`). Today that is the only 415 it raises, but a future one
   Evidence: `manual/dist/_astro/ec.*.css` (built output). Origin:
   `user-manual` PR 1 pre-merge fresh review (S-2), 2026-12-02.
 
+- **EN-282** (CI): when `main` has moved on, `manual (publish)` still
+  starts, waits for the `pages` group and opens a `github-pages` deployment
+  without a page, and only a notice says that nothing was published. The
+  check has to run in that job, right before deploying, to be correct, so
+  the job cannot simply be skipped. If the deployment history gets noisy,
+  look for a way to skip the job earlier without losing that check.
+  Evidence: `.github/workflows/ci.yml`. Origin: `user-manual` PR 2 native
+  review (R4-superseded-runs-create-env-deployments), 2026-12-02.
+
 ## Done
 
 - **EN-72** (web UI): The review session's recorded elements table shows

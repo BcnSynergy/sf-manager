@@ -98,6 +98,15 @@ project's Engram memory on 2026-10-09.
   them into the build, as `manual/astro.config.mjs` does, and check it.
   Origin: `user-manual` PR 1, 2026-12-01 (the gap is older).
 
+- **TD-60**: in CI's `publish` job, a failed `git ls-remote` (network,
+  outage, or a private repository) leaves `head` empty, because the step
+  runs without `pipefail`; the job then prints "main moved on" and does not
+  move the images' `main` tag, while it still passes. The manual's publish
+  job now fails in that case (`user-manual` PR 2); do the same here: fail
+  when the head cannot be read. Evidence: `.github/workflows/ci.yml`
+  (`Create multi-platform images`). Origin: `user-manual` PR 2 native review
+  (R4-lsremote-failure-silent-skip, R3-001), 2026-12-02 (the gap is older).
+
 ## Resolved
 
 - **TD-59**: the user manual's build did not include the license notices

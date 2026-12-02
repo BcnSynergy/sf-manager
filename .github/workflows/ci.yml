@@ -183,12 +183,17 @@ jobs:
       # this job can wait for its turn while a later merge publishes.
       - name: Is this still the head of main?
         id: current
+        # A failed lookup fails the job instead of skipping the publication.
         run: |
+          set -o pipefail
           head=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
-          if [ "$head" = "$GITHUB_SHA" ]; then
+          if [ -z "$head" ]; then
+            echo "::error::could not read the head of main"
+            exit 1
+          elif [ "$head" = "$GITHUB_SHA" ]; then
             echo "current=true" >>"$GITHUB_OUTPUT"
           else
-            echo "main moved on to $head; its own run publishes the manual"
+            echo "::notice::Manual not published: main moved on to $head, whose own run publishes it"
           fi
       - id: deploy
         if: ${{ steps.current.outputs.current == 'true' }}
