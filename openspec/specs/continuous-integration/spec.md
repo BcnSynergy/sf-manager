@@ -70,6 +70,34 @@ fonts and marks. A failure in any of these steps MUST fail the run.
 - WHEN CI runs
 - THEN the manual's checks run and the run concludes `failure`
 
+### Requirement: Manual publishing
+
+After the `ci` job passes, every CI run MUST build the user manual again,
+check it, and hand the built site to GitHub Pages as an artifact, in pull
+requests too. Only a push to `main` MAY publish it, and only while `main`
+still points at the commit of that run. Publishing MUST use only the
+permissions that deploying to Pages needs, through the `github-pages`
+environment, which MUST accept deployments from `main` only. A change to the
+app alone also publishes the manual, because the manual uses the app's files.
+
+#### Scenario: A pull request
+
+- GIVEN a pull request whose checks pass
+- WHEN CI runs
+- THEN the manual is built, checked and uploaded as an artifact, and nothing is published
+
+#### Scenario: A merge to main
+
+- GIVEN a push to `main` whose `ci` job passes, while `main` still points at that commit
+- WHEN CI runs
+- THEN the manual is published to GitHub Pages
+
+#### Scenario: Two quick merges
+
+- GIVEN a run for a commit that is no longer the head of `main`
+- WHEN its manual is built
+- THEN that run MUST NOT publish it
+
 ### Requirement: Throwaway database for integration tests
 
 The integration tier MUST have a PostgreSQL instance available that exists only for the duration of the run. CI MUST NOT require a seed or migrate step outside the test suite.
