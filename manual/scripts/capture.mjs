@@ -24,6 +24,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import sharp from 'sharp';
 import { SETS } from './shots.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
@@ -168,9 +169,13 @@ async function capture(browser, locale, shots, out) {
     if (shot.viewport === 'mobile') {
       await page.evaluate(() => document.querySelector('main')?.scrollIntoView());
     }
-    const file = join(out, locale, `${shot.name}.png`);
-    await page.screenshot({ path: file });
-    console.log(`  ${locale}/${shot.name}.png`);
+    // Lossless WebP (the user's choice in L41): about 29% of the PNG's size,
+    // pixel for pixel the same image.
+    const file = join(out, locale, `${shot.name}.webp`);
+    await sharp(await page.screenshot())
+      .webp({ lossless: true })
+      .toFile(file);
+    console.log(`  ${locale}/${shot.name}.webp`);
     await context.close();
   }
 }

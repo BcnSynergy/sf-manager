@@ -381,7 +381,8 @@ environment variables.
   the app: for each language it creates the `sfmanager_manual` database in the
   docker compose Postgres, seeds the public demo dataset, starts the built API
   (port 3100) and the web app (port 5180) with their own settings, signs in
-  with the demo accounts, and then drops the database and its files. It refuses
+  with the demo accounts, saves each screen as lossless WebP, and then drops
+  the database and its files. It refuses
   any other database, reads nothing from `apps/api/.env`, and needs the API
   built, Docker running and Google Chrome installed.
 - `npm run test:integration -w apps/api` — run the API's real-database
