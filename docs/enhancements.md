@@ -1290,6 +1290,14 @@ content type`). Today that is the only 415 it raises, but a future one
   the screen above the page's content, which matters when choosing the
   mobile screens in T5 to T7. Evidence: `manual/scripts/capture.mjs`.
   Origin: `user-manual` PR 4 independent verification, 2026-12-02.
+- **EN-287** (web accessibility): in a community's inspectable elements
+  list, every row's Edit, Print and History links have the same accessible
+  names ("Edit", "Print", "History"), so a screen reader's list of links
+  cannot tell the rows apart. Describe each link with its element's name
+  (for example with `aria-describedby` pointing at the name cell), as
+  EN-275 proposes for the review sessions list. Evidence:
+  `apps/web/src/pages/CommunityElementsListPage.tsx`. Origin:
+  `element-edit-link` PR 1/1 fresh review (S-1), 2026-12-02.
 
 ## Done
 

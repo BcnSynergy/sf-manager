@@ -121,24 +121,31 @@ describe('CommunityElementsListPage', () => {
     const row = await screen.findByTestId(`community-elements-list-row-${elementA.id}`);
     expect(row).toHaveTextContent(elementA.code);
 
-    const printLink = screen.getByTestId(`community-elements-list-print-${elementA.id}`);
-    expect(printLink).toHaveAttribute(
-      'href',
-      `/communities/${COMMUNITY_ID}/inspectable-elements/${elementA.id}/label`,
-    );
+    for (const element of [elementA, elementB]) {
+      const printLink = screen.getByTestId(`community-elements-list-print-${element.id}`);
+      expect(printLink).toHaveAttribute(
+        'href',
+        `/communities/${COMMUNITY_ID}/inspectable-elements/${element.id}/label`,
+      );
+    }
   });
 
-  it('renders a per-row Edit link to the element edit route', async () => {
+  // Each row links to its own element, and a decommissioned one (elementB)
+  // keeps its link: it is reactivated from the edit form.
+  it('renders a per-row Edit link to each element edit route, decommissioned ones included', async () => {
     mockedListInspectableElements.mockResolvedValue([elementA, elementB]);
 
     renderPage();
 
-    const editLink = await screen.findByTestId(`community-elements-list-edit-${elementA.id}`);
-    expect(editLink).toHaveAttribute(
-      'href',
-      `/communities/${COMMUNITY_ID}/inspectable-elements/${elementA.id}/edit`,
-    );
-    expect(editLink).toHaveTextContent(i18n.t('inspectableElement.list.editLink'));
+    await screen.findByTestId(`community-elements-list-row-${elementA.id}`);
+    for (const element of [elementA, elementB]) {
+      const editLink = screen.getByTestId(`community-elements-list-edit-${element.id}`);
+      expect(editLink).toHaveAttribute(
+        'href',
+        `/communities/${COMMUNITY_ID}/inspectable-elements/${element.id}/edit`,
+      );
+      expect(editLink).toHaveTextContent(i18n.t('inspectableElement.list.editLink'));
+    }
   });
 
   it('renders a per-row History link to the element review-history route', async () => {
@@ -146,11 +153,14 @@ describe('CommunityElementsListPage', () => {
 
     renderPage();
 
-    const historyLink = await screen.findByTestId(`community-elements-list-history-${elementA.id}`);
-    expect(historyLink).toHaveAttribute(
-      'href',
-      `/communities/${COMMUNITY_ID}/inspectable-elements/${elementA.id}/history`,
-    );
+    await screen.findByTestId(`community-elements-list-history-${elementA.id}`);
+    for (const element of [elementA, elementB]) {
+      const historyLink = screen.getByTestId(`community-elements-list-history-${element.id}`);
+      expect(historyLink).toHaveAttribute(
+        'href',
+        `/communities/${COMMUNITY_ID}/inspectable-elements/${element.id}/history`,
+      );
+    }
   });
 
   it('does not render a list-level print-all control', async () => {

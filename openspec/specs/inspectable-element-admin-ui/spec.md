@@ -222,16 +222,23 @@ list MUST offer to change, regenerate or clear it.
 
 ### Requirement: Per-Element Edit Entry Point
 
-The system MUST offer an edit action on each active element's row,
-leading to that element's edit form, where its fields are changed and it
-is decommissioned, reactivated or deleted. The action MUST target exactly
+The system MUST offer an edit action on each listed element's row,
+whether the element is active or decommissioned, leading to that
+element's edit form, where its fields are changed and it is
+decommissioned, reactivated or deleted. The action MUST target exactly
 one element.
 
 #### Scenario: Edit action opens that element's edit form
 
-- GIVEN a `SYSTEM_ADMIN` is viewing community C's elements list containing active element E
+- GIVEN a `SYSTEM_ADMIN` is viewing community C's elements list containing element E
 - WHEN they trigger the edit action on E's row
 - THEN the edit form for E — and no other element — MUST be reached
+
+#### Scenario: A decommissioned element can be reached to reactivate it
+
+- GIVEN community C's elements list contains decommissioned element D
+- WHEN the `SYSTEM_ADMIN` triggers the edit action on D's row
+- THEN D's edit form MUST be reached, where D can be reactivated
 
 ### Requirement: Per-Element Print Entry Point
 
