@@ -125,8 +125,14 @@ code the build copies into the site, with its version, and the code that
 Pagefind writes into the site besides its own. The notices of the code inside
 Pagefind's files are kept for one Pagefind version.
 
-#### Scenario: A dependency is updated
+#### Scenario: A listed package is updated
 
-- GIVEN an update of a package whose code the site contains, or of Pagefind
+- GIVEN an update of a package whose code the site contains
 - WHEN the site is built and checked
-- THEN the check MUST fail until the notices name the new version
+- THEN the notices MUST name the package's new version and its license
+
+#### Scenario: Pagefind is updated
+
+- GIVEN an update of Pagefind
+- WHEN the site is built and checked
+- THEN the check MUST fail until the notices of the code inside Pagefind's files are kept for the new version

@@ -118,8 +118,7 @@ project's Engram memory on 2026-10-09.
   files: Svelte 4.2.20, mark.js 8.11.1 and the Rust crates compiled into its
   WebAssembly (read from crates.io at the versions in Pagefind's lockfile,
   checksums verified), including minicbor (Blue Oak 1.0.0) and the Snowball
-  stemmers (BSD-3-Clause). A check fails when a listed package or Pagefind
-  changes version until the notices follow. Starlight's icons state no
+  stemmers (BSD-3-Clause). The npm notices follow each update on their own, since the build reads the installed versions; when Pagefind changes version, the check fails until a `licenses/pagefind-<version>.txt` exists. Expressive Code's CSS also carries Night Owl theme colors (MIT, through Starlight); only color values ship, and they are not named. Starlight's icons state no
   origin; they ship inside its MIT package. A package that starts shipping
   code without being added to the list is not detected (EN-278). This is
   not legal advice. Specs: `user-manual`. Done in `user-manual` PR 2/7.

@@ -95,7 +95,7 @@ app alone also publishes the manual, because the manual uses the app's files.
 #### Scenario: Two quick merges
 
 - GIVEN a run for a commit that is no longer the head of `main`
-- WHEN its manual is built
+- WHEN it would publish the manual
 - THEN that run MUST NOT publish it
 
 ### Requirement: Throwaway database for integration tests

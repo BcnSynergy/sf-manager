@@ -274,6 +274,14 @@ const installed = (name) =>
   JSON.parse(readFileSync(join(root, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'))
     .version;
 
+test('the notices of the code inside Pagefind exist for the installed Pagefind', () => {
+  const file = join(root, 'licenses', `pagefind-${installed('pagefind')}.txt`);
+  assert.ok(
+    existsSync(file),
+    `Pagefind ${installed('pagefind')}: write ${relative(root, file)} (see TD-59 in docs/technical-debt.md)`,
+  );
+});
+
 test('the third-party notices are published with the site', () => {
   const notices = read('THIRD-PARTY-NOTICES.txt');
   for (const name of SHIPPED_PACKAGES) {
