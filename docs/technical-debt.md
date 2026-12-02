@@ -128,6 +128,7 @@ project's Engram memory on 2026-10-09.
   (EN-278). This is not legal advice. Specs: `user-manual`. Done in
   `user-manual` PR 2/7. Origin: `user-manual` PR 1 fresh review (W-2),
   2026-12-01.
+
 - **TD-57**: a `COMMUNITY_REPRESENTATIVE` could open, perform and sign an
   `ANNUAL` review, a tier that RIPCI's Tabla II reserves for the
   manufacturer's or a maintenance company's staff

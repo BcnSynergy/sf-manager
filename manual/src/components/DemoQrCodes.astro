@@ -1,0 +1,124 @@
+---
+// The QR codes of the demo's extinguishers (spec `user-manual`, "QR Codes of
+// the Demo"), from src/data/demo-qr.json. Each QR is built like the app's
+// labels (apps/web ElementQrCode): the `qrcode` library, error correction H,
+// holding only the element's code, one square per dark module. It adds a
+// white quiet zone of four modules, so it scans from a dark screen too.
+import QRCode from 'qrcode';
+import demo from '../data/demo-qr.json';
+
+interface Props {
+  lang: 'es' | 'ca' | 'en';
+}
+
+const TEXT = {
+  es: {
+    technicians: 'Técnicos',
+    representatives: 'Representantes (solo revisiones trimestrales)',
+    qr: 'Código QR de',
+  },
+  ca: {
+    technicians: 'Tècnics',
+    representatives: 'Representants (només revisions trimestrals)',
+    qr: 'Codi QR de',
+  },
+  en: {
+    technicians: 'Technicians',
+    representatives: 'Representatives (quarterly reviews only)',
+    qr: 'QR code of',
+  },
+};
+const text = TEXT[Astro.props.lang];
+const QUIET = 4;
+
+const matrix = (code: string) => {
+  const { modules } = QRCode.create(code, { errorCorrectionLevel: 'H' });
+  const dark = [];
+  for (let y = 0; y < modules.size; y++) {
+    for (let x = 0; x < modules.size; x++) if (modules.get(y, x)) dark.push({ x, y });
+  }
+  return { size: modules.size, dark };
+};
+---
+
+{
+  demo.communities.map((community) => (
+    <section class="demo-community">
+      <h2>{community.name}</h2>
+      <p>{community.address}</p>
+      <dl>
+        <dt>{text.technicians}</dt>
+        <dd data-accounts="technicians">
+          <ul>
+            {community.technicians.map((email) => (
+              <li>
+                <code>{email}</code>
+              </li>
+            ))}
+          </ul>
+        </dd>
+        <dt>{text.representatives}</dt>
+        <dd data-accounts="representatives">
+          <ul>
+            {community.representatives.map((email) => (
+              <li>
+                <code>{email}</code>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </dl>
+      <ul class="demo-qr-list">
+        {community.extinguishers.map((element) => {
+          const { size, dark } = matrix(element.code);
+          const side = size + 2 * QUIET;
+          return (
+            <li>
+              <svg
+                class="demo-qr"
+                data-code={element.code}
+                viewBox={`${-QUIET} ${-QUIET} ${side} ${side}`}
+                shape-rendering="crispEdges"
+                role="img"
+                aria-label={`${text.qr} ${element.code}`}
+              >
+                <rect class="quiet" x={-QUIET} y={-QUIET} width={side} height={side} fill="#fff" />
+                {dark.map(({ x, y }) => (
+                  <rect class="m" x={x} y={y} width="1" height="1" fill="#000" />
+                ))}
+              </svg>
+              <code>{element.code}</code>
+              <span>
+                {element.name} · {element.location}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))
+}
+
+<style>
+  .demo-community dd ul {
+    margin: 0;
+  }
+  .demo-qr-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .demo-qr-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+  }
+  .demo-qr {
+    width: 100%;
+    max-width: 14rem;
+    height: auto;
+  }
+</style>

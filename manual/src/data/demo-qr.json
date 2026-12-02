@@ -1,0 +1,191 @@
+{
+  "password": "sf-manager-demo-1",
+  "accounts": [
+    {
+      "email": "gestor@demo.sf-manager.example",
+      "role": "MANAGER"
+    },
+    {
+      "email": "empresa1@demo.sf-manager.example",
+      "role": "MAINTENANCE_COMPANY_MANAGER"
+    },
+    {
+      "email": "tecnico1a@demo.sf-manager.example",
+      "role": "MAINTENANCE_TECHNICIAN"
+    },
+    {
+      "email": "presidente1@demo.sf-manager.example",
+      "role": "COMMUNITY_REPRESENTATIVE"
+    }
+  ],
+  "communities": [
+    {
+      "name": "Comunidad de Propietarios Mar Azul",
+      "address": "Calle de Sardenya 412, 08025 Barcelona",
+      "technicians": ["tecnico1a@demo.sf-manager.example"],
+      "representatives": ["presidente1@demo.sf-manager.example"],
+      "extinguishers": [
+        {
+          "code": "DEMMAEXT22",
+          "name": "Extintor 1",
+          "location": "Vestíbulo, junto al ascensor"
+        },
+        {
+          "code": "DEMMAEXT23",
+          "name": "Extintor 2",
+          "location": "Garaje, plaza 4"
+        },
+        {
+          "code": "DEMMAEXT24",
+          "name": "Extintor 3",
+          "location": "Cuarto de contadores"
+        }
+      ]
+    },
+    {
+      "name": "Comunitat de Propietaris Jardins Augusta",
+      "address": "Via Augusta 180, 08021 Barcelona",
+      "technicians": ["tecnico1a@demo.sf-manager.example", "tecnico1b@demo.sf-manager.example"],
+      "representatives": ["presidente1@demo.sf-manager.example"],
+      "extinguishers": [
+        {
+          "code": "DEMJAEXT22",
+          "name": "Extintor 1",
+          "location": "Vestíbul principal"
+        },
+        {
+          "code": "DEMJAEXT23",
+          "name": "Extintor 2",
+          "location": "Escala A, planta 2"
+        },
+        {
+          "code": "DEMJAEXT24",
+          "name": "Extintor 3",
+          "location": "Escala B, planta 4"
+        },
+        {
+          "code": "DEMJAEXT25",
+          "name": "Extintor 4",
+          "location": "Aparcament, rampa"
+        },
+        {
+          "code": "DEMJAEXT26",
+          "name": "Extintor 5",
+          "location": "Sala de calderes"
+        }
+      ]
+    },
+    {
+      "name": "Comunitat de Propietaris Sant Elm",
+      "address": "Carrer de Sant Elm 14, 08840 Viladecans",
+      "technicians": ["tecnico1b@demo.sf-manager.example"],
+      "representatives": ["presidente2@demo.sf-manager.example"],
+      "extinguishers": [
+        {
+          "code": "DEMSEEXT22",
+          "name": "Extintor 1",
+          "location": "Porteria"
+        },
+        {
+          "code": "DEMSEEXT23",
+          "name": "Extintor 2",
+          "location": "Pàrquing, accés vianants"
+        },
+        {
+          "code": "DEMSEEXT24",
+          "name": "Extintor 3",
+          "location": "Terrat, sala de màquines"
+        },
+        {
+          "code": "DEMSEEXT25",
+          "name": "Extintor 4",
+          "location": "Local comunitari"
+        }
+      ]
+    },
+    {
+      "name": "Comunidad de Propietarios Parc Rambla",
+      "address": "Rambla de Catalunya 98, 08008 Barcelona",
+      "technicians": ["tecnico2@demo.sf-manager.example"],
+      "representatives": ["presidente2@demo.sf-manager.example"],
+      "extinguishers": [
+        {
+          "code": "DEMPREXT22",
+          "name": "Extintor 1",
+          "location": "Portal"
+        },
+        {
+          "code": "DEMPREXT23",
+          "name": "Extintor 2",
+          "location": "Rellano planta 3"
+        },
+        {
+          "code": "DEMPREXT24",
+          "name": "Extintor 3",
+          "location": "Rellano planta 6"
+        },
+        {
+          "code": "DEMPREXT25",
+          "name": "Extintor 4",
+          "location": "Cuarto de basuras"
+        }
+      ]
+    },
+    {
+      "name": "Comunitat de Propietaris Vista Daurada",
+      "address": "Passeig Marítim 33, 08860 Castelldefels",
+      "technicians": ["tecnico3@demo.sf-manager.example"],
+      "representatives": ["presidente3@demo.sf-manager.example"],
+      "extinguishers": [
+        {
+          "code": "DEMVDEXT22",
+          "name": "Extintor 1",
+          "location": "Vestíbul"
+        },
+        {
+          "code": "DEMVDEXT23",
+          "name": "Extintor 2",
+          "location": "Piscina, vestidors"
+        },
+        {
+          "code": "DEMVDEXT24",
+          "name": "Extintor 3",
+          "location": "Garatge, planta -1"
+        },
+        {
+          "code": "DEMVDEXT25",
+          "name": "Extintor 4",
+          "location": "Garatge, planta -2"
+        },
+        {
+          "code": "DEMVDEXT26",
+          "name": "Extintor 5",
+          "location": "Sala del grup de pressió"
+        }
+      ]
+    },
+    {
+      "name": "Comunidad de Propietarios Torre Roja",
+      "address": "Avenida Diagonal 520, 08006 Barcelona",
+      "technicians": ["tecnico2@demo.sf-manager.example"],
+      "representatives": ["presidente3@demo.sf-manager.example"],
+      "extinguishers": [
+        {
+          "code": "DEMTREXT22",
+          "name": "Extintor 1",
+          "location": "Vestíbulo"
+        },
+        {
+          "code": "DEMTREXT23",
+          "name": "Extintor 2",
+          "location": "Garaje, junto a la rampa"
+        },
+        {
+          "code": "DEMTREXT24",
+          "name": "Extintor 3",
+          "location": "Cuarto de ascensores"
+        }
+      ]
+    }
+  ]
+}
