@@ -1280,6 +1280,17 @@ content type`). Today that is the only 415 it raises, but a future one
   `manual/test/site.test.mjs`. Origin: `user-manual` PR 3 fresh review (S-3,
   S-4), 2026-12-02.
 
+- **EN-286** (manual capture script): a few rough edges of
+  `manual/scripts/capture.mjs`. Its free-port check only notices HTTP servers
+  (another kind of listener still makes the run fail, through Vite's
+  `--strictPort` or the API's EADDRINUSE); a failed run keeps the screenshots
+  it had already taken in `--out`; every run prints Node's DEP0190 warning
+  because it starts its tools through the Windows shell (all arguments are
+  constants); and in mobile screenshots the app's menu still takes most of
+  the screen above the page's content, which matters when choosing the
+  mobile screens in T5 to T7. Evidence: `manual/scripts/capture.mjs`.
+  Origin: `user-manual` PR 4 independent verification, 2026-12-02.
+
 ## Done
 
 - **EN-72** (web UI): The review session's recorded elements table shows

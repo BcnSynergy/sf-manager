@@ -10,14 +10,15 @@
 // screenshots, then stops both and drops the database and its files. It
 // never touches another database: it refuses any other name or host.
 //
-// Nothing comes from apps/api/.env: every variable the API reads is set
-// here, and dotenv is pointed at an empty file, which the script checks in
-// the API's own log before the first screenshot. E-mail goes only to the
-// local Mailpit. Needs the API built (`npm run build -w apps/api`), Docker
-// running and Google Chrome installed.
+// Nothing comes from apps/api/.env: the processes get only the variables in
+// copy.mjs (the app's others keep their defaults in code), and dotenv is
+// pointed at an empty file, which the script checks in the migration's, the
+// seed's and the API's own logs before the first screenshot. E-mail goes
+// only to the local Mailpit. Needs the repository built (`npm run build` at
+// its root), the docker compose Postgres running and Google Chrome
+// installed. A failed run keeps the screenshots it had already taken.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -25,39 +26,22 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
+import {
+  API_PORT,
+  WEB_PORT,
+  assertManualCopy,
+  assertNothingLoaded,
+  environment,
+  parseLocales,
+} from './copy.mjs';
 import { SETS } from './shots.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
-const DATABASE = 'sfmanager_manual';
-const DATABASE_URL = `postgresql://sfmanager:sfmanager@localhost:5432/${DATABASE}`;
-const API_PORT = 3100;
-const WEB_PORT = 5180;
-const DEV_PORTS = new Set([3000, 5173]);
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   mobile: { width: 390, height: 844 },
 };
 const DEMO_PASSWORD = 'sf-manager-demo-1';
-
-// Refuses anything but the local copy (S7).
-export function assertManualCopy({ databaseUrl, apiPort, webPort }) {
-  const url = new URL(databaseUrl);
-  if (url.pathname !== `/${DATABASE}`)
-    throw new Error(`Refusing database ${url.pathname.slice(1)}`);
-  if (!['localhost', '127.0.0.1'].includes(url.hostname))
-    throw new Error(`Refusing host ${url.hostname}`);
-  for (const port of [apiPort, webPort]) {
-    if (DEV_PORTS.has(port)) throw new Error(`Refusing the dev port ${port}`);
-  }
-}
-
-// dotenv's own line, "injected env (0) from empty.env", shows that it read
-// only the empty file and set nothing (S7).
-export function assertNothingLoaded(log, label) {
-  if (!/injected env \(0\) from \S*empty\.env/.test(log)) {
-    throw new Error(`${label} may have read a .env file:\n${log}`);
-  }
-}
 
 const run = (command, args, env, label) => {
   const result = spawnSync(command, args, {
@@ -72,44 +56,14 @@ const run = (command, args, env, label) => {
   return `${result.stdout}\n${result.stderr}`;
 };
 
+// The repository's own compose file, so it also works from a git worktree.
 const psql = (args, label) =>
-  run('docker', ['compose', 'exec', '-T', 'postgres', ...args], process.env, label);
-
-function environment(storage, emptyEnvFile) {
-  return {
-    // Only what the tools need from this shell; nothing of the app's.
-    PATH: process.env.PATH,
-    SystemRoot: process.env.SystemRoot,
-    ComSpec: process.env.ComSpec,
-    PATHEXT: process.env.PATHEXT,
-    TEMP: process.env.TEMP,
-    TMP: process.env.TMP,
-    APPDATA: process.env.APPDATA,
-    LOCALAPPDATA: process.env.LOCALAPPDATA,
-    USERPROFILE: process.env.USERPROFILE,
-    HOME: process.env.HOME,
-    DOTENV_CONFIG_PATH: emptyEnvFile,
-    // dotenv 18 is silent by default; its one line proves what it loaded.
-    DOTENV_CONFIG_QUIET: 'false',
-    NODE_ENV: 'development',
-    DATABASE_URL,
-    PORT: String(API_PORT),
-    CORS_ORIGIN: `http://localhost:${WEB_PORT}`,
-    JWT_SECRET: randomBytes(32).toString('hex'),
-    THROTTLE_KEY_SECRET: randomBytes(32).toString('hex'),
-    FILE_STORAGE_DIR: storage,
-    SMTP_HOST: 'localhost',
-    SMTP_PORT: '1025',
-    DEMO_MODE: 'true',
-    API_DOCS_ENABLED: 'false',
-    TRUST_PROXY: 'false',
-    LOGIN_RATE_LIMIT_MAX_ATTEMPTS: '1000',
-    LOGIN_EMAIL_RATE_LIMIT_MAX_FAILURES: '1000',
-    SEED_ADMIN_EMAIL: 'admin@manual.sf-manager.example',
-    SEED_ADMIN_PASSWORD: `${randomBytes(18).toString('base64url')}Aa1!`,
-    VITE_API_BASE_URL: `http://localhost:${API_PORT}`,
-  };
-}
+  run(
+    'docker',
+    ['compose', '-f', join(REPO, 'docker-compose.yml'), 'exec', '-T', 'postgres', ...args],
+    process.env,
+    label,
+  );
 
 function start(command, args, env, label) {
   // Its own process group on POSIX, so stop() also ends what npm starts.
@@ -201,16 +155,6 @@ async function capture(browser, locale, shots, out) {
   }
 }
 
-export const LOCALES = ['es', 'ca', 'en'];
-
-export function parseLocales(value) {
-  const locales = value.split(',').map((locale) => locale.trim());
-  for (const locale of locales) {
-    if (!LOCALES.includes(locale)) throw new Error(`Unknown locale "${locale}"; use ${LOCALES}`);
-  }
-  return locales;
-}
-
 // Runs every cleanup step even when one fails, and reports the failures
 // after the error that stopped the capture, never instead of it.
 async function cleanUp(steps) {
@@ -250,12 +194,13 @@ async function captureLocale(locale, shots, out) {
       'migrate',
     );
     assertNothingLoaded(migrated, 'migrate');
-    run(
+    const seeded = run(
       'npm',
       ['run', 'seed:demo', '-w', 'apps/api'],
       { ...env, SEED_DEMO_DATA: 'true' },
       'demo seed',
     );
+    assertNothingLoaded(seeded, 'demo seed');
 
     api = start('node', ['apps/api/dist/main.js'], env, 'API');
     web = start(
