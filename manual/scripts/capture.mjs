@@ -112,7 +112,13 @@ function environment(storage, emptyEnvFile) {
 }
 
 function start(command, args, env, label) {
-  const child = spawn(command, args, { cwd: REPO, env, shell: process.platform === 'win32' });
+  // Its own process group on POSIX, so stop() also ends what npm starts.
+  const child = spawn(command, args, {
+    cwd: REPO,
+    env,
+    shell: process.platform === 'win32',
+    detached: process.platform !== 'win32',
+  });
   child.log = '';
   child.stdout.on('data', (chunk) => (child.log += chunk));
   child.stderr.on('data', (chunk) => (child.log += chunk));
@@ -120,10 +126,25 @@ function start(command, args, env, label) {
   return child;
 }
 
-function stop(child) {
-  if (!child || child.exitCode !== null) return;
+// Ends the process and everything it started, and waits until it exits,
+// so the database is no longer in use when it is dropped.
+async function stop(child) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((done) => child.once('exit', done));
   if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F']);
-  else child.kill('SIGTERM');
+  else process.kill(-child.pid, 'SIGTERM');
+  await Promise.race([exited, new Promise((done) => setTimeout(done, 10_000))]);
+}
+
+// Nothing may answer on a port before the copy starts there: otherwise the
+// browser would send the demo accounts to whatever is listening.
+async function assertPortFree(port) {
+  try {
+    await fetch(`http://localhost:${port}/`);
+  } catch {
+    return;
+  }
+  throw new Error(`Port ${port} is already in use; stop what runs there first.`);
 }
 
 async function waitFor(url, child) {
@@ -180,17 +201,48 @@ async function capture(browser, locale, shots, out) {
   }
 }
 
+export const LOCALES = ['es', 'ca', 'en'];
+
+export function parseLocales(value) {
+  const locales = value.split(',').map((locale) => locale.trim());
+  for (const locale of locales) {
+    if (!LOCALES.includes(locale)) throw new Error(`Unknown locale "${locale}"; use ${LOCALES}`);
+  }
+  return locales;
+}
+
+// Runs every cleanup step even when one fails, and reports the failures
+// after the error that stopped the capture, never instead of it.
+async function cleanUp(steps) {
+  const failures = [];
+  for (const [label, step] of steps) {
+    try {
+      await step();
+    } catch (error) {
+      failures.push(`${label}: ${error.message}`);
+    }
+  }
+  return failures;
+}
+
 async function captureLocale(locale, shots, out) {
   const storage = mkdtempSync(join(tmpdir(), 'sf-manual-files-'));
   const emptyEnvFile = join(storage, 'empty.env');
   writeFileSync(emptyEnvFile, '');
   const env = environment(join(storage, 'files'), emptyEnvFile);
   assertManualCopy({ databaseUrl: env.DATABASE_URL, apiPort: API_PORT, webPort: WEB_PORT });
+  // The database the commands below drop and create is the one just checked.
+  const database = new URL(env.DATABASE_URL).pathname.slice(1);
+  const drop = () =>
+    psql(['dropdb', '-U', 'sfmanager', '--if-exists', '--force', database], 'dropdb');
   let api;
   let web;
+  let failure;
   try {
-    psql(['dropdb', '-U', 'sfmanager', '--if-exists', DATABASE], 'dropdb');
-    psql(['createdb', '-U', 'sfmanager', DATABASE], 'createdb');
+    await assertPortFree(API_PORT);
+    await assertPortFree(WEB_PORT);
+    drop();
+    psql(['createdb', '-U', 'sfmanager', database], 'createdb');
     const migrated = run(
       'npm',
       ['exec', '-w', 'apps/api', '--', 'prisma', 'migrate', 'deploy'],
@@ -224,12 +276,20 @@ async function captureLocale(locale, shots, out) {
     } finally {
       await browser.close();
     }
-  } finally {
-    stop(web);
-    stop(api);
-    psql(['dropdb', '-U', 'sfmanager', '--if-exists', DATABASE], 'dropdb');
-    rmSync(storage, { recursive: true, force: true });
+  } catch (error) {
+    failure = error;
   }
+  const failures = await cleanUp([
+    ['web', () => stop(web)],
+    ['API', () => stop(api)],
+    ['dropdb', drop],
+    ['files', () => rmSync(storage, { recursive: true, force: true })],
+  ]);
+  if (failure) {
+    if (failures.length) failure.message += `\nCleanup also failed: ${failures.join('; ')}`;
+    throw failure;
+  }
+  if (failures.length) throw new Error(`Cleanup failed: ${failures.join('; ')}`);
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -244,7 +304,7 @@ if (isMain) {
   const shots = SETS[values.set];
   if (!shots) throw new Error(`Unknown set ${values.set}`);
   if (!values.out) throw new Error('Pass --out <folder>');
-  for (const locale of values.locales.split(',')) {
+  for (const locale of parseLocales(values.locales)) {
     console.log(`${locale}:`);
     await captureLocale(locale, shots, resolve(values.out));
   }

@@ -2,7 +2,13 @@
 // only on the local copy and proves that dotenv loaded nothing.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assertManualCopy, assertNothingLoaded } from '../scripts/capture.mjs';
+import { assertManualCopy, assertNothingLoaded, parseLocales } from '../scripts/capture.mjs';
+
+test('the capture script accepts only the manual languages', () => {
+  assert.deepEqual(parseLocales('es,ca,en'), ['es', 'ca', 'en']);
+  assert.deepEqual(parseLocales('es, ca'), ['es', 'ca']);
+  for (const value of ['fr', 'es,,ca', 'ES']) assert.throws(() => parseLocales(value), value);
+});
 
 const copy = {
   databaseUrl: 'postgresql://sfmanager:sfmanager@localhost:5432/sfmanager_manual',
