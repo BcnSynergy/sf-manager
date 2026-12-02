@@ -1,0 +1,32 @@
+---
+// A screenshot of the app (S6): one of `src/assets/screenshots/<lang>/`,
+// taken by scripts/capture.mjs at twice the resolution, so it is shown at
+// half its width, with the full size for high-density screens.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  name: string;
+  lang: 'es' | 'ca' | 'en';
+  alt: string;
+}
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/screenshots/*/*.webp', {
+  eager: true,
+});
+
+const { name, lang, alt } = Astro.props;
+const file = files[`../assets/screenshots/${lang}/${name}.webp`];
+if (!file) throw new Error(`No screenshot ${lang}/${name}`);
+const image = file.default;
+---
+
+<Image
+  class="sf-shot"
+  src={image}
+  alt={alt}
+  width={Math.round(image.width / 2)}
+  densities={[1, 2]}
+  quality={90}
+  data-shot={`${lang}/${name}`}
+/>

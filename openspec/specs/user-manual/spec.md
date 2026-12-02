@@ -104,6 +104,28 @@ Its accounts MUST match the demo's login accounts.
 - WHEN the API's tests run
 - THEN they MUST fail until the manual's demo data matches them
 
+### Requirement: Screenshots of the App
+
+The manual's screenshots MUST be taken from the app in the page's
+language, in light mode, at twice the screen's resolution, and MUST be kept
+in the repository as lossless WebP, so that they can be reused elsewhere,
+such as in slides. A page MUST show the same screenshots in each language,
+each one taken in that language and with alternative text in it, and every
+kept screenshot MUST be shown on some page. Screenshots MAY be shown
+compressed on the site.
+
+#### Scenario: A screenshot from another language
+
+- GIVEN a Catalan page that shows the Spanish version of a screenshot
+- WHEN the site is built and checked
+- THEN the check MUST fail
+
+#### Scenario: A screenshot that is not lossless
+
+- GIVEN a kept screenshot saved in another format or as lossy WebP
+- WHEN the manual is checked
+- THEN the check MUST fail
+
 ### Requirement: The App's Look, on Any Screen
 
 The manual MUST use the app's fonts, marks and color values. It MUST follow

@@ -5,6 +5,7 @@ import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
+import { MANUAL_SHOTS, VIEWPORTS } from '../scripts/shots.mjs';
 import { LICENSE_OF, SHIPPED_PACKAGES } from '../shipped-packages.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -483,5 +484,68 @@ test('no page shows an account outside the demo, or another password', () => {
       assert.match(email, /@demo\.sf-manager\.example$/, `${relative(dist, page)}: ${email}`);
     }
     assert.ok(!html.includes('sf-manager-dev-1'), relative(dist, page));
+  }
+});
+
+// The screenshots kept in the repository (S6): lossless WebP at twice the
+// resolution, one folder per language, taken by scripts/capture.mjs.
+const shotsDir = join(root, 'src', 'assets', 'screenshots');
+const shotFiles = (locale) =>
+  readdirSync(join(shotsDir, locale))
+    .filter((name) => !name.startsWith('.'))
+    .sort();
+
+// The size in a lossless WebP's header (VP8L), or null for any other kind.
+function losslessSize(path) {
+  const bytes = readFileSync(path);
+  if (bytes.toString('ascii', 0, 4) !== 'RIFF') return null;
+  if (bytes.toString('ascii', 8, 16) !== 'WEBPVP8L') return null;
+  const bits = bytes.readUInt32LE(21);
+  return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+}
+
+test('the manual keeps every screenshot of its sets, lossless, in each language', () => {
+  const expected = MANUAL_SHOTS.map((shot) => `${shot.name}.webp`).sort();
+  for (const locale of LOCALES) {
+    assert.deepEqual(shotFiles(locale), expected, locale);
+    for (const shot of MANUAL_SHOTS) {
+      const size = losslessSize(join(shotsDir, locale, `${shot.name}.webp`));
+      assert.ok(size, `${locale}/${shot.name}: not lossless WebP`);
+      if (shot.clip) continue;
+      const { width, height } = VIEWPORTS[shot.viewport];
+      assert.deepEqual(size, { width: width * 2, height: height * 2 }, `${locale}/${shot.name}`);
+    }
+  }
+});
+
+// The `data-shot` value (`<language>/<name>`) and the alternative text of
+// each screenshot a built page shows.
+const shotsOn = (html) =>
+  [...html.matchAll(/<img\b[^>]*>/g)]
+    .map((match) => match[0])
+    .filter((tag) => tag.includes('data-shot='))
+    .map((tag) => ({ shot: attributes(tag, 'data-shot')[0], alt: attributes(tag, 'alt')[0] }));
+
+test('each page shows the same screenshots, in its own language, with alternative text', () => {
+  const shown = new Set();
+  for (const slug of slugsOf('es')) {
+    const path = slug.replace(/(^|\/)index$/, '');
+    const names = LOCALES.map((locale) => {
+      const shots = shotsOn(read(locale, path, 'index.html'));
+      for (const { shot, alt } of shots) {
+        assert.ok(shot.startsWith(`${locale}/`), `${locale}/${slug}: ${shot}`);
+        assert.ok(alt?.trim(), `${locale}/${slug}: ${shot} has no alternative text`);
+        shown.add(shot);
+      }
+      return shots.map(({ shot }) => shot.slice(locale.length + 1));
+    });
+    assert.deepEqual(names[1], names[0], `ca/${slug}`);
+    assert.deepEqual(names[2], names[0], `en/${slug}`);
+  }
+  for (const locale of LOCALES) {
+    for (const file of shotFiles(locale)) {
+      const shot = `${locale}/${file.replace(/\.webp$/, '')}`;
+      assert.ok(shown.has(shot), `${shot}: shown nowhere`);
+    }
   }
 });

@@ -148,6 +148,13 @@
     background: var(--sf-hover);
     box-shadow: inset 3px 0 0 var(--sf-brand);
   }
+
+  /* The app's screenshots are light: the border sets them apart from the
+     page in either mode. */
+  .sf-shot {
+    border: 1px solid var(--sf-border-strong);
+    border-radius: 0.5rem;
+  }
 }
 
 /* Otherwise the browser prints the margins in its dark page color. */
