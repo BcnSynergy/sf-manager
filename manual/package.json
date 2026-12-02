@@ -1,0 +1,20 @@
+{
+  "name": "@sf-manager/manual",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": "^24.15.0 || >=26"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.13"
+  }
+}

@@ -11,6 +11,7 @@
 .git
 .atl
 docs
+manual
 odd
 openspec
 **/prod.env

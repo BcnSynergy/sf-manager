@@ -90,6 +90,23 @@ project's Engram memory on 2026-10-09.
   reach `minimatch` 11, or Prisma moves to `effect` 3.22.1+, and do not
   force either with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
+- **TD-58**: the built web app serves its fonts without their licenses. The
+  OFL requires them, `apps/web/src/assets/fonts/README.md` says they "must
+  ship with them", and `web-visual-foundation` (_Fonts Load From the App's
+  Own Origin_) asks for them "alongside" the fonts. The `*-OFL.txt` files
+  are only in the repository, and nothing copies them into the build. Copy
+  them into the build, as `manual/astro.config.mjs` does, and check it.
+  Origin: `user-manual` PR 1, 2026-12-01 (the gap is older).
+- **TD-59**: the user manual's build does not include the license notices
+  of the third-party code it contains, except for the fonts. It contains
+  parts of Starlight, Astro and Pagefind (MIT, which asks for the notice to
+  go with copies or substantial portions), and also Svelte, mark.js,
+  Pagefind's wasm and interface icons, whose exact notices are not confirmed.
+  Nothing is published yet, so **resolve this before the manual is published
+  (`user-manual` T2)**: find what the build contains, publish the notices
+  with the site and check them. This is not legal advice. Evidence:
+  `manual/astro.config.mjs`. Origin: `user-manual` PR 1 fresh review (W-2),
+  2026-12-01.
 
 ## Resolved
 

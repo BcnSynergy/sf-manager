@@ -99,6 +99,7 @@ packages/
   validation/      Zod schemas and types the API and the web app share
   api-contracts/   Shared API types (empty for now, ADR-014)
 deploy/            Deployment, backup and monitoring scripts, and the edge proxy
+manual/            User manual website (Starlight, with its own dependencies)
 docs/              ADRs, domain model, requirements, regulations, and the
                    technical debt and enhancements registers
 openspec/          Living specifications, and the archive of past changes
@@ -367,6 +368,10 @@ environment variables.
 - `npm run typecheck -w apps/api` — type-check the API including its specs,
   which `nest build` excludes and Jest does not type-check.
 - `npm run test` — run every package's test suite (unit only; needs no database).
+- In `manual/`, which the commands above leave out except the formatting
+  ones: `npm ci`, then `npm run dev` to edit the user manual, or
+  `npm run build && npm test` to build and check it as CI does. Set
+  `ASTRO_TELEMETRY_DISABLED=1` to turn off Astro's telemetry.
 - `npm run test:integration -w apps/api` — run the API's real-database
   integration suite (`src/**/*.integration.spec.ts` plus
   `test/app.integration.spec.ts`). Each run gets its own freshly created and
@@ -464,11 +469,11 @@ Every pull request and every push to `main` runs the `ci` job
 (`.github/workflows/ci.yml`) on Node 24: install, build, a check that no
 test or seed helper reached the API build output, lint, format check,
 ShellCheck, API typecheck, unit tests, API e2e tests, API integration tests,
-the deploy script tests and the image smoke test (see "Images in CI"), in
-that order. The integration tier runs against a throwaway Postgres service
-container, and the `ci` job uses no secrets and a read-only token. Only the
-`publish` job, which runs on `main` alone, gets write access to packages
-(see "Images in CI").
+the user manual's install, build and checks, the deploy script tests and the
+image smoke test (see "Images in CI"), in that order. The integration tier
+runs against a throwaway Postgres service container, and the `ci` job uses
+no secrets and a read-only token. Only the `publish` job, which runs on
+`main` alone, gets write access to packages (see "Images in CI").
 
 Branch protection on `main` is applied once the `ci` check has run green
 there (see ADR-017). From then on, the `ci` check is required for everyone,
@@ -496,6 +501,8 @@ none merges on its own.
   must re-check the login e2e, TD-48). Prisma (`prisma`, `@prisma/*`) has its
   own grouped PR, because a Prisma minor can change the error metadata the
   repositories read (TD-49).
+- npm (the user manual, from `manual/package-lock.json`): minor and patch
+  updates in one grouped PR, each major in its own PR.
 - GitHub Actions: workflows pin actions by major tag, so every update is a
   major; all of them arrive in one grouped PR.
 

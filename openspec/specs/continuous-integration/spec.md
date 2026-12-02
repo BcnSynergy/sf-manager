@@ -50,6 +50,26 @@ A CI run MUST execute, in this order, install, build, lint, unit tests, API e2e 
 - WHEN CI runs
 - THEN the run concludes `failure`
 
+### Requirement: Manual check
+
+Every CI run whose build succeeds and that is not cancelled MUST install the
+user manual's own dependencies from its lockfile, build it and run its
+checks (`user-manual`) in the `ci` job, whatever files the change touches,
+because the manual also depends on the app's files, such as its colors,
+fonts and marks. A failure in any of these steps MUST fail the run.
+
+#### Scenario: A change breaks the manual
+
+- GIVEN a commit that breaks the manual's build or one of its checks
+- WHEN CI runs
+- THEN the run concludes `failure`
+
+#### Scenario: An app change affects the manual
+
+- GIVEN a commit that changes only the app, including a color the manual uses
+- WHEN CI runs
+- THEN the manual's checks run and the run concludes `failure`
+
 ### Requirement: Throwaway database for integration tests
 
 The integration tier MUST have a PostgreSQL instance available that exists only for the duration of the run. CI MUST NOT require a seed or migrate step outside the test suite.
