@@ -4,7 +4,8 @@
 
 The `SYSTEM_ADMIN`-gated web surface for a community's inspectable
 elements: route gating, active-element list (including each element's
-`code`, its active/decommissioned state, a per-element Print entry
+`code`, its active/decommissioned state, a per-element Edit entry point
+into the edit form, a per-element Print entry
 point into `element-label-printing`, and a per-element History entry
 point into the element's own review-history page, owned and specified
 by `review-history-ui`), create/edit forms, confirmed
@@ -218,6 +219,19 @@ list MUST offer to change, regenerate or clear it.
 - GIVEN the `SYSTEM_ADMIN` is viewing an element's row
 - WHEN the available controls are inspected
 - THEN none MUST edit, regenerate or clear the `code`
+
+### Requirement: Per-Element Edit Entry Point
+
+The system MUST offer an edit action on each active element's row,
+leading to that element's edit form, where its fields are changed and it
+is decommissioned, reactivated or deleted. The action MUST target exactly
+one element.
+
+#### Scenario: Edit action opens that element's edit form
+
+- GIVEN a `SYSTEM_ADMIN` is viewing community C's elements list containing active element E
+- WHEN they trigger the edit action on E's row
+- THEN the edit form for E — and no other element — MUST be reached
 
 ### Requirement: Per-Element Print Entry Point
 

@@ -222,6 +222,7 @@ describe('locale key-set parity (en/es/ca)', () => {
     // code column + per-row print link (Phase 6)
     'inspectableElement.list.columnCode',
     'inspectableElement.list.columnActions',
+    'inspectableElement.list.editLink',
     'inspectableElement.list.printLink',
     // create (Phase 7)
     'inspectableElement.create.title',

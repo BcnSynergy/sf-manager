@@ -150,6 +150,13 @@ export function CommunityElementsListPage() {
                     </td>
                     <td>
                       <div className="sf-actions">
+                        <Link
+                          to={`/communities/${communityId}/inspectable-elements/${row.id}/edit`}
+                          className="sf-btn"
+                          data-testid={`community-elements-list-edit-${row.id}`}
+                        >
+                          {t('inspectableElement.list.editLink')}
+                        </Link>
                         {/* design.md Decision 6: print is per-element only — no
                           list-level "print all" control exists anywhere on
                           this page. */}

@@ -128,6 +128,19 @@ describe('CommunityElementsListPage', () => {
     );
   });
 
+  it('renders a per-row Edit link to the element edit route', async () => {
+    mockedListInspectableElements.mockResolvedValue([elementA, elementB]);
+
+    renderPage();
+
+    const editLink = await screen.findByTestId(`community-elements-list-edit-${elementA.id}`);
+    expect(editLink).toHaveAttribute(
+      'href',
+      `/communities/${COMMUNITY_ID}/inspectable-elements/${elementA.id}/edit`,
+    );
+    expect(editLink).toHaveTextContent(i18n.t('inspectableElement.list.editLink'));
+  });
+
   it('renders a per-row History link to the element review-history route', async () => {
     mockedListInspectableElements.mockResolvedValue([elementA, elementB]);
 
@@ -243,9 +256,10 @@ describe('CommunityElementsListPage', () => {
       const rowB = screen.getByTestId(`community-elements-list-row-${elementB.id}`);
       expect(rowB.querySelectorAll('td.sf-data')).toHaveLength(2);
 
+      const edit = screen.getByTestId(`community-elements-list-edit-${elementA.id}`);
       const print = screen.getByTestId(`community-elements-list-print-${elementA.id}`);
       const history = screen.getByTestId(`community-elements-list-history-${elementA.id}`);
-      for (const link of [print, history]) {
+      for (const link of [edit, print, history]) {
         expect(link).toHaveClass('sf-btn');
         expect(link).not.toHaveClass('sf-btn-primary');
         expect(link.parentElement).toHaveClass('sf-actions');

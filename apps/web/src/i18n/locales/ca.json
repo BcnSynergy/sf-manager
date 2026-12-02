@@ -255,6 +255,7 @@
       "columnState": "Estat",
       "columnActions": "Accions",
       "createLink": "Element inspeccionable nou",
+      "editLink": "Edita",
       "printLink": "Imprimeix",
       "historyLink": "Historial",
       "stateActive": "Actiu",
