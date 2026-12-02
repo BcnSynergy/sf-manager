@@ -27,9 +27,12 @@ export function assertManualCopy({ databaseUrl, apiPort, webPort }) {
 }
 
 // dotenv's own line, "injected env (0) from <...>empty.env", shows that it
-// read only the empty file and set nothing.
+// read only the empty file and set nothing. Every such line must say so, in
+// case a process ever loads dotenv twice. The path may contain spaces.
 export function assertNothingLoaded(log, label) {
-  if (!/injected env \(0\) from \S*empty\.env/.test(log)) {
+  const lines = log.split(/\r?\n/).filter((line) => line.includes('injected env ('));
+  const clean = (line) => /injected env \(0\) from .*empty\.env\s*$/.test(line);
+  if (lines.length === 0 || !lines.every(clean)) {
     throw new Error(`${label} may have read a .env file:\n${log}`);
   }
 }

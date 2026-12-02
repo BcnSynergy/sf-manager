@@ -56,11 +56,21 @@ const run = (command, args, env, label) => {
   return `${result.stdout}\n${result.stderr}`;
 };
 
-// The repository's own compose file, so it also works from a git worktree.
+// The main checkout's compose file: docker compose names the project after
+// the folder that holds it, so a git worktree's own copy would name another
+// project, whose Postgres is not running.
+const MAIN_CHECKOUT = resolve(
+  REPO,
+  spawnSync('git', ['rev-parse', '--git-common-dir'], {
+    cwd: REPO,
+    encoding: 'utf8',
+  }).stdout.trim(),
+  '..',
+);
 const psql = (args, label) =>
   run(
     'docker',
-    ['compose', '-f', join(REPO, 'docker-compose.yml'), 'exec', '-T', 'postgres', ...args],
+    ['compose', '-f', join(MAIN_CHECKOUT, 'docker-compose.yml'), 'exec', '-T', 'postgres', ...args],
     process.env,
     label,
   );
@@ -87,7 +97,11 @@ async function stop(child) {
   const exited = new Promise((done) => child.once('exit', done));
   if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F']);
   else process.kill(-child.pid, 'SIGTERM');
-  await Promise.race([exited, new Promise((done) => setTimeout(done, 10_000))]);
+  const timeout = new Promise((done) => setTimeout(() => done('timeout'), 10_000));
+  if ((await Promise.race([exited, timeout])) === 'timeout' && process.platform !== 'win32') {
+    process.kill(-child.pid, 'SIGKILL');
+    await exited;
+  }
 }
 
 // Nothing may answer on a port before the copy starts there: otherwise the
@@ -169,6 +183,17 @@ async function cleanUp(steps) {
   return failures;
 }
 
+// Ctrl+C or a stop signal runs the same cleanup before the script ends: on
+// POSIX the servers are in their own process group and would keep running.
+let interrupted;
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, async () => {
+    const failures = (await interrupted?.()) ?? [];
+    if (failures.length) console.error(`Cleanup failed: ${failures.join('; ')}`);
+    process.exit(130);
+  });
+}
+
 async function captureLocale(locale, shots, out) {
   const storage = mkdtempSync(join(tmpdir(), 'sf-manual-files-'));
   const emptyEnvFile = join(storage, 'empty.env');
@@ -182,9 +207,21 @@ async function captureLocale(locale, shots, out) {
   let api;
   let web;
   let failure;
+  // Only a run that got past the port checks drops the database: a second
+  // run started by mistake must not end the first one's.
+  let owned = false;
+  const cleanup = () =>
+    cleanUp([
+      ['web', () => stop(web)],
+      ['API', () => stop(api)],
+      ['dropdb', () => owned && drop()],
+      ['files', () => rmSync(storage, { recursive: true, force: true })],
+    ]);
+  interrupted = cleanup;
   try {
     await assertPortFree(API_PORT);
     await assertPortFree(WEB_PORT);
+    owned = true;
     drop();
     psql(['createdb', '-U', 'sfmanager', database], 'createdb');
     const migrated = run(
@@ -224,12 +261,8 @@ async function captureLocale(locale, shots, out) {
   } catch (error) {
     failure = error;
   }
-  const failures = await cleanUp([
-    ['web', () => stop(web)],
-    ['API', () => stop(api)],
-    ['dropdb', drop],
-    ['files', () => rmSync(storage, { recursive: true, force: true })],
-  ]);
+  interrupted = undefined;
+  const failures = await cleanup();
   if (failure) {
     if (failures.length) failure.message += `\nCleanup also failed: ${failures.join('; ')}`;
     throw failure;

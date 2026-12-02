@@ -40,12 +40,21 @@ test('the capture script stops unless dotenv loaded nothing from the empty file'
   for (const line of [
     '◇ injected env (0) from ../tmp/x/empty.env',
     '◇ injected env (0) from C:\\Users\\x\\AppData\\Local\\Temp\\sf-manual-files-ab\\empty.env',
+    '◇ injected env (0) from C:\\Users\\John Doe\\AppData\\Local\\Temp\\sf-manual-files-ab\\empty.env',
+    'Nest starting\n◇ injected env (0) from ../tmp/x/empty.env\nNest started',
   ]) {
     assert.doesNotThrow(() => assertNothingLoaded(line, 'seed'), line);
   }
   assert.throws(() => assertNothingLoaded('◇ injected env (3) from ../tmp/x/empty.env', 'API'));
   assert.throws(() => assertNothingLoaded('◇ injected env (0) from apps/api/.env', 'API'));
   assert.throws(() => assertNothingLoaded('Nest application successfully started', 'API'));
+  // A second load, from any other file, is caught too.
+  assert.throws(() =>
+    assertNothingLoaded(
+      '◇ injected env (0) from ../tmp/x/empty.env\n◇ injected env (7) from apps/api/.env',
+      'API',
+    ),
+  );
 });
 
 test("the copy's processes get only their own settings", () => {
