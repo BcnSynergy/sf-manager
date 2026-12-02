@@ -1243,8 +1243,11 @@ content type`). Today that is the only 415 it raises, but a future one
   check has to run in that job, right before deploying, to be correct, so
   the job cannot simply be skipped. If the deployment history gets noisy,
   look for a way to skip the job earlier without losing that check.
-  Evidence: `.github/workflows/ci.yml`. Origin: `user-manual` PR 2 native
-  review (R4-superseded-runs-create-env-deployments), 2026-12-02.
+  Evidence: `.github/workflows/ci.yml`. With quick merges, the `pages` group also replaces a waiting
+  publish job with the newer one, so an intermediate commit's run ends as
+  cancelled (its required `ci` check still passes). Origin: `user-manual` PR 2 native
+  review (R4-superseded-runs-create-env-deployments,
+  R4-superseded-pending-publish-cancelled), 2026-12-02.
 
 ## Done
 

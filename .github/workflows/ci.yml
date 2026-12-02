@@ -183,11 +183,14 @@ jobs:
       # this job can wait for its turn while a later merge publishes.
       - name: Is this still the head of main?
         id: current
-        # A failed lookup fails the job instead of skipping the publication.
+        # A failed or empty lookup fails the job instead of skipping the
+        # publication. The job has no checkout, so the lookup is anonymous
+        # and works while the repository is public; a private one needs a
+        # token here.
         run: |
           set -o pipefail
-          head=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
-          if [ -z "$head" ]; then
+          if ! head=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1) ||
+            [ -z "$head" ]; then
             echo "::error::could not read the head of main"
             exit 1
           elif [ "$head" = "$GITHUB_SHA" ]; then
