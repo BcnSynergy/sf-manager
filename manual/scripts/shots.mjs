@@ -278,7 +278,10 @@ const REASON = {
 async function openDraft(page) {
   await page.goto(new URL('/review-sessions', page.url()).href);
   await page.waitForSelector('[data-testid="review-sessions-start-link"]');
-  const resume = page.locator('[data-testid^="review-sessions-resume-"]').first();
+  const resume = page
+    .locator('[data-testid^="review-sessions-row-"]', { hasText: COMMUNITY })
+    .locator('[data-testid^="review-sessions-resume-"]')
+    .first();
   if (await resume.count()) {
     await resume.click();
   } else {
@@ -437,13 +440,18 @@ export const DAILY = [
   // The simulated camera shows DEMMAEXT23's QR (capture.mjs). The page reads
   // the first frame at once and would leave the dialog, so for this shot the
   // QR reader is replaced by one that finds nothing; the dialog and the
-  // camera image are the app's own.
+  // camera image are the app's own. The browser's own BarcodeDetector, which
+  // the app prefers where it reads QR codes (Chrome on macOS, for example),
+  // is hidden, so jsQR is the reader everywhere.
   {
     name: 'scan',
     viewport: 'mobile',
     account: TECHNICIAN,
     path: '/',
     prepare: async (page) => {
+      await page.addInitScript(() => {
+        delete globalThis.BarcodeDetector;
+      });
       await page.route('**/jsqr.js*', (route) =>
         route.fulfill({
           contentType: 'text/javascript',
