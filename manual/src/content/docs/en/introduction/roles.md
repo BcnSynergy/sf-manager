@@ -24,8 +24,8 @@ gives them their role and assigns them to communities.
 | Role                            | Sections                                                                                                                                                                                     |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **System administrator**        | Home; **Operations**: Review schedule, Review history; **Setup**: Communities, Maintenance companies, Review templates, Checklist questions; **Administration**: Users, Organization profile |
-| **Manager**                     | Home, Review schedule, Review history                                                                                                                                                        |
-| **Maintenance company manager** | Home, Review history                                                                                                                                                                         |
+| **Manager**                     | Home; **Operations**: Review schedule, Review history                                                                                                                                        |
+| **Maintenance company manager** | Home; **Operations**: Review history                                                                                                                                                         |
 | **Maintenance technician**      | Home; **Operations**: Review schedule, Review sessions, Review history; **Setup**: My signature                                                                                              |
 | **Community representative**    | The same as the maintenance technician                                                                                                                                                       |
 

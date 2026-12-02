@@ -107,11 +107,12 @@ Its accounts MUST match the demo's login accounts.
 ### Requirement: Screenshots of the App
 
 The manual's screenshots MUST be taken from the app in the page's
-language, in light mode, at twice the screen's resolution, and MUST be kept
-in the repository as lossless WebP, so that they can be reused elsewhere,
-such as in slides. A page MUST show the same screenshots in each language,
-each one taken in that language and with alternative text in it, and every
-kept screenshot MUST be shown on some page. Screenshots MAY be shown
+language, in light mode, at a device scale factor of 2 (twice the
+resolution of the screen or of the part of it shown), and MUST be kept in
+the repository as lossless WebP, so that they can be reused elsewhere, such
+as in slides. A page MUST show the same screenshots in each language, each
+one taken in that language and with alternative text in that language, and
+every kept screenshot MUST be shown on some page. Screenshots MAY be shown
 compressed on the site.
 
 #### Scenario: A screenshot from another language

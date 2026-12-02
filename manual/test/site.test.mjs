@@ -511,8 +511,14 @@ test('the manual keeps every screenshot of its sets, lossless, in each language'
     for (const shot of MANUAL_SHOTS) {
       const size = losslessSize(join(shotsDir, locale, `${shot.name}.webp`));
       assert.ok(size, `${locale}/${shot.name}: not lossless WebP`);
-      if (shot.clip) continue;
       const { width, height } = VIEWPORTS[shot.viewport];
+      // A clip is a part of the screen, still at twice its resolution.
+      if (shot.clip) {
+        const even = size.width % 2 === 0 && size.height % 2 === 0;
+        const inside = size.width <= width * 2 && size.height <= height * 2;
+        assert.ok(even && inside, `${locale}/${shot.name}: ${size.width}x${size.height}`);
+        continue;
+      }
       assert.deepEqual(size, { width: width * 2, height: height * 2 }, `${locale}/${shot.name}`);
     }
   }
@@ -548,4 +554,25 @@ test('each page shows the same screenshots, in its own language, with alternativ
       assert.ok(shown.has(shot), `${shot}: shown nowhere`);
     }
   }
+});
+
+// Only Screenshot.astro marks a screenshot with its language. A Markdown
+// image of one would escape the check above, so none may appear without it.
+test('every screenshot on a page goes through the Screenshot component', () => {
+  const names = new Set(MANUAL_SHOTS.map((shot) => shot.name));
+  const unmarked = pages().flatMap((page) =>
+    [...withoutCode(readFileSync(page, 'utf8')).matchAll(/<img\b[^>]*>/g)]
+      .map((match) => match[0])
+      .filter((tag) => !tag.includes('data-shot='))
+      .filter((tag) =>
+        [...attributes(tag, 'src'), ...attributes(tag, 'srcset')].some((value) =>
+          value
+            .split(',')
+            .map((candidate) => candidate.trim().split(/\s+/)[0].split('/').pop())
+            .some((file) => names.has(file.split('.')[0]) && file.endsWith('.webp')),
+        ),
+      )
+      .map((tag) => `${relative(dist, page)}: ${tag}`),
+  );
+  assert.deepEqual(unmarked, []);
 });
