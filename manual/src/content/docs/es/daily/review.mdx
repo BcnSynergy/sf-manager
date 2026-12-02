@@ -1,0 +1,126 @@
+---
+title: Hacer una revisión
+description: Cómo hacer una revisión desde el móvil, extintor a extintor, con sus respuestas, fotos y motivos.
+sidebar:
+  label: Hacer una revisión
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Una revisión se hace en una **sesión de revisión**: se recorre la comunidad,
+se identifica cada extintor y se responden sus preguntas. La hacen el
+**técnico de mantenimiento** y el **representante de la comunidad**, en sus
+comunidades asignadas, normalmente desde el móvil.
+
+## Empezar o reanudar una sesión
+
+1. Abre **Sesiones de revisión**. La lista muestra tus borradores abiertos.
+2. Para seguir uno, pulsa **Reanudar**.
+3. Para empezar otro, pulsa **Iniciar una sesión**, elige la **Comunidad** y la
+   **Plantilla de revisión**, y pulsa **Iniciar sesión**.
+
+<Screenshot
+  name="sessions-list"
+  lang="es"
+  alt="Lista de Sesiones de revisión en el móvil, con los botones Iniciar una sesión y Ver historial de revisiones, y un borrador de la Comunidad de Propietarios Mar Azul con el botón Reanudar."
+/>
+
+<Screenshot
+  name="session-new"
+  lang="es"
+  alt="Formulario Iniciar una sesión de revisión en el móvil, con la Comunidad de Propietarios Mar Azul y la plantilla trimestral elegidas y el botón Iniciar sesión."
+/>
+
+La sesión muestra la comunidad, la plantilla, su estado (**En curso**) y la
+**Cobertura**: cuántos extintores llevas revisados y cuántos sin revisar.
+Debajo están los **Elementos registrados**.
+
+<Screenshot
+  name="session-progress"
+  lang="es"
+  alt="Sesión de revisión en curso en el móvil, con un extintor revisado de la Comunidad de Propietarios Mar Azul, el campo Código del elemento y los botones Introducir elemento y Escanear."
+/>
+
+## Identificar cada extintor
+
+- Pulsa **Escanear** y apunta la cámara a la etiqueta QR del extintor. Al
+  leerla, se abre su página.
+- O escribe el código de la etiqueta en **Código del elemento** y pulsa
+  **Introducir elemento**.
+
+<Screenshot
+  name="scan"
+  lang="es"
+  alt="Ventana Escanear el código del elemento en el móvil, con la imagen de la cámara mostrando la etiqueta QR de un extintor y el botón Cancelar."
+/>
+
+La imagen de la cámara de esta captura es simulada: muestra el código QR de un
+extintor de la demo.
+
+## Responder las preguntas
+
+1. Responde cada pregunta con **Sí**, **No** o **No aplica**.
+2. Si quieres, pulsa **Añadir foto** para hacer o elegir una foto. Se guarda al
+   momento.
+3. Pulsa **Guardar y continuar**. La página confirma que se ha guardado: escanea
+   o escribe el código del siguiente extintor, o pulsa **Volver a la sesión**.
+
+<Screenshot
+  name="element-questions"
+  lang="es"
+  alt="Página Responder elemento del Extintor 1 en el móvil, con la sección Fotos y las primeras preguntas respondidas con Sí."
+/>
+
+<Screenshot
+  name="element-photo"
+  lang="es"
+  alt="Sección Fotos de un extintor en el móvil, con una foto de prueba, su botón Eliminar foto y el botón Añadir foto."
+/>
+
+<Screenshot
+  name="element-saved"
+  lang="es"
+  alt="Final de la página Responder elemento en el móvil, con el aviso Guardado. Introduce el código del siguiente elemento. y el botón Volver a la sesión."
+/>
+
+## Si un extintor no se puede revisar
+
+1. Marca **Este elemento no se puede revisar**. Las preguntas se sustituyen por
+   el campo **Motivo**.
+2. Escribe el motivo, por ejemplo que no se puede llegar a él.
+3. Pulsa **Guardar y continuar**. En la sesión aparecerá como **No revisado**,
+   con su motivo.
+
+<Screenshot
+  name="element-unreviewed"
+  lang="es"
+  alt="Página Responder elemento del Extintor 2 en el móvil, con la casilla Este elemento no se puede revisar marcada y el Motivo escrito."
+/>
+
+## Reglas importantes
+
+- Cada persona tiene como mucho un borrador abierto por comunidad y plantilla,
+  y solo quien lo abrió puede reanudarlo.
+- Solo un técnico de mantenimiento puede hacer una revisión anual.
+- Hay que responder todas las preguntas de un extintor para guardarlo.
+- Cada extintor admite hasta 3 fotos. La aplicación las reduce y las guarda
+  como JPEG.
+- Un código solo sirve en una sesión de la comunidad de su extintor, y no
+  sirve si el extintor está dado de baja.
+- **Descartar borrador** elimina el borrador y sus fotos para siempre.
+- Para cerrar la revisión, sigue en [Firmar y cerrar](../signing/).
+
+## Errores frecuentes
+
+- **Este código no corresponde a ningún elemento que puedas revisar aquí.**
+  El código es de otra comunidad, está mal escrito o el extintor está dado de
+  baja.
+- **No se ha podido usar la cámara. Escribe el código.** El navegador no tiene
+  permiso para usar la cámara; escribe el código de la etiqueta.
+- **Responde todas las preguntas antes de guardar.** Falta alguna respuesta.
+- **Introduce un motivo.** Has marcado que no se puede revisar, pero falta el
+  motivo.
+- **Ya tienes una sesión abierta para esta comunidad y plantilla.** Reanuda la
+  que ya tienes en **Sesiones de revisión**.
+- **Solo un técnico de mantenimiento puede realizar una revisión anual.** Elige
+  la plantilla trimestral.

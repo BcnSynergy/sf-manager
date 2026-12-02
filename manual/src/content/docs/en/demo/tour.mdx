@@ -6,12 +6,21 @@ sidebar:
 ---
 
 import DemoAccounts from '../../../../components/DemoAccounts.astro';
+import Screenshot from '../../../../components/Screenshot.astro';
 
 The [public demo](https://sfmanager.demo.bcnsynergy.com) is the real app with
 fictitious data. Anyone can use these accounts, even at the same time, and the
 data is reset every night.
 
 <DemoAccounts lang="en" />
+
+The demo's sign-in screen shows these same accounts:
+
+<Screenshot
+  name="login"
+  lang="en"
+  alt="Sign-in screen with the demo accounts and their password."
+/>
 
 ## What to try with each role
 
@@ -37,3 +46,11 @@ data is reset every night.
    accounts already have a signature saved in **My signature**.
 
 The closed review appears in the **Review history**, with its signed document.
+
+This is what a session in progress looks like on a phone. The [Doing a review](../../daily/review/) page explains it step by step.
+
+<Screenshot
+  name="session-progress"
+  lang="en"
+  alt="Review session in progress on a phone, with one extinguisher reviewed and the Enter element and Scan buttons."
+/>

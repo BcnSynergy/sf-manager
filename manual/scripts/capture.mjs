@@ -25,6 +25,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import QRCode from 'qrcode';
 import sharp from 'sharp';
 import {
   API_PORT,
@@ -157,7 +158,50 @@ async function clipAround(page, selector) {
 const credentials = (account, admin) =>
   account === ADMIN ? admin : { email: account, password: DEMO_PASSWORD };
 
+// The simulated camera's picture (S6): one 640x480 frame, in Y4M, with the
+// QR of a demo extinguisher's label (`qrcode`, level H, like the app's
+// labels), black on white. Chrome plays it in a loop as the camera.
+const SCANNED_CODE = 'DEMMAEXT23';
+function writeCameraFile(file) {
+  const { modules } = QRCode.create(SCANNED_CODE, { errorCorrectionLevel: 'H' });
+  const [width, height] = [640, 480];
+  const module = Math.floor((height * 0.6) / modules.size);
+  const left = Math.floor((width - module * modules.size) / 2);
+  const top = Math.floor((height - module * modules.size) / 2);
+  const luma = Buffer.alloc(width * height, 235);
+  for (let row = 0; row < modules.size; row++) {
+    for (let col = 0; col < modules.size; col++) {
+      if (!modules.get(row, col)) continue;
+      for (let y = 0; y < module; y++) {
+        const start = (top + row * module + y) * width + left + col * module;
+        luma.fill(16, start, start + module);
+      }
+    }
+  }
+  const chroma = Buffer.alloc((width / 2) * (height / 2) * 2, 128);
+  const header = `YUV4MPEG2 W${width} H${height} F10:1 Ip A1:1 C420jpeg\nFRAME\n`;
+  writeFileSync(file, Buffer.concat([Buffer.from(header, 'ascii'), luma, chroma]));
+}
+
+// A test photo for the review's photo step: no real place or person.
+const testPhoto = async () => ({
+  name: 'photo.jpg',
+  mimeType: 'image/jpeg',
+  buffer: await sharp(
+    Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600">' +
+        '<rect width="1200" height="1600" fill="#d9d4ca"/>' +
+        '<rect x="470" y="430" width="260" height="820" rx="110" fill="#c0262d"/>' +
+        '<rect x="540" y="330" width="120" height="120" fill="#3a3a3a"/>' +
+        '<rect x="500" y="700" width="200" height="220" fill="#f2efea"/></svg>',
+    ),
+  )
+    .jpeg({ quality: 85 })
+    .toBuffer(),
+});
+
 async function capture(browser, locale, shots, out, admin) {
+  const photo = await testPhoto();
   for (const shot of shots) {
     const context = await browser.newContext({
       viewport: VIEWPORTS[shot.viewport],
@@ -166,6 +210,7 @@ async function capture(browser, locale, shots, out, admin) {
       locale: BROWSER_LOCALES[locale],
       isMobile: shot.viewport === 'mobile',
       hasTouch: shot.viewport === 'mobile',
+      permissions: ['camera'],
     });
     await context.addInitScript((value) => {
       localStorage.setItem('sf-manager.locale', value);
@@ -174,13 +219,20 @@ async function capture(browser, locale, shots, out, admin) {
     if (shot.account) await signIn(page, credentials(shot.account, admin));
     await page.goto(`http://localhost:${WEB_PORT}${shot.path}`);
     // Reaches the record the shot shows, or sets it up, from that page.
-    if (shot.prepare) await shot.prepare(page);
+    if (shot.prepare) await shot.prepare(page, { locale, photo });
     await page.waitForSelector(shot.ready);
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => document.fonts.ready);
-    // On a phone the menu comes first; show the page's own content. On a
-    // desktop, show the page from its top, whatever a prepare step clicked.
-    if (shot.viewport === 'mobile') {
+    // `focus` brings that part of the page into view. Otherwise, on a phone
+    // the menu comes first, so show the page's own content; on a desktop,
+    // show the page from its top, whatever a prepare step clicked.
+    if (shot.focus) {
+      await page.locator(shot.focus).first().scrollIntoViewIfNeeded();
+      await page.evaluate((selector) => {
+        document.querySelector(selector)?.scrollIntoView({ block: 'start' });
+        window.scrollBy(0, -16);
+      }, shot.focus);
+    } else if (shot.viewport === 'mobile') {
       await page.evaluate(() => document.querySelector('main')?.scrollIntoView());
     } else {
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -280,9 +332,15 @@ async function captureLocale(locale, shots, out) {
     assertNothingLoaded(api.log, 'API');
 
     mkdirSync(join(out, locale), { recursive: true });
+    const camera = join(storage, 'camera.y4m');
+    writeCameraFile(camera);
     const browser = await chromium.launch({
       channel: 'chrome',
-      args: [`--lang=${BROWSER_LOCALES[locale]}`],
+      args: [
+        `--lang=${BROWSER_LOCALES[locale]}`,
+        '--use-fake-device-for-media-stream',
+        `--use-file-for-fake-video-capture=${camera}`,
+      ],
     });
     try {
       await capture(browser, locale, shots, out, {

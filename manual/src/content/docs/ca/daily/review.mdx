@@ -1,0 +1,125 @@
+---
+title: Fer una revisió
+description: Com fer una revisió des del mòbil, extintor per extintor, amb les seves respostes, fotos i motius.
+sidebar:
+  label: Fer una revisió
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+Una revisió es fa en una **sessió de revisió**: es recorre la comunitat,
+s'identifica cada extintor i se'n responen les preguntes. La fan el **tècnic
+de manteniment** i el **representant de la comunitat**, a les seves
+comunitats assignades, normalment des del mòbil.
+
+## Començar o reprendre una sessió
+
+1. Obre **Sessions de revisió**. La llista mostra els teus esborranys oberts.
+2. Per continuar-ne un, prem **Reprendre**.
+3. Per començar-ne un altre, prem **Iniciar una sessió**, tria la **Comunitat**
+   i la **Plantilla de revisió**, i prem **Iniciar sessió**.
+
+<Screenshot
+  name="sessions-list"
+  lang="ca"
+  alt="Llista de Sessions de revisió al mòbil, amb els botons Iniciar una sessió i Veure historial de revisions, i un esborrany de la Comunidad de Propietarios Mar Azul amb el botó Reprendre."
+/>
+
+<Screenshot
+  name="session-new"
+  lang="ca"
+  alt="Formulari Iniciar una sessió de revisió al mòbil, amb la Comunidad de Propietarios Mar Azul i la plantilla trimestral triades i el botó Iniciar sessió."
+/>
+
+La sessió mostra la comunitat, la plantilla, el seu estat (**En curs**) i la
+**Cobertura**: quants extintors portes revisats i quants sense revisar. A
+sota hi ha els **Elements registrats**.
+
+<Screenshot
+  name="session-progress"
+  lang="ca"
+  alt="Sessió de revisió en curs al mòbil, amb un extintor revisat de la Comunidad de Propietarios Mar Azul, el camp Codi de l'element i els botons Introduir element i Escanejar."
+/>
+
+## Identificar cada extintor
+
+- Prem **Escanejar** i apunta la càmera a l'etiqueta QR de l'extintor. En
+  llegir-la, s'obre la seva pàgina.
+- O escriu el codi de l'etiqueta a **Codi de l'element** i prem **Introduir
+  element**.
+
+<Screenshot
+  name="scan"
+  lang="ca"
+  alt="Finestra Escanejar el codi de l'element al mòbil, amb la imatge de la càmera mostrant l'etiqueta QR d'un extintor i el botó Cancel·lar."
+/>
+
+La imatge de la càmera d'aquesta captura és simulada: mostra el codi QR d'un
+extintor de la demo.
+
+## Respondre les preguntes
+
+1. Respon cada pregunta amb **Sí**, **No** o **No aplica**.
+2. Si vols, prem **Afegeix una foto** per fer o triar una foto. Es desa al
+   moment.
+3. Prem **Desar i continuar**. La pàgina confirma que s'ha desat: escaneja o
+   escriu el codi del següent extintor, o prem **Tornar a la sessió**.
+
+<Screenshot
+  name="element-questions"
+  lang="ca"
+  alt="Pàgina Respondre element de l'Extintor 1 al mòbil, amb la secció Fotos i les primeres preguntes respostes amb Sí."
+/>
+
+<Screenshot
+  name="element-photo"
+  lang="ca"
+  alt="Secció Fotos d'un extintor al mòbil, amb una foto de prova, el seu botó Elimina la foto i el botó Afegeix una foto."
+/>
+
+<Screenshot
+  name="element-saved"
+  lang="ca"
+  alt="Final de la pàgina Respondre element al mòbil, amb l'avís Desat. Introdueix el codi del següent element. i el botó Tornar a la sessió."
+/>
+
+## Si un extintor no es pot revisar
+
+1. Marca **Aquest element no es pot revisar**. Les preguntes se substitueixen
+   pel camp **Motiu**.
+2. Escriu el motiu, per exemple que no s'hi pot arribar.
+3. Prem **Desar i continuar**. A la sessió apareixerà com a **No revisat**, amb
+   el seu motiu.
+
+<Screenshot
+  name="element-unreviewed"
+  lang="ca"
+  alt="Pàgina Respondre element de l'Extintor 2 al mòbil, amb la casella Aquest element no es pot revisar marcada i el Motiu escrit."
+/>
+
+## Regles importants
+
+- Cada persona té com a màxim un esborrany obert per comunitat i plantilla, i
+  només qui el va obrir el pot reprendre.
+- Només un tècnic de manteniment pot fer una revisió anual.
+- Cal respondre totes les preguntes d'un extintor per desar-lo.
+- Cada extintor admet fins a 3 fotos. L'aplicació les redueix i les desa com
+  a JPEG.
+- Un codi només serveix en una sessió de la comunitat del seu extintor, i no
+  serveix si l'extintor està donat de baixa.
+- **Descartar esborrany** elimina l'esborrany i les seves fotos per sempre.
+- Per tancar la revisió, continua a [Signar i tancar](../signing/).
+
+## Errors freqüents
+
+- **Aquest codi no correspon a cap element que puguis revisar aquí.** El codi
+  és d'una altra comunitat, està mal escrit o l'extintor està donat de baixa.
+- **No s'ha pogut fer servir la càmera. Escriu el codi.** El navegador no té
+  permís per fer servir la càmera; escriu el codi de l'etiqueta.
+- **Respon totes les preguntes abans de desar.** Falta alguna resposta.
+- **Introdueix un motiu.** Has marcat que no es pot revisar, però falta el
+  motiu.
+- **Ja tens una sessió oberta per a aquesta comunitat i plantilla.** Reprèn la
+  que ja tens a **Sessions de revisió**.
+- **Només un tècnic de manteniment pot fer una revisió anual.** Tria la
+  plantilla trimestral.

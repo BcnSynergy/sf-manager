@@ -9,6 +9,8 @@ companies, technicians and community representatives work in the same web
 app; what each user can see and do depends on their role and scope.
 
 - **Try it:** <https://sfmanager.demo.bcnsynergy.com> ([test accounts](#live-demo))
+- **User manual:** <https://bcnsynergy.github.io/sf-manager/> (Spanish,
+  Catalan and English)
 - **Run it:** [Quick start](#quick-start)
 - **Production:** <https://sfmanager.bcnsynergy.com> (private, no test accounts)
 
@@ -378,7 +380,8 @@ environment variables.
   `npm run format`. An API test fails until the two match.
 - In `manual/`, `node scripts/capture.mjs --set introduction --locales
 es,ca,en --out src/assets/screenshots` takes the manual's screenshots (the sets
-  are in `scripts/shots.mjs`; `pilot` is only a trial) from a throwaway local copy of
+  are in `scripts/shots.mjs`: `introduction`, `setup` and `daily`, which runs
+  a review on its copy's data; `pilot` is only a trial) from a throwaway local copy of
   the app: for each language it creates the `sfmanager_manual` database in the
   docker compose Postgres, seeds the public demo dataset, starts the built API
   (port 3100) and the web app (port 5180) with their own settings, signs in

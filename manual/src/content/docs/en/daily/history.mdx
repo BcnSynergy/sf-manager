@@ -1,0 +1,84 @@
+---
+title: History and signed document
+description: How to look up completed reviews, by session and by extinguisher, and their signed document.
+sidebar:
+  label: History and document
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+The **Review history** keeps every signed review: who did it, when, and what
+was answered for each extinguisher. From it you open the **Review document**,
+with the signature, to print it.
+
+## Who sees what
+
+| Role                            | Reviews they see                                                  |
+| ------------------------------- | ----------------------------------------------------------------- |
+| **System administrator**        | All of them.                                                      |
+| **Manager**                     | All of them, with the permission to see them; otherwise none.     |
+| **Maintenance company manager** | Those done on behalf of their company.                            |
+| **Maintenance technician**      | Those they did.                                                   |
+| **Community representative**    | Those of their communities, whoever did them, and those they did. |
+
+## By session
+
+1. Open **Review history**. Each row is a review, with the community, who did
+   it and when it was completed.
+2. Press **View** to open its detail: the coverage and, for each
+   extinguisher, its answers or the reason it was not reviewed.
+
+<Screenshot
+  name="history-list"
+  lang="en"
+  alt="Review history with the demo's reviews, the community, who performed it, when it was completed and the View button."
+/>
+
+<Screenshot
+  name="history-detail"
+  lang="en"
+  alt="Review history detail with the date, who performed it, the coverage and the first extinguisher's answers, with the View document and View element history buttons."
+/>
+
+## By extinguisher
+
+In the detail, press **View element history** on an extinguisher. You see its
+details and that extinguisher's **Review record**, with a link to each
+session.
+
+<Screenshot
+  name="element-history"
+  lang="en"
+  alt="Element review history of Extintor 1, with its code, type, location, community and state, and its review record with the View session button."
+/>
+
+## The signed document
+
+1. In the detail, press **View document**.
+2. Check the **Review document**: the letterhead with the organization's
+   details and logo, the **Session data**, the **Record** with the answers and
+   photos, and the signature of the person who did it.
+3. Press **Print**. To save it as a PDF, choose that option in the browser's
+   print window.
+
+<Screenshot
+  name="review-document"
+  lang="en"
+  alt="Review document with the logo and details of Finques Mediterrània, the session data and the start of the record of answers."
+/>
+
+## Important rules
+
+- Only signed reviews appear.
+- Anyone who can see a review in the history can see its document.
+- The app does not create or send files: the document is printed from the
+  browser.
+- If the organization profile is incomplete, the document shows an on-screen
+  warning that is not printed.
+
+## Common errors
+
+- _I cannot find a review._ Check that it is signed and that your role can
+  see it (table above).
+- _The Print button does not respond at once._ It is enabled when the
+  record's photos have finished loading.

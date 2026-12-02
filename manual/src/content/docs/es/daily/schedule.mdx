@@ -1,0 +1,65 @@
+---
+title: Calendario de revisiones
+description: Qué comunidades necesitan una revisión, cuáles están al día y cómo se calcula cada estado.
+sidebar:
+  label: Calendario de revisiones
+---
+
+import Screenshot from '../../../../components/Screenshot.astro';
+
+El **Calendario de revisiones** dice **dónde hace falta una revisión**. Cada
+fila es una comunidad y un tipo de elemento, con su estado, el motivo y la
+fecha de la última revisión. Es solo de consulta: las revisiones se hacen en
+**Sesiones de revisión** (página [Hacer una revisión](../review/)).
+
+## Quién lo ve
+
+- El **administrador del sistema** y el **gestor** con el permiso de ver
+  todas las revisiones ven todas las comunidades.
+- El **técnico de mantenimiento** y el **representante de la comunidad** ven
+  sus comunidades asignadas.
+- El **gestor de empresa de mantenimiento** no tiene calendario.
+
+## Consultarlo
+
+1. En el menú, abre **Calendario de revisiones**.
+2. Empieza por arriba: las filas van de peor a mejor estado.
+3. Lee el **Motivo** de cada fila vencida o próxima: dice qué revisión falta
+   y hasta cuándo.
+
+<Screenshot
+  name="review-schedule"
+  lang="es"
+  alt="Calendario de revisiones de las seis comunidades de la demo, con una fila Vencida, tres Próxima (una con la marca En curso) y dos Al día, el motivo de cada una y la fecha de la última revisión."
+/>
+
+## Los estados
+
+| Estado          | Qué significa                                                                        |
+| --------------- | ------------------------------------------------------------------------------------ |
+| **Vencida**     | El trimestre anterior quedó sin revisión, o ha pasado la fecha de la revisión anual. |
+| **Sin revisar** | La comunidad todavía no tiene ninguna revisión terminada.                            |
+| **Próxima**     | Falta la revisión de este trimestre, o la anual vence dentro de este trimestre.      |
+| **Al día**      | No falta ninguna revisión por ahora.                                                 |
+
+La marca **En curso** indica que alguien tiene un borrador abierto para esa
+comunidad. No cambia el estado.
+
+## Reglas importantes
+
+- Una revisión cuenta solo cuando su sesión está firmada. Los borradores no
+  cuentan.
+- Solo cuentan las revisiones trimestrales y anuales. Una revisión anual
+  también cubre el trimestre en que se hace.
+- La revisión anual vence 12 meses después de la última revisión anual. Si
+  nunca se ha hecho ninguna, vence al final del trimestre actual.
+- Da igual quién haga la revisión: cuenta para la comunidad.
+- Las fechas se calculan con el calendario de Madrid.
+
+## Errores frecuentes
+
+- **No tienes revisiones programadas.** No tienes ninguna comunidad asignada
+  con extintores activos; si eres gestor, puede faltarte el permiso de ver
+  todas las revisiones.
+- _He terminado una revisión y la comunidad sigue como Próxima._ Comprueba
+  que la sesión está firmada y que su plantilla es trimestral o anual.
