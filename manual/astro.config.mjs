@@ -93,7 +93,14 @@ export default defineConfig({
       },
       social: [{ icon: 'github', label: 'GitHub', href: REPOSITORY }],
       customCss: ['./src/styles/manual.css'],
-      sidebar: [{ slug: 'index' }],
+      sidebar: [
+        { slug: 'index' },
+        {
+          label: 'Pruébalo',
+          translations: { ca: 'Prova-ho', en: 'Try it' },
+          items: [{ slug: 'demo/tour' }, { slug: 'demo/qr' }],
+        },
+      ],
     }),
   ],
 });

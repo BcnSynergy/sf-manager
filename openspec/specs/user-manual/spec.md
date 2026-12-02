@@ -68,6 +68,42 @@ the public demo accounts' shared one.
 - WHEN it is reviewed
 - THEN the account MUST be fictitious, MUST NOT be the demo's private administrator, and any password shown MUST be the public demo one
 
+### Requirement: QR Codes of the Demo
+
+The manual MUST have, in each language, a page with the QR code of every
+extinguisher in the public demo's dataset (`demo-seed-data`), grouped by
+community, so that scanning can be tried from a phone or a tablet. Each QR
+MUST be built like the app's labels: the `qrcode` library, error correction
+H, and only the element's code. For each community the page MUST name the
+technicians and representatives assigned to it, and MUST say that a code
+works only in a review session of its own community. The page's data MUST
+match the demo dataset, and a check MUST fail when it does not.
+
+#### Scenario: The demo dataset changes
+
+- GIVEN a change to the demo's communities, extinguisher codes or assignments
+- WHEN the API's tests run
+- THEN they MUST fail until the manual's demo data matches the dataset
+
+#### Scenario: A QR does not hold its code
+
+- GIVEN a QR on the page whose modules differ from the `qrcode` library's for its code at level H
+- WHEN the site is built and checked
+- THEN the check MUST fail
+
+### Requirement: Demo Tour
+
+The manual MUST have, in each language, a demo tour page that lists the
+accounts the demo's login page offers, one per role, with their shared
+password, says what each role can try, and gives the steps of a review.
+Its accounts MUST match the demo's login accounts.
+
+#### Scenario: A login account changes
+
+- GIVEN a change to the accounts the demo's login page offers
+- WHEN the API's tests run
+- THEN they MUST fail until the manual's demo data matches them
+
 ### Requirement: The App's Look, on Any Screen
 
 The manual MUST use the app's fonts, marks and color values. It MUST follow

@@ -1,0 +1,68 @@
+---
+// The public accounts of the demo's login page, one per role, and their
+// shared password, from src/data/demo-qr.json (spec `user-manual`). The role
+// names are the app's (apps/web/src/i18n/locales, `users.role`).
+import demo from '../data/demo-qr.json';
+
+interface Props {
+  lang: 'es' | 'ca' | 'en';
+}
+
+const TEXT = {
+  es: {
+    account: 'Cuenta',
+    role: 'Rol',
+    password: 'Contraseña de todas las cuentas',
+    roles: {
+      MANAGER: 'Gestor',
+      MAINTENANCE_COMPANY_MANAGER: 'Gestor de empresa de mantenimiento',
+      MAINTENANCE_TECHNICIAN: 'Técnico de mantenimiento',
+      COMMUNITY_REPRESENTATIVE: 'Representante de la comunidad',
+    },
+  },
+  ca: {
+    account: 'Compte',
+    role: 'Rol',
+    password: 'Contrasenya de tots els comptes',
+    roles: {
+      MANAGER: 'Gestor',
+      MAINTENANCE_COMPANY_MANAGER: "Gestor d'empresa de manteniment",
+      MAINTENANCE_TECHNICIAN: 'Tècnic de manteniment',
+      COMMUNITY_REPRESENTATIVE: 'Representant de la comunitat',
+    },
+  },
+  en: {
+    account: 'Account',
+    role: 'Role',
+    password: 'Password of every account',
+    roles: {
+      MANAGER: 'Manager',
+      MAINTENANCE_COMPANY_MANAGER: 'Maintenance company manager',
+      MAINTENANCE_TECHNICIAN: 'Maintenance technician',
+      COMMUNITY_REPRESENTATIVE: 'Community representative',
+    },
+  },
+};
+const text = TEXT[Astro.props.lang];
+const roleName = (role: string) => text.roles[role as keyof typeof text.roles] ?? role;
+---
+
+<table>
+  <thead>
+    <tr><th>{text.role}</th><th>{text.account}</th></tr>
+  </thead>
+  <tbody>
+    {
+      demo.accounts.map(({ email, role }) => (
+        <tr>
+          <td>{roleName(role)}</td>
+          <td>
+            <code>{email}</code>
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<p>{text.password}: <code>{demo.password}</code></p>

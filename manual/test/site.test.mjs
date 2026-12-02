@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import QRCode from 'qrcode';
 import { LICENSE_OF, SHIPPED_PACKAGES } from '../shipped-packages.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -388,5 +389,80 @@ test('inverted text is readable on its backgrounds', () => {
       const contrast = (light + 0.05) / (dark + 0.05);
       assert.ok(contrast >= 4.5, `${theme} ${background}: ${contrast.toFixed(1)}:1`);
     }
+  }
+});
+
+// The demo pages (spec `user-manual`, "QR Codes of the Demo"). Their data is
+// src/data/demo-qr.json, which an API test keeps equal to the demo dataset.
+const demo = JSON.parse(readFileSync(join(root, 'src', 'data', 'demo-qr.json'), 'utf8'));
+
+// Each QR on the page, by the code in its data-code attribute, as the set of
+// its dark modules ("x,y").
+function qrCodesOn(html) {
+  const found = new Map();
+  for (const [, code, body] of html.matchAll(
+    /<svg\b[^>]*\bdata-code="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g,
+  )) {
+    const modules = [...body.matchAll(/<rect\b[^>]*\bclass="m"[^>]*>/g)].map(
+      ([tag]) => `${attributes(tag, 'x')[0]},${attributes(tag, 'y')[0]}`,
+    );
+    assert.ok(!found.has(code), `${code} appears twice`);
+    found.set(code, new Set(modules));
+  }
+  return found;
+}
+
+test('the QR page shows every demo extinguisher, each QR holding only its code', () => {
+  const codes = demo.communities.flatMap((community) => community.extinguishers.map((e) => e.code));
+  assert.ok(codes.length > 0);
+  for (const locale of LOCALES) {
+    const html = read(locale, 'demo', 'qr', 'index.html');
+    const shown = qrCodesOn(html);
+    assert.deepEqual([...shown.keys()].sort(), [...codes].sort(), `${locale}: codes`);
+    for (const code of codes) {
+      const { modules } = QRCode.create(code, { errorCorrectionLevel: 'H' });
+      const expected = new Set();
+      for (let y = 0; y < modules.size; y++) {
+        for (let x = 0; x < modules.size; x++) if (modules.get(y, x)) expected.add(`${x},${y}`);
+      }
+      assert.deepEqual(shown.get(code), expected, `${locale}: ${code}`);
+    }
+  }
+});
+
+test('the QR page names, for each community, the accounts that can use its codes', () => {
+  for (const locale of LOCALES) {
+    const html = read(locale, 'demo', 'qr', 'index.html');
+    assert.ok(html.includes(demo.password), `${locale}: password`);
+    for (const community of demo.communities) {
+      const section = html.slice(html.indexOf(`>${community.name}<`));
+      assert.ok(section.length < html.length, `${locale}: ${community.name}`);
+      const next = demo.communities
+        .map((other) => section.indexOf(`>${other.name}<`, 1))
+        .filter((at) => at > 0);
+      const own = section.slice(0, next.length ? Math.min(...next) : undefined);
+      for (const email of [...community.technicians, ...community.representatives]) {
+        assert.ok(own.includes(email), `${locale}: ${community.name}: ${email}`);
+      }
+    }
+  }
+});
+
+test('the demo tour lists the public accounts and their password', () => {
+  for (const locale of LOCALES) {
+    const html = read(locale, 'demo', 'tour', 'index.html');
+    assert.ok(html.includes(demo.password), `${locale}: password`);
+    for (const { email } of demo.accounts) assert.ok(html.includes(email), `${locale}: ${email}`);
+  }
+});
+
+test('no page shows an account outside the demo, or another password', () => {
+  for (const page of pages()) {
+    const html = readFileSync(page, 'utf8');
+    const emails = new Set(html.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []);
+    for (const email of emails) {
+      assert.match(email, /@demo\.sf-manager\.example$/, `${relative(dist, page)}: ${email}`);
+    }
+    assert.ok(!html.includes('sf-manager-dev-1'), relative(dist, page));
   }
 });
