@@ -149,7 +149,7 @@
       "empty": "No representatives assigned.",
       "assignLabel": "Assign representative",
       "confirmTitle": "Deactivate representative",
-      "confirmMessage": "This representative will be deactivated. This cannot be undone.",
+      "confirmMessage": "This representative will be deactivated. This can be reversed by reactivating them.",
       "ineligible": "This user's current role does not allow representative assignments."
     },
     "technicians": {
@@ -157,7 +157,7 @@
       "empty": "No technicians assigned.",
       "assignLabel": "Assign technician",
       "confirmTitle": "Deactivate technician",
-      "confirmMessage": "This technician will be deactivated. This cannot be undone.",
+      "confirmMessage": "This technician will be deactivated. This can be reversed by reactivating them.",
       "ineligible": "This user's current role does not allow technician assignments."
     }
   },

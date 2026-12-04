@@ -149,7 +149,7 @@
       "empty": "No hi ha representants assignats.",
       "assignLabel": "Assigna un representant",
       "confirmTitle": "Desactiva el representant",
-      "confirmMessage": "Aquest representant es desactivarà. Aquesta acció no es pot desfer.",
+      "confirmMessage": "Aquest representant es desactivarà. Aquesta acció es pot revertir reactivant-lo.",
       "ineligible": "El rol actual d'aquest usuari no permet assignacions de representant."
     },
     "technicians": {
@@ -157,7 +157,7 @@
       "empty": "No hi ha tècnics assignats.",
       "assignLabel": "Assigna un tècnic",
       "confirmTitle": "Desactiva el tècnic",
-      "confirmMessage": "Aquest tècnic es desactivarà. Aquesta acció no es pot desfer.",
+      "confirmMessage": "Aquest tècnic es desactivarà. Aquesta acció es pot revertir reactivant-lo.",
       "ineligible": "El rol actual d'aquest usuari no permet assignacions de tècnic."
     }
   },

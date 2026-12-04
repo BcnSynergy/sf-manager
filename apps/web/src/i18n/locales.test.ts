@@ -979,3 +979,42 @@ describe('locale key-set parity (en/es/ca)', () => {
     expect(getKeyPathValue(locales[localeName], 'auth.loginRateLimited')).toBe(expected);
   });
 });
+
+// TD-61: deactivating a community representative or technician is
+// reversible (spec community-admin-ui: the page reactivates a deactivated
+// assignment), so its confirmation must not claim the action is permanent.
+describe('assignment deactivation confirmations (TD-61)', () => {
+  const cases = [
+    {
+      locale: 'en',
+      tree: en,
+      reversible: 'This can be reversed by reactivating them.',
+      permanent: 'cannot be undone',
+    },
+    {
+      locale: 'es',
+      tree: es,
+      reversible: 'Esta acción se puede revertir reactivándolo.',
+      permanent: 'no se puede deshacer',
+    },
+    {
+      locale: 'ca',
+      tree: ca,
+      reversible: 'Aquesta acció es pot revertir reactivant-lo.',
+      permanent: 'no es pot desfer',
+    },
+  ];
+
+  it.each(cases)(
+    '$locale says the deactivation can be reversed',
+    ({ tree, reversible, permanent }) => {
+      for (const message of [
+        tree.community.representatives.confirmMessage,
+        tree.community.technicians.confirmMessage,
+      ]) {
+        expect(message).toContain(reversible);
+        expect(message).not.toContain(permanent);
+      }
+    },
+  );
+});
