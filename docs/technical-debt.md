@@ -108,7 +108,7 @@ project's Engram memory on 2026-10-09.
   `apps/web/src/assets/fonts/` into `dist/fonts/` (as the manual does; not
   `dist/assets/`, which the Caddyfile caches as immutable), and fails the
   build when none is found; `font-licenses.test.ts` pins it.
-  Done in `td-58` (PR 1/1). Origin: `user-manual` PR 1, 2026-12-01.
+  Done in `td-58` (PR 1/1, #522). Origin: `user-manual` PR 1, 2026-12-01.
 
 - **TD-61**: the dialog that confirms deactivating a community's
   representative or technician said "This cannot be undone." (es "Esta
