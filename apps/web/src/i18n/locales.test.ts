@@ -1008,12 +1008,12 @@ describe('assignment deactivation confirmations (TD-61)', () => {
   it.each(cases)(
     '$locale says the deactivation can be reversed',
     ({ tree, reversible, permanent }) => {
-      for (const message of [
-        tree.community.representatives.confirmMessage,
-        tree.community.technicians.confirmMessage,
+      for (const [key, message] of [
+        ['representatives', tree.community.representatives.confirmMessage],
+        ['technicians', tree.community.technicians.confirmMessage],
       ]) {
-        expect(message).toContain(reversible);
-        expect(message).not.toContain(permanent);
+        expect(message, key).toContain(reversible);
+        expect(message, key).not.toContain(permanent);
       }
     },
   );
