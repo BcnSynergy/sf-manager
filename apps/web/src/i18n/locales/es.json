@@ -149,7 +149,7 @@
       "empty": "No hay representantes asignados.",
       "assignLabel": "Asignar representante",
       "confirmTitle": "Desactivar representante",
-      "confirmMessage": "Este representante se desactivará. Esta acción no se puede deshacer.",
+      "confirmMessage": "Este representante se desactivará. Esta acción se puede revertir reactivándolo.",
       "ineligible": "El rol actual de este usuario no permite asignaciones de representante."
     },
     "technicians": {
@@ -157,7 +157,7 @@
       "empty": "No hay técnicos asignados.",
       "assignLabel": "Asignar técnico",
       "confirmTitle": "Desactivar técnico",
-      "confirmMessage": "Este técnico se desactivará. Esta acción no se puede deshacer.",
+      "confirmMessage": "Este técnico se desactivará. Esta acción se puede revertir reactivándolo.",
       "ineligible": "El rol actual de este usuario no permite asignaciones de técnico."
     }
   },
