@@ -18,7 +18,10 @@ build time, so no request leaves the app's origin.
   the browser downloads the Latin Extended file only when a page needs it
   (for example "Ŀ").
 - All three are licensed under the SIL Open Font License 1.1. The license
-  files are next to the fonts (`*-OFL.txt`) and must ship with them.
+  files are next to the fonts (`*-OFL.txt`) and must ship with them: the
+  `fontLicenses` plugin (`apps/web/font-licenses.ts`) copies every
+  `*-OFL.txt` here into `dist/fonts/` (served at `/fonts/`). A new font
+  needs its license file here too.
 
 To update a font, download the same file names from a newer package version
 and copy its `unicode-range` values into `index.css`.
