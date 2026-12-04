@@ -116,7 +116,7 @@ project's Engram memory on 2026-10-09.
   Reactivate. Both messages now say the deactivation can be reversed by
   reactivating, in the three languages, following the wording of the
   element decommission dialog; `locales.test.ts` pins it. Done in `td-61`
-  (PR 1/1). Origin: `user-manual` PR 6 fresh review (W-4), 2026-12-02.
+  (PR 1/1, #520). Origin: `user-manual` PR 6 fresh review (W-4), 2026-12-02.
 
 - **TD-59**: the user manual's build did not include the license notices of
   the third-party code it contains. The build now writes
