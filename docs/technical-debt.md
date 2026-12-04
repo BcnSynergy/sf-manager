@@ -90,14 +90,6 @@ project's Engram memory on 2026-10-09.
   reach `minimatch` 11, or Prisma moves to `effect` 3.22.1+, and do not
   force either with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
-- **TD-58**: the built web app serves its fonts without their licenses. The
-  OFL requires them, `apps/web/src/assets/fonts/README.md` says they "must
-  ship with them", and `web-visual-foundation` (_Fonts Load From the App's
-  Own Origin_) asks for them "alongside" the fonts. The `*-OFL.txt` files
-  are only in the repository, and nothing copies them into the build. Copy
-  them into the build, as `manual/astro.config.mjs` does, and check it.
-  Origin: `user-manual` PR 1, 2026-12-01 (the gap is older).
-
 - **TD-60**: in CI's `publish` job, a failed `git ls-remote` (network,
   outage, or a private repository) leaves `head` empty, because the step
   runs without `pipefail`; the job then prints "main moved on" and does not
@@ -108,6 +100,15 @@ project's Engram memory on 2026-10-09.
   (R4-lsremote-failure-silent-skip, R3-001), 2026-12-02 (the gap is older).
 
 ## Resolved
+
+- **TD-58**: the built web app served its fonts without their licenses,
+  although the OFL and `web-visual-foundation` (_Fonts Load From the App's
+  Own Origin_) require them alongside. The `fontLicenses` Vite plugin
+  (`apps/web/font-licenses.ts`) now copies every `*-OFL.txt` from
+  `apps/web/src/assets/fonts/` into `dist/fonts/` (as the manual does; not
+  `dist/assets/`, which the Caddyfile caches as immutable), and fails the
+  build when none is found; `font-licenses.test.ts` pins it.
+  Done in `td-58` (PR 1/1, #522). Origin: `user-manual` PR 1, 2026-12-01.
 
 - **TD-61**: the dialog that confirms deactivating a community's
   representative or technician said "This cannot be undone." (es "Esta

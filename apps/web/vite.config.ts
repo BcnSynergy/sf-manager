@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { fontLicenses } from './font-licenses.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), fontLicenses()],
   optimizeDeps: {
     // @sf-manager/validation is a linked workspace package that compiles to
     // CommonJS (ADR-015, so apps/api can require() it). Vite only converts
