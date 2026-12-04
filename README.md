@@ -11,6 +11,8 @@ app; what each user can see and do depends on their role and scope.
 - **Try it:** <https://sfmanager.demo.bcnsynergy.com> ([test accounts](#live-demo))
 - **User manual:** <https://bcnsynergy.github.io/sf-manager/> (Spanish,
   Catalan and English)
+- **Slides (Spanish):** [product presentation](https://claude.ai/artifact/EyM6B9SibzZDjfZcgACcZc)
+  and [master's thesis (TFM) presentation](https://claude.ai/artifact/DDp4XE7RZ2w5neGD4NP3Wb)
 - **Run it:** [Quick start](#quick-start)
 - **Production:** <https://sfmanager.bcnsynergy.com> (private, no test accounts)
 
