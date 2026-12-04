@@ -1,4 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 
 export const FONTS_DIR = new URL('./src/assets/fonts/', import.meta.url);
@@ -16,7 +17,7 @@ export function fontLicenses(fontsDir: URL = FONTS_DIR): Plugin {
     async generateBundle() {
       const names = (await readdir(fontsDir)).filter((name) => name.endsWith('-OFL.txt'));
       if (names.length === 0) {
-        throw new Error(`No font licenses (*-OFL.txt) found in ${fontsDir.pathname}`);
+        throw new Error(`No font licenses (*-OFL.txt) found in ${fileURLToPath(fontsDir)}`);
       }
       for (const name of names) {
         this.emitFile({
