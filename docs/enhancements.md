@@ -1335,6 +1335,19 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/src/modules/users/presentation/users.controller.ts`. Origin:
   `signer-name` T1 native review (R2-edit-no-field-error,
   R3-edit-page-no-field-error, R2-dup-max-length), 2026-12-05.
+- **EN-292** (tests): test tidy-ups from the required full name
+  (`signer-name` T1). The migration test splits `migration.sql` on `;` to
+  run it statement by statement, which breaks if the file ever holds a `;`
+  inside a string or a function body; the e2e test that PATCHes a blank
+  full name checks the 400 but not that the stored name is unchanged; the
+  edit form test for a blank name asserts the generic alert only; one edit
+  form test name no longer matches what it checks; and `users.e2e-spec.ts`
+  repeats a literal user id across cases. Evidence:
+  `apps/api/src/modules/users/infrastructure/persistence/user-full-name-migration.integration.spec.ts`,
+  `apps/api/test/users.e2e-spec.ts`, `apps/web/src/pages/UserEditPage.test.tsx`.
+  Origin: `signer-name` T1 native review (R2-fragile-sql-splitting,
+  R3-e2e-blank-patch-no-state-check, R3-edit-blank-name-generic-assertion,
+  R2-misleading-test-name-edit, R2-repeated-magic-user-id), 2026-12-05.
 
 ## Done
 

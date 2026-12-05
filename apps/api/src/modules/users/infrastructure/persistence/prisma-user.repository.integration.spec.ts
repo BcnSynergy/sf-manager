@@ -232,6 +232,37 @@ describe('PrismaUserRepository (integration)', () => {
     expect(updated?.role).toBe('MAINTENANCE_TECHNICIAN');
   });
 
+  // signer-name T1 (user-management "Every User Has a Full Name"): the name
+  // is stored on create and a rename through updateById is stored too,
+  // leaving the other fields as they were.
+  it('stores the full name on create() and round-trips a full name change through updateById()', async () => {
+    const email = uniqueEmail('full-name');
+    const id = idGenerator.generate();
+
+    await repository.create(
+      new User({
+        fullName: 'Laura Martínez Puig',
+        id,
+        email,
+        passwordHash: 'argon2id$hash',
+        role: 'MANAGER',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      }),
+    );
+
+    const created = await repository.findById(id);
+    expect(created?.fullName).toBe('Laura Martínez Puig');
+
+    await repository.updateById(id, { fullName: 'Laura Martínez i Puig' });
+
+    const renamed = await repository.findById(id);
+    expect(renamed?.fullName).toBe('Laura Martínez i Puig');
+    expect(renamed?.email).toBe(email);
+    expect(renamed?.role).toBe('MANAGER');
+  });
+
   // maintenance-company design.md File Changes: updateById's changes type
   // gains maintenanceCompanyId — a PATCH that supplies it must round-trip.
   it('findById() and updateById() round-trip a maintenanceCompanyId change', async () => {

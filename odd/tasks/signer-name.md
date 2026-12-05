@@ -14,10 +14,10 @@ Branches: `signer-name/NN-slug`, one per PR, `stacked-to-main`. Test runners: Je
 
 ## Tasks
 
-| ID  | Specs      | Route     | Status      | Commit |
-| --- | ---------- | --------- | ----------- | ------ |
-| T1  | S1-S4      | delegated | in progress |        |
-| T2  | S1, S5, S6 | inline    | pending     |        |
+| ID  | Specs      | Route     | Status                | Commit                       |
+| --- | ---------- | --------- | --------------------- | ---------------------------- |
+| T1  | S1-S4      | delegated | committed, not pushed | b3a53a4b, a7008fd0, 0ece0c7f |
+| T2  | S1, S5, S6 | inline    | pending               |                              |
 
 - T1 (PR 1/2): `User.fullName` (migration with S3's backfill), domain entity, mapper, shared Zod schemas, create/update/list use cases and DTOs, Swagger, web create and edit forms, seeds, specs `user-management`, `user-admin-ui`, and the seed specs if they list user fields. Risk: item 1 (migration that fills existing rows).
 - T2 (PR 2/2): `ReviewSession.performerName` (migration with S5's backfill), set at completion, document read and page, specs `review-session-management`, `review-document`, `review-document-ui`. Risk: item 1 (migration that fills existing rows).
@@ -32,3 +32,4 @@ Branches: `signer-name/NN-slug`, one per PR, `stacked-to-main`. Test runners: Je
 - L5 (2026-12-05) T1 started on `signer-name/01-user-full-name`, delegated to one writer (context backstop).
 - L6 (2026-12-05) T1 writer done: all suites green (validation 95, API unit 2116, integration 343, e2e 701, web 2035, lint). The writer had RED only for the validation schemas; the parent ran two mutation probes (create use case, create page), both failed as expected and were reverted. Parent fixed one out-of-surface fixture (`CommunityDetailPage.test.tsx`) and accepted `packages/validation/src/index.ts` (export). Commit db1c62ee.
 - L7 (2026-12-05) T1 browser check (dev, admin): blank or spaces-only name blocked on create with the field error and no request; create with a name returns 201; edit prefills the name, blocks an empty one, and a rename returns 200 and is stored. First attempt hit a stale Vite pre-bundle of `@sf-manager/validation` (EN-290). Migration backfill on the dev database gave names like `admin`, `technician`. QA user `qa-fullname@sf-manager.example` left in the dev database.
+- L8 (2026-12-05) Native review: the whole T1 diff exceeded the review context budget (`lens_context_budget_exceeded`, twice), so T1 was rewritten into code (b3a53a4b), rule tests (a7008fd0), fixture updates (0ece0c7f) and docs; the tree is identical to the backup branch `backup/signer-name-01`. b3a53a4b reviewed (risk, readability, reliability): approved, findings in EN-291. The test range reviewed (4 lenses): approved; a repository round-trip test for `fullName` was added (mutation probe: fails when `updateById` drops it), the rest is in EN-292.
