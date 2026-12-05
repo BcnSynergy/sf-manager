@@ -49,6 +49,57 @@ project's Engram memory on 2026-10-09.
   about the fragment token now names this exception (2026-11-20). Origin:
   `password-reset` T3 production check.
 
+- **TD-62**: the app shows no privacy notice. Neither the login page nor
+  the app tells users who the data controller is, what personal data is
+  processed (account email, review signatures, review photos), for what
+  purpose and on which legal basis, how long it is kept, who processes it,
+  and how to exercise their rights, as GDPR Articles 13 and 14 require.
+  Fix: a privacy notice page linked from the login page and the nav, in
+  en/es/ca; its text is a legal decision, not an engineering one. Evidence:
+  no such page in `apps/web/src`. Origin: data-protection review,
+  2026-12-05.
+- **TD-63**: a user's personal data cannot be erased. Deleting a user only
+  sets `deletedAt` (ADR-010), so the email stays in `User` for good, and
+  review sessions, with their signature copy and photos, can never be
+  deleted (ADR-010's stricter rule for review records). Keeping inspection
+  records is probably a legal obligation of the client, but nothing states
+  that basis or a period, and there is no way to erase or anonymize a
+  former user's account once nothing requires it (GDPR Article 17). Fix:
+  decide, with legal advice, what must be kept and for how long, then add
+  an erase or anonymize path for what need not be kept. Evidence:
+  `apps/api/prisma/schema.prisma` (`User.deletedAt`, `ReviewSession`
+  without `deletedAt`), `docs/adr/ADR-010-soft-delete-strategy.md`.
+  Origin: data-protection review, 2026-12-05.
+- **TD-64**: no policy covers review signatures and photos. The
+  performer's handwritten signature (copied per session,
+  `ReviewSession.signatureStorageKey`) is personal data, and review photos
+  (`ReviewPhoto`) can show people, homes or number plates. Nothing tells
+  technicians what not to photograph, and nothing says who may see these
+  files or how long they are kept. Fix: a short usage rule for photos in
+  the app or the manual, and their retention in TD-66's schedule. Evidence:
+  `apps/api/prisma/schema.prisma` (`ReviewSession`, `ReviewPhoto`).
+  Origin: data-protection review, 2026-12-05.
+- **TD-65**: the processors that receive personal data are not
+  documented. Oracle Cloud hosts the server and database, Cloudflare R2
+  holds the off-site backups (dumps with emails and password hashes, and
+  the uploaded files), and Brevo sends the emails (see TD-53). The repo
+  records no data processing agreement (GDPR Article 28) or data location
+  for any of them, nor whether any transfer leaves the EU. Fix: record each
+  processor, its agreement, its region and any transfer safeguard in an
+  operations document. Evidence: README (stack table, "Off-site copies"),
+  ADR-018. Origin: data-protection review, 2026-12-05.
+- **TD-66**: there is no record of processing activities and no retention
+  schedule. GDPR Article 30 asks the controller (and processors) for a
+  record of what is processed, why, for whom and for how long. The only
+  retention rule in the system is the local backups' 14 days
+  (`BACKUP_RETENTION_DAYS`); the off-site copy never deletes anything in
+  its bucket, so dumps with personal data stay there indefinitely unless
+  the bucket has a lifecycle rule. Fix: write the record and a retention
+  schedule (accounts, review records, signatures, photos, backups,
+  logs), then apply it (for example a lifecycle rule on the off-site
+  bucket, and TD-63's erase path). Evidence: README ("Database backups",
+  "Off-site copies"). Origin: data-protection review, 2026-12-05.
+
 ### Low
 
 - **TD-32**: CI scope deferred by `ci-pipeline` (ADR-006): coverage
