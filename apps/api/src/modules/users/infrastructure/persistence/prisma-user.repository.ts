@@ -126,6 +126,7 @@ export class PrismaUserRepository
     id: string,
     changes: {
       email?: string;
+      fullName?: string;
       role?: Role;
       maintenanceCompanyId?: string | null;
       managerCapabilities?: ManagerCapability[];

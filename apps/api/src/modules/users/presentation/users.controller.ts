@@ -76,9 +76,10 @@ export class UsersController {
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['email', 'password', 'role'],
+      required: ['email', 'fullName', 'password', 'role'],
       properties: {
         email: { type: 'string', format: 'email' },
+        fullName: { type: 'string', minLength: 1, maxLength: 100 },
         password: { type: 'string', minLength: 10 },
         role: { type: 'string', enum: ROLE_ENUM },
         maintenanceCompanyId: {
@@ -139,6 +140,7 @@ export class UsersController {
       type: 'object',
       properties: {
         email: { type: 'string', format: 'email' },
+        fullName: { type: 'string', minLength: 1, maxLength: 100 },
         role: { type: 'string', enum: ROLE_ENUM },
         maintenanceCompanyId: {
           type: 'string',

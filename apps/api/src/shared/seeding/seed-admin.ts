@@ -13,6 +13,9 @@ import {
   type PasswordHasher,
 } from '../application/ports/password-hasher.port';
 
+// signer-name S4: the full name a freshly created seeded admin gets.
+export const SEED_ADMIN_FULL_NAME = 'System Administrator';
+
 // The system admin from SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD, seeded in every
 // environment by prisma/seed.ts and by the demo seed entry
 // (demo-seed.main.ts). It goes through the exact same DI-resolved ports the
@@ -39,9 +42,14 @@ export async function seedAdmin(
 
   const passwordHash = await passwordHasher.hash(password);
   const now = new Date();
+  const existing = await userRepository.findByEmail(email);
   const user = new User({
     id: idGenerator.generate(),
     email,
+    // signer-name S4: a fixed name, editable afterwards in the app (no new
+    // environment variable). save() upserts by email, so an existing admin
+    // keeps whatever name it has (the migration's backfill or an edit).
+    fullName: existing?.fullName ?? SEED_ADMIN_FULL_NAME,
     passwordHash,
     // design.md Decision 9 — the migration backfills every existing row
     // to MANAGER (fail-closed, zero permissions); only the seeded admin

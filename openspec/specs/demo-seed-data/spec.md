@@ -65,8 +65,9 @@ Mediterrània`) and an SVG logo uploaded through the logo use case;
   fifteen quarterly questions, the annual one asks those fifteen and then
   the five annual ones.
 
-Every literal MUST pass the shared request schemas unchanged, and no email
-or tax id MAY be one the dev dataset uses.
+Every seeded user MUST have a realistic full name, and every literal MUST
+pass the shared request schemas unchanged, and no email or tax id MAY be one
+the dev dataset uses.
 
 #### Scenario: The templates ask the user's questions
 

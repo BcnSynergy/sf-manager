@@ -35,6 +35,7 @@ export type UserErrorCode =
 export type User = {
   id: string;
   email: string;
+  fullName: string;
   role: Role;
   maintenanceCompanyId: string | null;
   managerCapabilities: ManagerCapability[];
@@ -42,6 +43,7 @@ export type User = {
 
 export type CreateUserPayload = {
   email: string;
+  fullName: string;
   password: string;
   role: Role;
   maintenanceCompanyId?: string;
@@ -49,6 +51,7 @@ export type CreateUserPayload = {
 
 export type UpdateUserPayload = {
   email?: string;
+  fullName?: string;
   role?: Role;
   maintenanceCompanyId?: string;
   managerCapabilities?: ManagerCapability[];

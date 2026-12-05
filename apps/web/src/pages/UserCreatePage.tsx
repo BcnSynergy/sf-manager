@@ -14,13 +14,14 @@ import { mapRoleToLabelKey } from '../users/role-labels';
 const ROLE_OPTIONS = roleSchema.options;
 const DEFAULT_ROLE: Role = 'SYSTEM_ADMIN';
 
-type FieldName = 'email' | 'password' | 'maintenanceCompanyId';
+type FieldName = 'email' | 'fullName' | 'password' | 'maintenanceCompanyId';
 
 // EN-193: the schema's issue messages are hard-coded English, so each
 // failing field maps to its own i18n key by the issue's path, never by
 // showing the issue's message.
 const FIELD_ERROR_KEYS: Record<FieldName, string> = {
   email: 'users.create.emailError',
+  fullName: 'users.create.fullNameError',
   password: 'users.create.passwordRules',
   maintenanceCompanyId: 'users.create.companyError',
 };
@@ -29,7 +30,12 @@ function failingFields(issues: readonly { path: readonly PropertyKey[] }[]): Set
   const fields = new Set<FieldName>();
   for (const issue of issues) {
     const field = issue.path[0];
-    if (field === 'email' || field === 'password' || field === 'maintenanceCompanyId') {
+    if (
+      field === 'email' ||
+      field === 'fullName' ||
+      field === 'password' ||
+      field === 'maintenanceCompanyId'
+    ) {
       fields.add(field);
     }
   }
@@ -59,6 +65,7 @@ export function UserCreatePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<Role>(DEFAULT_ROLE);
   const [companyId, setCompanyId] = useState('');
@@ -123,6 +130,7 @@ export function UserCreatePage() {
 
     const result = createUserSchema.safeParse({
       email,
+      fullName,
       password,
       role,
       maintenanceCompanyId: showCompanySelector ? companyId : undefined,
@@ -173,6 +181,33 @@ export function UserCreatePage() {
               data-testid="user-create-email-error"
             >
               {t(FIELD_ERROR_KEYS.email)}
+            </p>
+          )}
+        </div>
+        <div className="sf-field">
+          <label htmlFor="user-create-full-name-input">{t('users.create.fullNameLabel')}</label>
+          <input
+            id="user-create-full-name-input"
+            type="text"
+            autoComplete="name"
+            value={fullName}
+            onChange={(event) => {
+              setFullName(event.target.value);
+              clearFieldError('fullName');
+            }}
+            aria-invalid={fieldErrors.has('fullName')}
+            aria-describedby={
+              fieldErrors.has('fullName') ? 'user-create-full-name-error' : undefined
+            }
+            data-testid="user-create-full-name"
+          />
+          {fieldErrors.has('fullName') && (
+            <p
+              id="user-create-full-name-error"
+              className="sf-field-error"
+              data-testid="user-create-full-name-error"
+            >
+              {t(FIELD_ERROR_KEYS.fullName)}
             </p>
           )}
         </div>

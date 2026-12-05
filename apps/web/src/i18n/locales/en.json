@@ -40,6 +40,7 @@
     "create": {
       "title": "New user",
       "emailLabel": "Email",
+      "fullNameLabel": "Full name",
       "passwordLabel": "Password",
       "roleLabel": "Role",
       "companyLabel": "Maintenance company",
@@ -47,19 +48,21 @@
       "submitLabel": "Create user",
       "validationError": "Fix the fields marked below.",
       "emailError": "Enter a valid email address.",
+      "fullNameError": "Enter a full name of up to 100 characters.",
       "passwordRules": "At least 10 characters, with at least one letter and one digit.",
       "companyError": "Select a maintenance company."
     },
     "edit": {
       "title": "Edit user",
       "emailLabel": "Email",
+      "fullNameLabel": "Full name",
       "roleLabel": "Role",
       "companyLabel": "Maintenance company",
       "companyPlaceholder": "Select a maintenance company",
       "capabilitiesLabel": "Manager capabilities",
       "viewAllReviewsLabel": "Can view every completed review and the review schedule of the installation",
       "submitLabel": "Save changes",
-      "validationError": "Enter a valid email.",
+      "validationError": "Enter a valid email and a full name.",
       "notFound": "This user could not be found."
     },
     "error": {

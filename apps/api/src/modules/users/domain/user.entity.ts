@@ -7,6 +7,7 @@ import { Role } from './role';
 export interface UserProps {
   id: string;
   email: string;
+  fullName: string;
   passwordHash: string;
   role: Role;
   createdAt: Date;
@@ -30,6 +31,7 @@ export interface UserProps {
 export class User {
   readonly id: string;
   readonly email: string;
+  readonly fullName: string;
   readonly passwordHash: string;
   readonly role: Role;
   readonly createdAt: Date;
@@ -63,6 +65,7 @@ export class User {
   constructor(props: UserProps) {
     this.id = props.id;
     this.email = props.email;
+    this.fullName = props.fullName;
     this.passwordHash = props.passwordHash;
     this.role = props.role;
     this.createdAt = props.createdAt;

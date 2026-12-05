@@ -40,6 +40,7 @@
     "create": {
       "title": "Usuari nou",
       "emailLabel": "Correu electrònic",
+      "fullNameLabel": "Nom complet",
       "passwordLabel": "Contrasenya",
       "roleLabel": "Rol",
       "companyLabel": "Empresa de manteniment",
@@ -47,19 +48,21 @@
       "submitLabel": "Crear usuari",
       "validationError": "Corregeix els camps marcats a sota.",
       "emailError": "Introdueix una adreça de correu electrònic vàlida.",
+      "fullNameError": "Introdueix un nom complet de fins a 100 caràcters.",
       "passwordRules": "Mínim 10 caràcters, amb almenys una lletra i un número.",
       "companyError": "Selecciona una empresa de manteniment."
     },
     "edit": {
       "title": "Edita l'usuari",
       "emailLabel": "Correu electrònic",
+      "fullNameLabel": "Nom complet",
       "roleLabel": "Rol",
       "companyLabel": "Empresa de manteniment",
       "companyPlaceholder": "Selecciona una empresa de manteniment",
       "capabilitiesLabel": "Capacitats de gestor",
       "viewAllReviewsLabel": "Pot veure totes les revisions completades i el calendari de revisions de la instal·lació",
       "submitLabel": "Desa els canvis",
-      "validationError": "Introdueix un correu electrònic vàlid.",
+      "validationError": "Introdueix un correu electrònic i un nom complet vàlids.",
       "notFound": "No s'ha pogut trobar aquest usuari."
     },
     "error": {

@@ -435,6 +435,7 @@ async function resolveUser(
   try {
     const created = await deps.createUser.execute({
       email: user.email,
+      fullName: user.fullName,
       password: data.password,
       role: user.role,
       ...(companyId !== null && { maintenanceCompanyId: companyId }),

@@ -25,6 +25,8 @@ export interface DevCompany {
 export interface DevUser {
   // Natural key (Decision 4). Already canonical: trimmed and lower-cased.
   email: string;
+  // signer-name S4: the user's required full name.
+  fullName: string;
   role: Role;
   // References `DevCompany.taxId`; set only for the maintenance-side roles.
   companyTaxId?: string;
@@ -135,26 +137,38 @@ export const DEV_DATASET: DevDataset = {
   users: [
     {
       email: TECHNICIAN,
+      fullName: 'Dev Seed Technician One',
       role: 'MAINTENANCE_TECHNICIAN',
       companyTaxId: COMPANY_A_TAX_ID,
     },
     {
       email: TECHNICIAN_2,
+      fullName: 'Dev Seed Technician Two',
       role: 'MAINTENANCE_TECHNICIAN',
       companyTaxId: COMPANY_B_TAX_ID,
     },
     {
       email: 'companymgr@sf-manager.example',
+      fullName: 'Dev Seed Company Manager',
       role: 'MAINTENANCE_COMPANY_MANAGER',
       companyTaxId: COMPANY_A_TAX_ID,
     },
-    { email: REP, role: 'COMMUNITY_REPRESENTATIVE' },
+    {
+      email: REP,
+      fullName: 'Dev Seed Representative',
+      role: 'COMMUNITY_REPRESENTATIVE',
+    },
     {
       email: 'manager@sf-manager.example',
+      fullName: 'Dev Seed Manager',
       role: 'MANAGER',
       managerCapabilities: ['VIEW_ALL_REVIEWS'],
     },
-    { email: 'manager-nocap@sf-manager.example', role: 'MANAGER' },
+    {
+      email: 'manager-nocap@sf-manager.example',
+      fullName: 'Dev Seed Manager (no capability)',
+      role: 'MANAGER',
+    },
   ],
   communities: [
     {
