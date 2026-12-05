@@ -1341,7 +1341,7 @@ content type`). Today that is the only 415 it raises, but a future one
   inside a string or a function body; the
   edit form test for a blank name asserts the generic alert only; one edit
   form test name no longer matches what it checks; and `users.e2e-spec.ts`
-  repeats a literal user id across cases; the migration test's name does
+  repeats a literal user id across cases; its full name test renames a seeded user other cases also read, so their order matters; the migration test's name does
   not say what it checks, and it reads the migration folder with a
   non-null assertion; and one update use case test passes a full name it
   does not need. Evidence:
@@ -1350,6 +1350,7 @@ content type`). Today that is the only 415 it raises, but a future one
   Origin: `signer-name` T1 native review (R2-fragile-sql-splitting, R3-edit-blank-name-generic-assertion,
   R2-misleading-test-name-edit, R2-repeated-magic-user-id,
   R2-vague-migration-test-name, R2-migration-dir-non-null-assertion,
+  R3-e2e-shared-user-mutation,
   R2-redundant-fullname-in-email-rename), 2026-12-05.
 - **EN-293** (api data): two edges of the required full name
   (`signer-name` T1 fresh review). The migration fills existing names with
