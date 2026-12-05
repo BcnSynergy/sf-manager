@@ -1378,11 +1378,15 @@ content type`). Today that is the only 415 it raises, but a future one
   `Error` when the performer has no user record, which cannot happen today
   and has no test. And the review document's `emailUnknown` key now
   stands for an unknown signer (name, then email), so its name no longer
-  says what it holds. Evidence:
+  says what it holds. Two test gaps in the same use case: nothing pins
+  that the performer's name is read before the signature copy is written
+  (reading it after would only leave an orphan copy on that unreachable
+  path), and the test 'records no name on a session that stays a draft'
+  rejects on the signature check before the name matters. Evidence:
   `apps/api/src/modules/review-session/application/use-cases/list-review-history.use-case.ts`,
   `apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`.
-  Origin: `signer-name` T2 writer report and native review (R2-004,
-  R2-005, R3-002), 2026-12-05.
+  Origin: `signer-name` T2 writer report, native review (R2-004, R2-005,
+  R3-002) and fresh review (S-1, S-3), 2026-12-05.
 
 ## Done
 

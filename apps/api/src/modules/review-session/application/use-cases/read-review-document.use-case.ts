@@ -52,7 +52,9 @@ export interface ReadReviewDocumentResult {
   performedById: string;
   performedByEmail: string;
   // signer-name: the performer's full name frozen when the session was
-  // completed; null for a session completed before names were frozen.
+  // completed; null only when a session has none (the migration fills every
+  // session completed earlier, so in practice only one completed by the
+  // previous app version during a deploy).
   performedByName: string | null;
   status: ReviewSessionStatus;
   startedAt: Date;

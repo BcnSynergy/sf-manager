@@ -113,6 +113,18 @@ describe('PrismaUserDirectory.findFullNameById (integration)', () => {
     return id;
   };
 
+  it('returns the full name of a soft-deleted user too', async () => {
+    const userId = await createUser('Ana Garcia');
+    await prisma.user.update({
+      where: { id: userId },
+      data: { deletedAt: new Date() },
+    });
+
+    await expect(directory.findFullNameById(userId)).resolves.toBe(
+      'Ana Garcia',
+    );
+  });
+
   it("returns the user's current full name, following a rename", async () => {
     const userId = await createUser('Ana Garcia');
     await expect(directory.findFullNameById(userId)).resolves.toBe(
