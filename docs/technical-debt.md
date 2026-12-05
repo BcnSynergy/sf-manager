@@ -90,16 +90,18 @@ project's Engram memory on 2026-10-09.
   reach `minimatch` 11, or Prisma moves to `effect` 3.22.1+, and do not
   force either with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
-- **TD-60**: in CI's `publish` job, a failed `git ls-remote` (network,
-  outage, or a private repository) leaves `head` empty, because the step
-  runs without `pipefail`; the job then prints "main moved on" and does not
-  move the images' `main` tag, while it still passes. The manual's publish
-  job now fails in that case (`user-manual` PR 2); do the same here: fail
-  when the head cannot be read. Evidence: `.github/workflows/ci.yml`
-  (`Create multi-platform images`). Origin: `user-manual` PR 2 native review
-  (R4-lsremote-failure-silent-skip, R3-001), 2026-12-02 (the gap is older).
 
 ## Resolved
+
+- **TD-60**: in CI's `publish` job, a failed `git ls-remote` (network,
+  outage, or a private repository) left `head` empty, because the step ran
+  without `pipefail`; the job then printed "main moved on" and did not move
+  the images' `main` tag, while it still passed. The lookup now runs with
+  `pipefail`, and a failed or empty result fails the job without moving
+  `main`, as the manual's publish job does (spec `deployment`, "Unreadable
+  head of main fails the publish"). Done in `td-60` (PR 1/1). Origin:
+  `user-manual` PR 2 native review (R4-lsremote-failure-silent-skip,
+  R3-001), 2026-12-02.
 
 - **TD-58**: the built web app served its fonts without their licenses,
   although the OFL and `web-visual-foundation` (_Fonts Load From the App's

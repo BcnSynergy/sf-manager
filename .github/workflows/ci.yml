@@ -326,8 +326,14 @@ jobs:
             docker buildx imagetools create -t "$image:sha-$short" \
               --annotation "index:org.opencontainers.image.source=$source" $refs
             docker buildx imagetools inspect "$image:sha-$short"
-            head=$(git ls-remote origin refs/heads/main | cut -f1)
-            if [ "$head" = "$GITHUB_SHA" ]; then
+            # A failed or empty lookup fails the job instead of leaving
+            # `main` unmoved while the run passes (TD-60). The `sha-` tag
+            # above is already pushed; rerunning the job moves `main`.
+            if ! head=$(set -o pipefail; git ls-remote origin refs/heads/main | cut -f1) ||
+              [ -z "$head" ]; then
+              echo "::error::could not read the head of main; $image:main not moved"
+              exit 1
+            elif [ "$head" = "$GITHUB_SHA" ]; then
               docker buildx imagetools create -t "$image:main" "$image:sha-$short"
             else
               echo "main moved on to $head; its own publish run moves $image:main"
