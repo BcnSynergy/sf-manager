@@ -78,6 +78,7 @@ describe('PrismaReviewSessionRepository.create() (integration, open-draft race)'
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',
@@ -268,6 +269,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',
@@ -650,6 +652,7 @@ describe('PrismaReviewSessionRepository — findCompleted…InCommunities() (int
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',
@@ -1086,6 +1089,7 @@ describe('PrismaReviewSessionRepository — findCompletedForCompany/findComplete
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',
@@ -1379,6 +1383,7 @@ describe('PrismaReviewSessionRepository — findCompletedAcrossInstallation/find
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',
@@ -1637,6 +1642,7 @@ describe('PrismaReviewSessionRepository — findCompletedEntriesForElement* (int
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',

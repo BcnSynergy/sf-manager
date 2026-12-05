@@ -58,6 +58,7 @@ describe('AuthenticatedGuard', () => {
   ): User {
     const now = new Date();
     return new User({
+      fullName: 'Test User',
       id: 'user-1',
       email: 'admin@example.com',
       passwordHash: 'secret-hash',

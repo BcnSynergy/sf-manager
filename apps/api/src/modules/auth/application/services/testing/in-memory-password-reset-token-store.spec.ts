@@ -11,6 +11,7 @@ function build() {
   for (const id of ['u1', 'u2']) {
     users.seed(
       new User({
+        fullName: 'Test User',
         id,
         email: `${id}@example.com`,
         passwordHash: 'old-hash',

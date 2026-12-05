@@ -74,6 +74,7 @@ interface SeedUserInput {
 async function buildSeedUser(input: SeedUserInput): Promise<User> {
   const now = new Date();
   return new User({
+    fullName: 'Test User',
     id: input.id,
     email: input.email,
     passwordHash: await hashPassword(DEFAULT_PASSWORD),

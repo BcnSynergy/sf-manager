@@ -94,6 +94,7 @@ interface SeedUserInput {
 async function buildSeedUser(input: SeedUserInput): Promise<User> {
   const now = new Date();
   return new User({
+    fullName: 'Test User',
     id: input.id,
     email: input.email,
     passwordHash: await hashPassword(input.password ?? DEFAULT_PASSWORD),
@@ -495,6 +496,7 @@ describe('Maintenance Companies (e2e)', () => {
         .post('/users')
         .send({
           email: 'mc-blocking-tech@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',
           maintenanceCompanyId: companyId,
@@ -575,6 +577,7 @@ describe('Maintenance Companies (e2e)', () => {
         .post('/users')
         .send({
           email: 'mc-reassign-tech@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',
           maintenanceCompanyId: companyAId,
@@ -613,6 +616,7 @@ describe('Maintenance Companies (e2e)', () => {
         .post('/users')
         .send({
           email: 'mc-deactivated-tech@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',
           maintenanceCompanyId: companyId,
@@ -648,6 +652,7 @@ describe('Maintenance Companies (e2e)', () => {
         .post('/users')
         .send({
           email: 'mc-preexisting-softdeleted-tech@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',
           maintenanceCompanyId: companyId,

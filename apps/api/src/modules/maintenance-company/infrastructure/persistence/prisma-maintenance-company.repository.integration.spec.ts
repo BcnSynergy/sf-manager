@@ -144,6 +144,7 @@ describe('PrismaMaintenanceCompanyRepository (integration)', () => {
     await repository.create(company);
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id: idGenerator.generate(),
         email: uniqueEmail('soft-delete-blocked-user'),
         passwordHash: 'argon2id$hash',

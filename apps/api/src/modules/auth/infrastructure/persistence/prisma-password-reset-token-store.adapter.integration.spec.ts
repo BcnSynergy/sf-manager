@@ -51,6 +51,7 @@ describe('PrismaPasswordResetTokenStore (integration)', () => {
     const id = randomUUID();
     await prisma.user.create({
       data: {
+        fullName: 'Test User',
         id,
         email: `reset-store-${randomUUID()}@example.com`,
         passwordHash: OLD_HASH,

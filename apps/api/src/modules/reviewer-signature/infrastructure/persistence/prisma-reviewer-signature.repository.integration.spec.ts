@@ -15,6 +15,7 @@ describe('PrismaReviewerSignatureRepository (integration, reviewer-signature)', 
     const id = randomUUID();
     await prisma.user.create({
       data: {
+        fullName: 'Test User',
         id,
         email: `signature-${id}@example.com`,
         passwordHash: 'not-a-real-hash',

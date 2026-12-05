@@ -61,6 +61,7 @@ describe('Auth (e2e)', () => {
     const now = new Date();
     userRepository.seed(
       new User({
+        fullName: 'Test User',
         id,
         email,
         passwordHash,
