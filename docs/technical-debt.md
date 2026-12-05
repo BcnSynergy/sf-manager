@@ -90,18 +90,22 @@ project's Engram memory on 2026-10-09.
   2026-12-05, when Dependabot's security updates for `glob` and
   `minimatch` failed with `security_update_not_possible`): #73
   (GHSA-qxr8-q827-836c, medium) and #78 (GHSA-c6wh-w8c3-cv3g, medium) hit
-  `glob` 13.0.6, fixed only in 14.0.6, while `@jest/reporters` and
-  `jest-config` (30.5.2, latest) and `test-exclude` (8.0.0, latest) ask for
-  `^13.0.6`; #76 (GHSA-c859-jr93-m5j4, medium) hits `minimatch` 10.2.6 and
-  9.0.9, fixed in 11.0.8, held by the same `glob` 13 and `test-exclude`
-  ranges; #79 (GHSA-3924-r96c-gp9w, low) hits `minimatch` 11.0.9, fixed in
-  11.0.10, which `@nestjs/cli` (12.0.15, latest) pins exactly. Until those
-  parents move, Dependabot's security updates for these packages keep
-  failing; that is expected, not a CI fault. Recheck when
-  `@jest/reporters`, `jest-config` and `babel-plugin-istanbul` (through
-  `test-exclude`) reach `glob` 14 and `minimatch` 11.0.10+, `@nestjs/cli`
-  unpins `minimatch`, or Prisma moves to `effect` 3.22.1+, and do not
-  force any of them with `overrides`. Origin:
+  `glob` 13.0.6, fixed only in 14.0.6, while `@jest/reporters`,
+  `jest-config` and `jest-runtime` (30.5.2, latest) ask for `^13.0.6`;
+  #78 also hits `glob` 10.5.0 under `test-exclude` 7.0.2, which asks for
+  `glob` `^10.4.1` (the latest `test-exclude`, 8.0.0, asks for `^13.0.6`).
+  #76 (GHSA-c859-jr93-m5j4, medium) hits `minimatch` 10.2.6 and 9.0.9,
+  fixed in 11.0.8, held by the same `glob` and `test-exclude` ranges. #79
+  (GHSA-3924-r96c-gp9w, low) hits two copies of `minimatch` 11.0.9, fixed
+  in 11.0.10: the one under `@nestjs/cli` (12.0.15, latest), which pins it
+  exactly, and the one under `eslint`, whose range (`^11.0.5`) already
+  allows 11.0.10. Until those parents move, Dependabot's security updates
+  for these packages keep failing; that is expected, not a CI fault.
+  Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
+  `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
+  and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, or Prisma
+  moves to `effect` 3.22.1+, and do not force any of them with
+  `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
 ## Resolved
