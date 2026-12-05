@@ -1312,6 +1312,18 @@ content type`). Today that is the only 415 it raises, but a future one
   `registry=ghcr.io/bcnsynergy/sf-manager` would keep them in step.
   Evidence: `.github/workflows/ci.yml`. Origin: `td-60` PR 1/1 native
   review (R2-image-name-duplicated), 2026-12-05.
+- **EN-290** (dev setup): the web dev server keeps a stale copy of
+  `@sf-manager/validation`. Vite pre-bundles it (`optimizeDeps.include` in
+  `apps/web/vite.config.ts`, because it compiles to CommonJS) into
+  `apps/web/node_modules/.vite/deps`, and rebuilding the package does not
+  refresh that copy, so after a schema change the browser runs the old
+  rules while the tests and the API run the new ones. Found in
+  `signer-name` T1: the create form sent a blank full name to the API until
+  the cache was cleared. Fix: document `vite --force` (or deleting
+  `node_modules/.vite/deps`) in the README's development section, or make
+  the dev script force a fresh pre-bundle when the package's `dist`
+  changes. Evidence: `apps/web/vite.config.ts`. Origin: `signer-name` T1
+  browser check, 2026-12-05.
 
 ## Done
 
