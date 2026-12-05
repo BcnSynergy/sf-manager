@@ -99,7 +99,7 @@ project's Engram memory on 2026-10-09.
   the images' `main` tag, while it still passed. The lookup now runs with
   `pipefail`, and a failed or empty result fails the job without moving
   `main`, as the manual's publish job does (spec `deployment`, "Unreadable
-  head of main fails the publish"). Done in `td-60` (PR 1/1). Origin:
+  head of main fails the publish"). Done in `td-60` (PR 1/1, #523). Origin:
   `user-manual` PR 2 native review (R4-lsremote-failure-silent-skip,
   R3-001), 2026-12-02.
 
