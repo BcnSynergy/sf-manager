@@ -1338,8 +1338,7 @@ content type`). Today that is the only 415 it raises, but a future one
 - **EN-292** (tests): test tidy-ups from the required full name
   (`signer-name` T1). The migration test splits `migration.sql` on `;` to
   run it statement by statement, which breaks if the file ever holds a `;`
-  inside a string or a function body; the e2e test that PATCHes a blank
-  full name checks the 400 but not that the stored name is unchanged; the
+  inside a string or a function body; the
   edit form test for a blank name asserts the generic alert only; one edit
   form test name no longer matches what it checks; and `users.e2e-spec.ts`
   repeats a literal user id across cases; the migration test's name does
@@ -1348,11 +1347,23 @@ content type`). Today that is the only 415 it raises, but a future one
   does not need. Evidence:
   `apps/api/src/modules/users/infrastructure/persistence/user-full-name-migration.integration.spec.ts`,
   `apps/api/test/users.e2e-spec.ts`, `apps/web/src/pages/UserEditPage.test.tsx`.
-  Origin: `signer-name` T1 native review (R2-fragile-sql-splitting,
-  R3-e2e-blank-patch-no-state-check, R3-edit-blank-name-generic-assertion,
+  Origin: `signer-name` T1 native review (R2-fragile-sql-splitting, R3-edit-blank-name-generic-assertion,
   R2-misleading-test-name-edit, R2-repeated-magic-user-id,
   R2-vague-migration-test-name, R2-migration-dir-non-null-assertion,
   R2-redundant-fullname-in-email-rename), 2026-12-05.
+- **EN-293** (api data): two edges of the required full name
+  (`signer-name` T1 fresh review). The migration fills existing names with
+  the part of the email before the `@`, which the app's email rule allows
+  to exceed the name's 100-character limit, so such a user could not be
+  edited until the name is shortened (a `left(..., 100)` in the migration
+  would avoid it; production held no valid data, L4). And the admin seed
+  looks the admin up with `findByEmail`, which skips soft-deleted rows, so
+  a reseed that revives a soft-deleted admin resets its name to "System
+  Administrator", while `dev-seed-data` says an existing admin keeps its
+  name. Evidence:
+  `apps/api/prisma/migrations/20261205120000_add_user_full_name/migration.sql`,
+  `apps/api/src/shared/seeding/seed-admin.ts`. Origin: `signer-name` T1
+  fresh review (S-1, S-2), 2026-12-05.
 
 ## Done
 

@@ -341,28 +341,41 @@ describe('Users (e2e)', () => {
 
     it("updates only a user's full name and lists it (spec: Admin updates a user's full name)", async () => {
       const agent = await loginAgent(app, adminEmail);
+      const userId = '00000000-0000-7000-8000-000000000035';
+      type Listed = {
+        id: string;
+        email: string;
+        role: string;
+        fullName: string;
+      };
+      const listed = async (): Promise<Listed | undefined> =>
+        ((await agent.get('/users').expect(200)).body as Listed[]).find(
+          (user) => user.id === userId,
+        );
+      const before = await listed();
 
       const response = await agent
-        .patch(`/users/${'00000000-0000-7000-8000-000000000035'}`)
+        .patch(`/users/${userId}`)
         .send({ fullName: ' Grace Hopper ' })
         .expect(200);
 
       expect(response.body).toMatchObject({
-        id: '00000000-0000-7000-8000-000000000035',
+        id: userId,
         fullName: 'Grace Hopper',
       });
+      // Only the name changed (spec: email and role stay as they were).
+      expect(await listed()).toMatchObject({
+        fullName: 'Grace Hopper',
+        email: before?.email,
+        role: before?.role,
+      });
 
-      const listResponse = await agent.get('/users').expect(200);
-      expect(
-        (listResponse.body as Array<{ id: string; fullName: string }>).find(
-          (user) => user.id === '00000000-0000-7000-8000-000000000035',
-        )?.fullName,
-      ).toBe('Grace Hopper');
-
+      // A blank name is rejected and stores nothing.
       await agent
-        .patch(`/users/${'00000000-0000-7000-8000-000000000035'}`)
+        .patch(`/users/${userId}`)
         .send({ fullName: '  ' })
         .expect(400);
+      expect((await listed())?.fullName).toBe('Grace Hopper');
     });
 
     it('returns 404 when updating a non-existent user (spec: Update targets a non-existent user)', async () => {

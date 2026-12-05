@@ -121,8 +121,7 @@ knowledge of `maintenanceCompanyId`.)
 
 ### Requirement: Every User Has a Full Name
 
-Every `User` MUST have a full name, the name the review document shows as
-the signer. On create it MUST be present, MUST be trimmed of leading and
+Every `User` MUST have a full name. On create it MUST be present, MUST be trimmed of leading and
 trailing whitespace, MUST NOT be empty after trimming, and MUST NOT exceed
 100 characters; a request that breaks the rule MUST be rejected as a
 validation error and MUST create no user. `PATCH /users/:id` MAY carry a

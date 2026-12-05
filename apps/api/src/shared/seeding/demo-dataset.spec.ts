@@ -3,6 +3,7 @@ import {
   createCommunitySchema,
   createInspectableElementSchema,
   createMaintenanceCompanySchema,
+  createUserSchema,
   elementCodeSchema,
   passwordSchema,
   updateOrganizationProfileSchema,
@@ -55,6 +56,25 @@ describe('DEMO_DATASET', () => {
       expect(createMaintenanceCompanySchema.parse(company)).toEqual(company);
     }
   });
+
+  // signer-name S4: every demo user has a realistic full name, and every
+  // user literal survives createUserSchema unchanged, as the dev dataset's do.
+  it.each(data.users.map((user) => [user.email, user]))(
+    'user %s is canonical through createUserSchema',
+    (_email, user) => {
+      const input = {
+        email: user.email,
+        fullName: user.fullName,
+        password: DEMO_SEED_PASSWORD,
+        role: user.role,
+        ...(user.companyTaxId !== undefined && {
+          maintenanceCompanyId: 'company-id-placeholder',
+        }),
+      };
+
+      expect(createUserSchema.parse(input)).toEqual(input);
+    },
+  );
 
   it('never reuses a dev dataset email or tax id', () => {
     const devEmails = new Set(DEV_DATASET.users.map((u) => u.email));

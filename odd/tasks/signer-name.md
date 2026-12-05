@@ -14,10 +14,10 @@ Branches: `signer-name/NN-slug`, one per PR, `stacked-to-main`. Test runners: Je
 
 ## Tasks
 
-| ID  | Specs      | Route     | Status                | Commit                       |
-| --- | ---------- | --------- | --------------------- | ---------------------------- |
-| T1  | S1-S4      | delegated | committed, not pushed | b3a53a4b, a7008fd0, 0ece0c7f |
-| T2  | S1, S5, S6 | inline    | pending               |                              |
+| ID  | Specs      | Route     | Status                | Commit                                                                       |
+| --- | ---------- | --------- | --------------------- | ---------------------------------------------------------------------------- |
+| T1  | S1-S4      | delegated | committed, not pushed | b3a53a4b, a7008fd0, 0ece0c7f, 98827b9b, 9befc88c, and the fresh-review fixes |
+| T2  | S1, S5, S6 | inline    | pending               |                                                                              |
 
 - T1 (PR 1/2): `User.fullName` (migration with S3's backfill), domain entity, mapper, shared Zod schemas, create/update/list use cases and DTOs, Swagger, web create and edit forms, seeds, specs `user-management`, `user-admin-ui`, and the seed specs if they list user fields. Risk: item 1 (migration that fills existing rows).
 - T2 (PR 2/2): `ReviewSession.performerName` (migration with S5's backfill), set at completion, document read and page, specs `review-session-management`, `review-document`, `review-document-ui`. Risk: item 1 (migration that fills existing rows).
@@ -34,3 +34,4 @@ Branches: `signer-name/NN-slug`, one per PR, `stacked-to-main`. Test runners: Je
 - L7 (2026-12-05) T1 browser check (dev, admin): blank or spaces-only name blocked on create with the field error and no request; create with a name returns 201; edit prefills the name, blocks an empty one, and a rename returns 200 and is stored. First attempt hit a stale Vite pre-bundle of `@sf-manager/validation` (EN-290). Migration backfill on the dev database gave names like `admin`, `technician`. QA user `qa-fullname@sf-manager.example` left in the dev database.
 - L8 (2026-12-05) Native review: the whole T1 diff exceeded the review context budget (`lens_context_budget_exceeded`, twice), so T1 was rewritten into code (b3a53a4b), rule tests (a7008fd0), fixture updates (0ece0c7f) and docs; the tree is identical to the backup branch `backup/signer-name-01`. b3a53a4b reviewed (risk, readability, reliability): approved, findings in EN-291. The test range reviewed (4 lenses): approved; a repository round-trip test for `fullName` was added (mutation probe: fails when `updateById` drops it), the rest is in EN-292.
 - L9 (2026-12-05) Native review of the range up to 98827b9b: approved. R3-001 (no test pinned the admin seed's name, S4) fixed with `seed-admin.spec.ts`: two mutation probes (always the fixed name; another fixed name) each fail one test. The other suggestions are in EN-292.
+- L10 (2026-12-05) Fresh review (worktree, mutation probes, also the independent verifier for risk item 1): APPROVE, 19 of 20 probes caught; `migrate diff` on a throwaway database shows no `fullName` drift. W-1 (demo users' names unchecked, probe P17 uncaught) fixed with a `createUserSchema` check in `demo-dataset.spec.ts` (P17 now fails one test); W-2 spec sentence no longer claims the document shows the name (T2); S-3 e2e now checks email and role unchanged and that a blank PATCH stores nothing; S-1 and S-2 registered as EN-293; S-4 commit column updated. The leftover review worktree was clean and removed.
