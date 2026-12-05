@@ -1323,7 +1323,11 @@ content type`). Today that is the only 415 it raises, but a future one
   `node_modules/.vite/deps`) in the README's development section, or make
   the dev script force a fresh pre-bundle when the package's `dist`
   changes. Evidence: `apps/web/vite.config.ts`. Origin: `signer-name` T1
-  browser check, 2026-12-05.
+  browser check, 2026-12-05. Seen again in T2: after the cache was rebuilt
+  under a new version hash, an open tab kept importing the old pre-bundle
+  (`?v=<old hash>`), which the browser caches for a year, so the edit form
+  silently dropped `fullName` from its PATCH until a hard reload
+  (Ctrl+Shift+R).
 - **EN-291** (web, api docs): two follow-ups of the required full name
   (`signer-name` T1). The edit user form reports an invalid email or full
   name with one alert ("Enter a valid email and full name."), while the
@@ -1365,6 +1369,16 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/prisma/migrations/20261205120000_add_user_full_name/migration.sql`,
   `apps/api/src/shared/seeding/seed-admin.ts`. Origin: `signer-name` T1
   fresh review (S-1, S-2), 2026-12-05.
+- **EN-294** (review history): the review history list and the element
+  history still show the performer's email, while the signed document now
+  shows the name frozen at signing (`signer-name` T2). Showing
+  `performerName` there too (email for sessions without one) would make
+  them consistent. Also, `CompleteReviewSessionUseCase` throws a plain
+  `Error` when the performer has no user record, which cannot happen today
+  and has no test. Evidence:
+  `apps/api/src/modules/review-session/application/use-cases/list-review-history.use-case.ts`,
+  `apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`.
+  Origin: `signer-name` T2 writer report, 2026-12-05.
 
 ## Done
 
