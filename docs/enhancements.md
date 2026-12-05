@@ -1342,12 +1342,14 @@ content type`). Today that is the only 415 it raises, but a future one
   full name checks the 400 but not that the stored name is unchanged; the
   edit form test for a blank name asserts the generic alert only; one edit
   form test name no longer matches what it checks; and `users.e2e-spec.ts`
-  repeats a literal user id across cases. Evidence:
+  repeats a literal user id across cases; the migration test's name does
+  not say what it checks. Evidence:
   `apps/api/src/modules/users/infrastructure/persistence/user-full-name-migration.integration.spec.ts`,
   `apps/api/test/users.e2e-spec.ts`, `apps/web/src/pages/UserEditPage.test.tsx`.
   Origin: `signer-name` T1 native review (R2-fragile-sql-splitting,
   R3-e2e-blank-patch-no-state-check, R3-edit-blank-name-generic-assertion,
-  R2-misleading-test-name-edit, R2-repeated-magic-user-id), 2026-12-05.
+  R2-misleading-test-name-edit, R2-repeated-magic-user-id,
+  R2-vague-migration-test-name), 2026-12-05.
 
 ## Done
 
