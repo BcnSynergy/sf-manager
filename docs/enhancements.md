@@ -951,7 +951,7 @@ content type`). Today that is the only 415 it raises, but a future one
   left out of `orphan-signature-sweep` by the user's scope decision. Disk
   space only. Origin: `orphan-signature-sweep` scope, 2026-11-26.
 - **EN-245** (review document, FR-010 slice 2 remainder): the signer's full
-  name is done (`signer-name`, PRs #526 and 2/2: users have a required full
+  name is done (`signer-name`, PRs #526 and #527: users have a required full
   name, frozen on the session at completion and shown on the document).
   Still open: snapshot the reference labels (letterhead, community, company and element labels) onto
   the session at signing, so a later rename or soft-delete cannot change a
