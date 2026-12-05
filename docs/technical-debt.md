@@ -102,9 +102,10 @@ project's Engram memory on 2026-10-09.
 - **TD-66**: there is no record of processing activities and no retention
   schedule. GDPR Article 30 asks the controller (and processors) for a
   record of what is processed, why, for whom and for how long. Some
-  short-lived data is already purged when it expires (password reset
+  short-lived data is already deleted after it expires (password reset
   tokens, refresh token families, the token denylist, throttle counters),
-  and the local dumps and files archives are kept 14 days
+  though only the next time a login, logout, confirmed reset or throttled
+  request runs the cleanup, not on a schedule; and the local dumps and files archives are kept 14 days
   (`BACKUP_RETENTION_DAYS`). No retention rule exists for accounts, review
   records, signatures, photos or logs, and the off-site copy never deletes
   anything in its bucket, so its encrypted backups stay there indefinitely
