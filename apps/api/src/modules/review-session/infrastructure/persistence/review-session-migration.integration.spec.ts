@@ -274,6 +274,7 @@ describe('ReviewSession/ElementReviewEntry/QuestionAnswer schema (migration inte
       const attributedUserId = idGenerator.generate();
       await prisma.user.create({
         data: {
+          fullName: 'Test User',
           id: attributedUserId,
           email: `backfill-attributed-${randomUUID()}@example.com`,
           passwordHash: 'argon2id$hash',
@@ -285,6 +286,7 @@ describe('ReviewSession/ElementReviewEntry/QuestionAnswer schema (migration inte
       const companyLessUserId = idGenerator.generate();
       await prisma.user.create({
         data: {
+          fullName: 'Test User',
           id: companyLessUserId,
           email: `backfill-companyless-${randomUUID()}@example.com`,
           passwordHash: 'argon2id$hash',

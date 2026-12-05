@@ -53,16 +53,19 @@ describe('UsersController', () => {
       createUserUseCase.execute.mockResolvedValue({
         id: 'user-1',
         email: 'new@example.com',
+        fullName: 'Ada Lovelace',
         role: 'MANAGER',
       });
 
       const result = await controller.create({
+        fullName: 'Ada Lovelace',
         email: 'new@example.com',
         password: 'Str0ngPassw0rd',
         role: 'MANAGER',
       });
 
       expect(createUserUseCase.execute).toHaveBeenCalledWith({
+        fullName: 'Ada Lovelace',
         email: 'new@example.com',
         password: 'Str0ngPassw0rd',
         role: 'MANAGER',
@@ -70,6 +73,7 @@ describe('UsersController', () => {
       expect(result).toEqual({
         id: 'user-1',
         email: 'new@example.com',
+        fullName: 'Ada Lovelace',
         role: 'MANAGER',
       });
     });
@@ -79,6 +83,7 @@ describe('UsersController', () => {
 
       await expect(
         controller.create({
+          fullName: 'Test User',
           email: 'new@example.com',
           password: 'weak',
           role: 'MANAGER',
@@ -91,6 +96,7 @@ describe('UsersController', () => {
 
       await expect(
         controller.create({
+          fullName: 'Test User',
           email: 'taken@example.com',
           password: 'Str0ngPassw0rd',
           role: 'MANAGER',
@@ -104,6 +110,7 @@ describe('UsersController', () => {
 
       const response = await controller
         .create({
+          fullName: 'Test User',
           email: 'taken@example.com',
           password: 'Str0ngPassw0rd',
           role: 'MANAGER',
@@ -128,6 +135,7 @@ describe('UsersController', () => {
 
       const response = await controller
         .create({
+          fullName: 'Test User',
           email: 'tech@example.com',
           password: 'Str0ngPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',
@@ -152,6 +160,7 @@ describe('UsersController', () => {
 
       const response = await controller
         .create({
+          fullName: 'Test User',
           email: 'manager@example.com',
           password: 'Str0ngPassw0rd',
           role: 'MANAGER',
@@ -174,6 +183,7 @@ describe('UsersController', () => {
 
       const response = await controller
         .create({
+          fullName: 'Test User',
           email: 'tech@example.com',
           password: 'Str0ngPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',

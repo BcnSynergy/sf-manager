@@ -95,6 +95,7 @@ interface SeedUserInput {
 async function buildSeedUser(input: SeedUserInput): Promise<User> {
   const now = new Date();
   return new User({
+    fullName: 'Test User',
     id: input.id,
     email: input.email,
     passwordHash: await hashPassword(input.password ?? DEFAULT_PASSWORD),
@@ -221,6 +222,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: 'new-user@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MANAGER',
         })
@@ -228,6 +230,7 @@ describe('Users (e2e)', () => {
 
       expect(response.body).toMatchObject({
         email: 'new-user@example.com',
+        fullName: 'Test User',
         role: 'MANAGER',
       });
       expect(response.body).not.toHaveProperty('passwordHash');
@@ -241,6 +244,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: existingEmail,
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MANAGER',
         })
@@ -266,6 +270,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: 'weak-pw@example.com',
+          fullName: 'Test User',
           password: 'short1',
           role: 'MANAGER',
         })
@@ -275,6 +280,35 @@ describe('Users (e2e)', () => {
       expect(
         (listResponse.body as Array<{ email: string }>).some(
           (user) => user.email === 'weak-pw@example.com',
+        ),
+      ).toBe(false);
+    });
+
+    it('rejects a create without a full name, or with a blank one, with 400 and creates no user (spec: Create requires a full name)', async () => {
+      const agent = await loginAgent(app, adminEmail);
+
+      await agent
+        .post('/users')
+        .send({
+          email: 'no-name@example.com',
+          password: 'aValidPassw0rd',
+          role: 'MANAGER',
+        })
+        .expect(400);
+      await agent
+        .post('/users')
+        .send({
+          email: 'no-name@example.com',
+          fullName: '   ',
+          password: 'aValidPassw0rd',
+          role: 'MANAGER',
+        })
+        .expect(400);
+
+      const listResponse = await agent.get('/users').expect(200);
+      expect(
+        (listResponse.body as Array<{ email: string }>).some(
+          (user) => user.email === 'no-name@example.com',
         ),
       ).toBe(false);
     });
@@ -303,6 +337,32 @@ describe('Users (e2e)', () => {
         id: '00000000-0000-7000-8000-000000000035',
         email: 'renamed@example.com',
       });
+    });
+
+    it("updates only a user's full name and lists it (spec: Admin updates a user's full name)", async () => {
+      const agent = await loginAgent(app, adminEmail);
+
+      const response = await agent
+        .patch(`/users/${'00000000-0000-7000-8000-000000000035'}`)
+        .send({ fullName: ' Grace Hopper ' })
+        .expect(200);
+
+      expect(response.body).toMatchObject({
+        id: '00000000-0000-7000-8000-000000000035',
+        fullName: 'Grace Hopper',
+      });
+
+      const listResponse = await agent.get('/users').expect(200);
+      expect(
+        (listResponse.body as Array<{ id: string; fullName: string }>).find(
+          (user) => user.id === '00000000-0000-7000-8000-000000000035',
+        )?.fullName,
+      ).toBe('Grace Hopper');
+
+      await agent
+        .patch(`/users/${'00000000-0000-7000-8000-000000000035'}`)
+        .send({ fullName: '  ' })
+        .expect(400);
     });
 
     it('returns 404 when updating a non-existent user (spec: Update targets a non-existent user)', async () => {
@@ -348,6 +408,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: 'to-deactivate@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MANAGER',
         })
@@ -433,6 +494,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: 'blocked@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MANAGER',
         })
@@ -717,6 +779,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: 'shape1-create@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',
         })
@@ -740,6 +803,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: 'shape2-create@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MANAGER',
           maintenanceCompanyId: LIVE_COMPANY,
@@ -764,6 +828,7 @@ describe('Users (e2e)', () => {
         .post('/users')
         .send({
           email: 'shape3-create@example.com',
+          fullName: 'Test User',
           password: 'aValidPassw0rd',
           role: 'MAINTENANCE_TECHNICIAN',
           maintenanceCompanyId: 'dead-company-id',
@@ -1172,6 +1237,7 @@ describe('Users (e2e)', () => {
           .post('/users')
           .send({
             email: 'cap-created-manager@example.com',
+            fullName: 'Test User',
             password: 'aValidPassw0rd',
             role: 'MANAGER',
             managerCapabilities: ['VIEW_ALL_REVIEWS'],
@@ -1346,6 +1412,7 @@ describe('Users (e2e)', () => {
           method === 'POST'
             ? agent.post(path).send({
                 email: 'blocked-by-technician@example.com',
+                fullName: 'Test User',
                 password: 'aValidPassw0rd',
                 role: 'MANAGER',
               })

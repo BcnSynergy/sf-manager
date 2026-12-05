@@ -75,6 +75,7 @@ describe('DEV_DATASET', () => {
     (_email, user) => {
       const input = {
         email: user.email,
+        fullName: user.fullName,
         password: DEV_DATASET.password,
         role: user.role,
         ...(user.companyTaxId !== undefined && {

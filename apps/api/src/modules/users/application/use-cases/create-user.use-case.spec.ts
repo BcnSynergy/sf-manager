@@ -42,6 +42,7 @@ describe('CreateUserUseCase', () => {
     passwordHasher.hash.mockResolvedValue('argon2id$hashed');
 
     const result = await useCase.execute({
+      fullName: 'Ada Lovelace',
       email: 'newadmin@example.com',
       password: 'correct-horse1',
       role: 'MANAGER',
@@ -51,6 +52,7 @@ describe('CreateUserUseCase', () => {
     expect(result).toEqual({
       id: 'new-user-id',
       email: 'newadmin@example.com',
+      fullName: 'Ada Lovelace',
       role: 'MANAGER',
       maintenanceCompanyId: null,
       managerCapabilities: [],
@@ -60,11 +62,13 @@ describe('CreateUserUseCase', () => {
 
     const stored = await userRepository.findById('new-user-id');
     expect(stored?.passwordHash).toBe('argon2id$hashed');
+    expect(stored?.fullName).toBe('Ada Lovelace');
   });
 
   it('rejects a weak password before hashing or persisting anything', async () => {
     await expect(
       useCase.execute({
+        fullName: 'Test User',
         email: 'weak@example.com',
         password: 'short1',
         role: 'MANAGER',
@@ -83,6 +87,7 @@ describe('CreateUserUseCase', () => {
     passwordHasher.hash.mockResolvedValue('argon2id$hashed');
 
     await useCase.execute({
+      fullName: 'Test User',
       email: 'dup@example.com',
       password: 'correct-horse1',
       role: 'MANAGER',
@@ -90,6 +95,7 @@ describe('CreateUserUseCase', () => {
 
     await expect(
       useCase.execute({
+        fullName: 'Test User',
         email: 'dup@example.com',
         password: 'another-pass1',
         role: 'MANAGER',
@@ -103,6 +109,7 @@ describe('CreateUserUseCase', () => {
     companyLookup.existsActive.mockResolvedValue(true);
 
     const result = await useCase.execute({
+      fullName: 'Test User',
       email: 'tech@example.com',
       password: 'correct-horse1',
       role: 'MAINTENANCE_TECHNICIAN',
@@ -113,6 +120,7 @@ describe('CreateUserUseCase', () => {
     expect(result).toEqual({
       id: 'tech-id',
       email: 'tech@example.com',
+      fullName: 'Test User',
       role: 'MAINTENANCE_TECHNICIAN',
       maintenanceCompanyId: 'company-1',
       managerCapabilities: [],
@@ -124,6 +132,7 @@ describe('CreateUserUseCase', () => {
   it('rejects a maintenance role with no maintenanceCompanyId, before hashing or persisting anything', async () => {
     await expect(
       useCase.execute({
+        fullName: 'Test User',
         email: 'tech@example.com',
         password: 'correct-horse1',
         role: 'MAINTENANCE_TECHNICIAN',
@@ -139,6 +148,7 @@ describe('CreateUserUseCase', () => {
   it('rejects a non-maintenance role with a supplied maintenanceCompanyId', async () => {
     await expect(
       useCase.execute({
+        fullName: 'Test User',
         email: 'manager@example.com',
         password: 'correct-horse1',
         role: 'MANAGER',
@@ -155,6 +165,7 @@ describe('CreateUserUseCase', () => {
 
     await expect(
       useCase.execute({
+        fullName: 'Test User',
         email: 'tech@example.com',
         password: 'correct-horse1',
         role: 'MAINTENANCE_TECHNICIAN',

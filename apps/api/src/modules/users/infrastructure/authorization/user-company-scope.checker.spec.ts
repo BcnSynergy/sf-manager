@@ -18,6 +18,7 @@ describe('UserCompanyScopeChecker', () => {
     deletedAt?: Date | null;
   }): User {
     return new User({
+      fullName: 'Test User',
       id: userId,
       email: 'manager@example.com',
       passwordHash: 'argon2id$hash',
