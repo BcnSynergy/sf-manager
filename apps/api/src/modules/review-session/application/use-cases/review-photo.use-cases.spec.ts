@@ -216,6 +216,7 @@ describe('review photo use cases', () => {
         'session-1',
         new Date(),
         'review-signatures/session-1-test.png',
+        'Test Performer',
       );
 
       await expect(
@@ -231,6 +232,7 @@ describe('review photo use cases', () => {
         'session-1',
         new Date(),
         'review-signatures/session-1-test.png',
+        'Test Performer',
       );
       const put = jest.spyOn(files, 'put');
 
@@ -353,6 +355,7 @@ describe('review photo use cases', () => {
         'session-1',
         new Date(),
         'review-signatures/session-1-test.png',
+        'Test Performer',
       );
       elements.seed(element({ id: 'element-1', deactivatedAt: new Date() }));
 
@@ -372,6 +375,7 @@ describe('review photo use cases', () => {
         'session-1',
         new Date(),
         'review-signatures/session-1-test.png',
+        'Test Performer',
       );
 
       const result = await list.execute('session-1', 'element-1', actor);
@@ -484,6 +488,7 @@ describe('review photo use cases', () => {
         'session-1',
         new Date(),
         'review-signatures/session-1-test.png',
+        'Test Performer',
       );
 
       await expect(

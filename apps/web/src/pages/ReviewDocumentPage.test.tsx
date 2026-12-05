@@ -40,6 +40,7 @@ const document: reviewHistoryApi.ReviewDocument = {
   maintenanceCompanyName: 'Acme Maintenance',
   performedById: 'u1',
   performedByEmail: 'tech@sf-manager.example',
+  performedByName: null,
   status: 'completed',
   startedAt: '2026-09-01T00:00:00.000Z',
   completedAt: '2026-09-01T01:00:00.000Z',
@@ -381,6 +382,29 @@ describe('signature footer', () => {
     const signedAt = screen.getByTestId('review-document-signed-at');
     // 2026-09-01T01:00:00.000Z is 03:00 in Europe/Madrid (CEST, UTC+2).
     expect(signedAt).toHaveTextContent('03:00');
+  });
+
+  // signer-name S6: the frozen name replaces the email as the signer.
+  it('renders the frozen signer name instead of the email when the session has one', async () => {
+    mockedReadReviewDocument.mockResolvedValue({ ...document, performedByName: 'Ana Garcia' });
+
+    renderPage();
+    await screen.findByTestId('review-document-content');
+
+    const signedBy = screen.getByTestId('review-document-signed-by');
+    expect(signedBy).toHaveTextContent('Signed by: Ana Garcia');
+    expect(signedBy).not.toHaveTextContent('tech@sf-manager.example');
+  });
+
+  it('falls back to the performer email when the session has no frozen name', async () => {
+    mockedReadReviewDocument.mockResolvedValue({ ...document, performedByName: null });
+
+    renderPage();
+    await screen.findByTestId('review-document-content');
+
+    expect(screen.getByTestId('review-document-signed-by')).toHaveTextContent(
+      'Signed by: tech@sf-manager.example',
+    );
   });
 
   it('renders a placeholder, not a blank cell, for a defensive-fallback empty performer email', async () => {

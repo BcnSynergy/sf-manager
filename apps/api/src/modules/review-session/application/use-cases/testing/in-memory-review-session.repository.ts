@@ -41,6 +41,11 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
     return this.signatureKeys.get(id) ?? null;
   }
 
+  // Test helper: the performer name complete() recorded, null when none.
+  performerNameOf(id: string): string | null {
+    return this.sessionsById.get(id)?.performerName ?? null;
+  }
+
   seed(session: ReviewSession): void {
     this.sessionsById.set(session.id, session);
   }
@@ -122,6 +127,7 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
     id: string,
     at: Date,
     signatureStorageKey: string,
+    performerName: string,
   ): Promise<boolean> {
     const session = this.sessionsById.get(id);
     if (!session || session.status !== 'draft') {
@@ -144,6 +150,7 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
         // .complete()'s UPDATE (which has no such column in its SET clause).
         performedByCompanyId: session.performedByCompanyId,
         signatureStorageKey,
+        performerName,
         entries: session.entries,
       }),
     );

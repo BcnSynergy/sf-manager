@@ -128,6 +128,7 @@ describe('ReviewSession.performedByCompanyId — no write path beyond create() e
       session.id,
       new Date(),
       `review-signatures/${session.id}-test.png`,
+      'Test Performer',
     );
     expect(completed).toBe(true);
 

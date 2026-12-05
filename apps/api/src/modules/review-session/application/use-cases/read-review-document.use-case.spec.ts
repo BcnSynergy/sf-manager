@@ -274,6 +274,7 @@ describe('ReadReviewDocumentUseCase', () => {
       status: 'completed',
       startedAt: new Date('2026-01-01T00:00:00.000Z'),
       completedAt: new Date('2026-01-02T00:00:00.000Z'),
+      performerName: 'Ana Garcia',
       entries: [reviewedEntry, unreviewedEntry],
     });
     sessionRepository.seed(session);
@@ -288,6 +289,8 @@ describe('ReadReviewDocumentUseCase', () => {
     expect(result.maintenanceCompanyName).toBeNull();
     expect(result.performedById).toBe('user-1');
     expect(result.performedByEmail).toBe('user-1@example.com');
+    // signer-name S6: the frozen name, next to the unchanged email.
+    expect(result.performedByName).toBe('Ana Garcia');
     expect(result.completedAt).toEqual(session.completedAt);
     expect(result.status).toBe('completed');
     expect(result.template).toEqual({
@@ -397,6 +400,34 @@ describe('ReadReviewDocumentUseCase', () => {
 
     expect(result.letterhead.hasLogo).toBe(true);
     expect(JSON.stringify(result)).not.toContain('logos/logo-1.png');
+  });
+
+  // signer-name S6: a session completed before names were frozen has none.
+  it('performedByName is null for a session without a frozen name', async () => {
+    const template = buildTemplate();
+    templateRepository.seed(template, []);
+    userDirectory.seedEmail('user-1', 'user-1@example.com');
+    sessionRepository.seed(
+      new ReviewSession({
+        id: 'session-1',
+        communityId: 'community-1',
+        templateId: template.id,
+        performedById: 'user-1',
+        status: 'completed',
+        startedAt: new Date('2026-01-01T00:00:00.000Z'),
+        completedAt: new Date('2026-01-02T00:00:00.000Z'),
+        entries: [],
+      }),
+    );
+    scopeChecker.assign('user-1', 'community-1');
+
+    const result = await useCase.execute('session-1', {
+      userId: 'user-1',
+      role: 'MAINTENANCE_TECHNICIAN',
+    });
+
+    expect(result.performedByName).toBeNull();
+    expect(result.performedByEmail).toBe('user-1@example.com');
   });
 
   // reviewer-signature T3, review-document "The Document Says Whether the

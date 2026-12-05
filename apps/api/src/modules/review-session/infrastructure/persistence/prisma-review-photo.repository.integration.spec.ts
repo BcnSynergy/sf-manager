@@ -348,6 +348,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
         sessionId,
         new Date(),
         `review-signatures/${sessionId}-test.png`,
+        'Test Performer',
       ),
     ).resolves.toBe(true);
 
@@ -431,6 +432,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
       sessionId,
       new Date(),
       `review-signatures/${sessionId}-test.png`,
+      'Test Performer',
     );
 
     await expect(photos.discardDraftWithPhotoKeys(sessionId)).resolves.toEqual({
@@ -597,6 +599,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
           sessionId,
           new Date(),
           `review-signatures/${sessionId}-test.png`,
+          'Test Performer',
         ),
       () => otherPhotos.addToDraft(photo(sessionId, elementId), 3),
     );
@@ -621,6 +624,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
           sessionId,
           new Date(),
           `review-signatures/${sessionId}-test.png`,
+          'Test Performer',
         ),
     );
 
@@ -647,6 +651,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
         completedId,
         new Date(),
         `review-signatures/${completedId}-test.png`,
+        'Test Performer',
       ),
     ).resolves.toBe(true);
     const orphanKey = `review-photos/${idGenerator.generate()}.jpg`;

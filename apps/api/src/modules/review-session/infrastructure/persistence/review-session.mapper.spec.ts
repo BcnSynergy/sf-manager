@@ -18,6 +18,7 @@ describe('ReviewSessionMapper', () => {
     completedAt: null,
     performedByCompanyId: null as string | null,
     signatureStorageKey: null as string | null,
+    performerName: null as string | null,
   };
 
   describe('toDomain', () => {
@@ -56,6 +57,40 @@ describe('ReviewSessionMapper', () => {
       const session = ReviewSessionMapper.toDomain(baseRecord);
 
       expect(session.signatureStorageKey).toBeNull();
+    });
+  });
+
+  describe('performerName', () => {
+    it('maps the frozen performer name on read', () => {
+      const session = ReviewSessionMapper.toDomain({
+        ...baseRecord,
+        performerName: 'Ana Garcia',
+      });
+
+      expect(session.performerName).toBe('Ana Garcia');
+    });
+
+    it('maps a session without a frozen name to null', () => {
+      const session = ReviewSessionMapper.toDomain(baseRecord);
+
+      expect(session.performerName).toBeNull();
+    });
+  });
+
+  describe('performerName', () => {
+    it('maps the frozen performer name on read', () => {
+      const session = ReviewSessionMapper.toDomain({
+        ...baseRecord,
+        performerName: 'Ana Garcia',
+      });
+
+      expect(session.performerName).toBe('Ana Garcia');
+    });
+
+    it('maps a session without a frozen name to null', () => {
+      const session = ReviewSessionMapper.toDomain(baseRecord);
+
+      expect(session.performerName).toBeNull();
     });
   });
 

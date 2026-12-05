@@ -12,9 +12,14 @@ import { UserDirectory } from '../../ports/user-directory.port';
 export class InMemoryUserDirectory implements UserDirectory {
   private readonly companyIdByUserId = new Map<string, string | null>();
   private readonly emailByUserId = new Map<string, string>();
+  private readonly fullNameByUserId = new Map<string, string>();
 
   seedCompany(userId: string, companyId: string | null): void {
     this.companyIdByUserId.set(userId, companyId);
+  }
+
+  seedFullName(userId: string, fullName: string): void {
+    this.fullNameByUserId.set(userId, fullName);
   }
 
   seedEmail(userId: string, email: string): void {
@@ -23,6 +28,10 @@ export class InMemoryUserDirectory implements UserDirectory {
 
   findMaintenanceCompanyId(userId: string): Promise<string | null> {
     return Promise.resolve(this.companyIdByUserId.get(userId) ?? null);
+  }
+
+  findFullNameById(userId: string): Promise<string | null> {
+    return Promise.resolve(this.fullNameByUserId.get(userId) ?? null);
   }
 
   findEmailsByIds(userIds: readonly string[]): Promise<Map<string, string>> {

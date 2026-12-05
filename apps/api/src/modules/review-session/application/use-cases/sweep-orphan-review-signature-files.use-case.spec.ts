@@ -143,6 +143,7 @@ describe('SweepOrphanReviewSignatureFilesUseCase', () => {
       'draft-2',
       minutesAgo(119),
       'review-signatures/draft-2-x.png',
+      'Test Performer',
     );
 
     await expect(useCase.execute()).resolves.toBe(0);
