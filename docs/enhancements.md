@@ -1298,6 +1298,13 @@ content type`). Today that is the only 415 it raises, but a future one
   EN-275 proposes for the review sessions list. Evidence:
   `apps/web/src/pages/CommunityElementsListPage.tsx`. Origin:
   `element-edit-link` PR 1/1 fresh review (S-1), 2026-12-02.
+- **EN-288** (ci tests): no automated test proves that CI's image publish
+  job fails when the head of main cannot be read (TD-60); it was checked by
+  hand with a stubbed `git`. Moving the step's lookup into a script under
+  `deploy/` (covered by ShellCheck) with a small test, as the deploy
+  scripts have, would pin it. Evidence: `.github/workflows/ci.yml`
+  (`Create multi-platform images`). Origin: `td-60` PR 1/1 native review
+  (R3-lsremote-failure-path-unproved), 2026-12-05.
 
 ## Done
 
