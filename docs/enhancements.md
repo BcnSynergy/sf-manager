@@ -1382,11 +1382,17 @@ content type`). Today that is the only 415 it raises, but a future one
   that the performer's name is read before the signature copy is written
   (reading it after would only leave an orphan copy on that unreachable
   path), and the test 'records no name on a session that stays a draft'
-  rejects on the signature check before the name matters. Evidence:
+  rejects on the signature check before the name matters. The new locale
+  placeholder parity test matches only plain `{{name}}` placeholders, so a
+  formatted one such as `{{count, number}}` would be skipped (none exist
+  today). And the e2e user-directory doubles return no name for a
+  soft-deleted user while the real adapter does (harmless: a soft-deleted
+  user cannot complete a session). Evidence:
   `apps/api/src/modules/review-session/application/use-cases/list-review-history.use-case.ts`,
   `apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`.
   Origin: `signer-name` T2 writer report, native review (R2-004, R2-005,
-  R3-002) and fresh review (S-1, S-3), 2026-12-05.
+  R3-002), fresh review (S-1, S-3) and the review of its fixes (R3-001,
+  R3-002), 2026-12-05.
 
 ## Done
 
