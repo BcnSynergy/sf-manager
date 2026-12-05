@@ -34,6 +34,7 @@ describe('UserManagerCapabilityChecker over PrismaUserRepository (integration)',
     const now = new Date();
     await repository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `granted-manager-${randomUUID()}@example.com`,
         passwordHash: 'argon2id$hash',

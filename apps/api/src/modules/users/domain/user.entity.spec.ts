@@ -10,6 +10,7 @@ describe('User', () => {
     const updatedAt = new Date('2026-01-02T00:00:00.000Z');
 
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000001',
       email: 'admin@example.com',
       passwordHash: 'argon2id$hash',
@@ -32,6 +33,7 @@ describe('User', () => {
     const deletedAt = new Date('2026-03-01T00:00:00.000Z');
 
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000002',
       email: 'former-admin@example.com',
       passwordHash: 'argon2id$hash',
@@ -53,6 +55,7 @@ describe('User', () => {
   // 500 for those rows. This is a plain field, not a validated one.
   it('carries a maintenanceCompanyId when supplied, with no role-based validation', () => {
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000003',
       email: 'technician@example.com',
       passwordHash: 'argon2id$hash',
@@ -74,6 +77,7 @@ describe('User', () => {
   // would inflate this PR into Phase 6's use-case wiring.
   it('defaults maintenanceCompanyId to null when omitted (e.g. a non-maintenance-role user)', () => {
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000004',
       email: 'admin2@example.com',
       passwordHash: 'argon2id$hash',
@@ -90,6 +94,7 @@ describe('User', () => {
     expect(
       () =>
         new User({
+          fullName: 'Test User',
           id: '01930000-0000-7000-8000-000000000005',
           email: 'grandfathered@example.com',
           passwordHash: 'argon2id$hash',
@@ -108,6 +113,7 @@ describe('User', () => {
   // cases) breaks.
   it('defaults managerCapabilities to an empty array when omitted', () => {
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000006',
       email: 'admin3@example.com',
       passwordHash: 'argon2id$hash',
@@ -126,6 +132,7 @@ describe('User', () => {
   // on the write path, design.md Decision 5).
   it('carries a supplied managerCapabilities array with no role-based validation', () => {
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000007',
       email: 'manager@example.com',
       passwordHash: 'argon2id$hash',
@@ -148,6 +155,7 @@ describe('User', () => {
   it('is not affected by a mutation of the array passed into the constructor', () => {
     const input: ManagerCapability[] = ['VIEW_ALL_REVIEWS'];
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000008',
       email: 'manager2@example.com',
       passwordHash: 'argon2id$hash',
@@ -180,6 +188,7 @@ describe('User', () => {
   // assertions below only cover runtime behavior.
   it('does not allow mutating the returned managerCapabilities array (compile-time guard)', () => {
     const user = new User({
+      fullName: 'Test User',
       id: '01930000-0000-7000-8000-000000000009',
       email: 'manager3@example.com',
       passwordHash: 'argon2id$hash',

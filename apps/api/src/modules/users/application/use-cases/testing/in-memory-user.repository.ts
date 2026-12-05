@@ -109,6 +109,7 @@ export class InMemoryUserRepository implements UserRepository {
     id: string,
     changes: {
       email?: string;
+      fullName?: string;
       role?: Role;
       maintenanceCompanyId?: string | null;
       managerCapabilities?: ManagerCapability[];
@@ -123,6 +124,7 @@ export class InMemoryUserRepository implements UserRepository {
       new User({
         ...existing,
         email: changes.email ?? existing.email,
+        fullName: changes.fullName ?? existing.fullName,
         role: changes.role ?? existing.role,
         // Mirrors PrismaUserRepository.updateById passing `changes` straight
         // through as Prisma `data`: Prisma strips undefined-valued keys from

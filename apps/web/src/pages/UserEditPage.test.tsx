@@ -31,6 +31,7 @@ const COMPANIES = [
 const admin = {
   id: 'admin-1',
   email: 'admin@sf-manager.example',
+  fullName: 'Test User',
   role: 'SYSTEM_ADMIN' as const,
   maintenanceCompanyId: null,
   managerCapabilities: [],
@@ -38,6 +39,7 @@ const admin = {
 const otherUser = {
   id: 'user-2',
   email: 'user2@sf-manager.example',
+  fullName: 'Second User',
   role: 'MANAGER' as const,
   maintenanceCompanyId: null,
   managerCapabilities: [],
@@ -45,6 +47,7 @@ const otherUser = {
 const grantedManager = {
   id: 'user-4',
   email: 'manager@sf-manager.example',
+  fullName: 'Test User',
   role: 'MANAGER' as const,
   maintenanceCompanyId: null,
   managerCapabilities: ['VIEW_ALL_REVIEWS'] as ManagerCapability[],
@@ -52,6 +55,7 @@ const grantedManager = {
 const technician = {
   id: 'user-3',
   email: 'tech@sf-manager.example',
+  fullName: 'Test User',
   role: 'MAINTENANCE_TECHNICIAN' as const,
   maintenanceCompanyId: 'company-1',
   managerCapabilities: [],
@@ -89,6 +93,7 @@ describe('UserEditPage', () => {
     renderPage(otherUser.id);
 
     expect(await screen.findByTestId('user-edit-email')).toHaveValue(otherUser.email);
+    expect(screen.getByTestId('user-edit-full-name')).toHaveValue('Second User');
     expect(screen.getByTestId('user-edit-role')).toHaveValue(otherUser.role);
     expect(screen.queryByTestId('user-edit-password')).not.toBeInTheDocument();
   });
@@ -139,6 +144,7 @@ describe('UserEditPage', () => {
     await waitFor(() =>
       expect(mockedUpdateUser).toHaveBeenCalledWith(otherUser.id, {
         email: 'updated@sf-manager.example',
+        fullName: otherUser.fullName,
         role: otherUser.role,
         managerCapabilities: [],
       }),
@@ -269,6 +275,7 @@ describe('UserEditPage', () => {
     await waitFor(() =>
       expect(mockedUpdateUser).toHaveBeenCalledWith(technician.id, {
         email: technician.email,
+        fullName: technician.fullName,
         role: 'MANAGER',
         managerCapabilities: [],
       }),
@@ -288,10 +295,45 @@ describe('UserEditPage', () => {
     await waitFor(() =>
       expect(mockedUpdateUser).toHaveBeenCalledWith(technician.id, {
         email: technician.email,
+        fullName: technician.fullName,
         role: technician.role,
         maintenanceCompanyId: 'company-2',
       }),
     );
+  });
+
+  it('sends only a changed full name along with the unchanged fields, trimmed', async () => {
+    mockedListUsers.mockResolvedValue([admin, otherUser]);
+    mockedUpdateUser.mockResolvedValue({ ...otherUser, fullName: 'Grace Hopper' });
+    renderPage(otherUser.id);
+
+    fireEvent.change(await screen.findByTestId('user-edit-full-name'), {
+      target: { value: '  Grace Hopper  ' },
+    });
+    fireEvent.click(screen.getByTestId('user-edit-submit'));
+
+    await waitFor(() =>
+      expect(mockedUpdateUser).toHaveBeenCalledWith(otherUser.id, {
+        email: otherUser.email,
+        fullName: 'Grace Hopper',
+        role: otherUser.role,
+        managerCapabilities: [],
+      }),
+    );
+    expect(await screen.findByTestId('users-list-sentinel')).toBeInTheDocument();
+  });
+
+  it('blocks submission and shows the validation alert when the full name is cleared', async () => {
+    mockedListUsers.mockResolvedValue([admin, otherUser]);
+    renderPage(otherUser.id);
+
+    fireEvent.change(await screen.findByTestId('user-edit-full-name'), {
+      target: { value: '   ' },
+    });
+    fireEvent.click(screen.getByTestId('user-edit-submit'));
+
+    expect(await screen.findByTestId('user-edit-error')).toBeInTheDocument();
+    expect(mockedUpdateUser).not.toHaveBeenCalled();
   });
 
   it('shows a distinct message for a 400 MAINTENANCE_COMPANY_REQUIRED response', async () => {
@@ -407,6 +449,7 @@ describe('UserEditPage', () => {
     await waitFor(() =>
       expect(mockedUpdateUser).toHaveBeenCalledWith(grantedManager.id, {
         email: grantedManager.email,
+        fullName: grantedManager.fullName,
         role: 'SYSTEM_ADMIN',
       }),
     );
@@ -423,6 +466,7 @@ describe('UserEditPage', () => {
     await waitFor(() =>
       expect(mockedUpdateUser).toHaveBeenCalledWith(otherUser.id, {
         email: otherUser.email,
+        fullName: otherUser.fullName,
         role: otherUser.role,
         managerCapabilities: ['VIEW_ALL_REVIEWS'],
       }),
@@ -440,6 +484,7 @@ describe('UserEditPage', () => {
     await waitFor(() =>
       expect(mockedUpdateUser).toHaveBeenCalledWith(grantedManager.id, {
         email: grantedManager.email,
+        fullName: grantedManager.fullName,
         role: grantedManager.role,
         managerCapabilities: [],
       }),

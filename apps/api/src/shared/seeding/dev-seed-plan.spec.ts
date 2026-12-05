@@ -51,6 +51,7 @@ describe('describeUserDrift', () => {
   const now = new Date('2026-01-01T00:00:00Z');
   const desired: DevUser = {
     email: 'technician@sf-manager.example',
+    fullName: 'Dev Seed Technician One',
     role: 'MAINTENANCE_TECHNICIAN',
     companyTaxId: 'B99000001',
   };
@@ -60,6 +61,7 @@ describe('describeUserDrift', () => {
     maintenanceCompanyId: string | null,
   ): User {
     return new User({
+      fullName: 'Test User',
       id: 'u1',
       email: desired.email,
       passwordHash: 'hash',
@@ -116,6 +118,7 @@ describe('describeUserDrift', () => {
   it('expects no company for a role without one', () => {
     const rep: DevUser = {
       email: desired.email,
+      fullName: desired.fullName,
       role: 'COMMUNITY_REPRESENTATIVE',
     };
 

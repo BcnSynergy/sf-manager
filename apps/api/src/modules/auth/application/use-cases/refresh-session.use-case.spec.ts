@@ -12,6 +12,7 @@ import { RefreshSessionUseCase } from './refresh-session.use-case';
 describe('RefreshSessionUseCase', () => {
   const expiresAt = new Date('2026-11-01T16:00:00.000Z');
   const storedUser = new User({
+    fullName: 'Test User',
     id: 'user-1',
     email: 'live@example.com',
     passwordHash: 'hash',

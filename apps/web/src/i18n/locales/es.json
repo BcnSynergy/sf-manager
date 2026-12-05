@@ -40,6 +40,7 @@
     "create": {
       "title": "Nuevo usuario",
       "emailLabel": "Correo electrónico",
+      "fullNameLabel": "Nombre completo",
       "passwordLabel": "Contraseña",
       "roleLabel": "Rol",
       "companyLabel": "Empresa de mantenimiento",
@@ -47,19 +48,21 @@
       "submitLabel": "Crear usuario",
       "validationError": "Corrige los campos marcados abajo.",
       "emailError": "Introduce una dirección de correo electrónico válida.",
+      "fullNameError": "Introduce un nombre completo de hasta 100 caracteres.",
       "passwordRules": "Mínimo 10 caracteres, con al menos una letra y un número.",
       "companyError": "Selecciona una empresa de mantenimiento."
     },
     "edit": {
       "title": "Editar usuario",
       "emailLabel": "Correo electrónico",
+      "fullNameLabel": "Nombre completo",
       "roleLabel": "Rol",
       "companyLabel": "Empresa de mantenimiento",
       "companyPlaceholder": "Selecciona una empresa de mantenimiento",
       "capabilitiesLabel": "Capacidades de gestor",
       "viewAllReviewsLabel": "Puede ver todas las revisiones completadas y el calendario de revisiones de la instalación",
       "submitLabel": "Guardar cambios",
-      "validationError": "Introduce un correo electrónico válido.",
+      "validationError": "Introduce un correo electrónico y un nombre completo válidos.",
       "notFound": "No se ha podido encontrar este usuario."
     },
     "error": {

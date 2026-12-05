@@ -46,6 +46,7 @@ describe('PrismaUserDirectory.findMaintenanceCompanyId (integration)', () => {
     const id = idGenerator.generate();
     await prisma.user.create({
       data: {
+        fullName: 'Test User',
         id,
         email: `${uniqueLabel('performer')}@example.com`,
         passwordHash: 'argon2id$hash',

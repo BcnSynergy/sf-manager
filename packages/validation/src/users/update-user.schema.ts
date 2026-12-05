@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { applyMaintenanceCompanyNotAllowedRefinement, roleSchema } from './create-user.schema';
+import { fullNameSchema } from './full-name.schema';
 import {
   applyManagerCapabilitiesNotAllowedRefinement,
   managerCapabilitySchema,
@@ -36,6 +37,7 @@ import {
 export const updateUserSchema = z
   .object({
     email: z.string().trim().toLowerCase().pipe(z.email()).optional(),
+    fullName: fullNameSchema.optional(),
     role: roleSchema.optional(),
     maintenanceCompanyId: z.string().trim().min(1).optional(),
     managerCapabilities: z.array(managerCapabilitySchema).optional(),

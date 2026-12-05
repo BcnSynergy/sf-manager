@@ -92,7 +92,14 @@ describe('Login email limit (integration)', () => {
     const email = uniqueEmail(label);
     const id = idGenerator.generate();
     await prisma.user.create({
-      data: { id, email, passwordHash, role: 'SYSTEM_ADMIN', deletedAt },
+      data: {
+        id,
+        email,
+        fullName: 'Test User',
+        passwordHash,
+        role: 'SYSTEM_ADMIN',
+        deletedAt,
+      },
     });
     userIds.push(id);
     return email;

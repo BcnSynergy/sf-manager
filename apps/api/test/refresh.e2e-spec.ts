@@ -106,6 +106,7 @@ function seedUser(
   const now = new Date();
   users.seed(
     new User({
+      fullName: 'Test User',
       id,
       email,
       passwordHash,

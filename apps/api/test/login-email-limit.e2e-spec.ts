@@ -94,6 +94,7 @@ describe('Login email limit (e2e)', () => {
     const now = new Date();
     userRepository.seed(
       new User({
+        fullName: 'Test User',
         id: 'seeded-admin-id',
         email: ADMIN_EMAIL,
         passwordHash,

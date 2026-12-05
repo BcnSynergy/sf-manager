@@ -60,8 +60,8 @@ in that same request resolves the invariant and the request succeeds.
 ### Requirement: Create User
 
 The system MUST allow an authenticated `SYSTEM_ADMIN` to create a new
-`User` by providing email, an initial password, a role from the
-`Role` enum, and — conditionally, based on role — a
+`User` by providing email, a full name, an initial password, a role from
+the `Role` enum, and — conditionally, based on role — a
 `maintenanceCompanyId`. The system MUST reject creation if the email
 is already in use by an active user. When `role` is
 `MAINTENANCE_COMPANY_MANAGER` or `MAINTENANCE_TECHNICIAN`,
@@ -73,14 +73,15 @@ company). When `role` is `SYSTEM_ADMIN`, `MANAGER`, or
 `COMMUNITY_REPRESENTATIVE`, a supplied `maintenanceCompanyId` MUST be
 rejected (`code: MAINTENANCE_COMPANY_NOT_ALLOWED`), not silently
 ignored.
+The full name is required and is governed by _Every User Has a Full Name_.
 (Previously: only validated email, password, and role — had no
 knowledge of `maintenanceCompanyId`.)
 
 #### Scenario: Admin creates a user
 
 - GIVEN the caller is authenticated as `SYSTEM_ADMIN`
-- WHEN they submit a valid email, a password meeting the strength policy, and a role
-- THEN the response MUST be 2xx and MUST NOT include the password hash
+- WHEN they submit a valid email, a full name, a password meeting the strength policy, and a role
+- THEN the response MUST be 2xx, MUST include the full name, and MUST NOT include the password hash
 
 #### Scenario: Duplicate email rejected
 
@@ -118,6 +119,60 @@ knowledge of `maintenanceCompanyId`.)
 - WHEN the create-user request is processed
 - THEN the response MUST be a 4xx error with `code: MAINTENANCE_COMPANY_NOT_FOUND` and no user MUST be created
 
+### Requirement: Every User Has a Full Name
+
+Every `User` MUST have a full name. On create it MUST be present, MUST be trimmed of leading and
+trailing whitespace, MUST NOT be empty after trimming, and MUST NOT exceed
+100 characters; a request that breaks the rule MUST be rejected as a
+validation error and MUST create no user. `PATCH /users/:id` MAY carry a
+full name on its own or with other fields, under the same rule; an absent
+full name leaves it unchanged. The create, update and list responses MUST
+include it, and it MUST NOT be derived from the email at read time.
+
+The migration that adds the field MUST give every existing user, soft-deleted
+ones included, a full name equal to the part of the email before the `@`, so
+the field is mandatory from the start and no row is ever without one.
+
+#### Scenario: Create without a full name rejected
+
+- GIVEN the caller is authenticated as `SYSTEM_ADMIN`
+- WHEN they submit a create request with no full name, an empty one or a whitespace-only one
+- THEN the response MUST be a 4xx validation error
+- AND no user MUST be created
+
+#### Scenario: Over-long full name rejected
+
+- GIVEN the caller is authenticated as `SYSTEM_ADMIN`
+- WHEN they submit a full name of 101 characters, on create or on update
+- THEN the response MUST be a 4xx validation error
+
+#### Scenario: Full name is trimmed
+
+- GIVEN the caller is authenticated as `SYSTEM_ADMIN`
+- WHEN they submit the full name `  Ada Lovelace  `
+- THEN the stored and returned full name MUST be `Ada Lovelace`
+
+#### Scenario: Update changes only the full name
+
+- GIVEN the caller is authenticated as `SYSTEM_ADMIN` and a target user id exists
+- WHEN they submit a PATCH carrying only a new full name
+- THEN the response MUST be 2xx with the new full name
+- AND the email, role, company and capabilities MUST be unchanged
+
+#### Scenario: Update with an empty full name rejected
+
+- GIVEN the caller is authenticated as `SYSTEM_ADMIN` and a target user id exists
+- WHEN they submit a PATCH whose full name is empty or whitespace-only
+- THEN the response MUST be a 4xx validation error
+- AND the user's full name MUST be unchanged
+
+#### Scenario: Existing users are backfilled from the email
+
+- GIVEN users that exist before the migration, one with the email `ana.garcia@example.com`
+- WHEN the migration has run
+- THEN that user's full name MUST be `ana.garcia`
+- AND no user MUST have an empty full name
+
 ### Requirement: Password Strength Policy
 
 The system MUST enforce a minimum password strength on any
@@ -149,7 +204,7 @@ slice.
 
 - GIVEN the caller is authenticated as `SYSTEM_ADMIN`
 - WHEN they call the list-users endpoint
-- THEN the response MUST be 2xx with an array of users, none containing a password hash
+- THEN the response MUST be 2xx with an array of users, each with its full name, none containing a password hash
 
 #### Scenario: Soft-deleted users excluded from the list
 
@@ -310,7 +365,7 @@ password hashes and MUST still exclude soft-deleted users from the list.
 ### Requirement: Update User
 
 The system MUST allow an authenticated `SYSTEM_ADMIN` to update an
-existing user's email, role, `maintenanceCompanyId` and/or
+existing user's email, full name, role, `maintenanceCompanyId` and/or
 `managerCapabilities` by user id (not by email upsert). Updating a user's
 role to any value other than `SYSTEM_ADMIN` is subject to the Last-Admin
 Lockout invariant below. Every update MUST leave the user in a state

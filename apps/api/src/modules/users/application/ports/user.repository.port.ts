@@ -44,6 +44,7 @@ export interface UserRepository {
     id: string,
     changes: {
       email?: string;
+      fullName?: string;
       role?: Role;
       // maintenance-company design.md Decision 5: present only when
       // UpdateUserUseCase's request body itself carries the field —

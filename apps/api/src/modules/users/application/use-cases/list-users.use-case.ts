@@ -9,6 +9,7 @@ import {
 export interface ListedUser {
   id: string;
   email: string;
+  fullName: string;
   role: Role;
   // maintenance-company design.md Decision 7: the raw id only — the web
   // resolves it to a company name client-side via its own
@@ -34,6 +35,7 @@ export class ListUsersUseCase {
     return users.map((user) => ({
       id: user.id,
       email: user.email,
+      fullName: user.fullName,
       role: user.role,
       maintenanceCompanyId: user.maintenanceCompanyId,
       managerCapabilities: [...user.managerCapabilities],

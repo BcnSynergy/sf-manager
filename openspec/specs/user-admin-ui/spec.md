@@ -131,17 +131,26 @@ never the raw `maintenanceCompanyId` UUID.
 ### Requirement: Create User
 
 The system MUST let a `SYSTEM_ADMIN` create a user by submitting
-email, role, and an initial password. Client-side validation against
-the shared `createUserSchema`/`passwordSchema` MUST run before any
-network request. On success, the new user MUST appear in the list
+email, full name, role, and an initial password. The full name field MUST
+be required. Client-side validation against the shared
+`createUserSchema`/`passwordSchema` MUST run before any network request,
+and a blank or over-long full name MUST be marked on its own field like
+the other fields' errors. On success, the new user MUST appear in the list
 without a manual page reload.
 
 #### Scenario: Valid submission creates and lists the user
 
-- GIVEN the `SYSTEM_ADMIN` submits a valid email, role, and a
+- GIVEN the `SYSTEM_ADMIN` submits a valid email, full name, role, and a
   password meeting the strength policy
 - WHEN the request succeeds
 - THEN the new user MUST appear in the list without a manual reload
+
+#### Scenario: Blank full name rejected before any network call
+
+- GIVEN the `SYSTEM_ADMIN` leaves the full name empty or whitespace-only
+- WHEN they submit the create form
+- THEN no network request MUST be made
+- AND the full name field MUST be marked with its own error message
 
 #### Scenario: Weak password rejected before any network call
 
@@ -264,8 +273,8 @@ client MUST perform no authorization decision of its own.
 
 ### Requirement: Edit User
 
-The system MUST let a `SYSTEM_ADMIN` edit an existing user's email, role,
-and — when the selected role is `MANAGER` — their `VIEW_ALL_REVIEWS`
+The system MUST let a `SYSTEM_ADMIN` edit an existing user's email, full
+name, role, and — when the selected role is `MANAGER` — their `VIEW_ALL_REVIEWS`
 capability, per _Role-Conditional Manager Capability Toggle_. No password
 field MUST be present. Fields MUST be prefilled from already-known user
 data, including the capability. The role field MUST be disabled when the
@@ -277,8 +286,15 @@ data, including the capability. The role field MUST be disabled when the
 - GIVEN the `SYSTEM_ADMIN` opens the edit form for a user other than
   themselves
 - WHEN the form is shown
-- THEN it MUST be prefilled with that user's current email and role
+- THEN it MUST be prefilled with that user's current email, full name and role
 - AND it MUST NOT present a password field
+
+#### Scenario: Admin changes a full name
+
+- GIVEN the `SYSTEM_ADMIN` is on a user's edit form
+- WHEN they change the full name and submit
+- THEN the new full name MUST be sent with the update
+- AND a blank full name MUST block submission with the validation message
 
 #### Scenario: Role field disabled on the admin's own row
 

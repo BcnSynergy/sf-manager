@@ -30,7 +30,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 // distinct 'error' state — telling an admin a real user "could not be
 // found" during a transient failure would be misleading — reusing
 // mapApiErrorToMessageKey's network-error key (spec "No Server-Message
-// String Coupling"). Only email and role are editable, no password field
+// String Coupling"). Only email, full name and role are editable, no password field
 // (spec). The role field is disabled on the admin's own row, mirroring
 // UsersListPage's deactivate-button self-guard (design.md "Data Flow —
 // deactivate"). Server-side rejection is mapped exclusively through
@@ -54,6 +54,7 @@ export function UserEditPage() {
   const { user: currentUser } = useAuth();
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<Role>('SYSTEM_ADMIN');
   const [companyId, setCompanyId] = useState('');
   const [companies, setCompanies] = useState<MaintenanceCompany[]>([]);
@@ -80,6 +81,7 @@ export function UserEditPage() {
           return;
         }
         setEmail(found.email);
+        setFullName(found.fullName);
         setRole(found.role);
         setCompanyId(found.maintenanceCompanyId ?? '');
         // review-history-manager-capability design.md Decision 7: the `?? []`
@@ -156,6 +158,7 @@ export function UserEditPage() {
 
     const result = updateUserSchema.safeParse({
       email,
+      fullName,
       role,
       maintenanceCompanyId: showCompanySelector ? companyId : undefined,
       managerCapabilities,
@@ -228,6 +231,17 @@ export function UserEditPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             data-testid="user-edit-email"
+          />
+        </div>
+        <div className="sf-field">
+          <label htmlFor="user-edit-full-name-input">{t('users.edit.fullNameLabel')}</label>
+          <input
+            id="user-edit-full-name-input"
+            type="text"
+            autoComplete="name"
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
+            data-testid="user-edit-full-name"
           />
         </div>
         <div className="sf-field">

@@ -20,6 +20,7 @@ const EMAIL = 'someone@example.com';
 
 function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]>) {
   return new User({
+    fullName: 'Test User',
     id: 'user-1',
     email: EMAIL,
     passwordHash: 'old-hash',

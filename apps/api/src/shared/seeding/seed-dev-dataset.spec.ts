@@ -171,6 +171,7 @@ function buildWorld(
         const id = `user-${world.users.length + 1}`;
         world.users.push(
           new User({
+            fullName: 'Test User',
             id,
             email: input.email,
             passwordHash: 'hash',
@@ -409,6 +410,7 @@ function existingUser(
   );
   const companyId = companyIndex === -1 ? null : `c${companyIndex + 1}`;
   return new User({
+    fullName: 'Test User',
     id: `existing-${email}`,
     email,
     passwordHash: 'hash',
@@ -448,6 +450,9 @@ describe('seedDevDataset', () => {
     for (const created of world.createdUsers) {
       expect(created.password).toBe(DEV_DATASET.password);
     }
+    expect(world.createdUsers.map((u) => u.fullName)).toEqual(
+      DEV_DATASET.users.map((u) => u.fullName),
+    );
   });
 
   it('resolves each maintenance user to the id of its seeded company', async () => {

@@ -102,6 +102,7 @@ describe('PrismaReviewScheduleReader (integration)', () => {
     const id = idGenerator.generate();
     await prisma.user.create({
       data: {
+        fullName: 'Test User',
         id,
         email: `schedule-reader-${randomUUID()}@example.com`,
         passwordHash: 'not-a-real-hash',

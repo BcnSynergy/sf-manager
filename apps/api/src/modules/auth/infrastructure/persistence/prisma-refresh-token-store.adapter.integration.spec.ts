@@ -35,6 +35,7 @@ describe('PrismaRefreshTokenStore (integration)', () => {
     userId = randomUUID();
     await prisma.user.create({
       data: {
+        fullName: 'Test User',
         id: userId,
         email: `refresh-store-${randomUUID()}@example.com`,
         passwordHash: 'not-a-real-hash',
@@ -248,6 +249,7 @@ describe('PrismaRefreshTokenStore (integration)', () => {
     const otherUserId = randomUUID();
     await prisma.user.create({
       data: {
+        fullName: 'Test User',
         id: otherUserId,
         email: `refresh-store-other-${randomUUID()}@example.com`,
         passwordHash: 'not-a-real-hash',

@@ -17,6 +17,7 @@ describe('ListUsersUseCase', () => {
   it('lists active users without password hashes', async () => {
     userRepository.seed(
       new User({
+        fullName: 'Ada Lovelace',
         id: 'u1',
         email: 'a@example.com',
         passwordHash: 'h1',
@@ -28,6 +29,7 @@ describe('ListUsersUseCase', () => {
     );
     userRepository.seed(
       new User({
+        fullName: 'Grace Hopper',
         id: 'u2',
         email: 'b@example.com',
         passwordHash: 'h2',
@@ -44,6 +46,7 @@ describe('ListUsersUseCase', () => {
       {
         id: 'u1',
         email: 'a@example.com',
+        fullName: 'Ada Lovelace',
         role: 'MANAGER',
         maintenanceCompanyId: null,
         managerCapabilities: [],
@@ -51,6 +54,7 @@ describe('ListUsersUseCase', () => {
       {
         id: 'u2',
         email: 'b@example.com',
+        fullName: 'Grace Hopper',
         role: 'SYSTEM_ADMIN',
         maintenanceCompanyId: null,
         managerCapabilities: [],
@@ -62,6 +66,7 @@ describe('ListUsersUseCase', () => {
   it('excludes soft-deleted users from the list', async () => {
     userRepository.seed(
       new User({
+        fullName: 'Test User',
         id: 'u1',
         email: 'active@example.com',
         passwordHash: 'h1',
@@ -73,6 +78,7 @@ describe('ListUsersUseCase', () => {
     );
     userRepository.seed(
       new User({
+        fullName: 'Test User',
         id: 'u2',
         email: 'gone@example.com',
         passwordHash: 'h2',
@@ -89,6 +95,7 @@ describe('ListUsersUseCase', () => {
       {
         id: 'u1',
         email: 'active@example.com',
+        fullName: 'Test User',
         role: 'MANAGER',
         maintenanceCompanyId: null,
         managerCapabilities: [],

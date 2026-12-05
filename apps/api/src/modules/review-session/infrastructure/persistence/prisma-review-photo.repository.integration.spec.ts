@@ -67,6 +67,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
     performedById = idGenerator.generate();
     await users.create(
       new User({
+        fullName: 'Test User',
         id: performedById,
         email: `photos-${randomUUID()}@example.com`,
         passwordHash: 'argon2id$hash',
@@ -161,6 +162,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
     const userId = idGenerator.generate();
     await users.create(
       new User({
+        fullName: 'Test User',
         id: userId,
         email: `photos-${randomUUID()}@example.com`,
         passwordHash: 'argon2id$hash',

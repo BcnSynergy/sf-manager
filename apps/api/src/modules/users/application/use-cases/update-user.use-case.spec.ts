@@ -10,6 +10,7 @@ import { InMemoryUserRepository } from './testing/in-memory-user.repository';
 
 const makeUser = (overrides: Partial<UserProps> = {}): User =>
   new User({
+    fullName: 'Test User',
     id: 'user-1',
     email: 'user@example.com',
     passwordHash: 'hash',
@@ -48,6 +49,7 @@ describe('UpdateUserUseCase', () => {
     expect(result).toEqual({
       id: 'user-1',
       email: 'new@example.com',
+      fullName: 'Test User',
       role: 'MANAGER',
       maintenanceCompanyId: null,
       managerCapabilities: [],
@@ -55,6 +57,29 @@ describe('UpdateUserUseCase', () => {
     expect((await userRepository.findById('user-1'))?.email).toBe(
       'new@example.com',
     );
+    expect(companyLookup.existsActive).not.toHaveBeenCalled();
+  });
+
+  it("updates only a user's full name, leaving every other field as it was", async () => {
+    userRepository.seed(makeUser());
+
+    const result = await useCase.execute({
+      id: 'user-1',
+      fullName: 'Grace Hopper',
+    });
+
+    expect(result).toEqual({
+      id: 'user-1',
+      email: 'user@example.com',
+      fullName: 'Grace Hopper',
+      role: 'MANAGER',
+      maintenanceCompanyId: null,
+      managerCapabilities: [],
+    });
+    const stored = await userRepository.findById('user-1');
+    expect(stored?.fullName).toBe('Grace Hopper');
+    expect(stored?.email).toBe('user@example.com');
+    expect(stored?.role).toBe('MANAGER');
     expect(companyLookup.existsActive).not.toHaveBeenCalled();
   });
 
@@ -98,11 +123,13 @@ describe('UpdateUserUseCase', () => {
     const result = await useCase.execute({
       id: 'manager-1',
       email: 'renamed@example.com',
+      fullName: 'Test User',
     });
 
     expect(result).toEqual({
       id: 'manager-1',
       email: 'renamed@example.com',
+      fullName: 'Test User',
       role: 'MANAGER',
       maintenanceCompanyId: null,
       managerCapabilities: [],
@@ -165,6 +192,7 @@ describe('UpdateUserUseCase', () => {
     expect(result).toEqual({
       id: 'tech-1',
       email: 'user@example.com',
+      fullName: 'Test User',
       role: 'MANAGER',
       maintenanceCompanyId: 'company-1',
       managerCapabilities: [],

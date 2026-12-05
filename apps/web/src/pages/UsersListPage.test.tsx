@@ -25,6 +25,7 @@ const mockedListMaintenanceCompanies = vi.mocked(maintenanceCompanyApi.listMaint
 const admin = {
   id: 'admin-1',
   email: 'admin@sf-manager.example',
+  fullName: 'Test User',
   role: 'SYSTEM_ADMIN' as const,
   maintenanceCompanyId: null,
   managerCapabilities: [],
@@ -32,6 +33,7 @@ const admin = {
 const otherUser = {
   id: 'user-2',
   email: 'user2@sf-manager.example',
+  fullName: 'Test User',
   role: 'MANAGER' as const,
   maintenanceCompanyId: null,
   managerCapabilities: [],
@@ -39,6 +41,7 @@ const otherUser = {
 const technician = {
   id: 'user-3',
   email: 'tech@sf-manager.example',
+  fullName: 'Test User',
   role: 'MAINTENANCE_TECHNICIAN' as const,
   maintenanceCompanyId: 'company-1',
   managerCapabilities: [],
@@ -46,6 +49,7 @@ const technician = {
 const orphanedTechnician = {
   id: 'user-4',
   email: 'orphan@sf-manager.example',
+  fullName: 'Test User',
   role: 'MAINTENANCE_TECHNICIAN' as const,
   maintenanceCompanyId: 'company-does-not-exist',
   managerCapabilities: [],
@@ -53,6 +57,7 @@ const orphanedTechnician = {
 const grandfatheredTechnician = {
   id: 'user-5',
   email: 'grandfathered@sf-manager.example',
+  fullName: 'Test User',
   role: 'MAINTENANCE_TECHNICIAN' as const,
   maintenanceCompanyId: null,
   managerCapabilities: [],

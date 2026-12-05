@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fullNameSchema } from './full-name.schema';
 import { passwordSchema } from './password.schema';
 
 // authorization spec ("Role Enum Declaration") + design.md Decision 5: all 5
@@ -102,6 +103,7 @@ export function applyMaintenanceCompanyRefinement(
 export const createUserSchema = z
   .object({
     email: z.string().trim().toLowerCase().pipe(z.email()),
+    fullName: fullNameSchema,
     password: passwordSchema,
     role: roleSchema,
     maintenanceCompanyId: z.string().trim().min(1).optional(),

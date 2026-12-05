@@ -565,6 +565,7 @@ describe('seedDevDataset (integration)', () => {
     const technician = data.users[0];
     // Same email, wrong role: the shape of a hand-edited dev row.
     await moduleRef.get(CreateUserUseCase).execute({
+      fullName: 'Test User',
       email: technician.email,
       password: data.password,
       role: 'COMMUNITY_REPRESENTATIVE',
@@ -606,6 +607,7 @@ describe('seedDevDataset (integration)', () => {
     const data = buildDataset('e5');
     const rep = data.users.find((u) => u.role === 'COMMUNITY_REPRESENTATIVE')!;
     const { id } = await moduleRef.get(CreateUserUseCase).execute({
+      fullName: 'Test User',
       email: rep.email,
       password: data.password,
       role: 'COMMUNITY_REPRESENTATIVE',

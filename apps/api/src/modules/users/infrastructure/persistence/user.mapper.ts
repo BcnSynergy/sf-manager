@@ -9,6 +9,7 @@ export class UserMapper {
     return new User({
       id: record.id,
       email: record.email,
+      fullName: record.fullName,
       passwordHash: record.passwordHash,
       // Prisma's `$Enums.Role` is a string-literal union with the same
       // values as the hand-written domain `Role` (design.md Decision 4) —
@@ -34,6 +35,7 @@ export class UserMapper {
     return {
       id: user.id,
       email: user.email,
+      fullName: user.fullName,
       passwordHash: user.passwordHash,
       role: user.role,
       deletedAt: user.deletedAt,

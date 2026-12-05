@@ -93,6 +93,7 @@ describe('createUserSchema — unchanged parse behaviour (tag-key rename only)',
   it('still accepts a valid maintenance-side payload', () => {
     const result = createUserSchema.safeParse({
       email: 'a@example.com',
+      fullName: 'Ada Lovelace',
       password: 'a-very-strong-password-1',
       role: 'MAINTENANCE_TECHNICIAN',
       maintenanceCompanyId: 'company-1',
@@ -103,6 +104,7 @@ describe('createUserSchema — unchanged parse behaviour (tag-key rename only)',
   it('still rejects a non-maintenance role carrying a maintenanceCompanyId, tagged with userErrorCode', () => {
     const result = createUserSchema.safeParse({
       email: 'a@example.com',
+      fullName: 'Ada Lovelace',
       password: 'a-very-strong-password-1',
       role: 'SYSTEM_ADMIN',
       maintenanceCompanyId: 'company-1',
@@ -119,6 +121,7 @@ describe('createUserSchema — unchanged parse behaviour (tag-key rename only)',
   it('has no managerCapabilities field in its shape', () => {
     const parsed = createUserSchema.safeParse({
       email: 'a@example.com',
+      fullName: 'Ada Lovelace',
       password: 'a-very-strong-password-1',
       role: 'MANAGER',
       managerCapabilities: ['VIEW_ALL_REVIEWS'],

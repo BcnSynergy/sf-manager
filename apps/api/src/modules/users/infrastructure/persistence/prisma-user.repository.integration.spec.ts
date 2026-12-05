@@ -43,6 +43,7 @@ describe('PrismaUserRepository (integration)', () => {
   it('excludes a soft-deleted user from findByEmail (ADR-010 default filter)', async () => {
     const email = uniqueEmail('soft-deleted');
     const user = new User({
+      fullName: 'Test User',
       id: idGenerator.generate(),
       email,
       passwordHash: 'argon2id$hash',
@@ -62,6 +63,7 @@ describe('PrismaUserRepository (integration)', () => {
   it('finds an active (non-deleted) user by email', async () => {
     const email = uniqueEmail('active');
     const user = new User({
+      fullName: 'Test User',
       id: idGenerator.generate(),
       email,
       passwordHash: 'argon2id$hash',
@@ -86,6 +88,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.save(
       new User({
+        fullName: 'Test User',
         id: originalId,
         email,
         passwordHash: 'argon2id$hash-v1',
@@ -104,6 +107,7 @@ describe('PrismaUserRepository (integration)', () => {
     // Interfaces/Contracts).
     await repository.save(
       new User({
+        fullName: 'Test User',
         id: idGenerator.generate(),
         email,
         passwordHash: 'argon2id$hash-v2',
@@ -128,6 +132,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: originalId,
         email,
         passwordHash: 'argon2id$hash-original',
@@ -141,6 +146,7 @@ describe('PrismaUserRepository (integration)', () => {
     await expect(
       repository.create(
         new User({
+          fullName: 'Test User',
           id: idGenerator.generate(),
           email,
           passwordHash: 'argon2id$hash-attacker',
@@ -168,6 +174,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: activeId,
         email: activeEmail,
         passwordHash: 'argon2id$hash',
@@ -179,6 +186,7 @@ describe('PrismaUserRepository (integration)', () => {
     );
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: idGenerator.generate(),
         email: deletedEmail,
         passwordHash: 'argon2id$hash',
@@ -202,6 +210,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id,
         email,
         passwordHash: 'argon2id$hash',
@@ -223,6 +232,37 @@ describe('PrismaUserRepository (integration)', () => {
     expect(updated?.role).toBe('MAINTENANCE_TECHNICIAN');
   });
 
+  // signer-name T1 (user-management "Every User Has a Full Name"): the name
+  // is stored on create and a rename through updateById is stored too,
+  // leaving the other fields as they were.
+  it('stores the full name on create() and round-trips a full name change through updateById()', async () => {
+    const email = uniqueEmail('full-name');
+    const id = idGenerator.generate();
+
+    await repository.create(
+      new User({
+        fullName: 'Laura Martínez Puig',
+        id,
+        email,
+        passwordHash: 'argon2id$hash',
+        role: 'MANAGER',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      }),
+    );
+
+    const created = await repository.findById(id);
+    expect(created?.fullName).toBe('Laura Martínez Puig');
+
+    await repository.updateById(id, { fullName: 'Laura Martínez i Puig' });
+
+    const renamed = await repository.findById(id);
+    expect(renamed?.fullName).toBe('Laura Martínez i Puig');
+    expect(renamed?.email).toBe(email);
+    expect(renamed?.role).toBe('MANAGER');
+  });
+
   // maintenance-company design.md File Changes: updateById's changes type
   // gains maintenanceCompanyId — a PATCH that supplies it must round-trip.
   it('findById() and updateById() round-trip a maintenanceCompanyId change', async () => {
@@ -242,6 +282,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id,
         email,
         passwordHash: 'argon2id$hash',
@@ -266,6 +307,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id,
         email,
         passwordHash: 'argon2id$hash',
@@ -302,6 +344,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id,
         email,
         passwordHash: 'argon2id$hash',
@@ -322,6 +365,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id,
         email,
         passwordHash: 'argon2id$hash',
@@ -357,6 +401,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: activeId,
         email: uniqueEmail('count-active'),
         passwordHash: 'argon2id$hash',
@@ -368,6 +413,7 @@ describe('PrismaUserRepository (integration)', () => {
     );
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: deletedId,
         email: uniqueEmail('count-deleted'),
         passwordHash: 'argon2id$hash',
@@ -413,6 +459,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: activeId,
         email: uniqueEmail('count-company-active'),
         passwordHash: 'argon2id$hash',
@@ -425,6 +472,7 @@ describe('PrismaUserRepository (integration)', () => {
     );
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: alreadyDeletedId,
         email: uniqueEmail('count-company-deleted'),
         passwordHash: 'argon2id$hash',
@@ -472,6 +520,7 @@ describe('PrismaUserRepository (integration)', () => {
 
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: admin1Id,
         email: uniqueEmail('last-admin-1'),
         passwordHash: 'argon2id$hash',
@@ -483,6 +532,7 @@ describe('PrismaUserRepository (integration)', () => {
     );
     await repository.create(
       new User({
+        fullName: 'Test User',
         id: admin2Id,
         email: uniqueEmail('last-admin-2'),
         passwordHash: 'argon2id$hash',
@@ -523,6 +573,7 @@ describe('PrismaUserRepository (integration)', () => {
   it('replaces the password hash of an active user and leaves its other fields', async () => {
     const email = uniqueEmail('set-hash');
     const user = new User({
+      fullName: 'Test User',
       id: idGenerator.generate(),
       email,
       passwordHash: 'argon2id$old',
@@ -544,6 +595,7 @@ describe('PrismaUserRepository (integration)', () => {
   it('updatePasswordHashById changes no row and does not throw for a soft-deleted or an unknown id', async () => {
     const email = uniqueEmail('hash-deleted');
     const user = new User({
+      fullName: 'Test User',
       id: idGenerator.generate(),
       email,
       passwordHash: 'argon2id$old',

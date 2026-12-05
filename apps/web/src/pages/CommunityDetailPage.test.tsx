@@ -21,6 +21,7 @@ function makeUser(id: string, role: usersApi.User['role']): usersApi.User {
   return {
     id,
     email: `${id}@example.com`,
+    fullName: `Test User ${id}`,
     role,
     maintenanceCompanyId: null,
     managerCapabilities: [],

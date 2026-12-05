@@ -66,7 +66,14 @@ describe('GET /review-schedule through the real Prisma reader (integration)', ()
     const email = `schedule-wiring-${label}-${randomUUID()}@example.com`;
     const id = idGenerator.generate();
     await prisma.user.create({
-      data: { id, email, passwordHash, role, managerCapabilities },
+      data: {
+        id,
+        email,
+        fullName: 'Test User',
+        passwordHash,
+        role,
+        managerCapabilities,
+      },
     });
     userIds.push(id);
     return { id, email };

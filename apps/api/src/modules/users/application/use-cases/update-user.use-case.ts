@@ -25,6 +25,7 @@ import {
 export interface UpdateUserInput {
   id: string;
   email?: string;
+  fullName?: string;
   role?: Role;
   maintenanceCompanyId?: string;
   // review-history-manager-capability/design.md Decision 6: present only
@@ -36,6 +37,7 @@ export interface UpdateUserInput {
 export interface UpdateUserResult {
   id: string;
   email: string;
+  fullName: string;
   role: Role;
   maintenanceCompanyId: string | null;
   // Always the RESULTING truth (design.md Decision 5) — computed as
@@ -189,6 +191,7 @@ export class UpdateUserUseCase {
       return {
         id: existing.id,
         email: changes.email ?? existing.email,
+        fullName: changes.fullName ?? existing.fullName,
         role: resultingRole,
         maintenanceCompanyId: resultingCompanyId,
         managerCapabilities: [

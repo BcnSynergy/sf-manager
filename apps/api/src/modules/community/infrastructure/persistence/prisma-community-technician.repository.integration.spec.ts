@@ -57,6 +57,7 @@ describe('PrismaCommunityTechnicianRepository (integration)', () => {
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',

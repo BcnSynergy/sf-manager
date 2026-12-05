@@ -68,6 +68,7 @@ describe('ReviewSession.performedByCompanyId — no write path beyond create() e
     const id = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id,
         email: `${uniqueName(label)}@example.com`,
         passwordHash: 'argon2id$hash',
@@ -175,6 +176,7 @@ describe('ReviewSession.performedByCompanyId — no write path beyond create() e
     const performedById = idGenerator.generate();
     await userRepository.create(
       new User({
+        fullName: 'Test User',
         id: performedById,
         email: `${uniqueName('null-attribution-create')}@example.com`,
         passwordHash: 'argon2id$hash',

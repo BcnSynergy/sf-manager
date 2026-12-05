@@ -25,6 +25,9 @@ enum Role {
 model User {
   id                   String    @id @db.Uuid // UUIDv7 from the app (ADR-009)
   email                String    @unique // stored lowercase-normalized
+  // signer-name: the user's required display/signer name (NOT NULL; the
+  // migration backfills existing rows from the email's local part).
+  fullName             String
   passwordHash         String
   role                 Role // design.md Decision 9 — no @default, see migration
   // maintenance-company/design.md Decision 4/5: nullable — required only for

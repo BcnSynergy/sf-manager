@@ -21,6 +21,7 @@ const hasher: PasswordHasher = {
 
 function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]>) {
   return new User({
+    fullName: 'Test User',
     id: 'user-1',
     email: 'someone@example.com',
     passwordHash: 'old-hash',

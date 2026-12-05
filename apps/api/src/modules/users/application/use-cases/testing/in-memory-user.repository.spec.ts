@@ -13,6 +13,7 @@ import { InMemoryUserRepository } from './in-memory-user.repository';
 function buildUser(overrides: Partial<ConstructorParameters<typeof User>[0]>) {
   const now = new Date();
   return new User({
+    fullName: 'Test User',
     id: 'u1',
     email: 'a@example.com',
     passwordHash: 'hash',

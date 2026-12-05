@@ -17,6 +17,7 @@ function mockResponse(init: {
 const user = {
   id: '1',
   email: 'a@sf-manager.example',
+  fullName: 'Ada Lovelace',
   role: 'SYSTEM_ADMIN' as const,
   maintenanceCompanyId: null,
 };
@@ -47,6 +48,7 @@ describe('api/users', () => {
 
     const result = await createUser({
       email: user.email,
+      fullName: user.fullName,
       password: 'irrelevant-but-long-enough',
       role: 'SYSTEM_ADMIN',
     });
@@ -57,6 +59,7 @@ describe('api/users', () => {
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body as string)).toEqual({
       email: user.email,
+      fullName: user.fullName,
       password: 'irrelevant-but-long-enough',
       role: 'SYSTEM_ADMIN',
     });
@@ -76,6 +79,7 @@ describe('api/users', () => {
 
     const error = await createUser({
       email: user.email,
+      fullName: user.fullName,
       password: 'irrelevant-but-long-enough',
       role: 'SYSTEM_ADMIN',
     }).catch((e: unknown) => e);

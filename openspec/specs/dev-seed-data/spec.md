@@ -76,6 +76,13 @@ organization profile.
 (Previously: a single active EXTINGUISHER x MONTHLY template, a few completed
 sessions and 1 draft, and no `ANNUAL` template or session.)
 
+Every seeded user MUST have a full name (required by `user-management`), a
+realistic one that the shared create schema accepts unchanged. The admin
+bootstrap MUST give a `SYSTEM_ADMIN` it creates the fixed name `System
+Administrator`, with no new environment variable, and MUST leave the name of
+an admin that already exists as it is, so a name edited in the app survives a
+re-seed. Like every seeded field, a name never repairs a drifted row.
+
 Every user who performs a seeded session (the three technicians' and the
 representative's sessions, the draft's performer included) MUST also get a
 registered signature, a small valid PNG stored and recorded exactly as the

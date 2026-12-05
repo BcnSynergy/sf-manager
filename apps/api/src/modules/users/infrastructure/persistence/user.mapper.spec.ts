@@ -9,6 +9,7 @@ describe('UserMapper', () => {
       const record = {
         id: '01930000-0000-7000-8000-000000000001',
         email: 'admin@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'SYSTEM_ADMIN' as const,
         maintenanceCompanyId: null,
@@ -23,6 +24,7 @@ describe('UserMapper', () => {
       expect(user).toBeInstanceOf(User);
       expect(user.id).toBe(record.id);
       expect(user.email).toBe(record.email);
+      expect(user.fullName).toBe('Ada Lovelace');
       expect(user.passwordHash).toBe(record.passwordHash);
       expect(user.role).toBe('SYSTEM_ADMIN');
       expect(user.createdAt).toBe(record.createdAt);
@@ -39,6 +41,7 @@ describe('UserMapper', () => {
       const record = {
         id: '01930000-0000-7000-8000-000000000006',
         email: 'technician@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'MAINTENANCE_TECHNICIAN' as const,
         maintenanceCompanyId: '01930000-0000-7000-8000-00000000abcd',
@@ -62,6 +65,7 @@ describe('UserMapper', () => {
       const record = {
         id: '01930000-0000-7000-8000-000000000008',
         email: 'manager@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'MANAGER' as const,
         maintenanceCompanyId: null,
@@ -80,6 +84,7 @@ describe('UserMapper', () => {
       const record = {
         id: '01930000-0000-7000-8000-000000000009',
         email: 'admin4@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'SYSTEM_ADMIN' as const,
         maintenanceCompanyId: null,
@@ -99,6 +104,7 @@ describe('UserMapper', () => {
       const record = {
         id: '01930000-0000-7000-8000-000000000002',
         email: 'former-admin@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'MANAGER' as const,
         maintenanceCompanyId: null,
@@ -119,6 +125,7 @@ describe('UserMapper', () => {
       const user = new User({
         id: '01930000-0000-7000-8000-000000000001',
         email: 'admin@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'SYSTEM_ADMIN',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -131,6 +138,7 @@ describe('UserMapper', () => {
       expect(data).toEqual({
         id: '01930000-0000-7000-8000-000000000001',
         email: 'admin@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'SYSTEM_ADMIN',
         deletedAt: null,
@@ -143,6 +151,7 @@ describe('UserMapper', () => {
       const user = new User({
         id: '01930000-0000-7000-8000-00000000000a',
         email: 'manager2@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'MANAGER',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -160,6 +169,7 @@ describe('UserMapper', () => {
       const user = new User({
         id: '01930000-0000-7000-8000-000000000007',
         email: 'technician2@example.com',
+        fullName: 'Ada Lovelace',
         passwordHash: 'argon2id$hash',
         role: 'MAINTENANCE_TECHNICIAN',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),

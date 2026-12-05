@@ -25,6 +25,7 @@ const makeTechnician = (
 
 const makeUser = (overrides: Partial<UserProps> = {}): User =>
   new User({
+    fullName: 'Test User',
     id: 'user-1',
     email: 'user@example.com',
     passwordHash: 'hash',

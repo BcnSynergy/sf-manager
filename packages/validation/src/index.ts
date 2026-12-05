@@ -15,6 +15,7 @@
 export * from './auth/login.schema';
 export * from './auth/password-reset.schema';
 export * from './users/password.schema';
+export * from './users/full-name.schema';
 export * from './users/create-user.schema';
 export * from './users/update-user.schema';
 export * from './users/manager-capability.schema';

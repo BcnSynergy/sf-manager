@@ -30,6 +30,7 @@ function renderPage() {
 }
 
 const VALID_EMAIL = 'new.user@sf-manager.example';
+const VALID_FULL_NAME = 'Ada Lovelace';
 const VALID_PASSWORD = 'correct-horse-1';
 
 describe('UserCreatePage', () => {
@@ -42,6 +43,9 @@ describe('UserCreatePage', () => {
     renderPage();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), { target: { value: 'short' } });
     fireEvent.click(screen.getByTestId('user-create-submit'));
 
@@ -69,6 +73,9 @@ describe('UserCreatePage', () => {
       renderPage();
 
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
       fireEvent.change(screen.getByTestId('user-create-password'), {
         target: { value: 'Admin123!' },
       });
@@ -105,6 +112,47 @@ describe('UserCreatePage', () => {
       expect(mockedCreateUser).not.toHaveBeenCalled();
     });
 
+    it('marks only the full name, and sends nothing, when it is blank', async () => {
+      renderPage();
+
+      fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), { target: { value: '   ' } });
+      fireEvent.change(screen.getByTestId('user-create-password'), {
+        target: { value: VALID_PASSWORD },
+      });
+      fireEvent.click(screen.getByTestId('user-create-submit'));
+
+      expect(await screen.findByTestId('user-create-full-name-error')).toHaveTextContent(
+        'Enter a full name of up to 100 characters.',
+      );
+      expect(screen.getByTestId('user-create-full-name')).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByTestId('user-create-full-name')).toHaveAttribute(
+        'aria-describedby',
+        'user-create-full-name-error',
+      );
+      expect(screen.queryByTestId('user-create-email-error')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('user-create-password-error')).not.toBeInTheDocument();
+      expect(mockedCreateUser).not.toHaveBeenCalled();
+    });
+
+    it('clears the full name mark once it is edited', async () => {
+      renderPage();
+
+      fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-password'), {
+        target: { value: VALID_PASSWORD },
+      });
+      fireEvent.click(screen.getByTestId('user-create-submit'));
+      await screen.findByTestId('user-create-full-name-error');
+
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
+
+      expect(screen.queryByTestId('user-create-full-name-error')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('user-create-error')).not.toBeInTheDocument();
+    });
+
     it('marks both fields when both are invalid', async () => {
       renderPage();
 
@@ -119,6 +167,9 @@ describe('UserCreatePage', () => {
       renderPage();
 
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
       fireEvent.change(screen.getByTestId('user-create-password'), {
         target: { value: VALID_PASSWORD },
       });
@@ -179,6 +230,9 @@ describe('UserCreatePage', () => {
       renderPage();
 
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
       fireEvent.change(screen.getByTestId('user-create-password'), { target: { value: 'short' } });
       fireEvent.click(screen.getByTestId('user-create-submit'));
 
@@ -192,6 +246,9 @@ describe('UserCreatePage', () => {
       renderPage();
 
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
       fireEvent.change(screen.getByTestId('user-create-password'), { target: { value: 'short' } });
       fireEvent.click(screen.getByTestId('user-create-submit'));
       await screen.findByTestId('user-create-password-error');
@@ -228,6 +285,9 @@ describe('UserCreatePage', () => {
     it('clears the password mark when the password is edited, bringing back the rules hint', async () => {
       renderPage();
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
       fireEvent.change(screen.getByTestId('user-create-password'), { target: { value: 'short' } });
       fireEvent.click(screen.getByTestId('user-create-submit'));
       await screen.findByTestId('user-create-password-error');
@@ -245,6 +305,7 @@ describe('UserCreatePage', () => {
       await screen.findByTestId('user-create-error');
 
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: 'n' } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), { target: { value: 'N' } });
       fireEvent.change(screen.getByTestId('user-create-password'), { target: { value: 's' } });
 
       expect(screen.queryByTestId('user-create-email-error')).not.toBeInTheDocument();
@@ -256,6 +317,9 @@ describe('UserCreatePage', () => {
     it('clears the company mark when a company is chosen', async () => {
       renderPage();
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
       fireEvent.change(screen.getByTestId('user-create-password'), {
         target: { value: VALID_PASSWORD },
       });
@@ -278,6 +342,9 @@ describe('UserCreatePage', () => {
     it('drops the company mark when a role change hides the company field', async () => {
       renderPage();
       fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+      fireEvent.change(screen.getByTestId('user-create-full-name'), {
+        target: { value: VALID_FULL_NAME },
+      });
       fireEvent.change(screen.getByTestId('user-create-password'), {
         target: { value: VALID_PASSWORD },
       });
@@ -342,6 +409,9 @@ describe('UserCreatePage', () => {
     renderPage();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), { target: { value: 'short' } });
     fireEvent.click(screen.getByTestId('user-create-submit'));
 
@@ -357,6 +427,7 @@ describe('UserCreatePage', () => {
     mockedCreateUser.mockResolvedValue({
       id: 'user-3',
       email: VALID_EMAIL,
+      fullName: VALID_FULL_NAME,
       role: 'SYSTEM_ADMIN',
       maintenanceCompanyId: null,
       managerCapabilities: [],
@@ -364,6 +435,9 @@ describe('UserCreatePage', () => {
     renderPage();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), {
       target: { value: VALID_PASSWORD },
     });
@@ -372,6 +446,7 @@ describe('UserCreatePage', () => {
     await waitFor(() =>
       expect(mockedCreateUser).toHaveBeenCalledWith({
         email: VALID_EMAIL,
+        fullName: VALID_FULL_NAME,
         password: VALID_PASSWORD,
         role: 'SYSTEM_ADMIN',
       }),
@@ -384,6 +459,9 @@ describe('UserCreatePage', () => {
     renderPage();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), {
       target: { value: VALID_PASSWORD },
     });
@@ -419,6 +497,7 @@ describe('UserCreatePage', () => {
     mockedCreateUser.mockResolvedValue({
       id: 'user-4',
       email: VALID_EMAIL,
+      fullName: VALID_FULL_NAME,
       role: 'SYSTEM_ADMIN',
       maintenanceCompanyId: null,
       managerCapabilities: [],
@@ -436,6 +515,9 @@ describe('UserCreatePage', () => {
     expect(screen.queryByTestId('user-create-company')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), {
       target: { value: VALID_PASSWORD },
     });
@@ -444,6 +526,7 @@ describe('UserCreatePage', () => {
     await waitFor(() =>
       expect(mockedCreateUser).toHaveBeenCalledWith({
         email: VALID_EMAIL,
+        fullName: VALID_FULL_NAME,
         password: VALID_PASSWORD,
         role: 'SYSTEM_ADMIN',
       }),
@@ -454,6 +537,7 @@ describe('UserCreatePage', () => {
     mockedCreateUser.mockResolvedValue({
       id: 'user-5',
       email: VALID_EMAIL,
+      fullName: VALID_FULL_NAME,
       role: 'MAINTENANCE_TECHNICIAN',
       maintenanceCompanyId: 'company-2',
       managerCapabilities: [],
@@ -461,6 +545,9 @@ describe('UserCreatePage', () => {
     renderPage();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), {
       target: { value: VALID_PASSWORD },
     });
@@ -475,6 +562,7 @@ describe('UserCreatePage', () => {
     await waitFor(() =>
       expect(mockedCreateUser).toHaveBeenCalledWith({
         email: VALID_EMAIL,
+        fullName: VALID_FULL_NAME,
         password: VALID_PASSWORD,
         role: 'MAINTENANCE_TECHNICIAN',
         maintenanceCompanyId: 'company-2',
@@ -486,6 +574,9 @@ describe('UserCreatePage', () => {
     renderPage();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), {
       target: { value: VALID_PASSWORD },
     });
@@ -504,6 +595,9 @@ describe('UserCreatePage', () => {
     renderPage();
 
     fireEvent.change(screen.getByTestId('user-create-email'), { target: { value: VALID_EMAIL } });
+    fireEvent.change(screen.getByTestId('user-create-full-name'), {
+      target: { value: VALID_FULL_NAME },
+    });
     fireEvent.change(screen.getByTestId('user-create-password'), {
       target: { value: VALID_PASSWORD },
     });

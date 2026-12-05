@@ -74,6 +74,7 @@ describe('Refresh rate limit (e2e)', () => {
     const now = new Date();
     users.seed(
       new User({
+        fullName: 'Test User',
         id: 'limit-user',
         email: EMAIL,
         passwordHash: await argon2.hash(PASSWORD, { type: argon2.argon2id }),

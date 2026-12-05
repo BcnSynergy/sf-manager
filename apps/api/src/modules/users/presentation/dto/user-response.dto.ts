@@ -14,6 +14,9 @@ export class UserResponseDto {
   @ApiProperty()
   email!: string;
 
+  @ApiProperty()
+  fullName!: string;
+
   @ApiProperty({
     enum: [
       'SYSTEM_ADMIN',

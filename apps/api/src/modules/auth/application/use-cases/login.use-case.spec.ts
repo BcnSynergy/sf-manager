@@ -12,6 +12,7 @@ import { LoginUseCase } from './login.use-case';
 
 describe('LoginUseCase', () => {
   const activeUser = new User({
+    fullName: 'Test User',
     id: 'user-1',
     email: 'admin@example.com',
     passwordHash: 'real-argon2id-hash',

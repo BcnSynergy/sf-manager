@@ -24,6 +24,7 @@ import {
 
 export interface CreateUserInput {
   email: string;
+  fullName: string;
   password: string;
   role: Role;
   maintenanceCompanyId?: string;
@@ -32,6 +33,7 @@ export interface CreateUserInput {
 export interface CreateUserResult {
   id: string;
   email: string;
+  fullName: string;
   role: Role;
   maintenanceCompanyId: string | null;
   // POST /users cannot express a capability (proposal non-goal, settled
@@ -83,6 +85,7 @@ export class CreateUserUseCase {
     const user = new User({
       id: this.idGenerator.generate(),
       email: input.email,
+      fullName: input.fullName,
       passwordHash,
       role: input.role,
       createdAt: now,
@@ -99,6 +102,7 @@ export class CreateUserUseCase {
     return {
       id: user.id,
       email: user.email,
+      fullName: user.fullName,
       role: user.role,
       maintenanceCompanyId: user.maintenanceCompanyId,
       managerCapabilities: [...user.managerCapabilities],
