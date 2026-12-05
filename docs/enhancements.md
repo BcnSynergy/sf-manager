@@ -1298,6 +1298,20 @@ content type`). Today that is the only 415 it raises, but a future one
   EN-275 proposes for the review sessions list. Evidence:
   `apps/web/src/pages/CommunityElementsListPage.tsx`. Origin:
   `element-edit-link` PR 1/1 fresh review (S-1), 2026-12-02.
+- **EN-288** (ci tests): no automated test proves that CI's image publish
+  job fails when the head of main cannot be read (TD-60), nor that one
+  lookup decides both images' `main` tags; both were checked by hand with
+  a stubbed `git` and `docker`. Moving the step's lookup into a script under
+  `deploy/` (covered by ShellCheck) with a small test, as the deploy
+  scripts have, would pin it. Evidence: `.github/workflows/ci.yml`
+  (`Create multi-platform images`). Origin: `td-60` PR 1/1 native reviews
+  (R3-lsremote-failure-path-unproved, R3-restructure-unproved), 2026-12-05.
+- **EN-289** (ci readability): CI's `Create multi-platform images` step
+  spells the image name `ghcr.io/bcnsynergy/sf-manager-$app` in both of its
+  loops (TD-60 split the step in two). A shared variable such as
+  `registry=ghcr.io/bcnsynergy/sf-manager` would keep them in step.
+  Evidence: `.github/workflows/ci.yml`. Origin: `td-60` PR 1/1 native
+  review (R2-image-name-duplicated), 2026-12-05.
 
 ## Done
 
