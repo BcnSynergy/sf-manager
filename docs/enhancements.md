@@ -1324,6 +1324,17 @@ content type`). Today that is the only 415 it raises, but a future one
   the dev script force a fresh pre-bundle when the package's `dist`
   changes. Evidence: `apps/web/vite.config.ts`. Origin: `signer-name` T1
   browser check, 2026-12-05.
+- **EN-291** (web, api docs): two follow-ups of the required full name
+  (`signer-name` T1). The edit user form reports an invalid email or full
+  name with one alert ("Enter a valid email and full name."), while the
+  create form marks the failing field; marking the field on edit too would
+  match it. And the users controller's Swagger `@ApiBody` repeats the full
+  name's 100-character limit by hand, as it does the password's minimum,
+  so changing `fullNameSchema` does not update the docs. Evidence:
+  `apps/web/src/pages/UserEditPage.tsx`,
+  `apps/api/src/modules/users/presentation/users.controller.ts`. Origin:
+  `signer-name` T1 native review (R2-edit-no-field-error,
+  R3-edit-page-no-field-error, R2-dup-max-length), 2026-12-05.
 
 ## Done
 
