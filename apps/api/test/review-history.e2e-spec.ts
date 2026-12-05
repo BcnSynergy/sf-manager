@@ -94,6 +94,13 @@ class InMemoryUserRepositoryBackedUserDirectory implements UserDirectory {
     }
     return result;
   }
+
+  // signer-name S5: the performer's current full name, read on completion
+  // (active users only, as above).
+  async findFullNameById(userId: string): Promise<string | null> {
+    const user = await this.users.findById(userId);
+    return user?.fullName ?? null;
+  }
 }
 
 class InMemoryTokenDenylist implements TokenDenylist {
@@ -150,6 +157,7 @@ async function hashPassword(plain: string): Promise<string> {
 
 interface SeedUserInput {
   id: string;
+  fullName?: string;
   email: string;
   role: Role;
   maintenanceCompanyId?: string | null;
@@ -164,7 +172,7 @@ interface SeedUserInput {
 async function buildSeedUser(input: SeedUserInput): Promise<User> {
   const now = new Date();
   return new User({
-    fullName: 'Test User',
+    fullName: input.fullName ?? 'Test User',
     id: input.id,
     email: input.email,
     passwordHash: await hashPassword(DEFAULT_PASSWORD),
@@ -3702,6 +3710,7 @@ describe('Review History (e2e)', () => {
       });
       const technicianU = await buildSeedUser({
         id: 'rhdoc-technician-u-id',
+        fullName: 'Ursula Technician',
         email: technicianUEmail,
         role: 'MAINTENANCE_TECHNICIAN',
         maintenanceCompanyId: 'rhdoc-company-id',
@@ -3925,6 +3934,7 @@ describe('Review History (e2e)', () => {
         maintenanceCompanyName: 'Doc Maintenance Co',
         performedById: 'rhdoc-technician-u-id',
         performedByEmail: technicianUEmail,
+        performedByName: 'Ursula Technician',
         status: 'completed',
         startedAt: sessionByUForC.startedAt,
         completedAt: sessionByUForC.completedAt,
@@ -3947,6 +3957,23 @@ describe('Review History (e2e)', () => {
         },
         hasSignature: true,
       });
+    });
+
+    // signer-name S5/S6: the document keeps the name the performer had when
+    // the session was completed, whatever the user is called afterwards.
+    it('keeps the name frozen at completion after the user is renamed', async () => {
+      await built.userRepository.updateById('rhdoc-technician-u-id', {
+        fullName: 'Ursula Renamed',
+      });
+
+      const technicianUAgent = await loginAgent(built.app, technicianUEmail);
+      const response = await technicianUAgent
+        .get(`/review-history/${sessionByUForC.id}/document`)
+        .expect(200);
+
+      expect(
+        (response.body as { performedByName: string }).performedByName,
+      ).toBe('Ursula Technician');
     });
 
     // spec.md review-document "Out-of-scope, nonexistent and draft are

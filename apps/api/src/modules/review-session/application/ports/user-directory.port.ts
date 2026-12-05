@@ -21,6 +21,10 @@ export interface UserDirectory {
   // state — see review-session domain design.md Decision 1).
   findMaintenanceCompanyId(userId: string): Promise<string | null>;
 
+  // The user's CURRENT full name, read when a session is signed so it can be
+  // frozen on the session (signer-name S5). Null only for an unknown id.
+  findFullNameById(userId: string): Promise<string | null>;
+
   // Display-only emails for a set of performer ids, resolved with ONE
   // batched query for the whole result set (design.md Decision 8's "one
   // query, not N" — a company-wide list can span many technicians).

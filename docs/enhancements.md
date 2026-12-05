@@ -950,9 +950,10 @@ content type`). Today that is the only 415 it raises, but a future one
   shared `sweepOrphanFiles` helper (EN-243, EN-244) could sweep `logos/` too;
   left out of `orphan-signature-sweep` by the user's scope decision. Disk
   space only. Origin: `orphan-signature-sweep` scope, 2026-11-26.
-- **EN-245** (review document, FR-010 slice 2 remainder): the document shows
-  the signer by email only. Show the signer's full name, and snapshot the
-  reference labels (letterhead, community, company and element labels) onto
+- **EN-245** (review document, FR-010 slice 2 remainder): the signer's full
+  name is done (`signer-name`, PRs #526 and #527: users have a required full
+  name, frozen on the session at completion and shown on the document).
+  Still open: snapshot the reference labels (letterhead, community, company and element labels) onto
   the session at signing, so a later rename or soft-delete cannot change a
   signed document (today they are read live, `review-document` _Reference
   Labels Are Read Live in This Slice_). Deferred by the user's scope
@@ -1323,7 +1324,11 @@ content type`). Today that is the only 415 it raises, but a future one
   `node_modules/.vite/deps`) in the README's development section, or make
   the dev script force a fresh pre-bundle when the package's `dist`
   changes. Evidence: `apps/web/vite.config.ts`. Origin: `signer-name` T1
-  browser check, 2026-12-05.
+  browser check, 2026-12-05. Seen again in T2: after the cache was rebuilt
+  under a new version hash, an open tab kept importing the old pre-bundle
+  (`?v=<old hash>`), which the browser caches for a year, so the edit form
+  silently dropped `fullName` from its PATCH until a hard reload
+  (Ctrl+Shift+R).
 - **EN-291** (web, api docs): two follow-ups of the required full name
   (`signer-name` T1). The edit user form reports an invalid email or full
   name with one alert ("Enter a valid email and full name."), while the
@@ -1365,6 +1370,29 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/prisma/migrations/20261205120000_add_user_full_name/migration.sql`,
   `apps/api/src/shared/seeding/seed-admin.ts`. Origin: `signer-name` T1
   fresh review (S-1, S-2), 2026-12-05.
+- **EN-294** (review history): the review history list and the element
+  history still show the performer's email, while the signed document now
+  shows the name frozen at signing (`signer-name` T2). Showing
+  `performerName` there too (email for sessions without one) would make
+  them consistent. Also, `CompleteReviewSessionUseCase` throws a plain
+  `Error` when the performer has no user record, which cannot happen today
+  and has no test. And the review document's `emailUnknown` key now
+  stands for an unknown signer (name, then email), so its name no longer
+  says what it holds. Two test gaps in the same use case: nothing pins
+  that the performer's name is read before the signature copy is written
+  (reading it after would only leave an orphan copy on that unreachable
+  path), and the test 'records no name on a session that stays a draft'
+  rejects on the signature check before the name matters. The new locale
+  placeholder parity test matches only plain `{{name}}` placeholders, so a
+  formatted one such as `{{count, number}}` would be skipped (none exist
+  today). And the e2e user-directory doubles return no name for a
+  soft-deleted user while the real adapter does (harmless: a soft-deleted
+  user cannot complete a session). Evidence:
+  `apps/api/src/modules/review-session/application/use-cases/list-review-history.use-case.ts`,
+  `apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`.
+  Origin: `signer-name` T2 writer report, native review (R2-004, R2-005,
+  R3-002), fresh review (S-1, S-3) and the review of its fixes (R3-001,
+  R3-002), 2026-12-05.
 
 ## Done
 

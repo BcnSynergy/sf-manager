@@ -16,6 +16,7 @@ import { ReviewSessionNotFoundError } from '../../domain/errors/review-session-n
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
 import { InMemoryReviewSessionRepository } from './testing/in-memory-review-session.repository';
+import { InMemoryUserDirectory } from './testing/in-memory-user-directory';
 import { FakeCommunityScopeChecker } from './testing/fake-community-scope.checker';
 import { SessionAccessService } from '../services/session-access.service';
 import { CompleteReviewSessionUseCase } from './complete-review-session.use-case';
@@ -89,6 +90,7 @@ describe('CompleteReviewSessionUseCase', () => {
   let sessionAccess: SessionAccessService;
   let signatures: InMemoryReviewerSignatureRepository;
   let storage: InMemoryFileStorage;
+  let userDirectory: InMemoryUserDirectory;
   let useCase: CompleteReviewSessionUseCase;
   const PNG = pngHeader(40, 12);
 
@@ -107,6 +109,8 @@ describe('CompleteReviewSessionUseCase', () => {
     signatures = new InMemoryReviewerSignatureRepository();
     storage = new InMemoryFileStorage();
     await registerSignature('user-1');
+    userDirectory = new InMemoryUserDirectory();
+    userDirectory.seedFullName('user-1', 'Ana Garcia');
     sessionRepository = new InMemoryReviewSessionRepository();
     elementRepository = new InMemoryInspectableElementRepository();
     templateRepository = new InMemoryReviewTemplateRepository(
@@ -122,6 +126,7 @@ describe('CompleteReviewSessionUseCase', () => {
       new ReadOwnSignatureImageUseCase(signatures, storage),
       storage,
       sequenceIds(),
+      userDirectory,
     );
   });
 
@@ -413,6 +418,27 @@ describe('CompleteReviewSessionUseCase', () => {
     async function storedKeys(): Promise<string[]> {
       return (await storage.list('review-signatures')).map((f) => f.key);
     }
+
+    // signer-name S5: the performer's CURRENT full name is copied onto the
+    // session in the same write that completes it.
+    it('records the current full name of the performer on the completed session', async () => {
+      coveredSession();
+
+      await useCase.execute('session-1', actor);
+
+      expect(sessionRepository.performerNameOf('session-1')).toBe('Ana Garcia');
+    });
+
+    it('records no name on a session that stays a draft', async () => {
+      coveredSession();
+      await storage.delete('signatures/user-1.png');
+
+      await expect(useCase.execute('session-1', actor)).rejects.toThrow(
+        SignatureRequiredError,
+      );
+
+      expect(sessionRepository.performerNameOf('session-1')).toBeNull();
+    });
 
     it('copies the current signature to a fresh review-signatures/<sessionId>-<id>.<ext> and records the key', async () => {
       coveredSession();

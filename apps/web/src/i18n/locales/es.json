@@ -639,7 +639,7 @@
       "button": "Imprimir"
     },
     "footer": {
-      "signedByLabel": "Firmado por: {{email}}",
+      "signedByLabel": "Firmado por: {{signer}}",
       "emailUnknown": "Firmante desconocido",
       "signedAtLabel": "Firmado el: {{date}}",
       "signatureAlt": "Firma de quien firma"

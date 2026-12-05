@@ -466,6 +466,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
       sessionId,
       new Date(),
       `review-signatures/${sessionId}-test.png`,
+      'Test Performer',
     );
     expect(completed).toBe(true);
 
@@ -493,7 +494,9 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
     const at = new Date('2026-11-26T10:00:00.000Z');
     const key = `review-signatures/${sessionId}-copy.png`;
 
-    await expect(repository.complete(sessionId, at, key)).resolves.toBe(true);
+    await expect(
+      repository.complete(sessionId, at, key, 'Test Performer'),
+    ).resolves.toBe(true);
 
     const row = await prisma.reviewSession.findUniqueOrThrow({
       where: { id: sessionId },
@@ -503,6 +506,62 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
     expect(row.signatureStorageKey).toBe(key);
   });
 
+  // signer-name S5: the performer's name is recorded in that same write, and a
+  // later rename of the user leaves it alone.
+  it('complete() records the performer name in the same write, and a user rename afterwards leaves it unchanged', async () => {
+    const { sessionId } = await createDraftSession();
+    const draft = await prisma.reviewSession.findUniqueOrThrow({
+      where: { id: sessionId },
+    });
+    expect(draft.performerName).toBeNull();
+
+    await expect(
+      repository.complete(
+        sessionId,
+        new Date('2026-12-05T10:00:00.000Z'),
+        `review-signatures/${sessionId}-named.png`,
+        'Ana Garcia',
+      ),
+    ).resolves.toBe(true);
+    await prisma.user.update({
+      where: { id: draft.performedById },
+      data: { fullName: 'Someone Else' },
+    });
+
+    const row = await prisma.reviewSession.findUniqueOrThrow({
+      where: { id: sessionId },
+    });
+    expect(row.performerName).toBe('Ana Garcia');
+    expect(
+      (await repository.findByIdForPerformer(sessionId, draft.performedById))
+        ?.performerName,
+    ).toBe('Ana Garcia');
+  });
+
+  it('complete() on a completed session leaves the recorded performer name unchanged', async () => {
+    const { sessionId } = await createDraftSession();
+    await repository.complete(
+      sessionId,
+      new Date('2026-12-05T10:00:00.000Z'),
+      `review-signatures/${sessionId}-first.png`,
+      'First Name',
+    );
+
+    await expect(
+      repository.complete(
+        sessionId,
+        new Date('2026-12-05T11:00:00.000Z'),
+        `review-signatures/${sessionId}-second.png`,
+        'Second Name',
+      ),
+    ).resolves.toBe(false);
+
+    const row = await prisma.reviewSession.findUniqueOrThrow({
+      where: { id: sessionId },
+    });
+    expect(row.performerName).toBe('First Name');
+  });
+
   it('complete(id, at, key) on a completed session returns false and records nothing', async () => {
     const { sessionId } = await createDraftSession();
     const firstAt = new Date('2026-11-26T10:00:00.000Z');
@@ -510,6 +569,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
       sessionId,
       firstAt,
       `review-signatures/${sessionId}-test.png`,
+      'Test Performer',
     );
 
     await expect(
@@ -517,6 +577,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
         sessionId,
         new Date('2026-11-26T11:00:00.000Z'),
         `review-signatures/${sessionId}-copy.png`,
+        'Test Performer',
       ),
     ).resolves.toBe(false);
 
@@ -534,7 +595,12 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
     const signed = await createDraftSession();
     await createDraftSession();
     const key = `review-signatures/${signed.sessionId}-kept.png`;
-    await repository.complete(signed.sessionId, new Date(), key);
+    await repository.complete(
+      signed.sessionId,
+      new Date(),
+      key,
+      'Test Performer',
+    );
     const orphanKey = `review-signatures/${idGenerator.generate()}-orphan.png`;
 
     await expect(
@@ -570,10 +636,15 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
     const first = await createDraftSession();
     const second = await createDraftSession();
     const key = `review-signatures/${first.sessionId}-copy.png`;
-    await repository.complete(first.sessionId, new Date(), key);
+    await repository.complete(
+      first.sessionId,
+      new Date(),
+      key,
+      'Test Performer',
+    );
 
     await expect(
-      repository.complete(second.sessionId, new Date(), key),
+      repository.complete(second.sessionId, new Date(), key, 'Test Performer'),
     ).rejects.toMatchObject({ code: 'P2002' });
   });
 
@@ -737,6 +808,7 @@ describe('PrismaReviewSessionRepository — findCompleted…InCommunities() (int
         id,
         completedAt ?? new Date(),
         `review-signatures/${id}-test.png`,
+        'Test Performer',
       );
       expect(completed).toBe(true);
     }
@@ -1180,6 +1252,7 @@ describe('PrismaReviewSessionRepository — findCompletedForCompany/findComplete
         id,
         params.completedAt ?? new Date(),
         `review-signatures/${id}-test.png`,
+        'Test Performer',
       );
       expect(completed).toBe(true);
       // complete() never writes performedByCompanyId — reassert directly on
@@ -1471,6 +1544,7 @@ describe('PrismaReviewSessionRepository — findCompletedAcrossInstallation/find
         id,
         params.completedAt ?? new Date(),
         `review-signatures/${id}-test.png`,
+        'Test Performer',
       );
       expect(completed).toBe(true);
       await prisma.reviewSession.update({
@@ -1789,6 +1863,7 @@ describe('PrismaReviewSessionRepository — findCompletedEntriesForElement* (int
         sessionId,
         new Date(),
         `review-signatures/${sessionId}-test.png`,
+        'Test Performer',
       );
       expect(completed).toBe(true);
       await prisma.reviewSession.update({

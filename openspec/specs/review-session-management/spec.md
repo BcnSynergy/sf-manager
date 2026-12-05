@@ -76,9 +76,19 @@ sweep (_Orphan Photo and Signature Files Are Swept_ below).
 
 Every `completed` session — including every session completed before
 this change — MUST count as signed by its performer at its
-`completedAt`, with no backfill and no data migration. A session
-completed before the signature existed has no signature copy
-(`signatureStorageKey` is null) and MUST NOT be given one.
+`completedAt`. A session completed before the signature existed has no
+signature copy (`signatureStorageKey` is null) and MUST NOT be given one.
+
+The performer's full name MUST be frozen on the session as well: in the same
+write that sets `status = completed`, `completedAt` and `signatureStorageKey`,
+guarded by `status = draft`, the session MUST record the performer's current
+full name (`performerName`), so a session never becomes `completed` without
+it. A draft MUST have none. A later change to the user's full name MUST NOT
+change it. The migration that adds `performerName` MUST fill it, for every
+session already `completed`, with its performer's full name at that moment
+(soft-deleted performers included); drafts MUST stay without one.
+(Previously: signing recorded no name and no backfill ran; the signer's name
+was always read from the live user.)
 
 Signing MUST NOT open any path to reopen, unsign, re-sign or amend a
 completed session, for any role, `SYSTEM_ADMIN` included. _Completed
@@ -95,8 +105,32 @@ session.
 
 - GIVEN a session completed before this change was deployed
 - WHEN its signer and signing date are resolved
-- THEN they MUST be its performer and its `completedAt`, with no backfill having run
+- THEN they MUST be its performer and its `completedAt`
 - AND it MUST have no signature copy
+
+#### Scenario: Completion freezes the performer's name
+
+- GIVEN technician U, whose full name is `Ana Garcia`, completes a session
+- WHEN the session is read afterwards
+- THEN its `performerName` MUST be `Ana Garcia`, recorded by the same write that completed it
+
+#### Scenario: Renaming the user does not change a completed session
+
+- GIVEN a `completed` session whose `performerName` is `Ana Garcia`
+- WHEN an administrator changes that user's full name to `Ana Garcia-Lopez`
+- THEN the session's `performerName` MUST still be `Ana Garcia`
+
+#### Scenario: A draft has no performer name
+
+- GIVEN a session still in `draft`, or one whose completion was rejected
+- WHEN it is read
+- THEN it MUST have no `performerName`
+
+#### Scenario: The migration names the sessions already completed
+
+- GIVEN `completed` sessions and drafts exist before the migration runs
+- WHEN the migration that adds `performerName` runs
+- THEN each `completed` session MUST carry its performer's full name, and each draft MUST carry none
 
 #### Scenario: A performer without a signature cannot sign
 

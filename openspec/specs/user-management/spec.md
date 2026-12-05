@@ -127,7 +127,9 @@ trailing whitespace, MUST NOT be empty after trimming, and MUST NOT exceed
 validation error and MUST create no user. `PATCH /users/:id` MAY carry a
 full name on its own or with other fields, under the same rule; an absent
 full name leaves it unchanged. The create, update and list responses MUST
-include it, and it MUST NOT be derived from the email at read time.
+include it, and it MUST NOT be derived from the email at read time. The name a user has when
+they complete a review session is the one its document shows as the signer
+(`review-session-management`, _Completion Is the Signing Act_).
 
 The migration that adds the field MUST give every existing user, soft-deleted
 ones included, a full name equal to the part of the email before the `@`, so

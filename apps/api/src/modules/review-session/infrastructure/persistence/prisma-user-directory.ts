@@ -30,6 +30,16 @@ export class PrismaUserDirectory implements UserDirectory {
     return record?.maintenanceCompanyId ?? null;
   }
 
+  // Deliberately NOT filtered by `deletedAt`, like the other lookups here.
+  async findFullNameById(userId: string): Promise<string | null> {
+    const record = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { fullName: true },
+    });
+
+    return record?.fullName ?? null;
+  }
+
   // design.md Decision 5/8: ONE batched query for the whole distinct id
   // set, not N. Deliberately NOT filtered by `deletedAt` — this is the
   // module's first deliberate bypass of ADR-010's default soft-delete

@@ -19,6 +19,10 @@ import {
   REVIEW_TEMPLATE_REPOSITORY,
   type ReviewTemplateRepository,
 } from '../../../review-template/application/ports/review-template.repository.port';
+import {
+  USER_DIRECTORY,
+  type UserDirectory,
+} from '../ports/user-directory.port';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
 import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
@@ -63,6 +67,10 @@ export interface CompleteReviewSessionResult {
 // file that is gone) rejects with SignatureRequiredError before anything is
 // written. A lost race deletes the copy again; a thrown write keeps it
 // (TD-55).
+//
+// signer-name S5: the performer's CURRENT full name is read just before the
+// write and recorded in that same write, so a later rename never alters a
+// completed session.
 @Injectable()
 export class CompleteReviewSessionUseCase {
   constructor(
@@ -79,6 +87,8 @@ export class CompleteReviewSessionUseCase {
     private readonly fileStorage: FileStorage,
     @Inject(ID_GENERATOR)
     private readonly idGenerator: IdGenerator,
+    @Inject(USER_DIRECTORY)
+    private readonly userDirectory: UserDirectory,
   ) {}
 
   async execute(
@@ -133,6 +143,16 @@ export class CompleteReviewSessionUseCase {
     if (!signature) {
       throw new SignatureRequiredError();
     }
+    // signer-name S5: the name is read before anything is written, so a
+    // session never completes without it.
+    const performerName = await this.userDirectory.findFullNameById(
+      actor.userId,
+    );
+    // Believed unreachable: the actor is an authenticated, active user, so
+    // its row exists (EN-294 tracks a typed error and a test).
+    if (performerName === null) {
+      throw new Error(`Performer ${actor.userId} has no user record`);
+    }
     const signatureKey = `${REVIEW_SIGNATURE_DIRECTORY}/${session.id}-${this.idGenerator.generate()}.${signature.extension}`;
     await this.fileStorage.put(signatureKey, signature.content);
 
@@ -144,6 +164,7 @@ export class CompleteReviewSessionUseCase {
       session.id,
       completedAt,
       signatureKey,
+      performerName,
     );
     if (!completed) {
       // Concurrency backstop (Decision 8): a lost race against another

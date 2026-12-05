@@ -639,7 +639,7 @@
       "button": "Imprimeix"
     },
     "footer": {
-      "signedByLabel": "Signat per: {{email}}",
+      "signedByLabel": "Signat per: {{signer}}",
       "emailUnknown": "Signant desconegut",
       "signedAtLabel": "Signat el: {{date}}",
       "signatureAlt": "Signatura de qui signa"

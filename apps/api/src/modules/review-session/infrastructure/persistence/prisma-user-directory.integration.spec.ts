@@ -81,3 +81,69 @@ describe('PrismaUserDirectory.findMaintenanceCompanyId (integration)', () => {
     ).resolves.toBeNull();
   });
 });
+
+// signer-name S5: the name that gets frozen on a session is the user's current
+// one, soft-deleted users included (like the other lookups of this port).
+describe('PrismaUserDirectory.findFullNameById (integration)', () => {
+  let prisma: PrismaService;
+  let directory: PrismaUserDirectory;
+
+  beforeAll(async () => {
+    prisma = new PrismaService();
+    await prisma.$connect();
+    directory = new PrismaUserDirectory(prisma);
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  const createUser = async (fullName: string): Promise<string> => {
+    const id = idGenerator.generate();
+    await prisma.user.create({
+      data: {
+        fullName,
+        id,
+        email: `name-${randomUUID()}@example.com`,
+        passwordHash: 'argon2id$hash',
+        role: 'MAINTENANCE_TECHNICIAN',
+        deletedAt: null,
+      },
+    });
+    return id;
+  };
+
+  it('returns the full name of a soft-deleted user too', async () => {
+    const userId = await createUser('Ana Garcia');
+    await prisma.user.update({
+      where: { id: userId },
+      data: { deletedAt: new Date() },
+    });
+
+    await expect(directory.findFullNameById(userId)).resolves.toBe(
+      'Ana Garcia',
+    );
+  });
+
+  it("returns the user's current full name, following a rename", async () => {
+    const userId = await createUser('Ana Garcia');
+    await expect(directory.findFullNameById(userId)).resolves.toBe(
+      'Ana Garcia',
+    );
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { fullName: 'Ana Garcia-Lopez' },
+    });
+
+    await expect(directory.findFullNameById(userId)).resolves.toBe(
+      'Ana Garcia-Lopez',
+    );
+  });
+
+  it('returns null for an id that does not exist', async () => {
+    await expect(
+      directory.findFullNameById(idGenerator.generate()),
+    ).resolves.toBeNull();
+  });
+});

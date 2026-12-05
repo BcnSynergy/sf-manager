@@ -85,6 +85,13 @@ class InMemoryUserRepositoryBackedUserDirectory implements UserDirectory {
     }
     return result;
   }
+
+  // signer-name S5: the performer's current full name, read on completion
+  // (active users only, as above).
+  async findFullNameById(userId: string): Promise<string | null> {
+    const user = await this.users.findById(userId);
+    return user?.fullName ?? null;
+  }
 }
 
 class InMemoryTokenDenylist implements TokenDenylist {

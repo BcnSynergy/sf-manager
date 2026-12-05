@@ -34,6 +34,9 @@ export interface ReviewSessionProps {
   // recorded once when the session is signed. `null` for a draft and for a
   // session signed before the signature existed. Never leaves the API.
   signatureStorageKey?: string | null;
+  // signer-name: the performer's full name, copied onto the session in the
+  // same write that completes it. `null` for a draft.
+  performerName?: string | null;
   // Optional: the repository (Phase 4/5) is the source of truth for
   // persisted entries; this in-memory list lets the aggregate itself apply
   // the `@@unique([reviewSessionId, inspectableElementId])` upsert
@@ -54,6 +57,7 @@ export class ReviewSession {
   // — this class exposes no method that ever changes it after construction.
   readonly performedByCompanyId: string | null;
   readonly signatureStorageKey: string | null;
+  readonly performerName: string | null;
   private readonly entriesByElementId: Map<string, ElementReviewEntry>;
 
   constructor(props: ReviewSessionProps) {
@@ -66,6 +70,7 @@ export class ReviewSession {
     this.completedAt = props.completedAt;
     this.performedByCompanyId = props.performedByCompanyId ?? null;
     this.signatureStorageKey = props.signatureStorageKey ?? null;
+    this.performerName = props.performerName ?? null;
     this.entriesByElementId = new Map(
       (props.entries ?? []).map((entry) => [entry.inspectableElementId, entry]),
     );

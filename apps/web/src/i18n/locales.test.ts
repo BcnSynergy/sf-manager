@@ -1018,3 +1018,42 @@ describe('assignment deactivation confirmations (TD-61)', () => {
     },
   );
 });
+
+// signer-name fresh review W-1: the key sets can match while a translation
+// still names a different interpolation placeholder (for example `{{email}}`
+// after the code started passing `signer`), which renders the placeholder
+// literally. Every key must use the same `{{...}}` names in all three files.
+function collectStrings(tree: LocaleTree, prefix = ''): [string, string][] {
+  return Object.entries(tree).flatMap(([key, value]): [string, string][] => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return typeof value === 'string' ? [[path, value]] : collectStrings(value, path);
+  });
+}
+
+function placeholdersOf(text: string): string[] {
+  return [...new Set([...text.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map((m) => m[1]))].sort();
+}
+
+describe('locale placeholder parity (en/es/ca)', () => {
+  const byLocale = {
+    en: new Map(collectStrings(en as LocaleTree)),
+    es: new Map(collectStrings(es as LocaleTree)),
+    ca: new Map(collectStrings(ca as LocaleTree)),
+  };
+
+  it.each(['es', 'ca'] as const)('%s uses the same placeholders as en for every key', (locale) => {
+    const mismatches = [...byLocale.en].flatMap(([path, enText]) => {
+      const other = byLocale[locale].get(path);
+      if (other === undefined) {
+        return [];
+      }
+      const expected = placeholdersOf(enText);
+      const actual = placeholdersOf(other);
+      return expected.join(',') === actual.join(',')
+        ? []
+        : [`${path}: en ${expected} vs ${actual}`];
+    });
+
+    expect(mismatches).toEqual([]);
+  });
+});

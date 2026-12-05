@@ -105,6 +105,13 @@ export class ReviewDocumentResponseDto {
   @ApiProperty()
   performedByEmail!: string;
 
+  // signer-name: the performer's full name as frozen when the session was
+  // completed; null only when a session has none (the migration fills every
+  // session completed earlier, so in practice only one completed by the
+  // previous app version during a deploy).
+  @ApiProperty({ type: String, nullable: true })
+  performedByName!: string | null;
+
   @ApiProperty({ enum: ['completed'] })
   status!: string;
 
