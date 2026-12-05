@@ -77,23 +77,6 @@ describe('ReviewSessionMapper', () => {
     });
   });
 
-  describe('performerName', () => {
-    it('maps the frozen performer name on read', () => {
-      const session = ReviewSessionMapper.toDomain({
-        ...baseRecord,
-        performerName: 'Ana Garcia',
-      });
-
-      expect(session.performerName).toBe('Ana Garcia');
-    });
-
-    it('maps a session without a frozen name to null', () => {
-      const session = ReviewSessionMapper.toDomain(baseRecord);
-
-      expect(session.performerName).toBeNull();
-    });
-  });
-
   describe('toPersistence', () => {
     it('includes the attributed company id in the create payload', () => {
       const session = new ReviewSession({

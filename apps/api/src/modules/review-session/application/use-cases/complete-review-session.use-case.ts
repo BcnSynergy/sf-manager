@@ -148,6 +148,8 @@ export class CompleteReviewSessionUseCase {
     const performerName = await this.userDirectory.findFullNameById(
       actor.userId,
     );
+    // Believed unreachable: the actor is an authenticated, active user, so
+    // its row exists (EN-294 tracks a typed error and a test).
     if (performerName === null) {
       throw new Error(`Performer ${actor.userId} has no user record`);
     }

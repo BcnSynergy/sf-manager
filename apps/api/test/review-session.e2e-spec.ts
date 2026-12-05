@@ -73,11 +73,6 @@ class InMemoryUserRepositoryBackedUserDirectory implements UserDirectory {
   // only) is sufficient here. Kept in sync with review-history.e2e-spec.ts's
   // identical double so this class never silently drifts out of `UserDirectory`
   // conformance again (isolatedModules doesn't type-check `implements` here).
-  async findFullNameById(userId: string): Promise<string | null> {
-    const user = await this.users.findById(userId);
-    return user?.fullName ?? null;
-  }
-
   async findEmailsByIds(
     userIds: readonly string[],
   ): Promise<Map<string, string>> {
@@ -89,6 +84,13 @@ class InMemoryUserRepositoryBackedUserDirectory implements UserDirectory {
       }
     }
     return result;
+  }
+
+  // signer-name S5: the performer's current full name, read on completion
+  // (active users only, as above).
+  async findFullNameById(userId: string): Promise<string | null> {
+    const user = await this.users.findById(userId);
+    return user?.fullName ?? null;
   }
 }
 

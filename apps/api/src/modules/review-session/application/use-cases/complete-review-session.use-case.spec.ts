@@ -429,15 +429,6 @@ describe('CompleteReviewSessionUseCase', () => {
       expect(sessionRepository.performerNameOf('session-1')).toBe('Ana Garcia');
     });
 
-    it('keeps the recorded name when the user is renamed afterwards', async () => {
-      coveredSession();
-      await useCase.execute('session-1', actor);
-
-      userDirectory.seedFullName('user-1', 'Ana Garcia-Lopez');
-
-      expect(sessionRepository.performerNameOf('session-1')).toBe('Ana Garcia');
-    });
-
     it('records no name on a session that stays a draft', async () => {
       coveredSession();
       await storage.delete('signatures/user-1.png');

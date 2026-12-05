@@ -82,11 +82,6 @@ class InMemoryUserRepositoryBackedUserDirectory implements UserDirectory {
   // soft-deleted performer's email — so `findById` (active users only) is
   // sufficient here. One batched resolve, mirroring the real adapter's "one
   // query, not N" contract.
-  async findFullNameById(userId: string): Promise<string | null> {
-    const user = await this.users.findById(userId);
-    return user?.fullName ?? null;
-  }
-
   async findEmailsByIds(
     userIds: readonly string[],
   ): Promise<Map<string, string>> {
@@ -98,6 +93,13 @@ class InMemoryUserRepositoryBackedUserDirectory implements UserDirectory {
       }
     }
     return result;
+  }
+
+  // signer-name S5: the performer's current full name, read on completion
+  // (active users only, as above).
+  async findFullNameById(userId: string): Promise<string | null> {
+    const user = await this.users.findById(userId);
+    return user?.fullName ?? null;
   }
 }
 

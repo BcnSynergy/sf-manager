@@ -1375,10 +1375,13 @@ content type`). Today that is the only 415 it raises, but a future one
   `performerName` there too (email for sessions without one) would make
   them consistent. Also, `CompleteReviewSessionUseCase` throws a plain
   `Error` when the performer has no user record, which cannot happen today
-  and has no test. Evidence:
+  and has no test. And the review document's `emailUnknown` key now
+  stands for an unknown signer (name, then email), so its name no longer
+  says what it holds. Evidence:
   `apps/api/src/modules/review-session/application/use-cases/list-review-history.use-case.ts`,
   `apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`.
-  Origin: `signer-name` T2 writer report, 2026-12-05.
+  Origin: `signer-name` T2 writer report and native review (R2-004,
+  R2-005, R3-002), 2026-12-05.
 
 ## Done
 
