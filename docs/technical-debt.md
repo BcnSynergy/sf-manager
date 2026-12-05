@@ -49,6 +49,75 @@ project's Engram memory on 2026-10-09.
   about the fragment token now names this exception (2026-11-20). Origin:
   `password-reset` T3 production check.
 
+- **TD-62**: the app shows no privacy notice. Neither the login page nor
+  the app tells users who the data controller is, what personal data is
+  processed (for example the account email, role and company or community
+  assignments, the performer's email printed on review documents, the
+  registered and per-session signatures, review photos, session tokens,
+  pseudonymized throttle keys, the organization profile's contact details
+  and logs), for what purpose and on which legal basis, how long it is
+  kept, who processes it, and how to exercise their rights. GDPR Article 13
+  requires this, and Article 14 too, because an admin creates the accounts
+  rather than the users themselves. Fix: a privacy notice page linked from
+  the login page and the nav, in en/es/ca; its text is a legal decision,
+  not an engineering one. Evidence: no such page in `apps/web/src`.
+  Origin: data-protection review, 2026-12-05.
+- **TD-63**: a former user's personal data cannot be erased. Deleting a
+  user only sets `deletedAt` (ADR-010): the email stays in `User` for good,
+  and the user's registered signature image (`ReviewerSignature`) stays in
+  storage, since deactivation does not touch it. Completed review sessions,
+  with their signature copy, photos and the performer's email, can never be
+  deleted (ADR-010; drafts can). That rule has a recorded basis: RIPCI
+  obliges the maintenance company to keep the supporting documentation for
+  at least five years (ADR-010, `docs/compliance/ripci.txt`). What is
+  missing is a maximum period, its GDPR basis, and a way to erase or
+  anonymize what no rule requires keeping any longer (GDPR Article 17), for
+  example a former user's account and registered signature. Fix: decide,
+  with legal advice, the maximum periods, then add an erase or anonymize
+  path. Evidence: `apps/api/prisma/schema.prisma` (`User.deletedAt`,
+  `ReviewerSignature`, `ReviewSession` without `deletedAt`),
+  `docs/adr/ADR-010-soft-delete-strategy.md`. Origin: data-protection
+  review, 2026-12-05.
+- **TD-64**: no policy covers signatures and review photos. A user's
+  handwritten signature (registered once in `ReviewerSignature`, copied per
+  completed session in `ReviewSession.signatureStorageKey`) is personal
+  data, and review photos (`ReviewPhoto`) can show people, homes or number
+  plates. Nothing tells technicians what not to photograph, and nothing
+  says who may see these files or how long they are kept. Fix: a short
+  usage rule for photos in the app or the manual, and their retention in
+  TD-66's schedule. Evidence: `apps/api/prisma/schema.prisma`
+  (`ReviewerSignature`, `ReviewSession`, `ReviewPhoto`). Origin:
+  data-protection review, 2026-12-05.
+- **TD-65**: the processors that receive personal data are not fully
+  documented. Oracle Cloud hosts the server and database; Cloudflare R2
+  holds the off-site backups (dumps and files archives, encrypted with
+  `OFFSITE_ENCRYPTION_PASSWORD` before they leave the server); Brevo sends
+  the emails (see TD-53). ADR-018 records Brevo as an EU company with EU
+  data, but the repo records no data processing agreement (GDPR Article 28)
+  for any of them, and no data location or transfer safeguard for Oracle
+  or R2. Fix: record each processor, its agreement, its region and any
+  transfer safeguard in an operations document. Evidence: README (stack
+  table, "Off-site copies"), ADR-018. Origin: data-protection review,
+  2026-12-05.
+- **TD-66**: there is no record of processing activities and no retention
+  schedule. GDPR Article 30 asks the controller (and processors) for a
+  record of what is processed, why, for whom and for how long. Some
+  short-lived data is already deleted after it expires (password reset
+  tokens, refresh token families, the token denylist, throttle counters),
+  though only the next time a login, logout, confirmed reset or throttled
+  request runs the cleanup, not on a schedule; and the local dumps and files archives are kept 14 days
+  (`BACKUP_RETENTION_DAYS`). No retention rule exists for accounts, review
+  records, signatures, photos or logs, and the off-site copy never deletes
+  anything in its bucket, so its encrypted backups stay there indefinitely
+  unless the bucket has a lifecycle rule. Fix: write the record and a
+  retention schedule (accounts, review records with RIPCI's five-year
+  minimum, signatures, photos, backups, logs, and EN-24's open question on
+  blocked-login identities), then apply it (for example a lifecycle rule
+  on the off-site bucket, and TD-63's erase path). Evidence: README
+  ("Database backups", "Off-site copies"), the expiry purges in
+  `apps/api/src/modules/auth/infrastructure/persistence/`. Origin:
+  data-protection review, 2026-12-05.
+
 ### Low
 
 - **TD-32**: CI scope deferred by `ci-pipeline` (ADR-006): coverage
