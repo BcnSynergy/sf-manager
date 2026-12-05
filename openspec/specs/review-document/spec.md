@@ -30,12 +30,12 @@ The system MUST let an authorized caller read the review document of one
 `completed` session by its identifier. A successful response MUST carry
 four parts, returned as structured data:
 
-| Part            | Required content                                                                                                                                                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Letterhead      | The organization profile's `name`, `legalName`, `taxId`, `address`, `phone` and `email`, verbatim — blank values as empty strings, no substitution and no completeness flag — and `hasLogo` (_The Document Carries the Organization Logo_) |
-| Session data    | The community's name, the template's element type, frequency, name and version, the session's `startedAt` and `completedAt`, and the attributed maintenance company's name when the session carries an attribution                         |
-| Recorded record | Every entry the history read-back returns for that session — each with its element's `code`, `name` and `location`, its answers paired with the snapshotted question wording, and, for an unreviewed element, its recorded reason          |
-| Signature       | The signer, identified by the performer's email, the signing date, equal to `completedAt`, and `hasSignature` (_The Document Carries the Session Signature_)                                                                               |
+| Part            | Required content                                                                                                                                                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Letterhead      | The organization profile's `name`, `legalName`, `taxId`, `address`, `phone` and `email`, verbatim — blank values as empty strings, no substitution and no completeness flag — and `hasLogo` (_The Document Carries the Organization Logo_)                        |
+| Session data    | The community's name, the template's element type, frequency, name and version, the session's `startedAt` and `completedAt`, and the attributed maintenance company's name when the session carries an attribution                                                |
+| Recorded record | Every entry the history read-back returns for that session — each with its element's `code`, `name` and `location`, its answers paired with the snapshotted question wording, and, for an unreviewed element, its recorded reason                                 |
+| Signature       | The signer, identified by the performer's email and by the full name frozen at signing (`performedByName`, _The Document Carries the Signer's Name_), the signing date, equal to `completedAt`, and `hasSignature` (_The Document Carries the Session Signature_) |
 
 The recorded record MUST match _Scoped Read-Back of One Historical
 Session_ for the same session in its **entry set, answers, snapshotted
@@ -359,6 +359,28 @@ recorded file is missing, the route MUST answer `404`.
 - GIVEN a `completed` session signed with a signature, and its performer later registers a different signature
 - WHEN a caller reads the session's signature
 - THEN the response MUST be the image the performer had when signing
+
+### Requirement: The Document Carries the Signer's Name
+
+The document MUST carry `performedByName`, the performer's full name as it
+was frozen on the session when it was completed (`review-session-management`,
+_Completion Is the Signing Act_), alongside the unchanged `performedByEmail`.
+It MUST be `null` for a session that has none, and the read MUST NOT
+substitute the user's current name. Every other field of the document MUST be
+unchanged, and the scope gate MUST be the same one that guards the rest of
+the document.
+
+#### Scenario: A reader sees the name frozen at signing
+
+- GIVEN a `completed` session whose performer was named `Ana Garcia` when it was completed, and who has since been renamed
+- WHEN a caller who may open its document reads it
+- THEN the document MUST carry `performedByName: "Ana Garcia"` and the performer's `performedByEmail`
+
+#### Scenario: A session without a frozen name
+
+- GIVEN a `completed` session with no `performerName`
+- WHEN a caller who may open its document reads it
+- THEN the document MUST carry `performedByName: null` and every other field as before
 
 ### Requirement: Reference Labels Are Read Live in This Slice
 

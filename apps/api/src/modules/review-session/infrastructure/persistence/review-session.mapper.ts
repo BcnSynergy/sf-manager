@@ -33,6 +33,7 @@ export class ReviewSessionMapper {
       completedAt: record.completedAt,
       performedByCompanyId: record.performedByCompanyId,
       signatureStorageKey: record.signatureStorageKey,
+      performerName: record.performerName,
       entries: entryRecords.map((entry) => this.entryToDomain(entry)),
     });
   }

@@ -182,9 +182,11 @@ function SessionDataRegion({ document, locale }: { document: ReviewDocument; loc
 
 // spec: review-document-ui "Document Page Content" (signature footer). The
 // signer is always the performer (design.md "Signing is copy, not state") —
-// no separate `signedBy` field exists; `performedByEmail` may be the
-// defensive-fallback empty string, rendered as a placeholder like every
-// other unresolvable-lookup field on this page. reviewer-signature: when the
+// no separate `signedBy` field exists. signer-name: it shows the name frozen
+// on the session when there is one (`performedByName`), else the email as
+// before; `performedByEmail` may be the defensive-fallback empty string,
+// rendered as a placeholder like every other unresolvable-lookup field on
+// this page. reviewer-signature: when the
 // session has a signature copy its image heads the footer, printed with it;
 // `hasSignature` can be true while the file is gone (the read then answers
 // 404), so an image that fails to load is dropped without an error. The
@@ -207,7 +209,10 @@ function SignatureFooter({ document, locale }: { document: ReviewDocument; local
       )}
       <p data-testid="review-document-signed-by">
         {t('reviewDocument.footer.signedByLabel', {
-          email: document.performedByEmail || t('reviewDocument.footer.emailUnknown'),
+          signer:
+            document.performedByName ||
+            document.performedByEmail ||
+            t('reviewDocument.footer.emailUnknown'),
         })}
       </p>
       {document.completedAt !== null && (

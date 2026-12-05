@@ -639,7 +639,7 @@
       "button": "Print"
     },
     "footer": {
-      "signedByLabel": "Signed by: {{email}}",
+      "signedByLabel": "Signed by: {{signer}}",
       "emailUnknown": "Unknown signer",
       "signedAtLabel": "Signed on: {{date}}",
       "signatureAlt": "Signature of the signer"

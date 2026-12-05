@@ -105,6 +105,11 @@ export class ReviewDocumentResponseDto {
   @ApiProperty()
   performedByEmail!: string;
 
+  // signer-name: the performer's full name as frozen when the session was
+  // completed; null for a session completed before names were frozen.
+  @ApiProperty({ type: String, nullable: true })
+  performedByName!: string | null;
+
   @ApiProperty({ enum: ['completed'] })
   status!: string;
 

@@ -417,6 +417,10 @@ model ReviewSession {
   // completed before the signature existed; never updated afterwards.
   signatureStorageKey String? @unique
 
+  // signer-name: the performer's full name, frozen in the write that completes
+  // the session (a later rename never changes it). Null for a draft.
+  performerName String?
+
   // Prisma-VISIBLE regular indexes. Postgres does not auto-index
   // FK-referencing columns; both are filtered by the by-community and
   // by-performer read paths.

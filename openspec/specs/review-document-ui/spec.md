@@ -12,7 +12,7 @@ it (supersedes proposal question 3, decided 2026-09-23). What each role
 may open is decided entirely by the server.
 
 Shipped in the same change as its API, per ADR-006's 2026-08-25
-addendum. Out of scope (deferred, EN-245): signer full name. Also out of
+addendum. Out of scope (deferred, EN-245): reference-label snapshots. Also out of
 scope: any download, email or share control. The signer's signature image
 is shown since reviewer-signature (_The Signature Footer Shows the
 Signature Image_).
@@ -57,7 +57,7 @@ The page MUST render, in this order:
 | Letterhead       | The organization's non-blank profile fields (see _A Blank or Incomplete Profile Still Prints_)                                                                                                                                                                                                                                                                                                                                                                           |
 | Session data     | Community name, localized element type, localized frequency, template name and version, start and completion dates, and the maintenance company's name when present                                                                                                                                                                                                                                                                                                      |
 | Record           | Every entry, in the deterministic order the server returns them (element code ascending, entries lacking a code last; ties, including among code-less entries, broken by recorded time then entry id — `review-document`): its element's code, name and location, then each question's snapshotted wording, in the frozen template's question order, with its localized answer; or, for an unreviewed element, a localized "not reviewed" label with its recorded reason |
-| Signature footer | A localized "signed by" label with the performer's email, and the signing date equal to `completedAt`, rendered as **date and time** (`HH:mm`), fixed to `Europe/Madrid`; and the signature image when the session has one (_The Signature Footer Shows the Signature Image_)                                                                                                                                                                                            |
+| Signature footer | A localized "signed by" label with the signer's name (`performedByName`, the full name frozen at signing) or, when the session has none, the performer's email, and the signing date equal to `completedAt`, rendered as **date and time** (`HH:mm`), fixed to `Europe/Madrid`; and the signature image when the session has one (_The Signature Footer Shows the Signature Image_)                                                                                      |
 
 A deactivated or soft-deleted element MUST render under its real code,
 name and location, exactly as an active element does. Only an entry
@@ -73,7 +73,9 @@ render its letterhead, session data and signature footer, with the
 record region showing no entry and no error about its entries (the
 photo note below may still appear there). The page MUST NOT hide,
 re-sort or truncate entries, and MUST NOT render a signer name other than
-the email. (Previously: also MUST NOT render a signature image.)
+the frozen `performedByName` or, when it is `null`, the email: the signer
+MUST NOT be a name read live from the user. (Previously: the signer was
+always the email; also MUST NOT render a signature image.)
 
 Each entry MUST also show the photos of its element in that session
 (`review-history` _Photos of a Completed Review Are Read Through the
@@ -104,7 +106,7 @@ is no such group when every photo has its entry (EN-228).
 
 - GIVEN a completed session with answered elements, one unreviewed element and an attributed company
 - WHEN an in-scope user opens its document page
-- THEN the letterhead, session data, every entry with its answers or reason, and the signature footer with email and signing date MUST be shown
+- THEN the letterhead, session data, every entry with its answers or reason, and the signature footer with the signer and signing date MUST be shown
 
 #### Scenario: A session with no company omits the company line
 
@@ -123,6 +125,18 @@ is no such group when every photo has its entry (EN-228).
 - GIVEN a `completed` session with no recorded entries
 - WHEN its document page renders
 - THEN the letterhead, session data and signature footer MUST render, and the record region MUST show no entry and no error
+
+#### Scenario: The footer shows the signer's frozen name
+
+- GIVEN a document whose `performedByName` is `Ana Garcia` and whose `performedByEmail` is `tech@example.com`
+- WHEN its page renders
+- THEN the signature footer's "signed by" line MUST show `Ana Garcia` and MUST NOT show the email
+
+#### Scenario: The footer falls back to the email without a frozen name
+
+- GIVEN a document whose `performedByName` is `null`
+- WHEN its page renders
+- THEN the "signed by" line MUST show the performer's email, as before
 
 #### Scenario: A decommissioned or soft-deleted element renders its real identity
 

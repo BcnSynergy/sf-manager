@@ -156,6 +156,9 @@ export type ReviewDocument = {
   maintenanceCompanyName: string | null;
   performedById: string;
   performedByEmail: string;
+  // signer-name: the performer's full name frozen when the session was
+  // completed; null for a session completed before names were frozen.
+  performedByName: string | null;
   status: 'completed';
   startedAt: string;
   completedAt: string | null;

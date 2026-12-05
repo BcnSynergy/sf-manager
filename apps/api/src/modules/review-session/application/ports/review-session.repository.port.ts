@@ -82,7 +82,14 @@ export interface ReviewSessionRepository {
   // REVIEW_SESSION_NOT_EDITABLE (design.md Decision 8). `signatureStorageKey`
   // (reviewer-signature T2) is the session-owned copy of the performer's
   // signature, recorded in the SAME write that completes the session.
-  complete(id: string, at: Date, signatureStorageKey: string): Promise<boolean>;
+  // signer-name: `performerName` is the performer's full name at the moment
+  // of signing, recorded in the same write and never updated afterwards.
+  complete(
+    id: string,
+    at: Date,
+    signatureStorageKey: string,
+    performerName: string,
+  ): Promise<boolean>;
 
   // EN-244: the subset of `storageKeys` that some session's signature copy
   // (`signatureStorageKey`) references. Sessions are never deleted, so every

@@ -244,6 +244,7 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
     id: string,
     at: Date,
     signatureStorageKey: string,
+    performerName: string,
   ): Promise<boolean> {
     const result = await this.prisma.reviewSession.updateMany({
       where: { id, status: 'draft' },
@@ -251,6 +252,7 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
         status: 'completed',
         completedAt: at,
         signatureStorageKey,
+        performerName,
       },
     });
 

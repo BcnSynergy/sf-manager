@@ -51,6 +51,9 @@ export interface ReadReviewDocumentResult {
   maintenanceCompanyName: string | null; // null = no company recorded
   performedById: string;
   performedByEmail: string;
+  // signer-name: the performer's full name frozen when the session was
+  // completed; null for a session completed before names were frozen.
+  performedByName: string | null;
   status: ReviewSessionStatus;
   startedAt: Date;
   completedAt: Date | null;
@@ -188,6 +191,7 @@ export class ReadReviewDocumentUseCase {
       maintenanceCompanyName,
       performedById: session.performedById,
       performedByEmail,
+      performedByName: session.performerName,
       status: session.status,
       startedAt: session.startedAt,
       completedAt: session.completedAt,
