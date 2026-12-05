@@ -303,7 +303,8 @@ jobs:
         run: |
           short=$(git rev-parse --short=7 HEAD)
           source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          for app in api web; do
+          apps='api web'
+          for app in $apps; do
             image="ghcr.io/bcnsynergy/sf-manager-$app"
             # One digest file per platform: digests/<app>-<arch>. Keep
             # $platforms in step with the publish-platform matrix; a missing
@@ -327,17 +328,19 @@ jobs:
               --annotation "index:org.opencontainers.image.source=$source" $refs
             docker buildx imagetools inspect "$image:sha-$short"
           done
-          # Read the head once, after both `sha-` tags exist, so both
-          # images' `main` tags move together or not at all. A failed or
-          # empty lookup fails the job instead of leaving `main` unmoved
-          # while the run passes (TD-60); rerunning the job then moves
-          # `main` if main still points at this commit.
+          # Read the head once, after both `sha-` tags exist, so a single
+          # answer decides both images' `main` tags. A failed or empty
+          # lookup fails the job instead of leaving `main` unmoved while
+          # the run passes (TD-60). Moving the tags is not atomic: if the
+          # second move fails, the job fails with only the first moved.
+          # Rerunning the job moves both if main still points at this
+          # commit.
           if ! head=$(set -o pipefail; git ls-remote origin refs/heads/main | cut -f1) ||
             [ -z "$head" ]; then
             echo "::error::could not read the head of main; the images' main tags were not moved"
             exit 1
           fi
-          for app in api web; do
+          for app in $apps; do
             image="ghcr.io/bcnsynergy/sf-manager-$app"
             if [ "$head" = "$GITHUB_SHA" ]; then
               docker buildx imagetools create -t "$image:main" "$image:sha-$short"
