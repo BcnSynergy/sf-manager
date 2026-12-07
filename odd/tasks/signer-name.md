@@ -17,7 +17,7 @@ Branches: `signer-name/NN-slug`, one per PR, `stacked-to-main`. Test runners: Je
 | ID  | Specs      | Route     | Status                     | Commit             |
 | --- | ---------- | --------- | -------------------------- | ------------------ |
 | T1  | S1-S4      | delegated | merged (PR #526, d8ff3477) | b3a53a4b..16e50089 |
-| T2  | S1, S5, S6 | delegated | PR #527 open               | a09c7360..0217d857 |
+| T2  | S1, S5, S6 | delegated | merged (PR #527, bd3b8c8a) | a09c7360..0217d857 |
 
 - T1 (PR 1/2): `User.fullName` (migration with S3's backfill), domain entity, mapper, shared Zod schemas, create/update/list use cases and DTOs, Swagger, web create and edit forms, seeds, specs `user-management`, `user-admin-ui`, and the seed specs if they list user fields. Risk: item 1 (migration that fills existing rows).
 - T2 (PR 2/2): `ReviewSession.performerName` (migration with S5's backfill), set at completion, document read and page, specs `review-session-management`, `review-document`, `review-document-ui`. Risk: item 1 (migration that fills existing rows).
@@ -42,3 +42,4 @@ Branches: `signer-name/NN-slug`, one per PR, `stacked-to-main`. Test runners: Je
 - L15 (2026-12-05) T2 native review (risk, readability, reliability, whole branch): approved. Fixed: a duplicated `describe('performerName')` block in the mapper spec (R2-001, R3-001); the e2e user-directory doubles' comment now sits above `findEmailsByIds` again (R2-002); the unreachable missing-user branch is commented (R2-005); the vacuous unit test 'keeps the recorded name when the user is renamed afterwards' was removed (R2-003, R3-003), since the freeze is proved by the repository integration test, the review-history e2e test and the browser check. R2-004 and R3-002 went to EN-294.
 - L16 (2026-12-05) T2 fresh review (worktree, mutation probes, independent verifier for risk item 1): APPROVE, 10 of 13 probes caught; no `performerName` drift on a throwaway database. W-1 fixed with a placeholder parity test in `locales.test.ts` (probe P12, `es` keeping `{{email}}`, now fails); W-2 fixed with a soft-deleted lookup test (probe P11 now fails); S-2 comments reworded; S-1 and S-3 added to EN-294; W-3 (PR number in the T2 row and EN-245) after the PR exists. The leftover review worktree was clean and removed.
 - L17 (2026-12-05) T2 pushed; PR #527 opened.
+- L18 (2026-12-05) T2 merged as bd3b8c8a (main CI green, run 47570774019). Deployed to demo (run 47572380000) and production (run 47572747986), both successful; the S3 and S5 backfills ran there. Both tasks are done and the feature is closed. Rolling back below bd3b8c8a needs the `performerName` migration reverted, and below d8ff3477 the `fullName` one too; demo and production had neither before this deploy.
