@@ -9,6 +9,7 @@ import { Community } from '../../../community/domain/community.entity';
 import { ReviewSession } from '../../domain/review-session.entity';
 import { PrismaReviewPhotoRepository } from './prisma-review-photo.repository';
 import { PrismaReviewSessionRepository } from './prisma-review-session.repository';
+import { emptyLabelSnapshot } from '../../application/use-cases/testing/label-snapshot.fixture';
 
 const idGenerator = new UuidV7IdGenerator();
 
@@ -129,6 +130,7 @@ describe('ReviewSession.performedByCompanyId — no write path beyond create() e
       new Date(),
       `review-signatures/${session.id}-test.png`,
       'Test Performer',
+      emptyLabelSnapshot,
     );
     expect(completed).toBe(true);
 

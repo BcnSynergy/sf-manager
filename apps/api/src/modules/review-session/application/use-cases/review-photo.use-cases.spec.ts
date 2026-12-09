@@ -28,6 +28,7 @@ import { UploadReviewPhotoUseCase } from './upload-review-photo.use-case';
 import { ListReviewPhotosUseCase } from './list-review-photos.use-case';
 import { ReadReviewPhotoUseCase } from './read-review-photo.use-case';
 import { DeleteReviewPhotoUseCase } from './delete-review-photo.use-case';
+import { emptyLabelSnapshot } from './testing/label-snapshot.fixture';
 
 const actor = { userId: 'user-1', role: 'MAINTENANCE_TECHNICIAN' as const };
 
@@ -217,6 +218,7 @@ describe('review photo use cases', () => {
         new Date(),
         'review-signatures/session-1-test.png',
         'Test Performer',
+        emptyLabelSnapshot,
       );
 
       await expect(
@@ -233,6 +235,7 @@ describe('review photo use cases', () => {
         new Date(),
         'review-signatures/session-1-test.png',
         'Test Performer',
+        emptyLabelSnapshot,
       );
       const put = jest.spyOn(files, 'put');
 
@@ -356,6 +359,7 @@ describe('review photo use cases', () => {
         new Date(),
         'review-signatures/session-1-test.png',
         'Test Performer',
+        emptyLabelSnapshot,
       );
       elements.seed(element({ id: 'element-1', deactivatedAt: new Date() }));
 
@@ -376,6 +380,7 @@ describe('review photo use cases', () => {
         new Date(),
         'review-signatures/session-1-test.png',
         'Test Performer',
+        emptyLabelSnapshot,
       );
 
       const result = await list.execute('session-1', 'element-1', actor);
@@ -489,6 +494,7 @@ describe('review photo use cases', () => {
         new Date(),
         'review-signatures/session-1-test.png',
         'Test Performer',
+        emptyLabelSnapshot,
       );
 
       await expect(

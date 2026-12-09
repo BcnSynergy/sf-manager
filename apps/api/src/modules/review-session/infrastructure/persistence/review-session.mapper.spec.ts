@@ -19,6 +19,16 @@ describe('ReviewSessionMapper', () => {
     performedByCompanyId: null as string | null,
     signatureStorageKey: null as string | null,
     performerName: null as string | null,
+    letterheadName: null as string | null,
+    letterheadLegalName: null as string | null,
+    letterheadTaxId: null as string | null,
+    letterheadAddress: null as string | null,
+    letterheadPhone: null as string | null,
+    letterheadEmail: null as string | null,
+    letterheadLogoKey: null as string | null,
+    communityName: null as string | null,
+    maintenanceCompanyName: null as string | null,
+    performerEmail: null as string | null,
   };
 
   describe('toDomain', () => {

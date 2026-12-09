@@ -15,6 +15,7 @@ import { ReviewSession } from '../../domain/review-session.entity';
 import type { ReviewPhoto } from '../../domain/review-photo';
 import { PrismaReviewSessionRepository } from './prisma-review-session.repository';
 import { PrismaReviewPhotoRepository } from './prisma-review-photo.repository';
+import { emptyLabelSnapshot } from '../../application/use-cases/testing/label-snapshot.fixture';
 
 const idGenerator = new UuidV7IdGenerator();
 const codeGenerator = new RandomElementCodeGenerator();
@@ -349,6 +350,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
         new Date(),
         `review-signatures/${sessionId}-test.png`,
         'Test Performer',
+        emptyLabelSnapshot,
       ),
     ).resolves.toBe(true);
 
@@ -433,6 +435,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
       new Date(),
       `review-signatures/${sessionId}-test.png`,
       'Test Performer',
+      emptyLabelSnapshot,
     );
 
     await expect(photos.discardDraftWithPhotoKeys(sessionId)).resolves.toEqual({
@@ -600,6 +603,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
           new Date(),
           `review-signatures/${sessionId}-test.png`,
           'Test Performer',
+          emptyLabelSnapshot,
         ),
       () => otherPhotos.addToDraft(photo(sessionId, elementId), 3),
     );
@@ -625,6 +629,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
           new Date(),
           `review-signatures/${sessionId}-test.png`,
           'Test Performer',
+          emptyLabelSnapshot,
         ),
     );
 
@@ -652,6 +657,7 @@ describe('PrismaReviewPhotoRepository (integration)', () => {
         new Date(),
         `review-signatures/${completedId}-test.png`,
         'Test Performer',
+        emptyLabelSnapshot,
       ),
     ).resolves.toBe(true);
     const orphanKey = `review-photos/${idGenerator.generate()}.jpg`;

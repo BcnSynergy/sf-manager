@@ -4,6 +4,7 @@ import { OpenDraftAlreadyExistsError } from '../../../domain/errors/open-draft-a
 import { ReviewSessionNotFoundError } from '../../../domain/errors/review-session-not-found.error';
 import {
   ElementReviewEntryRow,
+  ReviewSessionLabelSnapshot,
   ReviewSessionRepository,
 } from '../../ports/review-session.repository.port';
 
@@ -44,6 +45,41 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
   // Test helper: the performer name complete() recorded, null when none.
   performerNameOf(id: string): string | null {
     return this.sessionsById.get(id)?.performerName ?? null;
+  }
+
+  // label-snapshot S2: the label snapshot complete() recorded, null when none.
+  private readonly labels = new Map<string, ReviewSessionLabelSnapshot>();
+
+  // label-snapshot W-1: element identities complete() copies onto the entries
+  // present at that moment (the Prisma adapter reads them from
+  // InspectableElement); keyed by session id, then element id.
+  private readonly elementIdentities = new Map<
+    string,
+    { code: string; name: string; location: string }
+  >();
+  private readonly entryLabels = new Map<
+    string,
+    Record<string, { code: string; name: string; location: string }>
+  >();
+
+  seedElementIdentity(
+    elementId: string,
+    identity: { code: string; name: string; location: string },
+  ): void {
+    this.elementIdentities.set(elementId, identity);
+  }
+
+  // Test helper: the element labels complete() recorded on the session's
+  // entries, keyed by element id ({} when none).
+  entryLabelsOf(
+    id: string,
+  ): Record<string, { code: string; name: string; location: string }> {
+    return this.entryLabels.get(id) ?? {};
+  }
+
+  // Test helper: the labels complete() recorded, null when none.
+  labelsOf(id: string): ReviewSessionLabelSnapshot | null {
+    return this.labels.get(id) ?? null;
   }
 
   seed(session: ReviewSession): void {
@@ -128,12 +164,25 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
     at: Date,
     signatureStorageKey: string,
     performerName: string,
+    labels: ReviewSessionLabelSnapshot,
   ): Promise<boolean> {
     const session = this.sessionsById.get(id);
     if (!session || session.status !== 'draft') {
       return Promise.resolve(false);
     }
     this.signatureKeys.set(id, signatureStorageKey);
+    this.labels.set(id, labels);
+    const entryLabels: Record<
+      string,
+      { code: string; name: string; location: string }
+    > = {};
+    for (const entry of session.entries) {
+      const identity = this.elementIdentities.get(entry.inspectableElementId);
+      if (identity) {
+        entryLabels[entry.inspectableElementId] = { ...identity };
+      }
+    }
+    this.entryLabels.set(id, entryLabels);
     this.sessionsById.set(
       id,
       new ReviewSession({

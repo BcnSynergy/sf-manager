@@ -54,6 +54,10 @@ import {
 import { User } from '../src/modules/users/domain/user.entity';
 import { InMemoryUserRepository } from '../src/modules/users/application/use-cases/testing/in-memory-user.repository';
 import type { Role } from '../src/modules/users/domain/role';
+import { REVIEW_DOCUMENT_NAME_DIRECTORY } from '../src/modules/review-session/application/ports/review-document-name-directory.port';
+import { InMemoryReviewDocumentNameDirectory } from '../src/modules/review-session/application/use-cases/testing/in-memory-review-document-name-directory';
+import { ORGANIZATION_PROFILE_REPOSITORY } from '../src/modules/organization-profile/application/ports/organization-profile.repository.port';
+import { InMemoryOrganizationProfileRepository } from '../src/modules/organization-profile/application/use-cases/testing/in-memory-organization-profile.repository';
 
 // review-history-company-scope/design.md Decision 1/5: e2e's own
 // UserDirectory double, backed by the SAME InMemoryUserRepository this
@@ -240,6 +244,11 @@ async function buildApp(seed: { users?: User[] }): Promise<BuiltApp> {
     .useValue(fileStorage)
     .overrideProvider(USER_DIRECTORY)
     .useValue(new InMemoryUserRepositoryBackedUserDirectory(userRepository))
+    // label-snapshot S2: completing reads the document's labels.
+    .overrideProvider(REVIEW_DOCUMENT_NAME_DIRECTORY)
+    .useValue(new InMemoryReviewDocumentNameDirectory())
+    .overrideProvider(ORGANIZATION_PROFILE_REPOSITORY)
+    .useValue(new InMemoryOrganizationProfileRepository())
     .overrideProvider(ThrottlerStorage)
     .useFactory({ factory: () => new ThrottlerStorageService() })
     .overrideProvider(LOGIN_FAILURE_LIMITER)

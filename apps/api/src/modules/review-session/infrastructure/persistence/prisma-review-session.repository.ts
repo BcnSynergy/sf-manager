@@ -7,6 +7,7 @@ import { OpenDraftAlreadyExistsError } from '../../domain/errors/open-draft-alre
 import { ReviewSessionNotFoundError } from '../../domain/errors/review-session-not-found.error';
 import {
   ElementReviewEntryRow,
+  ReviewSessionLabelSnapshot,
   ReviewSessionRepository,
 } from '../../application/ports/review-session.repository.port';
 import { ReviewSessionMapper } from './review-session.mapper';
@@ -245,18 +246,47 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
     at: Date,
     signatureStorageKey: string,
     performerName: string,
+    labels: ReviewSessionLabelSnapshot,
   ): Promise<boolean> {
-    const result = await this.prisma.reviewSession.updateMany({
-      where: { id, status: 'draft' },
-      data: {
-        status: 'completed',
-        completedAt: at,
-        signatureStorageKey,
-        performerName,
-      },
-    });
+    // One transaction: the session row and its entries' element labels are
+    // written together or not at all (label-snapshot S2).
+    return this.prisma.$transaction(async (tx) => {
+      const result = await tx.reviewSession.updateMany({
+        where: { id, status: 'draft' },
+        data: {
+          status: 'completed',
+          completedAt: at,
+          signatureStorageKey,
+          performerName,
+          letterheadName: labels.letterhead.name,
+          letterheadLegalName: labels.letterhead.legalName,
+          letterheadTaxId: labels.letterhead.taxId,
+          letterheadAddress: labels.letterhead.address,
+          letterheadPhone: labels.letterhead.phone,
+          letterheadEmail: labels.letterhead.email,
+          letterheadLogoKey: labels.letterhead.logoKey,
+          communityName: labels.communityName,
+          maintenanceCompanyName: labels.maintenanceCompanyName,
+          performerEmail: labels.performerEmail,
+        },
+      });
+      if (result.count === 0) {
+        return false;
+      }
 
-    return result.count > 0;
+      // One set-based statement over the entries present now, read from
+      // InspectableElement whatever its deletion or deactivation state (same
+      // source as the migration backfill). Scoped to this session only.
+      await tx.$executeRaw`
+        UPDATE "ElementReviewEntry" AS e
+        SET "elementCode" = i."code",
+            "elementName" = i."name",
+            "elementLocation" = i."location"
+        FROM "InspectableElement" AS i
+        WHERE e."reviewSessionId" = ${id}::uuid
+          AND i."id" = e."inspectableElementId"`;
+      return true;
+    });
   }
 
   async findReferencedSignatureStorageKeys(

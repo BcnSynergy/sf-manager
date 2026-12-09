@@ -90,6 +90,27 @@ session already `completed`, with its performer's full name at that moment
 (Previously: signing recorded no name and no backfill ran; the signer's name
 was always read from the live user.)
 
+The reference labels the review document shows MUST be frozen on the session
+as well: in that same write (one transaction, guarded by `status = draft`),
+the session MUST record the organization letterhead in force (`name`,
+`legalName`, `taxId`, `address`, `phone`, `email`), the key of the
+organization logo in force (null when there is none; the file is shared, not
+copied), the community's name, the maintenance company's name (null when the
+session has no `performedByCompanyId`), the performer's email, and, for every
+entry present when that write runs (including one recorded just before it),
+the element's `code`, name and location, read in the same transaction. The
+session-level values (letterhead, logo key, community, company and performer
+email) MUST be read before the signature copy is written, so a failed read
+leaves no copy and no write. Names MUST be read regardless of soft-delete or deactivation. A
+missing community, company or performer row MUST be recorded as an empty
+string; an element with no row MUST leave its entry without labels. A draft
+MUST have none of them, and a later rename, soft-delete or logo change MUST
+NOT change them. The migration that adds them MUST fill them, for every
+session already `completed` and its entries, with the current values (the
+ones its document shows at that moment, soft-deleted rows included), and the
+logo key with the current `logoAssetId`; drafts MUST stay without them.
+(Previously: these labels were always read live when the document was shown.)
+
 Signing MUST NOT open any path to reopen, unsign, re-sign or amend a
 completed session, for any role, `SYSTEM_ADMIN` included. _Completed
 Sessions Are Immutable_ MUST hold unchanged; a correction is a new
@@ -125,6 +146,42 @@ session.
 - GIVEN a session still in `draft`, or one whose completion was rejected
 - WHEN it is read
 - THEN it MUST have no `performerName`
+
+#### Scenario: Completion freezes the reference labels
+
+- GIVEN technician U completes a session of community `Residences North` performed for company `Fire Safety A`, while the organization letterhead is named `SF Manager` with logo key `logos/current.png`, and one entry records element `CODE0000A1`, `Extinguisher #1`, `Lobby`
+- WHEN the session is read afterwards
+- THEN it MUST carry that letterhead, logo key, community name, company name, U's email and the entry's element code, name and location, recorded by the same write that completed it
+
+#### Scenario: Later changes do not alter the frozen labels
+
+- GIVEN a `completed` session carrying the labels above
+- WHEN the community is renamed, the company is soft-deleted, the element is renamed or deactivated, or the organization letterhead or logo changes
+- THEN the session's frozen labels MUST be unchanged
+
+#### Scenario: A session without a company or a logo freezes none
+
+- GIVEN a session with no `performedByCompanyId`, completed while the organization has no logo
+- WHEN the session is read afterwards
+- THEN its company name and logo key MUST be null
+
+#### Scenario: A failed label read stores nothing
+
+- GIVEN a draft whose labels cannot be read at completion
+- WHEN it is completed
+- THEN the call MUST fail, the session MUST remain `draft`, and no file MUST be stored under `review-signatures/`
+
+#### Scenario: A draft or a rejected completion has no labels
+
+- GIVEN a session still in `draft`, or one whose completion was rejected
+- WHEN it is read
+- THEN it MUST have none of the frozen labels
+
+#### Scenario: The migration freezes the labels of the sessions already completed
+
+- GIVEN `completed` sessions (with entries) and drafts exist before the migration runs
+- WHEN the migration that adds the frozen labels runs
+- THEN each `completed` session and its entries MUST carry the current letterhead, logo key, community name, company name, performer email and element identities, soft-deleted rows included, and each draft MUST carry none
 
 #### Scenario: The migration names the sessions already completed
 

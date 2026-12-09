@@ -18,6 +18,10 @@ import { ReviewSessionNotEditableError } from '../../domain/errors/review-sessio
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
 import { InMemoryReviewSessionRepository } from './testing/in-memory-review-session.repository';
 import { InMemoryUserDirectory } from './testing/in-memory-user-directory';
+import { InMemoryReviewDocumentNameDirectory } from './testing/in-memory-review-document-name-directory';
+import { InMemoryOrganizationProfileRepository } from '../../../organization-profile/application/use-cases/testing/in-memory-organization-profile.repository';
+import { OrganizationProfile } from '../../../organization-profile/domain/organization-profile.entity';
+import { blankOrganizationProfileProps } from '../../../organization-profile/domain/organization-profile.fixture';
 import { FakeCommunityScopeChecker } from './testing/fake-community-scope.checker';
 import { SessionAccessService } from '../services/session-access.service';
 import { CompleteReviewSessionUseCase } from './complete-review-session.use-case';
@@ -92,6 +96,8 @@ describe('CompleteReviewSessionUseCase', () => {
   let signatures: InMemoryReviewerSignatureRepository;
   let storage: InMemoryFileStorage;
   let userDirectory: InMemoryUserDirectory;
+  let nameDirectory: InMemoryReviewDocumentNameDirectory;
+  let profileRepository: InMemoryOrganizationProfileRepository;
   let useCase: CompleteReviewSessionUseCase;
   const PNG = pngHeader(40, 12);
 
@@ -112,6 +118,8 @@ describe('CompleteReviewSessionUseCase', () => {
     await registerSignature('user-1');
     userDirectory = new InMemoryUserDirectory();
     userDirectory.seedFullName('user-1', 'Ana Garcia');
+    nameDirectory = new InMemoryReviewDocumentNameDirectory();
+    profileRepository = new InMemoryOrganizationProfileRepository();
     sessionRepository = new InMemoryReviewSessionRepository();
     elementRepository = new InMemoryInspectableElementRepository();
     templateRepository = new InMemoryReviewTemplateRepository(
@@ -128,6 +136,8 @@ describe('CompleteReviewSessionUseCase', () => {
       storage,
       sequenceIds(),
       userDirectory,
+      nameDirectory,
+      profileRepository,
     );
   });
 
@@ -392,8 +402,11 @@ describe('CompleteReviewSessionUseCase', () => {
   // performer's signature is a precondition, checked after the domain guard
   // and the coverage check.
   describe('signature (reviewer-signature T2)', () => {
-    function coveredSession(performedById = 'user-1'): void {
-      const session = draftSession({ performedById });
+    function coveredSession(
+      performedById = 'user-1',
+      performedByCompanyId: string | null = null,
+    ): void {
+      const session = draftSession({ performedById, performedByCompanyId });
       session.recordEntry(
         ElementReviewEntry.reviewed({
           id: 'entry-1',
@@ -428,6 +441,142 @@ describe('CompleteReviewSessionUseCase', () => {
       await useCase.execute('session-1', actor);
 
       expect(sessionRepository.performerNameOf('session-1')).toBe('Ana Garcia');
+    });
+
+    // label-snapshot S2: the labels the document shows are frozen in the
+    // same write that completes the session.
+    describe('label snapshot (label-snapshot S2)', () => {
+      function seedLabels(): void {
+        profileRepository.seed(
+          new OrganizationProfile({
+            ...blankOrganizationProfileProps,
+            name: 'SF Manager',
+            legalName: 'SF Manager SL',
+            taxId: 'B12345678',
+            address: 'Carrer Major 1',
+            phone: '+34 600 000 000',
+            email: 'info@sf.example',
+            logoAssetId: 'logos/current.png',
+          }),
+        );
+        nameDirectory.seedCommunity('community-1', 'Residences North');
+        nameDirectory.seedMaintenanceCompany('company-1', 'Fire Safety A');
+        userDirectory.seedEmail('user-1', 'ana@sf.example');
+      }
+
+      it('stores the letterhead, community, company, performer email and logo key', async () => {
+        coveredSession('user-1', 'company-1');
+        seedLabels();
+
+        await useCase.execute('session-1', actor);
+
+        expect(sessionRepository.labelsOf('session-1')).toEqual({
+          letterhead: {
+            name: 'SF Manager',
+            legalName: 'SF Manager SL',
+            taxId: 'B12345678',
+            address: 'Carrer Major 1',
+            phone: '+34 600 000 000',
+            email: 'info@sf.example',
+            logoKey: 'logos/current.png',
+          },
+          communityName: 'Residences North',
+          maintenanceCompanyName: 'Fire Safety A',
+          performerEmail: 'ana@sf.example',
+        });
+      });
+
+      it("stores an empty company name, not null, when the session's company row is missing", async () => {
+        coveredSession('user-1', 'company-gone');
+        seedLabels();
+
+        await useCase.execute('session-1', actor);
+
+        expect(
+          sessionRepository.labelsOf('session-1')?.maintenanceCompanyName,
+        ).toBe('');
+      });
+
+      it('stores a null company name when the session has no company, and a null logo key when there is no logo', async () => {
+        coveredSession();
+        seedLabels();
+        profileRepository.seed(
+          new OrganizationProfile({
+            ...blankOrganizationProfileProps,
+            name: 'SF Manager',
+            logoAssetId: null,
+          }),
+        );
+
+        await useCase.execute('session-1', actor);
+
+        const labels = sessionRepository.labelsOf('session-1');
+        expect(labels?.maintenanceCompanyName).toBeNull();
+        expect(labels?.letterhead.logoKey).toBeNull();
+      });
+
+      it('freezes the values read at completion, not later ones', async () => {
+        coveredSession();
+        seedLabels();
+
+        await useCase.execute('session-1', actor);
+        nameDirectory.seedCommunity('community-1', 'Renamed');
+        profileRepository.seed(
+          new OrganizationProfile({
+            ...blankOrganizationProfileProps,
+            name: 'Other',
+          }),
+        );
+
+        expect(sessionRepository.labelsOf('session-1')?.communityName).toBe(
+          'Residences North',
+        );
+        expect(sessionRepository.labelsOf('session-1')?.letterhead.name).toBe(
+          'SF Manager',
+        );
+      });
+
+      it('falls back to empty strings for a missing community or performer row, like the document', async () => {
+        coveredSession();
+
+        await useCase.execute('session-1', actor);
+
+        const labels = sessionRepository.labelsOf('session-1');
+        expect(labels?.communityName).toBe('');
+        expect(labels?.performerEmail).toBe('');
+      });
+
+      it('reads the labels before copying the signature: a failing read leaves no copy and no write', async () => {
+        coveredSession();
+        jest
+          .spyOn(nameDirectory, 'findCommunityName')
+          .mockRejectedValue(new Error('read failed'));
+        const complete = jest.spyOn(sessionRepository, 'complete');
+
+        await expect(useCase.execute('session-1', actor)).rejects.toThrow(
+          'read failed',
+        );
+
+        expect(complete).not.toHaveBeenCalled();
+        expect(await storedKeys()).toEqual([]);
+        expect(sessionRepository.labelsOf('session-1')).toBeNull();
+      });
+
+      it('is rejected by the domain guard for an already-completed session, never reaching the repository', async () => {
+        sessionRepository.seed(
+          draftSession({ status: 'completed', completedAt: new Date() }),
+        );
+        scopeChecker.assign('user-1', 'community-1');
+        seedLabels();
+        const complete = jest.spyOn(sessionRepository, 'complete');
+
+        await expect(useCase.execute('session-1', actor)).rejects.toThrow(
+          ReviewSessionNotEditableError,
+        );
+
+        expect(complete).not.toHaveBeenCalled();
+        expect(sessionRepository.labelsOf('session-1')).toBeNull();
+      });
     });
 
     // EN-294: believed unreachable (the actor is an authenticated, active

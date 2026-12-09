@@ -421,6 +421,25 @@ model ReviewSession {
   // the session (a later rename never changes it). Null for a draft.
   performerName String?
 
+  // label-snapshot S2/S3/S4: the reference labels the review document shows,
+  // frozen in the same write that completes the session (a later rename,
+  // soft-delete or logo change never alters them). All null for a draft. The
+  // migration filled them, for sessions already completed, with the values
+  // current at that moment. `maintenanceCompanyName` is also null when the
+  // session has no company; `letterheadLogoKey` is the FileStorage key of the
+  // logo in force at completion (the file is shared, not copied) and is null
+  // when there was no logo.
+  letterheadName         String?
+  letterheadLegalName    String?
+  letterheadTaxId        String?
+  letterheadAddress      String?
+  letterheadPhone        String?
+  letterheadEmail        String?
+  letterheadLogoKey      String?
+  communityName          String?
+  maintenanceCompanyName String?
+  performerEmail         String?
+
   // Prisma-VISIBLE regular indexes. Postgres does not auto-index
   // FK-referencing columns; both are filtered by the by-community and
   // by-performer read paths.
@@ -462,6 +481,13 @@ model ElementReviewEntry {
   inspectableElementId String   @db.Uuid
   observations         String? // NON-NULL iff unreviewed — Decision 1
   recordedAt           DateTime @default(now())
+
+  // label-snapshot S2/S3: the element's code, name and location, frozen on the
+  // entry when its session is completed. Null for an entry of a draft, and for
+  // an element with no row at all.
+  elementCode     String?
+  elementName     String?
+  elementLocation String?
 
   @@unique([reviewSessionId, inspectableElementId])
   // Hand-written, Prisma-invisible backstop for the intra-row half of the
