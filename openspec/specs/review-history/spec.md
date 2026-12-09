@@ -1457,3 +1457,26 @@ sentence is a clarification, not a relaxation.)
 - GIVEN the composite index on `ReviewSession(status, completedAt, id)` that keeps the unscoped read off a full table scan and filesort
 - WHEN the schema and migration directory are inspected after this change
 - THEN that index MUST still exist unchanged — the element-keyed read MUST NOT be read as license to drop it or to alter it
+
+### Requirement: The History Identifies the Performer by the Name Frozen at Signing
+
+Every session row of the history list, the by-id history read and every
+entry of the element-keyed read MUST carry `performedByName`, the
+performer's full name as it was frozen on the session when it was completed
+(`review-session-management`, _Completion Is the Signing Act_), alongside the
+unchanged `performedByEmail`. It MUST be `null` for a session that has none,
+and the read MUST NOT substitute the user's current name. This is the same
+value the session's document carries (`review-document`, _The Document
+Carries the Signer's Name_). No other field and no scope MAY change.
+
+#### Scenario: A history row carries the name frozen at signing
+
+- GIVEN a `completed` session whose performer was named `Ana Garcia` when it was completed, and who has since been renamed
+- WHEN a caller who may read it lists the history, reads the session by id, or reads the history of an element it reviewed
+- THEN the row, the session and the element entry MUST each carry `performedByName: "Ana Garcia"` and the performer's `performedByEmail`
+
+#### Scenario: A session without a frozen name
+
+- GIVEN a `completed` session with no `performerName`
+- WHEN a caller who may read it lists the history, reads the session by id, or reads the history of an element it reviewed
+- THEN each MUST carry `performedByName: null` and every other field as before

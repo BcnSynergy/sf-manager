@@ -31,6 +31,9 @@ export interface ReadElementReviewHistoryRow {
   reviewSessionId: string;
   performedById: string;
   performedByEmail: string;
+  // EN-294: the full name frozen on the entry's session at signing, null
+  // when the session has none (the client then shows the email).
+  performedByName: string | null;
   reviewed: boolean;
   observations: string | null;
   recordedAt: Date;
@@ -134,6 +137,7 @@ export class ReadElementReviewHistoryUseCase {
         reviewSessionId: entry.reviewSessionId,
         performedById: entry.performedById,
         performedByEmail: emailByPerformerId.get(entry.performedById) ?? '',
+        performedByName: entry.performerName,
         // design.md Decision 5: derived in the application layer as
         // `observations === null` — the domain invariant
         // (ElementReviewEntry has no public constructor,

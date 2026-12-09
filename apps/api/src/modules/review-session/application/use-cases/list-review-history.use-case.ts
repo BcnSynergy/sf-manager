@@ -16,6 +16,9 @@ export interface ReviewHistoryRow {
   communityName: string;
   performedById: string;
   performedByEmail: string;
+  // EN-294: the full name frozen on the session at signing, null when the
+  // session has none (the client then shows the email).
+  performedByName: string | null;
   startedAt: Date;
   completedAt: Date;
 }
@@ -91,6 +94,7 @@ export class ListReviewHistoryUseCase {
       communityName: communityNameById.get(session.communityId) ?? '',
       performedById: session.performedById,
       performedByEmail: emailByPerformerId.get(session.performedById) ?? '',
+      performedByName: session.performerName,
       // Completed sessions always carry a non-null completedAt — the
       // ReviewSession domain type keeps it nullable because a draft has
       // none, but every row here came from a `findCompleted…` query.

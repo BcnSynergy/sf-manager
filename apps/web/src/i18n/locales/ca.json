@@ -680,7 +680,7 @@
       "loading": "Carregant l'activitat recent...",
       "error": "No s'ha pogut carregar l'activitat recent.",
       "none": "Encara no hi ha cap revisió acabada.",
-      "completed": "Acabada el {{date}} per {{email}}",
+      "completed": "Acabada el {{date}} per {{performer}}",
       "viewAll": "Veure tot l'historial"
     }
   },

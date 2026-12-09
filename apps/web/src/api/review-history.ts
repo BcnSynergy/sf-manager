@@ -25,6 +25,9 @@ export type ReviewHistoryRow = {
   communityName: string;
   performedById: string;
   performedByEmail: string;
+  // EN-294: the full name frozen on the session at signing, as on the signed
+  // document; null for a session without one (the email is shown instead).
+  performedByName: string | null;
   startedAt: string;
   completedAt: string;
 };
@@ -49,6 +52,9 @@ export type ReviewHistoryDetail = {
   templateId: string;
   performedById: string;
   performedByEmail: string;
+  // EN-294: the full name frozen on the session at signing, as on the signed
+  // document; null for a session without one (the email is shown instead).
+  performedByName: string | null;
   status: 'completed';
   startedAt: string;
   completedAt: string;
@@ -89,6 +95,9 @@ export type ElementReviewHistoryRow = {
   reviewSessionId: string;
   performedById: string;
   performedByEmail: string;
+  // EN-294: the full name frozen on the session at signing, as on the signed
+  // document; null for a session without one (the email is shown instead).
+  performedByName: string | null;
   reviewed: boolean;
   observations: string | null;
   recordedAt: string;

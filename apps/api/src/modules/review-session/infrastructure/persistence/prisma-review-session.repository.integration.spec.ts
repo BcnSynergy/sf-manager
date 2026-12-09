@@ -2095,6 +2095,51 @@ describe('PrismaReviewSessionRepository — findCompletedEntriesForElement* (int
     expect(rows.map((r) => r.entryId).sort()).toEqual([entryA, entryB].sort());
   });
 
+  // EN-294: the shared join projects the name frozen on each session at
+  // signing, and null for a session completed without one.
+  it('projects the performer name frozen on each completed session', async () => {
+    const communityId = await createCommunity('element-history-name');
+    const templateId = await createActiveTemplate('element-history-name');
+    const performerId = await createUser('element-history-name-performer');
+    const elementId = await createElement(communityId, 'element-history-name');
+
+    const { sessionId: namedSessionId } = await createSessionWithEntry({
+      communityId,
+      templateId,
+      performedById: performerId,
+      performedByCompanyId: null,
+      inspectableElementId: elementId,
+      status: 'completed',
+    });
+    const { sessionId: unnamedSessionId } = await createSessionWithEntry({
+      communityId,
+      templateId,
+      performedById: performerId,
+      performedByCompanyId: null,
+      inspectableElementId: elementId,
+      status: 'completed',
+    });
+    await prisma.reviewSession.update({
+      where: { id: unnamedSessionId },
+      data: { performerName: null },
+    });
+
+    const rows =
+      await repository.findCompletedEntriesForElementAcrossInstallation(
+        elementId,
+      );
+
+    const nameBySession = new Map(
+      rows.map((row) => [row.reviewSessionId, row.performerName]),
+    );
+    expect(nameBySession).toEqual(
+      new Map([
+        [namedSessionId, 'Test Performer'],
+        [unnamedSessionId, null],
+      ]),
+    );
+  });
+
   // design.md Decision 5 step 4: the application layer derives `reviewed`
   // as `observations === null` — this integration test proves that
   // derivation agrees with the domain invariant (`answers.length > 0`) for

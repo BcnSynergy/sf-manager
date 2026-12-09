@@ -16,6 +16,7 @@ const row = {
   communityName: 'Maple Court',
   performedById: 'u1',
   performedByEmail: 'tech@sf-manager.example',
+  performedByName: null,
   startedAt: '2026-09-01T00:00:00.000Z',
   completedAt: '2026-09-01T01:00:00.000Z',
 };
@@ -124,6 +125,24 @@ describe('ReviewHistoryPage', () => {
 
     expect(await screen.findByTestId(`review-history-performer-${row.id}`)).toHaveTextContent(
       'tech@sf-manager.example',
+    );
+  });
+
+  // EN-294: the name frozen at signing, as on the signed document; the
+  // email only for a session without one.
+  it('shows the name frozen at signing, and the email for a session without one', async () => {
+    mockedListReviewHistory.mockResolvedValue([
+      { ...row, id: 'named', performedByName: 'Anna Puig' },
+      { ...row, id: 'unnamed', performedByName: null },
+    ]);
+
+    renderPage();
+
+    expect(await screen.findByTestId('review-history-performer-named')).toHaveTextContent(
+      /^Anna Puig$/,
+    );
+    expect(screen.getByTestId('review-history-performer-unnamed')).toHaveTextContent(
+      /^tech@sf-manager\.example$/,
     );
   });
 

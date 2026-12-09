@@ -20,6 +20,7 @@ const detail = {
   templateId: 't1',
   performedById: 'u1',
   performedByEmail: 'tech@sf-manager.example',
+  performedByName: null,
   status: 'completed' as const,
   startedAt: '2026-09-01T00:00:00.000Z',
   completedAt: '2026-09-01T01:00:00.000Z',
@@ -178,6 +179,28 @@ describe('ReviewHistoryDetailPage', () => {
 
     expect(await screen.findByTestId('review-history-detail-performer')).toHaveTextContent(
       'tech@sf-manager.example',
+    );
+  });
+
+  // EN-294: the name frozen at signing, as on the signed document; the
+  // email only for a session without one.
+  it('shows the name frozen at signing instead of the email', async () => {
+    mockedReadReviewHistory.mockResolvedValue({ ...detail, performedByName: 'Anna Puig' });
+
+    renderPage();
+
+    expect(await screen.findByTestId('review-history-detail-performer')).toHaveTextContent(
+      /^Anna Puig$/,
+    );
+  });
+
+  it('shows the email for a session without a frozen name', async () => {
+    mockedReadReviewHistory.mockResolvedValue(detail);
+
+    renderPage();
+
+    expect(await screen.findByTestId('review-history-detail-performer')).toHaveTextContent(
+      /^tech@sf-manager\.example$/,
     );
   });
 

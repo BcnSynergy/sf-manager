@@ -680,7 +680,7 @@
       "loading": "Loading recent activity...",
       "error": "Recent activity could not be loaded.",
       "none": "No reviews have been completed yet.",
-      "completed": "Completed on {{date}} by {{email}}",
+      "completed": "Completed on {{date}} by {{performer}}",
       "viewAll": "View all review history"
     }
   },

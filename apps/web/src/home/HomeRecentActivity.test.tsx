@@ -18,6 +18,7 @@ function row(id: string, communityName: string, completedAt: string): ReviewHist
     communityName,
     performedById: 'user-1',
     performedByEmail: 'technician@sf-manager.example',
+    performedByName: null,
     startedAt: completedAt,
     completedAt,
   };
@@ -88,6 +89,17 @@ describe('HomeRecentActivity', () => {
     expect(link).toHaveAccessibleDescription(
       'Completed on November 25, 2026 by technician@sf-manager.example',
     );
+  });
+
+  // EN-294: the name frozen at signing, as on the signed document.
+  it('names the performer by the name frozen at signing', async () => {
+    mockedListReviewHistory.mockResolvedValue([
+      { ...row('a', 'Alpha', '2026-11-24T23:30:00.000Z'), performedByName: 'Anna Puig' },
+    ]);
+    renderActivity('MAINTENANCE_TECHNICIAN');
+
+    const link = await screen.findByRole('link', { name: 'Alpha' });
+    expect(link).toHaveAccessibleDescription('Completed on November 25, 2026 by Anna Puig');
   });
 
   it('names a review whose performer is gone with the neutral label', async () => {

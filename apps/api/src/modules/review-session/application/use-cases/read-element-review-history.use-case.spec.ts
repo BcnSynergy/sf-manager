@@ -96,6 +96,7 @@ function completedSession(
     communityId: string;
     performedById: string;
     entries: ElementReviewEntry[];
+    performerName: string | null;
   }> = {},
 ): ReviewSession {
   return new ReviewSession({
@@ -107,6 +108,7 @@ function completedSession(
     startedAt: new Date('2026-01-01T00:00:00.000Z'),
     completedAt: new Date('2026-01-02T00:00:00.000Z'),
     entries: overrides.entries ?? [],
+    performerName: overrides.performerName ?? null,
   });
 }
 
@@ -307,6 +309,51 @@ describe('ReadElementReviewHistoryUseCase', () => {
     });
 
     expect(result.entries[0].performedByEmail).toBe('');
+  });
+
+  // EN-294: each entry carries the name frozen on its session at signing,
+  // the same one the signed document shows.
+  it('carries the performer name frozen on each session at signing', async () => {
+    elementRepository.seed(buildElement());
+    communityRepository.seed(buildCommunity());
+    sessionRepository.seed(
+      completedSession({
+        id: 'session-named',
+        performerName: 'Anna Puig',
+        entries: [
+          reviewedEntry({
+            id: 'entry-named',
+            reviewSessionId: 'session-named',
+          }),
+        ],
+      }),
+    );
+    sessionRepository.seed(
+      completedSession({
+        id: 'session-unnamed',
+        entries: [
+          reviewedEntry({
+            id: 'entry-unnamed',
+            reviewSessionId: 'session-unnamed',
+          }),
+        ],
+      }),
+    );
+
+    const result = await useCase.execute('community-1', 'element-1', {
+      userId: 'admin-1',
+      role: 'SYSTEM_ADMIN',
+    });
+
+    const nameBySession = new Map(
+      result.entries.map((row) => [row.reviewSessionId, row.performedByName]),
+    );
+    expect(nameBySession).toEqual(
+      new Map([
+        ['session-named', 'Anna Puig'],
+        ['session-unnamed', null],
+      ]),
+    );
   });
 
   it('orders entries recordedAt DESC, with a deterministic entryId tiebreak on equal timestamps', async () => {

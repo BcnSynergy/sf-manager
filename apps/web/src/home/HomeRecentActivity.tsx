@@ -80,7 +80,10 @@ export function HomeRecentActivity({ role }: { role: Role }) {
                 <span className="sf-home-activity-meta" id={`home-activity-${row.id}`}>
                   {t('home.activity.completed', {
                     date: formatDocumentDate(new Date(row.completedAt), i18n.language),
-                    email: row.performedByEmail || t('reviewHistory.list.performerUnknown'),
+                    performer:
+                      row.performedByName ||
+                      row.performedByEmail ||
+                      t('reviewHistory.list.performerUnknown'),
                   })}
                 </span>
               </li>

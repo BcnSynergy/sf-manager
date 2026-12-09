@@ -1370,11 +1370,10 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/prisma/migrations/20261205120000_add_user_full_name/migration.sql`,
   `apps/api/src/shared/seeding/seed-admin.ts`. Origin: `signer-name` T1
   fresh review (S-1, S-2), 2026-12-05.
-- **EN-294** (review history): the review history list and the element
-  history still show the performer's email, while the signed document now
-  shows the name frozen at signing (`signer-name` T2). Showing
-  `performerName` there too (email for sessions without one) would make
-  them consistent. Also, `CompleteReviewSessionUseCase` throws a plain
+- **EN-294** (review history): the history views now show the name frozen
+  at signing, like the signed document (`history-signer-name` PR 1/1:
+  history list, session detail, element history and home recent activity,
+  email when a session has none). Still open: `CompleteReviewSessionUseCase` throws a plain
   `Error` when the performer has no user record, which cannot happen today
   and has no test. And the review document's `emailUnknown` key now
   stands for an unknown signer (name, then email), so its name no longer

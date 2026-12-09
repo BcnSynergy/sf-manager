@@ -15,6 +15,7 @@ function completedSession(
     communityId: string;
     performedById: string;
     completedAt: Date;
+    performerName: string | null;
   }> = {},
 ): ReviewSession {
   return new ReviewSession({
@@ -25,6 +26,7 @@ function completedSession(
     status: 'completed',
     startedAt: new Date('2026-01-01T00:00:00.000Z'),
     completedAt: overrides.completedAt ?? new Date('2026-01-02T00:00:00.000Z'),
+    performerName: overrides.performerName ?? null,
   });
 }
 
@@ -213,6 +215,7 @@ describe('ListReviewHistoryUseCase', () => {
         communityName: 'Carrer Major 1',
         performedById: 'user-1',
         performedByEmail: 'user-1@example.com',
+        performedByName: null,
         startedAt: new Date('2026-01-01T00:00:00.000Z'),
         completedAt: new Date('2026-01-02T00:00:00.000Z'),
       },
@@ -441,5 +444,41 @@ describe('ListReviewHistoryUseCase', () => {
     });
 
     expect(rows[0].performedByEmail).toBe('');
+  });
+
+  // EN-294: each row carries the name frozen on the session at signing,
+  // the same one the signed document shows.
+  it('carries the performer name frozen on the session at signing', async () => {
+    const sessionRepository = new InMemoryReviewSessionRepository();
+    const scopeChecker = new FakeCommunityScopeChecker();
+    const communityRepository = new InMemoryCommunityRepository();
+    const userDirectory = new InMemoryUserDirectory();
+    sessionRepository.seed(
+      completedSession({ id: 'session-named', performerName: 'Anna Puig' }),
+    );
+    sessionRepository.seed(
+      completedSession({
+        id: 'session-unnamed',
+        completedAt: new Date('2026-01-01T12:00:00.000Z'),
+      }),
+    );
+    scopeChecker.assign('user-1', 'community-1');
+
+    const useCase = buildUseCase(
+      sessionRepository,
+      scopeChecker,
+      communityRepository,
+      userDirectory,
+    );
+
+    const rows = await useCase.execute({
+      userId: 'user-1',
+      role: 'MAINTENANCE_TECHNICIAN',
+    });
+
+    expect(rows.map((row) => [row.id, row.performedByName])).toEqual([
+      ['session-named', 'Anna Puig'],
+      ['session-unnamed', null],
+    ]);
   });
 });

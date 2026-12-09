@@ -325,6 +325,7 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
         entryId: entry.id,
         reviewSessionId: session.id,
         performedById: session.performedById,
+        performerName: session.performerName,
         completedAt: session.completedAt,
         recordedAt: entry.recordedAt,
         observations: entry.observations,
