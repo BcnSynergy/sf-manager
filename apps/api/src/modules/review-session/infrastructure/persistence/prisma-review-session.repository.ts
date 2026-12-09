@@ -7,6 +7,7 @@ import { OpenDraftAlreadyExistsError } from '../../domain/errors/open-draft-alre
 import { ReviewSessionNotFoundError } from '../../domain/errors/review-session-not-found.error';
 import {
   ElementReviewEntryRow,
+  ReviewSessionLabelSnapshot,
   ReviewSessionRepository,
 } from '../../application/ports/review-session.repository.port';
 import { ReviewSessionMapper } from './review-session.mapper';
@@ -245,18 +246,49 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
     at: Date,
     signatureStorageKey: string,
     performerName: string,
+    labels: ReviewSessionLabelSnapshot,
   ): Promise<boolean> {
-    const result = await this.prisma.reviewSession.updateMany({
-      where: { id, status: 'draft' },
-      data: {
-        status: 'completed',
-        completedAt: at,
-        signatureStorageKey,
-        performerName,
-      },
-    });
+    // One transaction: the session row and its entries' element labels are
+    // written together or not at all (label-snapshot S2).
+    return this.prisma.$transaction(async (tx) => {
+      const result = await tx.reviewSession.updateMany({
+        where: { id, status: 'draft' },
+        data: {
+          status: 'completed',
+          completedAt: at,
+          signatureStorageKey,
+          performerName,
+          letterheadName: labels.letterhead.name,
+          letterheadLegalName: labels.letterhead.legalName,
+          letterheadTaxId: labels.letterhead.taxId,
+          letterheadAddress: labels.letterhead.address,
+          letterheadPhone: labels.letterhead.phone,
+          letterheadEmail: labels.letterhead.email,
+          letterheadLogoKey: labels.letterhead.logoKey,
+          communityName: labels.communityName,
+          maintenanceCompanyName: labels.maintenanceCompanyName,
+          performerEmail: labels.performerEmail,
+        },
+      });
+      if (result.count === 0) {
+        return false;
+      }
 
-    return result.count > 0;
+      for (const label of labels.entryLabels) {
+        await tx.elementReviewEntry.updateMany({
+          where: {
+            reviewSessionId: id,
+            inspectableElementId: label.inspectableElementId,
+          },
+          data: {
+            elementCode: label.code,
+            elementName: label.name,
+            elementLocation: label.location,
+          },
+        });
+      }
+      return true;
+    });
   }
 
   async findReferencedSignatureStorageKeys(

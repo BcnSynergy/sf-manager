@@ -4,6 +4,7 @@ import { OpenDraftAlreadyExistsError } from '../../../domain/errors/open-draft-a
 import { ReviewSessionNotFoundError } from '../../../domain/errors/review-session-not-found.error';
 import {
   ElementReviewEntryRow,
+  ReviewSessionLabelSnapshot,
   ReviewSessionRepository,
 } from '../../ports/review-session.repository.port';
 
@@ -44,6 +45,14 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
   // Test helper: the performer name complete() recorded, null when none.
   performerNameOf(id: string): string | null {
     return this.sessionsById.get(id)?.performerName ?? null;
+  }
+
+  // label-snapshot S2: the label snapshot complete() recorded, null when none.
+  private readonly labels = new Map<string, ReviewSessionLabelSnapshot>();
+
+  // Test helper: the labels complete() recorded, null when none.
+  labelsOf(id: string): ReviewSessionLabelSnapshot | null {
+    return this.labels.get(id) ?? null;
   }
 
   seed(session: ReviewSession): void {
@@ -128,12 +137,14 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
     at: Date,
     signatureStorageKey: string,
     performerName: string,
+    labels: ReviewSessionLabelSnapshot,
   ): Promise<boolean> {
     const session = this.sessionsById.get(id);
     if (!session || session.status !== 'draft') {
       return Promise.resolve(false);
     }
     this.signatureKeys.set(id, signatureStorageKey);
+    this.labels.set(id, labels);
     this.sessionsById.set(
       id,
       new ReviewSession({

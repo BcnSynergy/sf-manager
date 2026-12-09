@@ -20,6 +20,14 @@ import {
   type ReviewTemplateRepository,
 } from '../../../review-template/application/ports/review-template.repository.port';
 import {
+  ORGANIZATION_PROFILE_READER,
+  type OrganizationProfileReader,
+} from '../../../organization-profile/application/ports/organization-profile.reader.port';
+import {
+  REVIEW_DOCUMENT_NAME_DIRECTORY,
+  type ReviewDocumentNameDirectory,
+} from '../ports/review-document-name-directory.port';
+import {
   USER_DIRECTORY,
   type UserDirectory,
 } from '../ports/user-directory.port';
@@ -31,13 +39,17 @@ import { SignatureRequiredError } from '../../domain/errors/signature-required.e
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
 import { computeUncoveredElements } from '../../domain/completion-coverage';
 import { canPerformReview } from '../../domain/review-performer.policy';
-import { REVIEW_SIGNATURE_DIRECTORY } from '../../domain/review-session.entity';
+import {
+  REVIEW_SIGNATURE_DIRECTORY,
+  type ReviewSession,
+} from '../../domain/review-session.entity';
 import {
   Actor,
   SessionAccessService,
 } from '../services/session-access.service';
 import {
   REVIEW_SESSION_REPOSITORY,
+  type ReviewSessionLabelSnapshot,
   type ReviewSessionRepository,
 } from '../ports/review-session.repository.port';
 
@@ -72,6 +84,11 @@ export interface CompleteReviewSessionResult {
 // signer-name S5: the performer's CURRENT full name is read just before the
 // write and recorded in that same write, so a later rename never alters a
 // completed session.
+//
+// label-snapshot S2: the letterhead, community name, company name, performer
+// email and each entry's element identity are read at the same point (before
+// the signature copy is written) and recorded in that same write, with the
+// values the review document shows today.
 @Injectable()
 export class CompleteReviewSessionUseCase {
   constructor(
@@ -90,6 +107,10 @@ export class CompleteReviewSessionUseCase {
     private readonly idGenerator: IdGenerator,
     @Inject(USER_DIRECTORY)
     private readonly userDirectory: UserDirectory,
+    @Inject(REVIEW_DOCUMENT_NAME_DIRECTORY)
+    private readonly nameDirectory: ReviewDocumentNameDirectory,
+    @Inject(ORGANIZATION_PROFILE_READER)
+    private readonly profileReader: OrganizationProfileReader,
   ) {}
 
   async execute(
@@ -154,6 +175,7 @@ export class CompleteReviewSessionUseCase {
     if (performerName === null) {
       throw new PerformerNotFoundError(actor.userId);
     }
+    const labels = await this.readLabels(session);
     const signatureKey = `${REVIEW_SIGNATURE_DIRECTORY}/${session.id}-${this.idGenerator.generate()}.${signature.extension}`;
     await this.fileStorage.put(signatureKey, signature.content);
 
@@ -166,6 +188,7 @@ export class CompleteReviewSessionUseCase {
       completedAt,
       signatureKey,
       performerName,
+      labels,
     );
     if (!completed) {
       // Concurrency backstop (Decision 8): a lost race against another
@@ -175,6 +198,48 @@ export class CompleteReviewSessionUseCase {
     }
 
     return { id: session.id, status: 'completed', completedAt };
+  }
+
+  // The values the review document shows today: '' when a row is missing,
+  // a null company name when the session has no company, and no label for an
+  // element with no row.
+  private async readLabels(
+    session: ReviewSession,
+  ): Promise<ReviewSessionLabelSnapshot> {
+    const profile = await this.profileReader.get();
+    const communityName =
+      (await this.nameDirectory.findCommunityName(session.communityId)) ?? '';
+    const maintenanceCompanyName = session.performedByCompanyId
+      ? ((await this.nameDirectory.findMaintenanceCompanyName(
+          session.performedByCompanyId,
+        )) ?? '')
+      : null;
+    const emails = await this.userDirectory.findEmailsByIds([
+      session.performedById,
+    ]);
+    const elementIds = [
+      ...new Set(session.entries.map((entry) => entry.inspectableElementId)),
+    ];
+    const elements = await this.nameDirectory.findElementsByIds(elementIds);
+
+    return {
+      letterhead: {
+        name: profile.name,
+        legalName: profile.legalName,
+        taxId: profile.taxId,
+        address: profile.address,
+        phone: profile.phone,
+        email: profile.email,
+        logoKey: profile.logoAssetId,
+      },
+      communityName,
+      maintenanceCompanyName,
+      performerEmail: emails.get(session.performedById) ?? '',
+      entryLabels: elementIds.flatMap((inspectableElementId) => {
+        const identity = elements.get(inspectableElementId);
+        return identity ? [{ inspectableElementId, ...identity }] : [];
+      }),
+    };
   }
 
   // The copy is unreferenced once the write lost the race: a failed delete

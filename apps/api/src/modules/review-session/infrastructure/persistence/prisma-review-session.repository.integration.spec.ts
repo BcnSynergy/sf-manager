@@ -21,6 +21,7 @@ import { ReviewSession } from '../../domain/review-session.entity';
 import { OpenDraftAlreadyExistsError } from '../../domain/errors/open-draft-already-exists.error';
 import { ReviewSessionNotFoundError } from '../../domain/errors/review-session-not-found.error';
 import { PrismaReviewSessionRepository } from './prisma-review-session.repository';
+import { emptyLabelSnapshot } from '../../application/use-cases/testing/label-snapshot.fixture';
 
 const idGenerator = new UuidV7IdGenerator();
 
@@ -467,6 +468,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
       new Date(),
       `review-signatures/${sessionId}-test.png`,
       'Test Performer',
+      emptyLabelSnapshot,
     );
     expect(completed).toBe(true);
 
@@ -495,7 +497,13 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
     const key = `review-signatures/${sessionId}-copy.png`;
 
     await expect(
-      repository.complete(sessionId, at, key, 'Test Performer'),
+      repository.complete(
+        sessionId,
+        at,
+        key,
+        'Test Performer',
+        emptyLabelSnapshot,
+      ),
     ).resolves.toBe(true);
 
     const row = await prisma.reviewSession.findUniqueOrThrow({
@@ -521,6 +529,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
         new Date('2026-12-05T10:00:00.000Z'),
         `review-signatures/${sessionId}-named.png`,
         'Ana Garcia',
+        emptyLabelSnapshot,
       ),
     ).resolves.toBe(true);
     await prisma.user.update({
@@ -538,6 +547,132 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
     ).toBe('Ana Garcia');
   });
 
+  // label-snapshot S2: the labels are recorded in the same transaction as the
+  // completion; a non-draft session stores none of them.
+  it("complete() records the session labels and each entry's element labels in the same write", async () => {
+    const { sessionId, inspectableElementId } = await createDraftSession();
+    await repository.upsertEntry(
+      ElementReviewEntry.unreviewed({
+        id: idGenerator.generate(),
+        reviewSessionId: sessionId,
+        inspectableElementId,
+        observations: 'Locked',
+        recordedAt: new Date(),
+      }),
+    );
+    const before = await prisma.reviewSession.findUniqueOrThrow({
+      where: { id: sessionId },
+    });
+    expect(before.letterheadName).toBeNull();
+    expect(before.communityName).toBeNull();
+
+    await expect(
+      repository.complete(
+        sessionId,
+        new Date('2026-12-09T10:00:00.000Z'),
+        `review-signatures/${sessionId}-labels.png`,
+        'Ana Garcia',
+        {
+          letterhead: {
+            name: 'SF Manager',
+            legalName: 'SF Manager SL',
+            taxId: 'B12345678',
+            address: 'Carrer Major 1',
+            phone: '+34 600',
+            email: 'info@sf.example',
+            logoKey: 'logos/current.png',
+          },
+          communityName: 'Residences North',
+          maintenanceCompanyName: 'Fire Safety A',
+          performerEmail: 'ana@sf.example',
+          entryLabels: [
+            {
+              inspectableElementId,
+              code: 'CODE0000A1',
+              name: 'Extinguisher #1',
+              location: 'Lobby',
+            },
+          ],
+        },
+      ),
+    ).resolves.toBe(true);
+
+    const row = await prisma.reviewSession.findUniqueOrThrow({
+      where: { id: sessionId },
+    });
+    expect(row).toMatchObject({
+      status: 'completed',
+      letterheadName: 'SF Manager',
+      letterheadLegalName: 'SF Manager SL',
+      letterheadTaxId: 'B12345678',
+      letterheadAddress: 'Carrer Major 1',
+      letterheadPhone: '+34 600',
+      letterheadEmail: 'info@sf.example',
+      letterheadLogoKey: 'logos/current.png',
+      communityName: 'Residences North',
+      maintenanceCompanyName: 'Fire Safety A',
+      performerEmail: 'ana@sf.example',
+    });
+    const entry = await prisma.elementReviewEntry.findFirstOrThrow({
+      where: { reviewSessionId: sessionId },
+    });
+    expect(entry).toMatchObject({
+      elementCode: 'CODE0000A1',
+      elementName: 'Extinguisher #1',
+      elementLocation: 'Lobby',
+    });
+  });
+
+  it('complete() on a completed session returns false and writes no labels', async () => {
+    const { sessionId, inspectableElementId } = await createDraftSession();
+    await repository.upsertEntry(
+      ElementReviewEntry.unreviewed({
+        id: idGenerator.generate(),
+        reviewSessionId: sessionId,
+        inspectableElementId,
+        observations: 'Locked',
+        recordedAt: new Date(),
+      }),
+    );
+    await repository.complete(
+      sessionId,
+      new Date('2026-12-09T10:00:00.000Z'),
+      `review-signatures/${sessionId}-first.png`,
+      'First Name',
+      emptyLabelSnapshot,
+    );
+
+    await expect(
+      repository.complete(
+        sessionId,
+        new Date('2026-12-09T11:00:00.000Z'),
+        `review-signatures/${sessionId}-second.png`,
+        'Second Name',
+        {
+          ...emptyLabelSnapshot,
+          communityName: 'Changed',
+          entryLabels: [
+            {
+              inspectableElementId,
+              code: 'CHANGED',
+              name: 'Changed',
+              location: 'Changed',
+            },
+          ],
+        },
+      ),
+    ).resolves.toBe(false);
+
+    const row = await prisma.reviewSession.findUniqueOrThrow({
+      where: { id: sessionId },
+    });
+    expect(row.communityName).toBe('');
+    const entry = await prisma.elementReviewEntry.findFirstOrThrow({
+      where: { reviewSessionId: sessionId },
+    });
+    expect(entry.elementCode).toBeNull();
+  });
+
   it('complete() on a completed session leaves the recorded performer name unchanged', async () => {
     const { sessionId } = await createDraftSession();
     await repository.complete(
@@ -545,6 +680,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
       new Date('2026-12-05T10:00:00.000Z'),
       `review-signatures/${sessionId}-first.png`,
       'First Name',
+      emptyLabelSnapshot,
     );
 
     await expect(
@@ -553,6 +689,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
         new Date('2026-12-05T11:00:00.000Z'),
         `review-signatures/${sessionId}-second.png`,
         'Second Name',
+        emptyLabelSnapshot,
       ),
     ).resolves.toBe(false);
 
@@ -570,6 +707,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
       firstAt,
       `review-signatures/${sessionId}-test.png`,
       'Test Performer',
+      emptyLabelSnapshot,
     );
 
     await expect(
@@ -578,6 +716,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
         new Date('2026-11-26T11:00:00.000Z'),
         `review-signatures/${sessionId}-copy.png`,
         'Test Performer',
+        emptyLabelSnapshot,
       ),
     ).resolves.toBe(false);
 
@@ -600,6 +739,7 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
       new Date(),
       key,
       'Test Performer',
+      emptyLabelSnapshot,
     );
     const orphanKey = `review-signatures/${idGenerator.generate()}-orphan.png`;
 
@@ -641,10 +781,17 @@ describe('PrismaReviewSessionRepository.upsertEntry() (integration, review findi
       new Date(),
       key,
       'Test Performer',
+      emptyLabelSnapshot,
     );
 
     await expect(
-      repository.complete(second.sessionId, new Date(), key, 'Test Performer'),
+      repository.complete(
+        second.sessionId,
+        new Date(),
+        key,
+        'Test Performer',
+        emptyLabelSnapshot,
+      ),
     ).rejects.toMatchObject({ code: 'P2002' });
   });
 
@@ -809,6 +956,7 @@ describe('PrismaReviewSessionRepository — findCompleted…InCommunities() (int
         completedAt ?? new Date(),
         `review-signatures/${id}-test.png`,
         'Test Performer',
+        emptyLabelSnapshot,
       );
       expect(completed).toBe(true);
     }
@@ -1253,6 +1401,7 @@ describe('PrismaReviewSessionRepository — findCompletedForCompany/findComplete
         params.completedAt ?? new Date(),
         `review-signatures/${id}-test.png`,
         'Test Performer',
+        emptyLabelSnapshot,
       );
       expect(completed).toBe(true);
       // complete() never writes performedByCompanyId — reassert directly on
@@ -1545,6 +1694,7 @@ describe('PrismaReviewSessionRepository — findCompletedAcrossInstallation/find
         params.completedAt ?? new Date(),
         `review-signatures/${id}-test.png`,
         'Test Performer',
+        emptyLabelSnapshot,
       );
       expect(completed).toBe(true);
       await prisma.reviewSession.update({
@@ -1864,6 +2014,7 @@ describe('PrismaReviewSessionRepository — findCompletedEntriesForElement* (int
         new Date(),
         `review-signatures/${sessionId}-test.png`,
         'Test Performer',
+        emptyLabelSnapshot,
       );
       expect(completed).toBe(true);
       await prisma.reviewSession.update({

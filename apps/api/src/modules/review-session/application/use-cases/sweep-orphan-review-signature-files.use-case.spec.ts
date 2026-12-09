@@ -4,6 +4,7 @@ import { InMemoryFileStorage } from '../../../../shared/testing/in-memory-file-s
 import { ReviewSession } from '../../domain/review-session.entity';
 import { InMemoryReviewSessionRepository } from './testing/in-memory-review-session.repository';
 import { SweepOrphanReviewSignatureFilesUseCase } from './sweep-orphan-review-signature-files.use-case';
+import { emptyLabelSnapshot } from './testing/label-snapshot.fixture';
 
 const NOW = new Date('2026-11-26T12:00:00.000Z');
 const minutesAgo = (minutes: number) =>
@@ -144,6 +145,7 @@ describe('SweepOrphanReviewSignatureFilesUseCase', () => {
       minutesAgo(119),
       'review-signatures/draft-2-x.png',
       'Test Performer',
+      emptyLabelSnapshot,
     );
 
     await expect(useCase.execute()).resolves.toBe(0);
