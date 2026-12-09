@@ -21,7 +21,7 @@ describe('runDemoSeed', () => {
     jest.mocked(seedDevDataset).mockReset();
   });
 
-  it('with SEED_DEMO_DATA=true seeds the dataset, then uploads the logo', async () => {
+  it('with SEED_DEMO_DATA=true uploads the logo, then seeds the dataset', async () => {
     const uploadLogo = { execute: jest.fn() };
     const deps = { uploadLogo } as unknown as DemoSeedDeps;
     const log = jest.fn();
@@ -39,9 +39,9 @@ describe('runDemoSeed', () => {
     expect(uploadLogo.execute).toHaveBeenCalledWith(
       Buffer.from(DEMO_DATASET.logoSvg, 'utf8'),
     );
-    expect(
+    expect(uploadLogo.execute.mock.invocationCallOrder[0]).toBeLessThan(
       jest.mocked(seedDevDataset).mock.invocationCallOrder[0],
-    ).toBeLessThan(uploadLogo.execute.mock.invocationCallOrder[0]);
+    );
     expect(log.mock.calls).toEqual([
       ['Seeding demo data. Target database host: db.example:5432.'],
       ['Set the organization logo.'],

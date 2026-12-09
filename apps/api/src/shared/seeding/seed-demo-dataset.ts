@@ -58,13 +58,16 @@ export async function runDemoSeed(
 }
 
 // Additive like the dev seed; the logo is uploaded on every run (an upload
-// replaces the previous one).
+// replaces the previous one). It goes first: completing a session freezes
+// the logo current at that moment (label-snapshot), so sessions completed
+// before the upload would show no logo. The profile update in the dev seed
+// never touches the logo.
 export async function seedDemoDataset(
   deps: DemoSeedDeps,
   data: DemoDataset,
   log: Log,
 ): Promise<void> {
-  await seedDevDataset(deps, data, log);
   await deps.uploadLogo.execute(Buffer.from(data.logoSvg, 'utf8'));
   log('Set the organization logo.');
+  await seedDevDataset(deps, data, log);
 }
