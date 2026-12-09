@@ -1370,10 +1370,13 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/prisma/migrations/20261205120000_add_user_full_name/migration.sql`,
   `apps/api/src/shared/seeding/seed-admin.ts`. Origin: `signer-name` T1
   fresh review (S-1, S-2), 2026-12-05.
+
+## Done
+
 - **EN-294** (review history): the history views now show the name frozen
   at signing, like the signed document (`history-signer-name` PR 1/1, #532:
   history list, session detail, element history and home recent activity,
-  email when a session has none). Still open: `CompleteReviewSessionUseCase` throws a plain
+  email when a session has none). Left open after #532: `CompleteReviewSessionUseCase` throws a plain
   `Error` when the performer has no user record, which cannot happen today
   and has no test. And the review document's `emailUnknown` key now
   stands for an unknown signer (name, then email), so its name no longer
@@ -1392,9 +1395,14 @@ content type`). Today that is the only 415 it raises, but a future one
   Origin: `signer-name` T2 writer report, native review (R2-004, R2-005,
   R3-002), fresh review (S-1, S-3) and the review of its fixes (R3-001,
   R3-002), 2026-12-05.
-
-## Done
-
+  Resolved: the rest is closed in `en-294-followups` (PR 1/1, #533): a typed
+  `PerformerNotFoundError` with a test that also pins the name read before
+  the signature copy (replacing the draft test that failed on the
+  signature), the review document key renamed to `signerUnknown`, the
+  placeholder parity test reading formatted placeholders, and the e2e
+  user-directory doubles' name lookup made soft-delete-inclusive, plus
+  the review document's unknown-signer test now checks the label. No spec
+  change.
 - **EN-72** (web UI): The review session's recorded elements table shows
   only each entry's result and observations, not which element it is, so
   its rows (on screen and to a screen reader) cannot be told apart. The

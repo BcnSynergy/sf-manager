@@ -413,8 +413,10 @@ describe('signature footer', () => {
     renderPage();
     await screen.findByTestId('review-document-content');
 
-    const signedBy = screen.getByTestId('review-document-signed-by');
-    expect(signedBy.textContent).not.toBe('');
+    // EN-294 review S-1: the localized label, not the raw key.
+    expect(screen.getByTestId('review-document-signed-by')).toHaveTextContent(
+      /^Signed by: Unknown signer$/,
+    );
   });
 
   // review-document-ui "The Signature Footer Shows the Signature Image"

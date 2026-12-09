@@ -3,6 +3,7 @@ import { pngHeader } from '../../../organization-profile/domain/testing/logo-fix
 import { ReadOwnSignatureImageUseCase } from '../../../reviewer-signature/application/use-cases/read-own-signature-image.use-case';
 import { InMemoryReviewerSignatureRepository } from '../../../reviewer-signature/application/use-cases/testing/in-memory-reviewer-signature.repository';
 import { SignatureRequiredError } from '../../domain/errors/signature-required.error';
+import { PerformerNotFoundError } from '../../domain/errors/performer-not-found.error';
 import { InMemoryChecklistQuestionRepository } from '../../../checklist-question/application/use-cases/testing/in-memory-checklist-question.repository';
 import { InMemoryReviewTemplateRepository } from '../../../review-template/application/use-cases/testing/in-memory-review-template.repository';
 import { ReviewTemplate } from '../../../review-template/domain/review-template.entity';
@@ -429,15 +430,24 @@ describe('CompleteReviewSessionUseCase', () => {
       expect(sessionRepository.performerNameOf('session-1')).toBe('Ana Garcia');
     });
 
-    it('records no name on a session that stays a draft', async () => {
-      coveredSession();
-      await storage.delete('signatures/user-1.png');
+    // EN-294: believed unreachable (the actor is an authenticated, active
+    // user), but if the performer's row is missing the session stays a
+    // draft with no name, and the name is read before the signature is
+    // copied, so no orphan copy is left behind.
+    it('fails with PerformerNotFoundError, leaving no name and no signature copy, when the performer has no user record', async () => {
+      coveredSession('user-2');
+      await registerSignature('user-2');
 
-      await expect(useCase.execute('session-1', actor)).rejects.toThrow(
-        SignatureRequiredError,
-      );
+      await expect(
+        useCase.execute('session-1', {
+          userId: 'user-2',
+          role: 'MAINTENANCE_TECHNICIAN',
+        }),
+      ).rejects.toThrow(PerformerNotFoundError);
 
       expect(sessionRepository.performerNameOf('session-1')).toBeNull();
+      expect(sessionRepository.signatureStorageKeyOf('session-1')).toBeNull();
+      expect(await storedKeys()).toEqual([]);
     });
 
     it('copies the current signature to a fresh review-signatures/<sessionId>-<id>.<ext> and records the key', async () => {
