@@ -402,8 +402,11 @@ describe('CompleteReviewSessionUseCase', () => {
   // performer's signature is a precondition, checked after the domain guard
   // and the coverage check.
   describe('signature (reviewer-signature T2)', () => {
-    function coveredSession(performedById = 'user-1'): void {
-      const session = draftSession({ performedById });
+    function coveredSession(
+      performedById = 'user-1',
+      performedByCompanyId: string | null = null,
+    ): void {
+      const session = draftSession({ performedById, performedByCompanyId });
       session.recordEntry(
         ElementReviewEntry.reviewed({
           id: 'entry-1',
@@ -458,33 +461,12 @@ describe('CompleteReviewSessionUseCase', () => {
         );
         nameDirectory.seedCommunity('community-1', 'Residences North');
         nameDirectory.seedMaintenanceCompany('company-1', 'Fire Safety A');
-        nameDirectory.seedElement('element-1', {
-          code: 'CODE0000A1',
-          name: 'Extinguisher #1',
-          location: 'Lobby',
-        });
         userDirectory.seedEmail('user-1', 'ana@sf.example');
       }
 
-      it('stores the letterhead, community, company, performer email, logo key and entry labels', async () => {
-        coveredSession();
+      it('stores the letterhead, community, company, performer email and logo key', async () => {
+        coveredSession('user-1', 'company-1');
         seedLabels();
-        sessionRepository.seed(
-          draftSession({ performedByCompanyId: 'company-1' }),
-        );
-        const reseeded = await sessionRepository.findByIdForPerformer(
-          'session-1',
-          'user-1',
-        );
-        reseeded!.recordEntry(
-          ElementReviewEntry.unreviewed({
-            id: 'entry-1',
-            reviewSessionId: 'session-1',
-            inspectableElementId: 'element-1',
-            observations: 'Locked',
-            recordedAt: new Date(),
-          }),
-        );
 
         await useCase.execute('session-1', actor);
 
@@ -501,15 +483,18 @@ describe('CompleteReviewSessionUseCase', () => {
           communityName: 'Residences North',
           maintenanceCompanyName: 'Fire Safety A',
           performerEmail: 'ana@sf.example',
-          entryLabels: [
-            {
-              inspectableElementId: 'element-1',
-              code: 'CODE0000A1',
-              name: 'Extinguisher #1',
-              location: 'Lobby',
-            },
-          ],
         });
+      });
+
+      it("stores an empty company name, not null, when the session's company row is missing", async () => {
+        coveredSession('user-1', 'company-gone');
+        seedLabels();
+
+        await useCase.execute('session-1', actor);
+
+        expect(
+          sessionRepository.labelsOf('session-1')?.maintenanceCompanyName,
+        ).toBe('');
       });
 
       it('stores a null company name when the session has no company, and a null logo key when there is no logo', async () => {
@@ -551,13 +536,12 @@ describe('CompleteReviewSessionUseCase', () => {
         );
       });
 
-      it('leaves an entry label out when its element has no row, and falls back to empty strings like the document', async () => {
+      it('falls back to empty strings for a missing community or performer row, like the document', async () => {
         coveredSession();
 
         await useCase.execute('session-1', actor);
 
         const labels = sessionRepository.labelsOf('session-1');
-        expect(labels?.entryLabels).toEqual([]);
         expect(labels?.communityName).toBe('');
         expect(labels?.performerEmail).toBe('');
       });
@@ -578,17 +562,19 @@ describe('CompleteReviewSessionUseCase', () => {
         expect(sessionRepository.labelsOf('session-1')).toBeNull();
       });
 
-      it('stores nothing for an already-completed session', async () => {
+      it('is rejected by the domain guard for an already-completed session, never reaching the repository', async () => {
         sessionRepository.seed(
           draftSession({ status: 'completed', completedAt: new Date() }),
         );
         scopeChecker.assign('user-1', 'community-1');
         seedLabels();
+        const complete = jest.spyOn(sessionRepository, 'complete');
 
         await expect(useCase.execute('session-1', actor)).rejects.toThrow(
           ReviewSessionNotEditableError,
         );
 
+        expect(complete).not.toHaveBeenCalled();
         expect(sessionRepository.labelsOf('session-1')).toBeNull();
       });
     });

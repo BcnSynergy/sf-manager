@@ -49,6 +49,8 @@ describe('ReviewSession label snapshot migration (backfill)', () => {
     const draft = randomUUID();
     const entryCompleted = randomUUID();
     const entryDraft = randomUUID();
+    const completedMissingRows = randomUUID();
+    const entryMissingElement = randomUUID();
 
     await expect(
       prisma.$transaction(async (tx) => {
@@ -92,12 +94,14 @@ describe('ReviewSession label snapshot migration (backfill)', () => {
           `INSERT INTO "ReviewSession" VALUES
             ('${completedWithCompany}', '${community}', '${user}', '${company}', 'completed'),
             ('${completedNoCompany}', '${community}', '${user}', NULL, 'completed'),
-            ('${draft}', '${community}', '${user}', '${company}', 'draft')`,
+            ('${draft}', '${community}', '${user}', '${company}', 'draft'),
+            ('${completedMissingRows}', '${randomUUID()}', '${randomUUID()}', '${randomUUID()}', 'completed')`,
         );
         await tx.$executeRawUnsafe(
           `INSERT INTO "ElementReviewEntry" VALUES
             ('${entryCompleted}', '${completedWithCompany}', '${element}'),
-            ('${entryDraft}', '${draft}', '${element}')`,
+            ('${entryDraft}', '${draft}', '${element}'),
+            ('${entryMissingElement}', '${completedMissingRows}', '${randomUUID()}')`,
         );
 
         for (const statement of statements()) {
@@ -129,6 +133,14 @@ describe('ReviewSession label snapshot migration (backfill)', () => {
         expect(byId.get(completedNoCompany)?.communityName).toBe(
           'Residences North',
         );
+        // The temp tables carry no FKs, so the rows the real ones protect can
+        // be absent: the document's fallbacks apply ('' , never NULL, for a
+        // session that records a company).
+        expect(byId.get(completedMissingRows)).toMatchObject({
+          communityName: '',
+          maintenanceCompanyName: '',
+          performerEmail: '',
+        });
         expect(byId.get(draft)).toEqual({
           id: draft,
           letterheadName: null,
@@ -154,6 +166,12 @@ describe('ReviewSession label snapshot migration (backfill)', () => {
           elementCode: 'CODE0000A1',
           elementName: 'Extinguisher #1',
           elementLocation: 'Lobby',
+        });
+        expect(entryById.get(entryMissingElement)).toEqual({
+          id: entryMissingElement,
+          elementCode: null,
+          elementName: null,
+          elementLocation: null,
         });
         expect(entryById.get(entryDraft)).toEqual({
           id: entryDraft,

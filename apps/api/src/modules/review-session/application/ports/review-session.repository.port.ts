@@ -26,8 +26,9 @@ export interface ElementReviewEntryRow {
 // the moment a session is signed and frozen on it. Values mirror what the
 // document shows today: names fall back to '' when the row is missing, the
 // company name is null when the session has no company, and the logo key is
-// null when no logo existed. `entryLabels` holds one item per recorded
-// element whose identity row exists (an element with no row has none).
+// null when no logo existed. The entries' element labels are NOT part of it:
+// the adapter reads them inside the completing write, from the entries
+// actually present (label-snapshot W-1).
 export interface ReviewSessionLetterheadSnapshot {
   name: string;
   legalName: string;
@@ -38,19 +39,11 @@ export interface ReviewSessionLetterheadSnapshot {
   logoKey: string | null;
 }
 
-export interface ReviewEntryLabelSnapshot {
-  inspectableElementId: string;
-  code: string;
-  name: string;
-  location: string;
-}
-
 export interface ReviewSessionLabelSnapshot {
   letterhead: ReviewSessionLetterheadSnapshot;
   communityName: string;
   maintenanceCompanyName: string | null;
   performerEmail: string;
-  entryLabels: ReviewEntryLabelSnapshot[];
 }
 
 // Port (application layer, ADR-002/013): design.md Decision 4/8 — scope is
@@ -119,9 +112,11 @@ export interface ReviewSessionRepository {
   // signer-name: `performerName` is the performer's full name at the moment
   // of signing, recorded in the same write and never updated afterwards.
   // label-snapshot S2: `labels` (letterhead, community, company, performer
-  // email, and each entry's element code/name/location) is recorded in that
-  // same write, in one transaction, and never updated afterwards. A session
-  // that is no longer a draft stores none of it.
+  // email) is recorded in that same write, in one transaction, and never
+  // updated afterwards. In that same transaction each entry present then
+  // takes its element's current code, name and location (deactivated and
+  // soft-deleted elements included; an element with no row leaves its entry
+  // unlabelled). A session that is no longer a draft stores none of it.
   complete(
     id: string,
     at: Date,

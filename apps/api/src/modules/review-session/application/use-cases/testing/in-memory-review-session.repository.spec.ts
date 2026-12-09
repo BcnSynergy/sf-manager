@@ -764,3 +764,95 @@ describe('InMemoryReviewSessionRepository — findCompletedEntriesForElement* (n
     });
   });
 });
+
+// label-snapshot W-1: like the Prisma adapter, complete() labels the entries
+// PRESENT when it runs from the element identities it knows; an element with
+// no identity stays unlabelled, and a completed session is never relabelled.
+describe('InMemoryReviewSessionRepository.complete (entry labels)', () => {
+  const labels = {
+    letterhead: {
+      name: '',
+      legalName: '',
+      taxId: '',
+      address: '',
+      phone: '',
+      email: '',
+      logoKey: null,
+    },
+    communityName: '',
+    maintenanceCompanyName: null,
+    performerEmail: '',
+  };
+
+  function seededRepository() {
+    const repository = new InMemoryReviewSessionRepository();
+    repository.seed(
+      new ReviewSession({
+        id: 'session-1',
+        communityId: 'community-1',
+        templateId: 'template-1',
+        performedById: 'user-1',
+        status: 'draft',
+        startedAt: new Date('2026-01-01T00:00:00.000Z'),
+        completedAt: null,
+      }),
+    );
+    return repository;
+  }
+
+  const entryFor = (elementId: string) =>
+    ElementReviewEntry.unreviewed({
+      id: `entry-${elementId}`,
+      reviewSessionId: 'session-1',
+      inspectableElementId: elementId,
+      observations: 'Locked',
+      recordedAt: new Date(),
+    });
+
+  it('labels the entries present at completion, including one recorded after the session was loaded, and leaves an unknown element unlabelled', async () => {
+    const repository = seededRepository();
+    repository.seedElementIdentity('element-1', {
+      code: 'CODE0000A1',
+      name: 'Extinguisher #1',
+      location: 'Lobby',
+    });
+    await repository.upsertEntry(entryFor('element-1'));
+    await repository.upsertEntry(entryFor('element-unknown'));
+
+    await expect(
+      repository.complete('session-1', new Date(), 'key', 'Ana', labels),
+    ).resolves.toBe(true);
+
+    expect(repository.entryLabelsOf('session-1')).toEqual({
+      'element-1': {
+        code: 'CODE0000A1',
+        name: 'Extinguisher #1',
+        location: 'Lobby',
+      },
+    });
+  });
+
+  it('does not relabel a completed session', async () => {
+    const repository = seededRepository();
+    repository.seedElementIdentity('element-1', {
+      code: 'OLD',
+      name: 'Old',
+      location: 'Old',
+    });
+    await repository.upsertEntry(entryFor('element-1'));
+    await repository.complete('session-1', new Date(), 'key', 'Ana', labels);
+    repository.seedElementIdentity('element-1', {
+      code: 'NEW',
+      name: 'New',
+      location: 'New',
+    });
+
+    await expect(
+      repository.complete('session-1', new Date(), 'key2', 'Ana', labels),
+    ).resolves.toBe(false);
+
+    expect(repository.entryLabelsOf('session-1')).toEqual({
+      'element-1': { code: 'OLD', name: 'Old', location: 'Old' },
+    });
+  });
+});

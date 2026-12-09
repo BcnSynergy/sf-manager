@@ -1,7 +1,7 @@
 import type { ReviewSessionLabelSnapshot } from '../../ports/review-session.repository.port';
 
 // label-snapshot: a snapshot for specs that call `complete()` without caring
-// about the frozen labels (blank letterhead, no company, no entry labels).
+// about the frozen labels (blank letterhead, no company).
 export const emptyLabelSnapshot: ReviewSessionLabelSnapshot = {
   letterhead: {
     name: '',
@@ -15,5 +15,4 @@ export const emptyLabelSnapshot: ReviewSessionLabelSnapshot = {
   communityName: '',
   maintenanceCompanyName: null,
   performerEmail: '',
-  entryLabels: [],
 };

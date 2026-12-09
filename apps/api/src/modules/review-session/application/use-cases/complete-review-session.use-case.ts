@@ -86,9 +86,10 @@ export interface CompleteReviewSessionResult {
 // completed session.
 //
 // label-snapshot S2: the letterhead, community name, company name, performer
-// email and each entry's element identity are read at the same point (before
-// the signature copy is written) and recorded in that same write, with the
-// values the review document shows today.
+// email are read at the same point (before the signature copy is written) and
+// recorded in that same write, with the values the review document shows
+// today. The entries' element labels are filled by the repository in that
+// write, from the entries present then.
 @Injectable()
 export class CompleteReviewSessionUseCase {
   constructor(
@@ -201,8 +202,8 @@ export class CompleteReviewSessionUseCase {
   }
 
   // The values the review document shows today: '' when a row is missing,
-  // a null company name when the session has no company, and no label for an
-  // element with no row.
+  // and a null company name when the session has no company. The entries'
+  // element labels are filled by the repository inside the completing write.
   private async readLabels(
     session: ReviewSession,
   ): Promise<ReviewSessionLabelSnapshot> {
@@ -217,11 +218,6 @@ export class CompleteReviewSessionUseCase {
     const emails = await this.userDirectory.findEmailsByIds([
       session.performedById,
     ]);
-    const elementIds = [
-      ...new Set(session.entries.map((entry) => entry.inspectableElementId)),
-    ];
-    const elements = await this.nameDirectory.findElementsByIds(elementIds);
-
     return {
       letterhead: {
         name: profile.name,
@@ -235,10 +231,6 @@ export class CompleteReviewSessionUseCase {
       communityName,
       maintenanceCompanyName,
       performerEmail: emails.get(session.performedById) ?? '',
-      entryLabels: elementIds.flatMap((inspectableElementId) => {
-        const identity = elements.get(inspectableElementId);
-        return identity ? [{ inspectableElementId, ...identity }] : [];
-      }),
     };
   }
 

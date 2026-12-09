@@ -274,19 +274,17 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
         return false;
       }
 
-      for (const label of labels.entryLabels) {
-        await tx.elementReviewEntry.updateMany({
-          where: {
-            reviewSessionId: id,
-            inspectableElementId: label.inspectableElementId,
-          },
-          data: {
-            elementCode: label.code,
-            elementName: label.name,
-            elementLocation: label.location,
-          },
-        });
-      }
+      // One set-based statement over the entries present now, read from
+      // InspectableElement whatever its deletion or deactivation state (same
+      // source as the migration backfill). Scoped to this session only.
+      await tx.$executeRaw`
+        UPDATE "ElementReviewEntry" AS e
+        SET "elementCode" = i."code",
+            "elementName" = i."name",
+            "elementLocation" = i."location"
+        FROM "InspectableElement" AS i
+        WHERE e."reviewSessionId" = ${id}::uuid
+          AND i."id" = e."inspectableElementId"`;
       return true;
     });
   }

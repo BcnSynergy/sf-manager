@@ -97,7 +97,8 @@ the session MUST record the organization letterhead in force (`name`,
 organization logo in force (null when there is none; the file is shared, not
 copied), the community's name, the maintenance company's name (null when the
 session has no `performedByCompanyId`), the performer's email, and, for every
-recorded entry, the element's `code`, name and location. The values MUST be
+entry present when that write runs (including one recorded just before it),
+the element's `code`, name and location, read in the same transaction. The values MUST be
 read before the signature copy is written, so a failed read leaves no copy and
 no write. Names MUST be read regardless of soft-delete or deactivation. A
 missing community, company or performer row MUST be recorded as an empty
