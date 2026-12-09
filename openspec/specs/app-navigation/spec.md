@@ -588,10 +588,12 @@ history page (`GET /review-history`, `review-history`), requested with
 scope. Each review MUST show its community as a link to that
 review's read-only view (`/review-history/:sessionId`), and, as the link's
 description, when it was completed (a localized long date in the
-Europe/Madrid time zone) and the email of who performed it. A review whose
-community name or performer email comes back empty (a soft-deleted
-community or user) MUST show the same localized neutral label the Review
-history page shows ("Unknown community", "Unknown performer"). Below the
+Europe/Madrid time zone) and who performed it: the name frozen at
+signing, else the email (`review-history-ui`, _The Performer Is Shown by
+the Name Frozen at Signing_). A review whose community name comes back
+empty, or whose performer name and email both do (a soft-deleted community
+or user), MUST show the same localized neutral label the Review history
+page shows ("Unknown community", "Unknown performer"). Below the
 list a link MUST lead to the whole review history.
 
 A role MUST get the section only if its navigation offers the Review
@@ -610,13 +612,19 @@ loading message, and if it fails, one localized error message.
 
 #### Scenario: When and by whom
 
-- GIVEN a review completed at `2026-11-24T23:30:00Z` by `technician@sf-manager.example`
+- GIVEN a review completed at `2026-11-24T23:30:00Z` by `technician@sf-manager.example`, with no name frozen at signing
 - WHEN it is listed
 - THEN its description MUST read "Completed on November 25, 2026 by technician@sf-manager.example", localized
 
+#### Scenario: The name frozen at signing comes first
+
+- GIVEN a review completed at `2026-11-24T23:30:00Z` by a performer whose name frozen at signing is `Anna Puig`
+- WHEN it is listed
+- THEN its description MUST read "Completed on November 25, 2026 by Anna Puig", localized
+
 #### Scenario: A gone community or performer gets a neutral label
 
-- GIVEN a listed review whose community name and performer email are both empty
+- GIVEN a listed review whose community name, performer name and performer email are all empty
 - WHEN it is listed
 - THEN its link MUST read "Unknown community" and its description MUST end with "by Unknown performer", localized
 

@@ -2097,6 +2097,8 @@ describe('PrismaReviewSessionRepository — findCompletedEntriesForElement* (int
 
   // EN-294: the shared join projects the name frozen on each session at
   // signing, and null for a session completed without one.
+  // The four scoped find methods all go through this one join, so one of
+  // them is enough to pin the projection.
   it('projects the performer name frozen on each completed session', async () => {
     const communityId = await createCommunity('element-history-name');
     const templateId = await createActiveTemplate('element-history-name');
