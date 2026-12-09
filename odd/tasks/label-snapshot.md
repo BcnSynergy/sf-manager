@@ -14,11 +14,11 @@ Branches: `label-snapshot/NN-slug`, one per PR, `stacked-to-main`. Test runners:
 
 ## Tasks
 
-| ID  | Specs          | Route     | Status                  | Commit |
-| --- | -------------- | --------- | ----------------------- | ------ |
-| T1  | S1, S2, S3, S4 | delegated | written, pending review | see L7 |
-| T2  | S1, S5         | pending   | pending                 |        |
-| T3  | S1, S4, S5     | pending   | pending                 |        |
+| ID  | Specs          | Route     | Status                         | Commit         |
+| --- | -------------- | --------- | ------------------------------ | -------------- |
+| T1  | S1, S2, S3, S4 | delegated | reviewed (APPROVE), pending PR | 954c9640..HEAD |
+| T2  | S1, S5         | pending   | pending                        |                |
+| T3  | S1, S4, S5     | pending   | pending                        |                |
 
 - T1 (PR 1/3): migration adding the snapshot columns to `ReviewSession` (letterhead text fields, logo key, community name, company name, performer email) and `ElementReviewEntry` (element code, name, location), with S3's and S4's backfill in SQL; `complete()` writes them in the same write that completes the session. The document still reads live values. Specs: `review-session-management`. Risk: item 1 (migration that changes existing stored rows).
 - T2 (PR 2/3): the document read uses the frozen text labels (S5); spec `review-document` replaces _Reference Labels Are Read Live in This Slice_. Risk: none expected (read-only change), to be confirmed on the diff.
@@ -37,3 +37,4 @@ Branches: `label-snapshot/NN-slug`, one per PR, `stacked-to-main`. Test runners:
 - L8 (2026-12-09) Fresh review + independent verification of 954c9640 (worktree, 8 mutation probes, `migrate diff` on a throwaway DB: no drift from this change): APPROVE. S1-S4 pass. Warnings: W-1 entry labels came from the session loaded before the lock, so an entry recorded for a newly created or reactivated element just before completion would keep NULL labels; W-2 between T1 and T3 a logo upload/removal still deletes a file that frozen keys reference; W-3 nothing pinned the `reviewSessionId` filter of the entry-label update (probe survived); W-4 the `''` fallback for a missing row is untested (two probes survived). Suggestions S-1 to S-3. One correction batch sent to the T1 writer: W-1 (entry labels filled set-based inside the completing transaction from the entries actually present), W-3, W-4, S-1, S-3. Leftover review worktree was clean and removed.
 - L9 (2026-12-09) W-2 decision: T1 and T2 must not be deployed without T3. Deploy the three PRs together (or none). T3 must also close the race between the reference check before deleting a logo and a completion that read the old key but has not committed yet.
 - L10 (2026-12-09) Correction batch applied by the T1 writer: W-1 entry labels are now filled by one set-based `UPDATE ... FROM "InspectableElement"` inside the completing transaction, over the entries present (port drops `entryLabels`; the use case no longer reads element identities; the in-memory fake mirrors it with `seedElementIdentity`); W-3 two-sessions-one-element test; W-4 missing-row `''` cases (migration TEMP tables, use case company row); S-1 test renamed; S-3 real-chain integration test (AppModule + dev seed). RED observed for the W-1/W-3 adapter tests and the fake; W-4 pinned existing behavior (no RED). Results: API unit 2145, integration 361, e2e 703, tsc, lint, format clean. Parent: surface ok; the reviewer's surviving probe P5 (drop the session filter) now fails one test; adapter and real-chain integration tests pass (37).
+- L11 (2026-12-09) Scoped recheck of 71322e79 (fresh reviewer, read-only): APPROVE; W-1, W-3, W-4, S-1 to S-3 closed, W-2 recorded (L9). New W-1: the spec sentence "read before the signature copy" also covered entry labels, which are now read inside the transaction; limited to the session-level values. S-1 (shared EXTINGUISHER templates retired by the real-chain test) noted only.
