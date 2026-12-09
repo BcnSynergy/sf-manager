@@ -943,10 +943,10 @@ content type`). Today that is the only 415 it raises, but a future one
   expecting 200 (the `demo-instance` PR 1/4 fresh review did this by hand:
   200 after 7 s, and 502 after 33 s with `web` left stopped). Origin:
   `demo-instance` PR 1/4 fresh review S-1, 2026-11-26.
-- **EN-246** (api): the organization logo upload stores the new file under
-  `logos/` before it records it and then deletes the previous one, like the
-  signature upload, so a process that stops between those writes, two
-  concurrent uploads or a failed delete leaves a file no row references. The
+- **EN-246** (api): files under `logos/` can end up referenced by no row:
+  an upload stores the new file before it records it (a process that stops
+  in between, or two concurrent uploads, leave one behind), and since
+  `label-snapshot` uploads and removals keep the previous file on purpose. The
   shared `sweepOrphanFiles` helper (EN-243, EN-244) could sweep `logos/` too;
   left out of `orphan-signature-sweep` by the user's scope decision. Disk
   space only. Origin: `orphan-signature-sweep` scope, 2026-11-26.
@@ -957,16 +957,15 @@ content type`). Today that is the only 415 it raises, but a future one
   profile nor any review session references, with a grace period so a
   completion in progress cannot lose its logo.
 - **EN-245** (review document, FR-010 slice 2 remainder): the signer's full
-  name is done (`signer-name`, PRs #526 and #527: users have a required full
-  name, frozen on the session at completion and shown on the document).
-  Still open: snapshot the reference labels (letterhead, community, company and element labels) onto
-  the session at signing, so a later rename or soft-delete cannot change a
-  signed document (today they are read live, `review-document` _Reference
-  Labels Are Read Live in This Slice_). Deferred by the user's scope
-  decision when the signature image was built; the image itself shipped in
-  `reviewer-signature`. Also deferred under FR-010: a link to the document
-  from the field-flow session page. Origin: `reviewer-signature` S6,
-  2026-11-26.
+  name is done (`signer-name`, PRs #526 and #527), and the reference labels
+  are frozen at signing (`label-snapshot`, PRs #534, #535 and #536: the
+  letterhead text and logo key, the community and company names, the
+  performer's email and each entry's element code, name and location are
+  stored on the session at completion, existing completed sessions were
+  filled with the values of that moment, and logo uploads and removals keep
+  the previous file). Still open, deferred under FR-010: a link to the
+  document from the field-flow session page. Origin: `reviewer-signature`
+  S6, 2026-11-26.
 - **EN-250** (checklist questions): a checklist question holds one text
   (`ChecklistQuestion.text`, rendered verbatim), so a question cannot carry
   its Spanish and Catalan wording at once, and a template cannot pick one per
