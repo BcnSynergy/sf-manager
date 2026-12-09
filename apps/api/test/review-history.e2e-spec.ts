@@ -4786,6 +4786,9 @@ describe('Review History (e2e)', () => {
         expect(Buffer.from(logo.body as Buffer)).toEqual(svgBytes);
       } finally {
         await built.organizationProfileRepository.setLogoAssetId(LOGO_KEY);
+        // Restore the original bytes too, so a wrongly deleted file fails
+        // only this test, not the ones after it.
+        await built.fileStorage.put(LOGO_KEY, PNG_BYTES);
       }
     });
 
@@ -4820,6 +4823,9 @@ describe('Review History (e2e)', () => {
         expect(await built.fileStorage.get(LOGO_KEY)).toEqual(PNG_BYTES);
       } finally {
         await built.organizationProfileRepository.setLogoAssetId(LOGO_KEY);
+        // Restore the original bytes too, so a wrongly deleted file fails
+        // only this test, not the ones after it.
+        await built.fileStorage.put(LOGO_KEY, PNG_BYTES);
       }
     });
 
@@ -4841,6 +4847,9 @@ describe('Review History (e2e)', () => {
         ).toBe(true);
       } finally {
         await built.organizationProfileRepository.setLogoAssetId(LOGO_KEY);
+        // Restore the original bytes too, so a wrongly deleted file fails
+        // only this test, not the ones after it.
+        await built.fileStorage.put(LOGO_KEY, PNG_BYTES);
       }
     });
 

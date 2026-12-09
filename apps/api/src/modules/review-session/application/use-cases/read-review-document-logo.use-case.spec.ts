@@ -113,6 +113,16 @@ describe('ReadReviewDocumentLogoUseCase', () => {
     await expect(useCase.execute('session-1', technician)).resolves.toBeNull();
   });
 
+  // label-snapshot T3 review W-3: a frozen key with an extension the logo
+  // rules do not know is never served, even when its file exists.
+  it('resolves null when the frozen key has an unknown extension', async () => {
+    seedSession('completed', 'user-1', 'logos/logo-1.gif');
+    scopeChecker.assign('user-1', 'community-1');
+    await fileStorage.put('logos/logo-1.gif', png);
+
+    await expect(useCase.execute('session-1', technician)).resolves.toBeNull();
+  });
+
   it('resolves null when the frozen logo file is missing', async () => {
     seedSession('completed', 'user-1', 'logos/gone.png');
     scopeChecker.assign('user-1', 'community-1');

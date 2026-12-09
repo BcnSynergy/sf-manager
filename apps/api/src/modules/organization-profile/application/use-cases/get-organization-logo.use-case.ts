@@ -18,9 +18,10 @@ import {
 // Resolves null when there is no logo to show: none uploaded, or a recorded
 // key whose file is gone.
 //
-// EN-112: a replacing upload records its new key and then deletes the old
-// file, so a read that got the old key just before can find its file gone.
-// When the file is missing, the key is read once more: if it changed, the
+// EN-112: uploads and removals no longer delete the previous file
+// (label-snapshot), but a recorded file can still disappear from storage by
+// other means, so a read can find its file gone. When the file is missing,
+// the key is read once more: if it changed, the
 // new file is served; if not, or the logo was removed, the answer is null.
 // One retry only, so back-to-back replacements cannot keep a read looping.
 @Injectable()

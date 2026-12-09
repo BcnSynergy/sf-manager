@@ -449,8 +449,9 @@ organization-profile operation.
 The entity MUST carry no `deletedAt` and MUST NOT participate in the
 soft-delete mechanism (ADR-010): the row representing the company
 running this very instance is not a deletable record. Removing the logo
-(`DELETE /organization-profile/logo`) clears one field and deletes a file;
-it is not a delete of the profile.
+(`DELETE /organization-profile/logo`) clears one field and keeps the file
+(signed review documents may still show it); it is not a delete of the
+profile.
 (Previously: exactly four operations, without the logo removal.)
 
 #### Scenario: Only five operations are declared
