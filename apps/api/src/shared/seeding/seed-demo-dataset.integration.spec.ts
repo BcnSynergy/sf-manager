@@ -256,6 +256,7 @@ describe('seedDemoDataset (integration)', () => {
     const completed = (await demoSessions()).filter(
       (s) => s.status === 'completed',
     );
+    expect(profile.logoAssetId).not.toBeNull();
     expect(completed.length).toBeGreaterThan(0);
     for (const session of completed) {
       expect(session.letterheadLogoKey).toBe(profile.logoAssetId);
