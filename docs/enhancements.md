@@ -1371,7 +1371,7 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/src/shared/seeding/seed-admin.ts`. Origin: `signer-name` T1
   fresh review (S-1, S-2), 2026-12-05.
 - **EN-294** (review history): the history views now show the name frozen
-  at signing, like the signed document (`history-signer-name` PR 1/1:
+  at signing, like the signed document (`history-signer-name` PR 1/1, #532:
   history list, session detail, element history and home recent activity,
   email when a session has none). Still open: `CompleteReviewSessionUseCase` throws a plain
   `Error` when the performer has no user record, which cannot happen today
