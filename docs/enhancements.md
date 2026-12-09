@@ -1395,7 +1395,7 @@ content type`). Today that is the only 415 it raises, but a future one
   Origin: `signer-name` T2 writer report, native review (R2-004, R2-005,
   R3-002), fresh review (S-1, S-3) and the review of its fixes (R3-001,
   R3-002), 2026-12-05.
-  Resolved: the rest is closed in `en-294-followups` (PR 1/1): a typed
+  Resolved: the rest is closed in `en-294-followups` (PR 1/1, #533): a typed
   `PerformerNotFoundError` with a test that also pins the name read before
   the signature copy (replacing the draft test that failed on the
   signature), the review document key renamed to `signerUnknown`, the
