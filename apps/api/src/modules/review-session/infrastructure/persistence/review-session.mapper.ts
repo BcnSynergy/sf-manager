@@ -5,7 +5,10 @@ import {
   QuestionAnswer as PrismaQuestionAnswer,
 } from '@prisma/client';
 import { ReviewSession } from '../../domain/review-session.entity';
-import { ElementReviewEntry } from '../../domain/element-review-entry.entity';
+import {
+  ElementReviewEntry,
+  type ElementFrozenLabels,
+} from '../../domain/element-review-entry.entity';
 import { QuestionAnswer } from '../../domain/question-answer.entity';
 
 type EntryWithAnswers = PrismaElementReviewEntry & {
@@ -34,6 +37,18 @@ export class ReviewSessionMapper {
       performedByCompanyId: record.performedByCompanyId,
       signatureStorageKey: record.signatureStorageKey,
       performerName: record.performerName,
+      frozenLabels: {
+        letterheadName: record.letterheadName,
+        letterheadLegalName: record.letterheadLegalName,
+        letterheadTaxId: record.letterheadTaxId,
+        letterheadAddress: record.letterheadAddress,
+        letterheadPhone: record.letterheadPhone,
+        letterheadEmail: record.letterheadEmail,
+        letterheadLogoKey: record.letterheadLogoKey,
+        communityName: record.communityName,
+        maintenanceCompanyName: record.maintenanceCompanyName,
+        performerEmail: record.performerEmail,
+      },
       entries: entryRecords.map((entry) => this.entryToDomain(entry)),
     });
   }
@@ -51,6 +66,7 @@ export class ReviewSessionMapper {
         inspectableElementId: entry.inspectableElementId,
         observations: entry.observations,
         recordedAt: entry.recordedAt,
+        frozenLabels: this.entryLabels(entry),
       });
     }
 
@@ -68,7 +84,16 @@ export class ReviewSessionMapper {
           }),
       ),
       recordedAt: entry.recordedAt,
+      frozenLabels: this.entryLabels(entry),
     });
+  }
+
+  private static entryLabels(entry: EntryWithAnswers): ElementFrozenLabels {
+    return {
+      code: entry.elementCode,
+      name: entry.elementName,
+      location: entry.elementLocation,
+    };
   }
 
   static toPersistence(

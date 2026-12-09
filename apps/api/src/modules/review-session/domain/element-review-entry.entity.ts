@@ -22,6 +22,16 @@ export interface ElementReviewEntryProps {
   answers: QuestionAnswer[];
   observations: string | null;
   recordedAt: Date;
+  frozenLabels?: ElementFrozenLabels;
+}
+
+// label-snapshot: the element's code, name and location copied onto the
+// entry when its session was completed. Every field is `null` for a draft
+// entry and for an entry whose element had no row at completion.
+export interface ElementFrozenLabels {
+  code: string | null;
+  name: string | null;
+  location: string | null;
 }
 
 interface ReviewedProps {
@@ -30,6 +40,7 @@ interface ReviewedProps {
   inspectableElementId: string;
   answers: QuestionAnswer[];
   recordedAt: Date;
+  frozenLabels?: ElementFrozenLabels;
 }
 
 interface UnreviewedProps {
@@ -38,6 +49,7 @@ interface UnreviewedProps {
   inspectableElementId: string;
   observations: string;
   recordedAt: Date;
+  frozenLabels?: ElementFrozenLabels;
 }
 
 export class ElementReviewEntry {
@@ -47,6 +59,7 @@ export class ElementReviewEntry {
   readonly answers: ReadonlyArray<QuestionAnswer>;
   readonly observations: string | null;
   readonly recordedAt: Date;
+  readonly frozenLabels: ElementFrozenLabels;
 
   private constructor(props: ElementReviewEntryProps) {
     this.id = props.id;
@@ -60,6 +73,11 @@ export class ElementReviewEntry {
     this.answers = [...props.answers];
     this.observations = props.observations;
     this.recordedAt = props.recordedAt;
+    this.frozenLabels = props.frozenLabels ?? {
+      code: null,
+      name: null,
+      location: null,
+    };
   }
 
   // spec.md "Record an Element's Answers": the element was reviewed —
@@ -77,6 +95,7 @@ export class ElementReviewEntry {
       answers: props.answers,
       observations: null,
       recordedAt: props.recordedAt,
+      frozenLabels: props.frozenLabels,
     });
   }
 
@@ -96,6 +115,7 @@ export class ElementReviewEntry {
       answers: [],
       observations: props.observations,
       recordedAt: props.recordedAt,
+      frozenLabels: props.frozenLabels,
     });
   }
 }

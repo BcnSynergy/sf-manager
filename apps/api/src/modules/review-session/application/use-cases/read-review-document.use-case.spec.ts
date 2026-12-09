@@ -13,8 +13,6 @@ import { InMemoryReviewSessionRepository } from './testing/in-memory-review-sess
 import { FakeCommunityScopeChecker } from './testing/fake-community-scope.checker';
 import { FakeCompanyScopeChecker } from './testing/fake-company-scope.checker';
 import { FakeManagerCapabilityChecker } from './testing/fake-manager-capability.checker';
-import { InMemoryUserDirectory } from './testing/in-memory-user-directory';
-import { InMemoryReviewDocumentNameDirectory } from './testing/in-memory-review-document-name-directory';
 import { ReviewHistoryAccessService } from '../services/review-history-access.service';
 import { ReadReviewDocumentUseCase } from './read-review-document.use-case';
 
@@ -48,8 +46,6 @@ describe('ReadReviewDocumentUseCase', () => {
   let accessService: ReviewHistoryAccessService;
   let questionRepository: InMemoryChecklistQuestionRepository;
   let templateRepository: InMemoryReviewTemplateRepository;
-  let nameDirectory: InMemoryReviewDocumentNameDirectory;
-  let userDirectory: InMemoryUserDirectory;
   let profileRepository: InMemoryOrganizationProfileRepository;
   let useCase: ReadReviewDocumentUseCase;
 
@@ -67,14 +63,10 @@ describe('ReadReviewDocumentUseCase', () => {
     templateRepository = new InMemoryReviewTemplateRepository(
       questionRepository,
     );
-    nameDirectory = new InMemoryReviewDocumentNameDirectory();
-    userDirectory = new InMemoryUserDirectory();
     profileRepository = new InMemoryOrganizationProfileRepository();
     useCase = new ReadReviewDocumentUseCase(
       accessService,
       templateRepository,
-      nameDirectory,
-      userDirectory,
       profileRepository,
     );
   });
@@ -121,7 +113,7 @@ describe('ReadReviewDocumentUseCase', () => {
       },
     ],
   ])(
-    'a rejected read (%s) issues no template, name, email or profile lookup',
+    'a rejected read (%s) issues no template or profile lookup',
     async (_cause, { role, sessionId, seed }) => {
       if (seed) {
         sessionRepository.seed(
@@ -145,13 +137,6 @@ describe('ReadReviewDocumentUseCase', () => {
         templateRepository,
         'findFrozenWithSnapshot',
       );
-      const communitySpy = jest.spyOn(nameDirectory, 'findCommunityName');
-      const companySpy = jest.spyOn(
-        nameDirectory,
-        'findMaintenanceCompanyName',
-      );
-      const elementsSpy = jest.spyOn(nameDirectory, 'findElementsByIds');
-      const emailsSpy = jest.spyOn(userDirectory, 'findEmailsByIds');
       const profileSpy = jest.spyOn(profileRepository, 'get');
 
       await expect(
@@ -159,61 +144,9 @@ describe('ReadReviewDocumentUseCase', () => {
       ).rejects.toThrow(ReviewSessionNotFoundError);
 
       expect(findFrozenSpy).not.toHaveBeenCalled();
-      expect(communitySpy).not.toHaveBeenCalled();
-      expect(companySpy).not.toHaveBeenCalled();
-      expect(elementsSpy).not.toHaveBeenCalled();
-      expect(emailsSpy).not.toHaveBeenCalled();
       expect(profileSpy).not.toHaveBeenCalled();
     },
   );
-
-  // spec.md "Lookups use only identifiers from the loaded session"
-  it('lookups use only identifiers carried by the loaded session', async () => {
-    const template = buildTemplate();
-    templateRepository.seed(template, [
-      { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
-    ]);
-    const entry = ElementReviewEntry.reviewed({
-      id: 'entry-1',
-      reviewSessionId: 'session-1',
-      inspectableElementId: 'element-1',
-      answers: [
-        new QuestionAnswer({
-          id: 'answer-1',
-          elementReviewEntryId: 'entry-1',
-          questionId: 'question-1',
-          answer: 'YES',
-        }),
-      ],
-      recordedAt: new Date('2026-01-02T00:00:00.000Z'),
-    });
-    const session = new ReviewSession({
-      id: 'session-1',
-      communityId: 'community-1',
-      templateId: template.id,
-      performedById: 'user-1',
-      performedByCompanyId: 'company-1',
-      status: 'completed',
-      startedAt: new Date('2026-01-01T00:00:00.000Z'),
-      completedAt: new Date('2026-01-02T00:00:00.000Z'),
-      entries: [entry],
-    });
-    sessionRepository.seed(session);
-    scopeChecker.assign('user-1', 'community-1');
-
-    const communitySpy = jest.spyOn(nameDirectory, 'findCommunityName');
-    const companySpy = jest.spyOn(nameDirectory, 'findMaintenanceCompanyName');
-    const elementsSpy = jest.spyOn(nameDirectory, 'findElementsByIds');
-
-    await useCase.execute('session-1', {
-      userId: 'user-1',
-      role: 'MAINTENANCE_TECHNICIAN',
-    });
-
-    expect(communitySpy).toHaveBeenCalledWith('community-1');
-    expect(companySpy).toHaveBeenCalledWith('company-1');
-    expect(elementsSpy).toHaveBeenCalledWith(['element-1']);
-  });
 
   // spec.md "The document carries all four parts", "A session without an
   // attributed company has no company", "The document exposes only the
@@ -224,25 +157,6 @@ describe('ReadReviewDocumentUseCase', () => {
     templateRepository.seed(template, [
       { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
     ]);
-    nameDirectory.seedCommunity('community-1', 'Sunset Towers');
-    nameDirectory.seedElement('element-1', {
-      code: 'EXT-001',
-      name: 'Extinguisher',
-      location: 'Ground floor',
-    });
-    // Deliberately no seedElement for 'element-unknown' — resolves absent.
-    userDirectory.seedEmail('user-1', 'user-1@example.com');
-    profileRepository.seed(
-      new OrganizationProfile({
-        ...blankOrganizationProfileProps,
-        name: 'ACME Maintenance',
-        legalName: 'ACME Maintenance S.L.',
-        taxId: 'B12345678',
-        address: 'Calle Falsa 123',
-        phone: '+34 600 000 000',
-        email: 'contact@acme.example',
-      }),
-    );
 
     const reviewedEntry = ElementReviewEntry.reviewed({
       id: 'entry-1',
@@ -257,6 +171,11 @@ describe('ReadReviewDocumentUseCase', () => {
         }),
       ],
       recordedAt: new Date('2026-01-02T00:00:00.000Z'),
+      frozenLabels: {
+        code: 'EXT-001',
+        name: 'Extinguisher',
+        location: 'Ground floor',
+      },
     });
     const unreviewedEntry = ElementReviewEntry.unreviewed({
       id: 'entry-2',
@@ -275,6 +194,16 @@ describe('ReadReviewDocumentUseCase', () => {
       startedAt: new Date('2026-01-01T00:00:00.000Z'),
       completedAt: new Date('2026-01-02T00:00:00.000Z'),
       performerName: 'Ana Garcia',
+      frozenLabels: {
+        letterheadName: 'ACME Maintenance',
+        letterheadLegalName: 'ACME Maintenance S.L.',
+        letterheadTaxId: 'B12345678',
+        letterheadAddress: 'Calle Falsa 123',
+        letterheadPhone: '+34 600 000 000',
+        letterheadEmail: 'contact@acme.example',
+        communityName: 'Sunset Towers',
+        performerEmail: 'user-1@example.com',
+      },
       entries: [reviewedEntry, unreviewedEntry],
     });
     sessionRepository.seed(session);
@@ -338,7 +267,7 @@ describe('ReadReviewDocumentUseCase', () => {
   });
 
   // spec.md "A blank profile does not block the document"
-  it('a blank organization profile renders all six letterhead fields as empty strings', async () => {
+  it('a session with blank frozen letterhead text renders all six letterhead fields as empty strings', async () => {
     const template = buildTemplate();
     templateRepository.seed(template, [
       { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
@@ -406,7 +335,6 @@ describe('ReadReviewDocumentUseCase', () => {
   it('performedByName is null for a session without a frozen name', async () => {
     const template = buildTemplate();
     templateRepository.seed(template, []);
-    userDirectory.seedEmail('user-1', 'user-1@example.com');
     sessionRepository.seed(
       new ReviewSession({
         id: 'session-1',
@@ -416,6 +344,7 @@ describe('ReadReviewDocumentUseCase', () => {
         status: 'completed',
         startedAt: new Date('2026-01-01T00:00:00.000Z'),
         completedAt: new Date('2026-01-02T00:00:00.000Z'),
+        frozenLabels: { performerEmail: 'user-1@example.com' },
         entries: [],
       }),
     );
@@ -473,7 +402,7 @@ describe('ReadReviewDocumentUseCase', () => {
   // spec.md "Deleted context still labels the document" (company half): a
   // recorded company id that resolves no row renders '' (fallback owned by
   // the use case, never the port — design.md "Fallbacks and letterhead").
-  it('a recorded company id with no row renders an empty-string company name', async () => {
+  it('a recorded company id with no frozen name renders an empty-string company name', async () => {
     const template = buildTemplate();
     templateRepository.seed(template, [
       { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
@@ -491,7 +420,7 @@ describe('ReadReviewDocumentUseCase', () => {
     });
     sessionRepository.seed(session);
     scopeChecker.assign('user-1', 'community-1');
-    // Deliberately no nameDirectory.seedMaintenanceCompany() call.
+    // Deliberately no frozen company name.
 
     const result = await useCase.execute('session-1', {
       userId: 'user-1',
@@ -511,18 +440,8 @@ describe('ReadReviewDocumentUseCase', () => {
       { questionId: 'question-2', order: 2, text: 'Is it charged?' },
       { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
     ]);
-    nameDirectory.seedElement('element-b', {
-      code: 'EXT-002',
-      name: 'Extinguisher B',
-      location: 'First floor',
-    });
-    nameDirectory.seedElement('element-a', {
-      code: 'EXT-001',
-      name: 'Extinguisher A',
-      location: 'Ground floor',
-    });
-    // 'element-unresolved' is deliberately never seeded — code-less, sorts
-    // last regardless of insertion order below.
+    // 'element-unresolved' carries no frozen labels — code-less, sorts last
+    // regardless of insertion order below.
 
     const entryB = ElementReviewEntry.reviewed({
       id: 'entry-b',
@@ -543,6 +462,11 @@ describe('ReadReviewDocumentUseCase', () => {
         }),
       ],
       recordedAt: new Date('2026-01-02T00:01:00.000Z'),
+      frozenLabels: {
+        code: 'EXT-002',
+        name: 'Extinguisher B',
+        location: 'First floor',
+      },
     });
     const entryUnresolved = ElementReviewEntry.unreviewed({
       id: 'entry-unresolved',
@@ -564,6 +488,11 @@ describe('ReadReviewDocumentUseCase', () => {
         }),
       ],
       recordedAt: new Date('2026-01-02T00:00:00.000Z'),
+      frozenLabels: {
+        code: 'EXT-001',
+        name: 'Extinguisher A',
+        location: 'Ground floor',
+      },
     });
     // Session entries are given in a deliberately arbitrary order — the
     // use case must produce a deterministic order regardless of input.
@@ -601,6 +530,203 @@ describe('ReadReviewDocumentUseCase', () => {
     // The use case must sort a COPY — the aggregate's own entries array is
     // never reordered in place.
     expect(session.entries).toEqual(originalEntriesOrder);
+  });
+
+  // label-snapshot S5: the document reads the labels frozen on the session
+  // and its entries; the live organization profile holds DIFFERENT text and
+  // must not show up (the name and email directories are no longer injected).
+  describe('frozen labels', () => {
+    const frozenSession = (
+      entries: ElementReviewEntry[],
+      overrides: Partial<ConstructorParameters<typeof ReviewSession>[0]> = {},
+    ) =>
+      new ReviewSession({
+        id: 'session-1',
+        communityId: 'community-1',
+        templateId: 'template-1',
+        performedById: 'user-1',
+        performedByCompanyId: 'company-1',
+        status: 'completed',
+        startedAt: new Date('2026-01-01T00:00:00.000Z'),
+        completedAt: new Date('2026-01-02T00:00:00.000Z'),
+        frozenLabels: {
+          letterheadName: 'Frozen Name',
+          letterheadLegalName: 'Frozen Legal S.L.',
+          letterheadTaxId: 'B00000001',
+          letterheadAddress: 'Frozen Street 1',
+          letterheadPhone: '+34 111',
+          letterheadEmail: 'frozen@acme.example',
+          letterheadLogoKey: null,
+          communityName: 'Frozen Community',
+          maintenanceCompanyName: 'Frozen Company',
+          performerEmail: 'frozen-performer@example.com',
+        },
+        entries,
+        ...overrides,
+      });
+
+    const frozenEntry = (
+      id: string,
+      elementId: string,
+      labels: {
+        code: string | null;
+        name: string | null;
+        location: string | null;
+      },
+      recordedAt = new Date('2026-01-02T00:00:00.000Z'),
+    ) =>
+      ElementReviewEntry.unreviewed({
+        id,
+        reviewSessionId: 'session-1',
+        inspectableElementId: elementId,
+        observations: 'Inaccessible',
+        recordedAt,
+        frozenLabels: labels,
+      });
+
+    function seedLiveProfile(): void {
+      templateRepository.seed(buildTemplate(), []);
+      scopeChecker.assign('user-1', 'community-1');
+      profileRepository.seed(
+        new OrganizationProfile({
+          ...blankOrganizationProfileProps,
+          name: 'Live Name',
+          legalName: 'Live Legal',
+          taxId: 'LIVE',
+          address: 'Live Address',
+          phone: '000',
+          email: 'live@acme.example',
+        }),
+      );
+    }
+
+    const actor = { userId: 'user-1', role: 'MAINTENANCE_TECHNICIAN' as Role };
+
+    it('shows the frozen community, company, performer email and letterhead text, not the live ones', async () => {
+      seedLiveProfile();
+      sessionRepository.seed(frozenSession([]));
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.communityName).toBe('Frozen Community');
+      expect(result.maintenanceCompanyName).toBe('Frozen Company');
+      expect(result.performedByEmail).toBe('frozen-performer@example.com');
+      expect(result.letterhead).toEqual({
+        name: 'Frozen Name',
+        legalName: 'Frozen Legal S.L.',
+        taxId: 'B00000001',
+        address: 'Frozen Street 1',
+        phone: '+34 111',
+        email: 'frozen@acme.example',
+        hasLogo: false,
+      });
+    });
+
+    it('shows the frozen element code, name and location on each entry', async () => {
+      seedLiveProfile();
+      sessionRepository.seed(
+        frozenSession([
+          frozenEntry('entry-1', 'element-1', {
+            code: 'EXT-001',
+            name: 'Frozen Extinguisher',
+            location: 'Frozen Floor',
+          }),
+        ]),
+      );
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.entries[0]).toMatchObject({
+        elementCode: 'EXT-001',
+        elementName: 'Frozen Extinguisher',
+        elementLocation: 'Frozen Floor',
+      });
+    });
+
+    it('an entry with NULL labels keeps the neutral fallbacks even when the live row exists', async () => {
+      seedLiveProfile();
+      sessionRepository.seed(
+        frozenSession([
+          frozenEntry('entry-1', 'element-1', {
+            code: null,
+            name: null,
+            location: null,
+          }),
+        ]),
+      );
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.entries[0]).toMatchObject({
+        elementCode: null,
+        elementName: null,
+        elementLocation: null,
+      });
+    });
+
+    it('a session without a company has a null company name even when a live company exists', async () => {
+      seedLiveProfile();
+      sessionRepository.seed(
+        frozenSession([], {
+          performedByCompanyId: null,
+          frozenLabels: { communityName: 'Frozen Community' },
+        }),
+      );
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.maintenanceCompanyName).toBeNull();
+    });
+
+    it('NULL session labels render the existing fallbacks, never a live read', async () => {
+      seedLiveProfile();
+      sessionRepository.seed(
+        frozenSession([], {
+          frozenLabels: {},
+          performedByCompanyId: 'company-1',
+        }),
+      );
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.communityName).toBe('');
+      expect(result.performedByEmail).toBe('');
+      expect(result.maintenanceCompanyName).toBe('');
+      expect(result.letterhead.name).toBe('');
+    });
+
+    it('orders entries by the frozen code, code-less last, then recordedAt, then id', async () => {
+      seedLiveProfile();
+      const labels = (code: string | null) => ({
+        code,
+        name: code,
+        location: code,
+      });
+      sessionRepository.seed(
+        frozenSession([
+          frozenEntry('entry-none', 'element-1', labels(null)),
+          frozenEntry('entry-b', 'element-2', labels('B')),
+          frozenEntry(
+            'entry-a2',
+            'element-3',
+            labels('A'),
+            new Date('2026-01-02T00:02:00.000Z'),
+          ),
+          frozenEntry(
+            'entry-a1',
+            'element-4',
+            labels('A'),
+            new Date('2026-01-02T00:01:00.000Z'),
+          ),
+        ]),
+      );
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.entries.map((entry) => entry.inspectableElementId)).toEqual(
+        ['element-4', 'element-3', 'element-2', 'element-1'],
+      );
+    });
   });
 
   it('propagates ReviewSessionNotFoundError for an out-of-scope session', async () => {

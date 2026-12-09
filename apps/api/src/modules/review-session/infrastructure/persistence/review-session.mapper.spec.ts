@@ -53,6 +53,80 @@ describe('ReviewSessionMapper', () => {
     });
   });
 
+  describe('frozen labels', () => {
+    it('maps the session and entry label columns on read', () => {
+      const session = ReviewSessionMapper.toDomain(
+        {
+          ...baseRecord,
+          letterheadName: 'ACME',
+          letterheadLegalName: 'ACME S.L.',
+          letterheadTaxId: 'B1',
+          letterheadAddress: 'Street 1',
+          letterheadPhone: '+34 1',
+          letterheadEmail: 'a@acme.example',
+          letterheadLogoKey: 'logos/l.png',
+          communityName: 'Sunset',
+          maintenanceCompanyName: 'Fire Co',
+          performerEmail: 'p@example.com',
+        },
+        [
+          {
+            id: 'entry-1',
+            reviewSessionId: baseRecord.id,
+            inspectableElementId: 'element-1',
+            observations: 'Inaccessible',
+            recordedAt: new Date('2026-01-02T00:00:00.000Z'),
+            elementCode: 'EXT-001',
+            elementName: 'Extinguisher',
+            elementLocation: 'Ground floor',
+            answers: [],
+          },
+          {
+            id: 'entry-2',
+            reviewSessionId: baseRecord.id,
+            inspectableElementId: 'element-2',
+            observations: null,
+            recordedAt: new Date('2026-01-02T00:00:00.000Z'),
+            elementCode: 'EXT-002',
+            elementName: 'Other',
+            elementLocation: 'Roof',
+            answers: [
+              {
+                id: 'answer-1',
+                elementReviewEntryId: 'entry-2',
+                questionId: 'question-1',
+                answer: 'YES',
+              },
+            ],
+          },
+        ],
+      );
+
+      expect(session.frozenLabels).toEqual({
+        letterheadName: 'ACME',
+        letterheadLegalName: 'ACME S.L.',
+        letterheadTaxId: 'B1',
+        letterheadAddress: 'Street 1',
+        letterheadPhone: '+34 1',
+        letterheadEmail: 'a@acme.example',
+        letterheadLogoKey: 'logos/l.png',
+        communityName: 'Sunset',
+        maintenanceCompanyName: 'Fire Co',
+        performerEmail: 'p@example.com',
+      });
+      expect(session.entries.map((entry) => entry.frozenLabels)).toEqual([
+        { code: 'EXT-001', name: 'Extinguisher', location: 'Ground floor' },
+        { code: 'EXT-002', name: 'Other', location: 'Roof' },
+      ]);
+    });
+
+    it('maps NULL columns to NULL labels', () => {
+      const session = ReviewSessionMapper.toDomain(baseRecord);
+
+      expect(Object.values(session.frozenLabels)).toEqual(Array(10).fill(null));
+    });
+  });
+
   describe('signatureStorageKey', () => {
     it('maps the recorded signature copy key on read', () => {
       const session = ReviewSessionMapper.toDomain({

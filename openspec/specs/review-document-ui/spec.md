@@ -12,7 +12,8 @@ it (supersedes proposal question 3, decided 2026-09-23). What each role
 may open is decided entirely by the server.
 
 Shipped in the same change as its API, per ADR-006's 2026-08-25
-addendum. Out of scope (deferred, EN-245): reference-label snapshots. Also out of
+addendum. Out of scope: the reference labels are shown as the document
+returns them (frozen at completion, `review-document`). Also out of
 scope: any download, email or share control. The signer's signature image
 is shown since reviewer-signature (_The Signature Footer Shows the
 Signature Image_).
