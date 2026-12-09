@@ -14,8 +14,8 @@ Signing itself is not a new operation: a session is signed by completing
 it (`review-session-management`, _Completion Is the Signing Act_). The
 printable page is owned by `review-document-ui`.
 
-Out of scope (deferred, EN-245): signer full name and snapshotting
-reference labels onto the session at signing time. Also out of scope: any
+The text reference labels it shows are the ones frozen on the session when it
+was completed (_Reference Labels Are Frozen at Completion_). Out of scope: any
 PDF, file, download or email. The organization logo is shown through the
 document since organization-logo (_The Document Carries the Organization
 Logo_), and the signer's signature image since reviewer-signature (_The
@@ -30,12 +30,12 @@ The system MUST let an authorized caller read the review document of one
 `completed` session by its identifier. A successful response MUST carry
 four parts, returned as structured data:
 
-| Part            | Required content                                                                                                                                                                                                                                                  |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Letterhead      | The organization profile's `name`, `legalName`, `taxId`, `address`, `phone` and `email`, verbatim — blank values as empty strings, no substitution and no completeness flag — and `hasLogo` (_The Document Carries the Organization Logo_)                        |
-| Session data    | The community's name, the template's element type, frequency, name and version, the session's `startedAt` and `completedAt`, and the attributed maintenance company's name when the session carries an attribution                                                |
-| Recorded record | Every entry the history read-back returns for that session — each with its element's `code`, `name` and `location`, its answers paired with the snapshotted question wording, and, for an unreviewed element, its recorded reason                                 |
-| Signature       | The signer, identified by the performer's email and by the full name frozen at signing (`performedByName`, _The Document Carries the Signer's Name_), the signing date, equal to `completedAt`, and `hasSignature` (_The Document Carries the Session Signature_) |
+| Part            | Required content                                                                                                                                                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Letterhead      | The `name`, `legalName`, `taxId`, `address`, `phone` and `email` of the organization profile frozen on the session at completion, verbatim — blank values as empty strings, no substitution and no completeness flag — and `hasLogo` (_The Document Carries the Organization Logo_) |
+| Session data    | The community's name as frozen at completion, the template's element type, frequency, name and version, the session's `startedAt` and `completedAt`, and the attributed maintenance company's name as frozen at completion when the session carries one                             |
+| Recorded record | Every entry the history read-back returns for that session — each with its element's `code`, `name` and `location` as frozen at completion, its answers paired with the snapshotted question wording, and, for an unreviewed element, its recorded reason                           |
+| Signature       | The signer, identified by the performer's email and by the full name, both frozen at completion (`performedByName`, _The Document Carries the Signer's Name_), the signing date, equal to `completedAt`, and `hasSignature` (_The Document Carries the Session Signature_)          |
 
 The recorded record MUST match _Scoped Read-Back of One Historical
 Session_ for the same session in its **entry set, answers, snapshotted
@@ -43,9 +43,9 @@ wording and unreviewed reasons** — no reduced, added or role-specific
 variant. **Element identity deliberately differs**: the history read-back
 resolves codes from the currently active elements only and shows the
 neutral label for a deactivated or soft-deleted element, whereas the
-document names every element that still has a row (below).
+document shows the code, name and location frozen on each entry (below).
 
-Its **order** MUST be deterministic: entries by their element's code
+Its **order** MUST be deterministic: entries by their frozen element code
 ascending, entries lacking a code **last**; ties — including among
 code-less entries — broken by the entry's recorded time, then by its
 identifier; each entry's answers by the frozen template's question
@@ -53,13 +53,12 @@ identifier; each entry's answers by the frozen template's question
 read-back's content and order MUST be unchanged by this change. The read
 MUST NOT mutate any persisted state.
 
-Reference data MUST NOT disappear because its owner changed after
-completion: a soft-deleted community or maintenance company (neither has
-a deactivation state) MUST still be named; a deactivated or soft-deleted
-performer MUST still be identified by email; and a deactivated or
-soft-deleted inspectable element MUST still be identified by its real
-`code`, `name` and `location`. The neutral "unknown element" label is a
-defensive fallback only, for an element id that resolves no row at all.
+Reference data MUST NOT disappear because its owner changed or was removed
+after completion: the community, maintenance company, performer email and
+element labels come from the values frozen on the session and its entries
+(_Reference Labels Are Frozen at Completion_), whatever later happens to
+their owners. The neutral "unknown element" label is a defensive fallback
+only, for an entry whose element had no row when the session was completed.
 A session with no attributed company MUST return no company, not an
 error.
 
@@ -79,7 +78,7 @@ error.
 
 - GIVEN a `completed` session S one of whose elements was deactivated after completion
 - WHEN a caller reads S's history detail and S's document
-- THEN the history detail MUST show that entry under the neutral label, exactly as before this change, while the document MUST identify it by its real `code`, `name` and `location`
+- THEN the history detail MUST show that entry under the neutral label, exactly as before this change, while the document MUST identify it by the `code`, `name` and `location` frozen at completion
 
 #### Scenario: Entries and answers are returned in a deterministic order
 
@@ -103,17 +102,17 @@ error.
 
 - GIVEN a `completed` session whose community, attributed company and performer were soft-deleted after completion
 - WHEN a `SYSTEM_ADMIN` reads its document
-- THEN the community and company MUST still be named and the signer MUST still be identified by email
+- THEN the community and company MUST still be named and the signer MUST still be identified by email, with the values frozen at completion
 
 #### Scenario: A decommissioned or soft-deleted element still labels its entry
 
 - GIVEN a `completed` session one of whose elements was deactivated, and another of whose elements was soft-deleted, after completion
 - WHEN its document is read
-- THEN both entries MUST still be returned with their answers or reason, each identified by its real `code`, `name` and `location`
+- THEN both entries MUST still be returned with their answers or reason, each identified by the `code`, `name` and `location` frozen at completion
 
-#### Scenario: An element id with no row falls back to the neutral label
+#### Scenario: An entry with no frozen labels falls back to the neutral label
 
-- GIVEN a `completed` session one of whose entries carries an element id that resolves no row at all
+- GIVEN a `completed` session one of whose entries has no frozen labels, because its element had no row when the session was completed
 - WHEN its document is read
 - THEN that entry MUST still be returned with its answers or reason, and its element identity MUST be the neutral "unknown element" label
 
@@ -214,27 +213,30 @@ review-document read only.)
 
 ### Requirement: Inclusive Name Lookups Run Only Inside the Scope Gate
 
-The soft-delete-inclusive lookups that name the community and the
-maintenance company, and the soft-delete- and deactivation-inclusive
-lookup that identifies elements, MUST be called only **after** the
-session has been loaded through the history scope gate, and only with
-identifiers taken from that loaded session (its community, its
-attributed company, its entries' elements). They MUST NOT be reachable
-from any other route or use case: the port that declares them MUST stay
-local to the review-session module and MUST NOT be exported to any other
-module.
+The document read MUST issue no community, company, element or user lookup:
+every text label comes from the loaded session and its entries (_Reference
+Labels Are Frozen at Completion_), and the session MUST be loaded through the
+history scope gate before anything else is read. The soft-delete-inclusive
+lookups that name the community and the maintenance company, and the
+soft-delete- and deactivation-inclusive lookup that identifies elements, are
+used only when a session is completed (`review-session-management`, _Completion
+Is the Signing Act_). They MUST NOT be reachable from any other route or use
+case: the port that declares them MUST stay local to the review-session module
+and MUST NOT be exported to any other module.
+(Previously: the document read called them after the scope gate, keyed by the
+loaded session's identifiers.)
 
-#### Scenario: A rejected read issues no name lookup
+#### Scenario: A rejected read issues no lookup
 
 - GIVEN a caller for whom the session is out of scope, nonexistent or a `draft`
 - WHEN they read its document
-- THEN the response MUST be `404 REVIEW_SESSION_NOT_FOUND` and no community, company, element or organization-profile lookup MUST have been issued
+- THEN the response MUST be `404 REVIEW_SESSION_NOT_FOUND` and no template or organization-profile lookup MUST have been issued
 
-#### Scenario: Lookups use only identifiers from the loaded session
+#### Scenario: A document read issues no name lookup
 
 - GIVEN an in-scope `completed` session
 - WHEN its document is read
-- THEN every community, company and element lookup MUST be keyed only by identifiers carried by that session, and no identifier supplied by the caller other than the session identifier MUST reach them
+- THEN no community, company, element or user lookup MUST be issued
 
 #### Scenario: The lookup port is not exported
 
@@ -382,29 +384,62 @@ the document.
 - WHEN a caller who may open its document reads it
 - THEN the document MUST carry `performedByName: null` and every other field as before
 
-### Requirement: Reference Labels Are Read Live in This Slice
+### Requirement: Reference Labels Are Frozen at Completion
 
-The letterhead, the community and company names, the element identity
-labels and the performer's email MUST be read at request time. A document
-read after one of them changes MUST show the new value. This is an
-**accepted** slice-1 behaviour (proposal question 2) and MUST NOT be
-treated as a defect; snapshotting them at signing belongs to slice 2.
+The letterhead text (`name`, `legalName`, `taxId`, `address`, `phone`,
+`email`), the community name, the maintenance company name, the performer's
+email and each entry's element `code`, `name` and `location` MUST be the
+values frozen on the session when it was completed (`review-session-management`,
+_Completion Is the Signing Act_). A document read after any of them changes
+MUST show the frozen value. A frozen value that is missing MUST NOT be
+replaced by a live read: a missing community name, company name (for a
+session that has a company), performer email or letterhead field renders as
+an empty string, and an entry without labels keeps the neutral "unknown
+element" fallback (`elementCode`, `elementName` and `elementLocation` null).
+The response shape MUST NOT change.
 
-Answers, snapshotted question wording, unreviewed reasons, the
-performer's identity, the template version, `startedAt` and
-`completedAt` MUST NOT change between reads.
+Answers, snapshotted question wording, unreviewed reasons, the performer's
+identity, the template version, `startedAt` and `completedAt` MUST NOT change
+between reads. `hasLogo` is the only letterhead value still read at request
+time; the logo follows the session in a later slice of the same change
+(EN-245).
+(Previously: these labels were read live, an accepted slice-1 behaviour.)
 
-#### Scenario: A renamed community shows its new name
+#### Scenario: A renamed community keeps its frozen name
 
 - GIVEN a `completed` session on community C, whose name is changed after completion
 - WHEN the session's document is read again
-- THEN it MUST show C's new name, and its recorded record MUST be unchanged
+- THEN it MUST show C's name as it was at completion, and its recorded record MUST be unchanged
 
-#### Scenario: An updated letterhead appears on an old document
+#### Scenario: A renamed company keeps its frozen name
 
-- GIVEN a document read once, then the organization profile updated
-- WHEN the same document is read again
-- THEN the letterhead MUST reflect the update and every frozen value MUST be unchanged
+- GIVEN a `completed` session attributed to a maintenance company, which is renamed after completion
+- WHEN the session's document is read again
+- THEN it MUST show the company's name as it was at completion
+
+#### Scenario: An edited letterhead does not change an old document
+
+- GIVEN a `completed` session, then the organization profile text updated
+- WHEN the document is read again
+- THEN the letterhead text MUST be the one in force at completion
+
+#### Scenario: A changed performer email does not change the document
+
+- GIVEN a `completed` session whose performer's email is changed after completion
+- WHEN the document is read again
+- THEN `performedByEmail` MUST be the email at completion
+
+#### Scenario: A renamed element keeps its frozen labels
+
+- GIVEN a `completed` session with an entry for element E, whose `code`, name or location is changed after completion
+- WHEN the document is read again
+- THEN the entry MUST show E's `code`, name and location as they were at completion, and the entry order MUST be unchanged
+
+#### Scenario: An entry without labels keeps the neutral label
+
+- GIVEN a `completed` session with an entry whose element had no row when the session was completed
+- WHEN the document is read
+- THEN that entry MUST carry `elementCode`, `elementName` and `elementLocation` as null, sorted after every coded entry, and no live lookup MUST fill them
 
 ### Requirement: No Server-Generated Document Artifact and No Delivery
 

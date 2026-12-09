@@ -37,12 +37,31 @@ export interface ReviewSessionProps {
   // signer-name: the performer's full name, copied onto the session in the
   // same write that completes it. `null` for a draft.
   performerName?: string | null;
+  // label-snapshot: the text labels frozen when the session was completed;
+  // omitted (all `null`) for a draft.
+  frozenLabels?: Partial<SessionFrozenLabels>;
   // Optional: the repository (Phase 4/5) is the source of truth for
   // persisted entries; this in-memory list lets the aggregate itself apply
   // the `@@unique([reviewSessionId, inspectableElementId])` upsert
   // semantics (design.md Interfaces/Contracts) when recordEntry/
   // markUnreviewed are called directly against a hydrated aggregate.
   entries?: ElementReviewEntry[];
+}
+
+// label-snapshot: the reference labels copied onto the session in the write
+// that completes it. `null` for a draft; the maintenance company name is
+// also `null` for a session without a company.
+export interface SessionFrozenLabels {
+  letterheadName: string | null;
+  letterheadLegalName: string | null;
+  letterheadTaxId: string | null;
+  letterheadAddress: string | null;
+  letterheadPhone: string | null;
+  letterheadEmail: string | null;
+  letterheadLogoKey: string | null;
+  communityName: string | null;
+  maintenanceCompanyName: string | null;
+  performerEmail: string | null;
 }
 
 export class ReviewSession {
@@ -58,6 +77,7 @@ export class ReviewSession {
   readonly performedByCompanyId: string | null;
   readonly signatureStorageKey: string | null;
   readonly performerName: string | null;
+  readonly frozenLabels: SessionFrozenLabels;
   private readonly entriesByElementId: Map<string, ElementReviewEntry>;
 
   constructor(props: ReviewSessionProps) {
@@ -71,6 +91,19 @@ export class ReviewSession {
     this.performedByCompanyId = props.performedByCompanyId ?? null;
     this.signatureStorageKey = props.signatureStorageKey ?? null;
     this.performerName = props.performerName ?? null;
+    this.frozenLabels = {
+      letterheadName: props.frozenLabels?.letterheadName ?? null,
+      letterheadLegalName: props.frozenLabels?.letterheadLegalName ?? null,
+      letterheadTaxId: props.frozenLabels?.letterheadTaxId ?? null,
+      letterheadAddress: props.frozenLabels?.letterheadAddress ?? null,
+      letterheadPhone: props.frozenLabels?.letterheadPhone ?? null,
+      letterheadEmail: props.frozenLabels?.letterheadEmail ?? null,
+      letterheadLogoKey: props.frozenLabels?.letterheadLogoKey ?? null,
+      communityName: props.frozenLabels?.communityName ?? null,
+      maintenanceCompanyName:
+        props.frozenLabels?.maintenanceCompanyName ?? null,
+      performerEmail: props.frozenLabels?.performerEmail ?? null,
+    };
     this.entriesByElementId = new Map(
       (props.entries ?? []).map((entry) => [entry.inspectableElementId, entry]),
     );

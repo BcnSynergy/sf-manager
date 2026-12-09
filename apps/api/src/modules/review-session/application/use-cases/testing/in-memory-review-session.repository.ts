@@ -200,7 +200,25 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
         performedByCompanyId: session.performedByCompanyId,
         signatureStorageKey,
         performerName,
-        entries: session.entries,
+        // label-snapshot: the document read takes the frozen labels from the
+        // aggregate, so complete() puts them on it like the Prisma adapter's
+        // columns (an entry whose element has no seeded identity keeps NULL
+        // labels, like an element with no row).
+        frozenLabels: {
+          letterheadName: labels.letterhead.name,
+          letterheadLegalName: labels.letterhead.legalName,
+          letterheadTaxId: labels.letterhead.taxId,
+          letterheadAddress: labels.letterhead.address,
+          letterheadPhone: labels.letterhead.phone,
+          letterheadEmail: labels.letterhead.email,
+          letterheadLogoKey: labels.letterhead.logoKey,
+          communityName: labels.communityName,
+          maintenanceCompanyName: labels.maintenanceCompanyName,
+          performerEmail: labels.performerEmail,
+        },
+        entries: session.entries.map((entry) =>
+          withFrozenLabels(entry, entryLabels[entry.inspectableElementId]),
+        ),
       }),
     );
     return Promise.resolve(true);
@@ -429,4 +447,32 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
       this.completedEntriesForElement(elementId, () => true),
     );
   }
+}
+
+function withFrozenLabels(
+  entry: ElementReviewEntry,
+  identity: { code: string; name: string; location: string } | undefined,
+): ElementReviewEntry {
+  const frozenLabels = {
+    code: identity?.code ?? null,
+    name: identity?.name ?? null,
+    location: identity?.location ?? null,
+  };
+  return entry.observations !== null
+    ? ElementReviewEntry.unreviewed({
+        id: entry.id,
+        reviewSessionId: entry.reviewSessionId,
+        inspectableElementId: entry.inspectableElementId,
+        observations: entry.observations,
+        recordedAt: entry.recordedAt,
+        frozenLabels,
+      })
+    : ElementReviewEntry.reviewed({
+        id: entry.id,
+        reviewSessionId: entry.reviewSessionId,
+        inspectableElementId: entry.inspectableElementId,
+        answers: [...entry.answers],
+        recordedAt: entry.recordedAt,
+        frozenLabels,
+      });
 }

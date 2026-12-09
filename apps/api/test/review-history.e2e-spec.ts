@@ -3807,16 +3807,18 @@ describe('Review History (e2e)', () => {
         communityC.id,
         'Document extinguisher unreviewed',
       );
-      built.nameDirectory.seedElement(elementC.id, {
-        code: elementC.code,
-        name: 'Document extinguisher C',
-        location: 'Ground floor',
-      });
-      built.nameDirectory.seedElement(elementUnreviewed.id, {
-        code: elementUnreviewed.code,
-        name: 'Document extinguisher unreviewed',
-        location: 'Ground floor',
-      });
+      // The in-memory session repository copies element labels onto the
+      // entries when a session completes, from the identities seeded here.
+      for (const [element, name] of [
+        [elementC, 'Document extinguisher C'],
+        [elementUnreviewed, 'Document extinguisher unreviewed'],
+      ] as const) {
+        built.sessionRepository.seedElementIdentity(element.id, {
+          code: element.code,
+          name,
+          location: 'Ground floor',
+        });
+      }
 
       question = await createQuestion(
         adminAgent,
@@ -3973,6 +3975,56 @@ describe('Review History (e2e)', () => {
       expect(
         (response.body as { performedByName: string }).performedByName,
       ).toBe('Ursula Technician');
+    });
+
+    // label-snapshot S5: renaming the community or company, or editing the
+    // letterhead text, after completion does not change the document. Only
+    // those are pinned here; the element labels are pinned by the
+    // real-database integration test (review-document-frozen-labels), since
+    // this harness's fake copies them from its own seeded identities.
+    it('keeps the community, company and letterhead labels frozen at completion', async () => {
+      const technicianUAgent = await loginAgent(built.app, technicianUEmail);
+      const before = (
+        await technicianUAgent
+          .get(`/review-history/${sessionByUForC.id}/document`)
+          .expect(200)
+      ).body as Record<string, unknown>;
+
+      built.nameDirectory.seedCommunity(communityC.id, 'Renamed community');
+      built.nameDirectory.seedMaintenanceCompany(
+        'rhdoc-company-id',
+        'Renamed company',
+      );
+      await built.organizationProfileRepository.update({
+        name: 'Renamed Letterhead',
+        legalName: 'Renamed Legal',
+        taxId: 'X0000000',
+        address: 'Renamed address',
+        phone: '+34 000',
+        email: 'renamed@example.com',
+      });
+
+      const after = (
+        await technicianUAgent
+          .get(`/review-history/${sessionByUForC.id}/document`)
+          .expect(200)
+      ).body as Record<string, unknown>;
+
+      expect(after).toEqual(before);
+      expect(after.communityName).toBe(communityC.name);
+      expect(
+        (after.entries as { elementName: string }[]).map((e) => e.elementName),
+      ).toEqual(
+        expect.arrayContaining([
+          'Document extinguisher C',
+          'Document extinguisher unreviewed',
+        ]),
+      );
+      expect(after.maintenanceCompanyName).toBe('Doc Maintenance Co');
+      expect(after.letterhead).toMatchObject({
+        name: 'Acme Maintenance',
+        email: 'org@example.com',
+      });
     });
 
     // EN-294: the history list, the by-id read and the element history carry

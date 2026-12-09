@@ -832,6 +832,48 @@ describe('InMemoryReviewSessionRepository.complete (entry labels)', () => {
     });
   });
 
+  // label-snapshot S5: the document reads the labels off the aggregate, so
+  // complete() must put them there, not only in the test-helper maps.
+  it('exposes the frozen session and entry labels on the completed aggregate', async () => {
+    const repository = seededRepository();
+    repository.seedElementIdentity('element-1', {
+      code: 'CODE0000A1',
+      name: 'Extinguisher #1',
+      location: 'Lobby',
+    });
+    await repository.upsertEntry(entryFor('element-1'));
+    await repository.upsertEntry(entryFor('element-unknown'));
+
+    await repository.complete('session-1', new Date(), 'key', 'Ana', {
+      ...labels,
+      communityName: 'Sunset',
+      performerEmail: 'ana@example.com',
+    });
+
+    const completed = await repository.findByIdForPerformer(
+      'session-1',
+      'user-1',
+    );
+    expect(completed?.frozenLabels.communityName).toBe('Sunset');
+    expect(completed?.frozenLabels.performerEmail).toBe('ana@example.com');
+    const byElement = new Map(
+      completed?.entries.map((entry) => [
+        entry.inspectableElementId,
+        entry.frozenLabels,
+      ]),
+    );
+    expect(byElement.get('element-1')).toEqual({
+      code: 'CODE0000A1',
+      name: 'Extinguisher #1',
+      location: 'Lobby',
+    });
+    expect(byElement.get('element-unknown')).toEqual({
+      code: null,
+      name: null,
+      location: null,
+    });
+  });
+
   it('does not relabel a completed session', async () => {
     const repository = seededRepository();
     repository.seedElementIdentity('element-1', {
