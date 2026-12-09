@@ -251,6 +251,18 @@ describe('seedDemoDataset (integration)', () => {
     expect(detectLogoFormat(logo!)?.contentType).toBe('image/svg+xml');
   });
 
+  it('uploads the logo before completing the sessions, so every completed session freezes it', async () => {
+    const profile = await prisma.organizationProfile.findFirstOrThrow();
+    const completed = (await demoSessions()).filter(
+      (s) => s.status === 'completed',
+    );
+    expect(profile.logoAssetId).not.toBeNull();
+    expect(completed.length).toBeGreaterThan(0);
+    for (const session of completed) {
+      expect(session.letterheadLogoKey).toBe(profile.logoAssetId);
+    }
+  });
+
   it('a second run creates nothing new and keeps every code', async () => {
     const before = await demoSessions();
     const runLogs: string[] = [];
