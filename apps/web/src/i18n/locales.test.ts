@@ -577,7 +577,7 @@ describe('locale key-set parity (en/es/ca)', () => {
     'reviewDocument.session.companyLabel',
     'reviewDocument.session.companyUnknown',
     'reviewDocument.footer.signedByLabel',
-    'reviewDocument.footer.emailUnknown',
+    'reviewDocument.footer.signerUnknown',
     'reviewDocument.footer.signedAtLabel',
     // reviewer-signature T3: the signature image's alt text.
     'reviewDocument.footer.signatureAlt',
@@ -1031,7 +1031,9 @@ function collectStrings(tree: LocaleTree, prefix = ''): [string, string][] {
 }
 
 function placeholdersOf(text: string): string[] {
-  return [...new Set([...text.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map((m) => m[1]))].sort();
+  return [
+    ...new Set([...text.matchAll(/\{\{\s*([\w.]+)\s*(?:,[^}]*)?\}\}/g)].map((m) => m[1])),
+  ].sort();
 }
 
 describe('locale placeholder parity (en/es/ca)', () => {
@@ -1040,6 +1042,14 @@ describe('locale placeholder parity (en/es/ca)', () => {
     es: new Map(collectStrings(es as LocaleTree)),
     ca: new Map(collectStrings(ca as LocaleTree)),
   };
+
+  // EN-294: a formatted placeholder such as `{{count, number}}` is still a
+  // placeholder named `count`; it must not slip past the comparison.
+  it('reads the name of plain and formatted placeholders', () => {
+    expect(
+      placeholdersOf('{{date}} by {{ performer }}, {{count, number}} {{when, datetime}}'),
+    ).toEqual(['count', 'date', 'performer', 'when']);
+  });
 
   it.each(['es', 'ca'] as const)('%s uses the same placeholders as en for every key', (locale) => {
     const mismatches = [...byLocale.en].flatMap(([path, enText]) => {

@@ -212,7 +212,7 @@ function SignatureFooter({ document, locale }: { document: ReviewDocument; local
           signer:
             document.performedByName ||
             document.performedByEmail ||
-            t('reviewDocument.footer.emailUnknown'),
+            t('reviewDocument.footer.signerUnknown'),
         })}
       </p>
       {document.completedAt !== null && (

@@ -640,7 +640,7 @@
     },
     "footer": {
       "signedByLabel": "Firmado por: {{signer}}",
-      "emailUnknown": "Firmante desconocido",
+      "signerUnknown": "Firmante desconocido",
       "signedAtLabel": "Firmado el: {{date}}",
       "signatureAlt": "Firma de quien firma"
     }

@@ -86,11 +86,10 @@ class InMemoryUserRepositoryBackedUserDirectory implements UserDirectory {
     return result;
   }
 
-  // signer-name S5: the performer's current full name, read on completion
-  // (active users only, as above).
-  async findFullNameById(userId: string): Promise<string | null> {
-    const user = await this.users.findById(userId);
-    return user?.fullName ?? null;
+  // signer-name S5: the performer's current full name, read on completion.
+  // Soft-delete-inclusive, like the real adapter (EN-294).
+  findFullNameById(userId: string): Promise<string | null> {
+    return Promise.resolve(this.users.storedUser(userId)?.fullName ?? null);
   }
 }
 

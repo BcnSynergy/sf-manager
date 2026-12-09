@@ -26,6 +26,7 @@ import {
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
 import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
+import { PerformerNotFoundError } from '../../domain/errors/performer-not-found.error';
 import { SignatureRequiredError } from '../../domain/errors/signature-required.error';
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
 import { computeUncoveredElements } from '../../domain/completion-coverage';
@@ -149,9 +150,9 @@ export class CompleteReviewSessionUseCase {
       actor.userId,
     );
     // Believed unreachable: the actor is an authenticated, active user, so
-    // its row exists (EN-294 tracks a typed error and a test).
+    // its row exists.
     if (performerName === null) {
-      throw new Error(`Performer ${actor.userId} has no user record`);
+      throw new PerformerNotFoundError(actor.userId);
     }
     const signatureKey = `${REVIEW_SIGNATURE_DIRECTORY}/${session.id}-${this.idGenerator.generate()}.${signature.extension}`;
     await this.fileStorage.put(signatureKey, signature.content);
