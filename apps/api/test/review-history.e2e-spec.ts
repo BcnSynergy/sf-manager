@@ -3977,11 +3977,12 @@ describe('Review History (e2e)', () => {
       ).toBe('Ursula Technician');
     });
 
-    // label-snapshot S5: renaming the community, company or element, or
-    // editing the letterhead text, after completion does not change the
-    // document. The first read freezes nothing: the values were copied when
-    // the session was completed.
-    it('keeps the community, company, element and letterhead labels frozen at completion', async () => {
+    // label-snapshot S5: renaming the community or company, or editing the
+    // letterhead text, after completion does not change the document. Only
+    // those are pinned here; the element labels are pinned by the
+    // real-database integration test (review-document-frozen-labels), since
+    // this harness's fake copies them from its own seeded identities.
+    it('keeps the community, company and letterhead labels frozen at completion', async () => {
       const technicianUAgent = await loginAgent(built.app, technicianUEmail);
       const before = (
         await technicianUAgent
@@ -3994,11 +3995,6 @@ describe('Review History (e2e)', () => {
         'rhdoc-company-id',
         'Renamed company',
       );
-      built.nameDirectory.seedElement(elementC.id, {
-        code: 'RENAMED-1',
-        name: 'Renamed element',
-        location: 'Renamed place',
-      });
       await built.organizationProfileRepository.update({
         name: 'Renamed Letterhead',
         legalName: 'Renamed Legal',

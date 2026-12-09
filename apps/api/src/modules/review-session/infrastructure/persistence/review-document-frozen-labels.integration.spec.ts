@@ -160,6 +160,7 @@ describe('ReadReviewDocumentUseCase frozen labels (real chain, integration)', ()
         data: {
           name: 'Renamed element after completion',
           location: 'Renamed location after completion',
+          code: 'ZZRENAMED1',
         },
       });
       await prisma.user.update({

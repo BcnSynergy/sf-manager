@@ -78,7 +78,7 @@ error.
 
 - GIVEN a `completed` session S one of whose elements was deactivated after completion
 - WHEN a caller reads S's history detail and S's document
-- THEN the history detail MUST show that entry under the neutral label, exactly as before this change, while the document MUST identify it by its real `code`, `name` and `location`
+- THEN the history detail MUST show that entry under the neutral label, exactly as before this change, while the document MUST identify it by the `code`, `name` and `location` frozen at completion
 
 #### Scenario: Entries and answers are returned in a deterministic order
 
@@ -110,9 +110,9 @@ error.
 - WHEN its document is read
 - THEN both entries MUST still be returned with their answers or reason, each identified by the `code`, `name` and `location` frozen at completion
 
-#### Scenario: An element id with no row falls back to the neutral label
+#### Scenario: An entry with no frozen labels falls back to the neutral label
 
-- GIVEN a `completed` session one of whose entries carries an element id that resolves no row at all
+- GIVEN a `completed` session one of whose entries has no frozen labels, because its element had no row when the session was completed
 - WHEN its document is read
 - THEN that entry MUST still be returned with its answers or reason, and its element identity MUST be the neutral "unknown element" label
 

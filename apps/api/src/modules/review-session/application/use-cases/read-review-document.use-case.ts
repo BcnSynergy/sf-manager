@@ -129,20 +129,28 @@ export class ReadReviewDocumentUseCase {
           : [[entry.inspectableElementId, entry.frozenLabels.code]],
       ),
     );
-    const historyEntries = buildHistoryEntries(
+    // buildHistoryEntries keeps the given order one-to-one; pair each result
+    // with its own source entry by element id (unique per session), never by
+    // array position.
+    const labelsByElementId = new Map(
+      orderedEntries.map((entry) => [
+        entry.inspectableElementId,
+        entry.frozenLabels,
+      ]),
+    );
+    const entries: ReviewDocumentEntry[] = buildHistoryEntries(
       orderedEntries,
       codeByElementId,
       answerOrder,
-    );
-    const entries: ReviewDocumentEntry[] = historyEntries.map(
-      (entry, index) => ({
-        ...entry,
-        // An entry whose element had no row at completion has NULL labels
-        // and keeps the neutral fallbacks (code, name, location null).
-        elementName: orderedEntries[index].frozenLabels.name,
-        elementLocation: orderedEntries[index].frozenLabels.location,
-      }),
-    );
+    ).map((entry) => ({
+      ...entry,
+      // An entry whose element had no row at completion has NULL labels
+      // and keeps the neutral fallbacks (code, name, location null).
+      elementName:
+        labelsByElementId.get(entry.inspectableElementId)?.name ?? null,
+      elementLocation:
+        labelsByElementId.get(entry.inspectableElementId)?.location ?? null,
+    }));
 
     // spec.md "A session without an attributed company has no company":
     // `null` when nothing was recorded; a recorded company whose name was

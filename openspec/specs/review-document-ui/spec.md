@@ -60,12 +60,14 @@ The page MUST render, in this order:
 | Record           | Every entry, in the deterministic order the server returns them (element code ascending, entries lacking a code last; ties, including among code-less entries, broken by recorded time then entry id — `review-document`): its element's code, name and location, then each question's snapshotted wording, in the frozen template's question order, with its localized answer; or, for an unreviewed element, a localized "not reviewed" label with its recorded reason |
 | Signature footer | A localized "signed by" label with the signer's name (`performedByName`, the full name frozen at signing) or, when the session has none, the performer's email, and the signing date equal to `completedAt`, rendered as **date and time** (`HH:mm`), fixed to `Europe/Madrid`; and the signature image when the session has one (_The Signature Footer Shows the Signature Image_)                                                                                      |
 
-A deactivated or soft-deleted element MUST render under its real code,
-name and location, exactly as an active element does. Only an entry
-whose element id resolves no row at all MUST render under a localized
-neutral label, never a blank or raw identifier. If `communityName`,
+An entry MUST render under the code, name and location the document returns,
+which are the ones frozen when the session was completed; a deactivated or
+soft-deleted element renders exactly as an active one does. Only an entry
+without frozen labels (`elementCode`, `elementName` and `elementLocation`
+null: its element had no row when the session was completed) MUST render under
+a localized neutral label, never a blank or raw identifier. If `communityName`,
 `maintenanceCompanyName` or `performedByEmail` is the defensive-fallback
-empty string (an id with no resolvable row at all — not expected in
+empty string (a frozen value that is missing, which is not expected in
 practice), the page MUST render a localized placeholder there instead of
 a blank cell, exactly as the neutral element label does; this is
 distinct from a session carrying no company at all, which omits the
@@ -143,11 +145,11 @@ is no such group when every photo has its entry (EN-228).
 
 - GIVEN an entry whose element was deactivated or soft-deleted after completion
 - WHEN the page renders
-- THEN it MUST show that element's real code, name and location with the entry's answers or reason
+- THEN it MUST show the code, name and location the document returns for that element with the entry's answers or reason
 
-#### Scenario: An element with no resolvable row renders a neutral label
+#### Scenario: An entry without frozen labels renders a neutral label
 
-- GIVEN an entry whose element id resolves no row at all
+- GIVEN an entry whose `elementCode`, `elementName` and `elementLocation` are null
 - WHEN the page renders
 - THEN it MUST show a localized neutral label with the entry's answers or reason
 

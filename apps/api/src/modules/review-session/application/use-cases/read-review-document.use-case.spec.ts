@@ -692,7 +692,46 @@ describe('ReadReviewDocumentUseCase', () => {
       expect(result.communityName).toBe('');
       expect(result.performedByEmail).toBe('');
       expect(result.maintenanceCompanyName).toBe('');
-      expect(result.letterhead.name).toBe('');
+      expect(result.letterhead).toEqual({
+        name: '',
+        legalName: '',
+        taxId: '',
+        address: '',
+        phone: '',
+        email: '',
+        hasLogo: false,
+      });
+    });
+
+    it('pairs each entry with its own frozen code, name and location when the entries are stored out of code order', async () => {
+      seedLiveProfile();
+      const labels = (code: string) => ({
+        code,
+        name: `Name ${code}`,
+        location: `Place ${code}`,
+      });
+      sessionRepository.seed(
+        frozenSession([
+          frozenEntry('entry-c', 'element-c', labels('C')),
+          frozenEntry('entry-a', 'element-a', labels('A')),
+          frozenEntry('entry-b', 'element-b', labels('B')),
+        ]),
+      );
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(
+        result.entries.map((entry) => [
+          entry.inspectableElementId,
+          entry.elementCode,
+          entry.elementName,
+          entry.elementLocation,
+        ]),
+      ).toEqual([
+        ['element-a', 'A', 'Name A', 'Place A'],
+        ['element-b', 'B', 'Name B', 'Place B'],
+        ['element-c', 'C', 'Name C', 'Place C'],
+      ]);
     });
 
     it('orders entries by the frozen code, code-less last, then recordedAt, then id', async () => {
