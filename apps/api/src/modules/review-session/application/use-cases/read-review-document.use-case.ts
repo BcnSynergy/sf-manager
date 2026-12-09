@@ -1,10 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ElementType, ReviewFrequency } from '@sf-manager/validation';
 import {
-  ORGANIZATION_PROFILE_READER,
-  type OrganizationProfileReader,
-} from '../../../organization-profile/application/ports/organization-profile.reader.port';
-import {
   REVIEW_TEMPLATE_REPOSITORY,
   type ReviewTemplateRepository,
   type TemplateQuestionEntry,
@@ -72,8 +68,8 @@ export interface ReadReviewDocumentResult {
 // its single throw site — so a rejected read (out of scope, nonexistent or
 // draft) issues no template, name-directory, email or profile lookup at
 // all (spec.md "A rejected read issues no name lookup"). Since
-// label-snapshot the text labels come from the loaded session itself; the
-// only other lookups are the template and the profile's logo flag.
+// label-snapshot every label, the logo flag included, comes from the loaded
+// session itself; the only other lookup is the template.
 //
 // design.md "Entry enrichment and order": entries are sorted by
 // `compareDocumentEntries` (code ascending, code-less last, ties by
@@ -86,8 +82,6 @@ export class ReadReviewDocumentUseCase {
     private readonly reviewHistoryAccessService: ReviewHistoryAccessService,
     @Inject(REVIEW_TEMPLATE_REPOSITORY)
     private readonly templateRepository: ReviewTemplateRepository,
-    @Inject(ORGANIZATION_PROFILE_READER)
-    private readonly profileReader: OrganizationProfileReader,
   ) {}
 
   async execute(
@@ -108,7 +102,7 @@ export class ReadReviewDocumentUseCase {
       throw new ActiveTemplateNotFoundError();
     }
 
-    // label-snapshot S5: every text label is the one frozen on the session
+    // label-snapshot S5: every label (and the logo key) is the one frozen on the session
     // and its entries when it was completed — no live lookup, and no live
     // fallback for a NULL (the migration filled every completed session).
     const frozen = session.frozenLabels;
@@ -159,10 +153,6 @@ export class ReadReviewDocumentUseCase {
       ? (frozen.maintenanceCompanyName ?? '')
       : null;
 
-    // label-snapshot T3: the logo is still read live (`hasLogo`); T3 switches
-    // it to the session's frozen `letterheadLogoKey`.
-    const profile = await this.profileReader.get();
-
     return {
       id: session.id,
       communityId: session.communityId,
@@ -184,7 +174,7 @@ export class ReadReviewDocumentUseCase {
       questions: template.questions,
       // spec.md "The document exposes only the letterhead fields" — never
       // the profile's `id`/`logoAssetId`; organization-logo S8 adds only
-      // whether a logo exists.
+      // whether a logo was frozen on the session.
       letterhead: {
         name: frozen.letterheadName ?? '',
         legalName: frozen.letterheadLegalName ?? '',
@@ -192,7 +182,7 @@ export class ReadReviewDocumentUseCase {
         address: frozen.letterheadAddress ?? '',
         phone: frozen.letterheadPhone ?? '',
         email: frozen.letterheadEmail ?? '',
-        hasLogo: profile.logoAssetId !== null,
+        hasLogo: frozen.letterheadLogoKey !== null,
       },
       hasSignature: session.signatureStorageKey !== null,
     };

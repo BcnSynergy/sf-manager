@@ -44,13 +44,24 @@ describe('UploadOrganizationLogoUseCase (organization-logo S1-S3)', () => {
     expect((await repository.get()).logoAssetId).toBe('logos/id-1.png');
   });
 
-  it('replaces the previous logo and deletes its file', async () => {
+  // label-snapshot S4: a completed session may reference the previous file.
+  it('replaces the previous logo and keeps its file', async () => {
     await useCase.execute(PNG);
 
     const profile = await useCase.execute(JPEG);
 
     expect(profile.logoAssetId).toBe('logos/id-2.jpg');
-    expect(storage.keys()).toEqual(['logos/id-2.jpg']);
+    expect(storage.keys().sort()).toEqual(['logos/id-1.png', 'logos/id-2.jpg']);
+    expect(await storage.get('logos/id-1.png')).toEqual(PNG);
+  });
+
+  it('never deletes the previous file', async () => {
+    await useCase.execute(PNG);
+    const deleteSpy = jest.spyOn(storage, 'delete');
+
+    await useCase.execute(JPEG);
+
+    expect(deleteSpy).not.toHaveBeenCalled();
   });
 
   it('keeps the other profile fields unchanged', async () => {
@@ -98,16 +109,5 @@ describe('UploadOrganizationLogoUseCase (organization-logo S1-S3)', () => {
     await expect(useCase.execute(JPEG)).rejects.toThrow('database down');
     expect(storage.keys()).toEqual(['logos/id-1.png']);
     expect((await repository.get()).logoAssetId).toBe('logos/id-1.png');
-  });
-
-  it('still succeeds when deleting the previous file fails', async () => {
-    await useCase.execute(PNG);
-    jest
-      .spyOn(storage, 'delete')
-      .mockRejectedValueOnce(new Error('disk error'));
-
-    const profile = await useCase.execute(JPEG);
-
-    expect(profile.logoAssetId).toBe('logos/id-2.jpg');
   });
 });

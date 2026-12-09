@@ -270,12 +270,13 @@ data and the logo only through a document it may already open.
 
 ### Requirement: The Document Carries the Organization Logo
 
-The letterhead MUST carry `hasLogo`: `true` when the organization
-profile records a logo, `false` otherwise. The storage key MUST NOT
-appear anywhere in the response.
+The letterhead MUST carry `hasLogo`: `true` when a logo was frozen on the
+session at completion, `false` otherwise. The storage key MUST NOT appear
+anywhere in the response. A later logo upload or removal MUST NOT change
+`hasLogo` or the logo of a completed session.
 
-`GET /review-history/:sessionId/document/logo` MUST return the
-organization logo's bytes with its content type (`image/png`,
+`GET /review-history/:sessionId/document/logo` MUST return the bytes of
+the logo frozen on the session at completion (`review-session-management`) with its content type (`image/png`,
 `image/jpeg`, `image/webp` or `image/svg+xml`), `Cache-Control: no-store`,
 `Content-Security-Policy: default-src 'none'; sandbox` and
 `X-Content-Type-Options: nosniff`, like the profile's logo read. It MUST be
@@ -285,15 +286,15 @@ only if the document read of the same session is reachable by the same
 caller, and a session that is out of scope, nonexistent or not
 `completed` MUST be rejected with the document read's
 `404 REVIEW_SESSION_NOT_FOUND`. A malformed `sessionId` MUST be rejected
-with `400 INVALID_SESSION_ID`. When the organization has no logo, or its
-recorded file is missing, the route MUST answer `404`; a read overlapping
-a replacing upload follows `organization-profile-management`, _Read the
-Organization Logo_, and serves the new logo. No `organizationProfile:*`
-permission MUST be needed or granted.
+with `400 INVALID_SESSION_ID`. When the session has no frozen logo, or its
+file is missing, the route MUST answer `404`; it never serves the
+profile's current logo. No `organizationProfile:*` permission MUST be
+needed or granted.
+(Previously: the route served the organization's current logo.)
 
 #### Scenario: A technician sees the logo of their own document
 
-- GIVEN the organization has a logo and a `MAINTENANCE_TECHNICIAN` holding no `organizationProfile:*` permission performed a `completed` session
+- GIVEN a `MAINTENANCE_TECHNICIAN` holding no `organizationProfile:*` permission performed a `completed` session while the organization had a logo
 - WHEN they read that session's document and its logo
 - THEN the letterhead MUST carry `hasLogo: true` and no storage key, and the logo read MUST return the logo's bytes with its content type and `Cache-Control: no-store`
 
@@ -305,9 +306,15 @@ permission MUST be needed or granted.
 
 #### Scenario: No logo to show
 
-- GIVEN the organization has no logo, or its recorded file is missing
+- GIVEN a `completed` session with no frozen logo (the organization had none when it was completed), or whose frozen file is missing
 - WHEN a caller reads the logo of a document they may open
-- THEN the response MUST be `404`, and the document itself MUST still be returned, with `hasLogo: false` when no logo is recorded
+- THEN the response MUST be `404`, and the document itself MUST still be returned, with `hasLogo: false` when no logo was frozen
+
+#### Scenario: A later logo change does not alter a signed document
+
+- GIVEN a `completed` session with a frozen logo, and an organization logo that is then replaced by a new upload or removed
+- WHEN a caller reads that session's document and its logo
+- THEN the letterhead MUST carry `hasLogo: true` and the logo read MUST return the originally frozen bytes, while `GET /organization-profile/logo` serves the new logo or answers 404
 
 ### Requirement: The Document Carries the Session Signature
 
@@ -400,9 +407,9 @@ The response shape MUST NOT change.
 
 Answers, snapshotted question wording, unreviewed reasons, the performer's
 identity, the template version, `startedAt` and `completedAt` MUST NOT change
-between reads. `hasLogo` is the only letterhead value still read at request
-time; the logo follows the session in a later slice of the same change
-(EN-245).
+between reads. The logo follows the same rule: `hasLogo` and the logo read
+use the logo frozen on the session (_The Document Carries the Organization
+Logo_).
 (Previously: these labels were read live, an accepted slice-1 behaviour.)
 
 #### Scenario: A renamed community keeps its frozen name
@@ -450,8 +457,8 @@ file, MUST NOT store a generated document, MUST NOT send it by email or
 any other channel, and MUST NOT introduce a PDF-generation,
 headless-browser or mailer dependency. No schema change and no data
 migration MUST ship. The document logo read
-(_The Document Carries the Organization Logo_) returns the organization's
-stored logo as uploaded, never a generated rendering of the document,
+(_The Document Carries the Organization Logo_) returns the session's frozen
+logo as uploaded, never a generated rendering of the document,
 and is not such an endpoint.
 
 #### Scenario: No file-returning endpoint exists

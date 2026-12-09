@@ -1,5 +1,4 @@
 import { InMemoryOrganizationProfileRepository } from '../../../organization-profile/application/use-cases/testing/in-memory-organization-profile.repository';
-import { GetOrganizationLogoUseCase } from '../../../organization-profile/application/use-cases/get-organization-logo.use-case';
 import { InMemoryFileStorage } from '../../../../shared/testing/in-memory-file-storage';
 import { ReviewSession } from '../../domain/review-session.entity';
 import { ReviewSessionNotFoundError } from '../../domain/errors/review-session-not-found.error';
@@ -12,7 +11,8 @@ import { ReadReviewDocumentLogoUseCase } from './read-review-document-logo.use-c
 
 // organization-logo S8, review-document "The Document Carries the
 // Organization Logo": the logo is reachable through a document exactly when
-// the document itself is.
+// the document itself is. label-snapshot S4, S5: it is the file at the key
+// frozen on the session, whatever the profile's logo is now.
 describe('ReadReviewDocumentLogoUseCase', () => {
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   const technician = {
@@ -24,12 +24,12 @@ describe('ReadReviewDocumentLogoUseCase', () => {
   let scopeChecker: FakeCommunityScopeChecker;
   let profileRepository: InMemoryOrganizationProfileRepository;
   let fileStorage: InMemoryFileStorage;
-  let logoReader: GetOrganizationLogoUseCase;
   let useCase: ReadReviewDocumentLogoUseCase;
 
   function seedSession(
     status: 'completed' | 'draft',
     performedById = 'user-1',
+    letterheadLogoKey: string | null = null,
   ): void {
     sessionRepository.seed(
       new ReviewSession({
@@ -41,6 +41,7 @@ describe('ReadReviewDocumentLogoUseCase', () => {
         startedAt: new Date('2026-01-01T00:00:00.000Z'),
         completedAt:
           status === 'completed' ? new Date('2026-01-02T00:00:00.000Z') : null,
+        frozenLabels: { letterheadLogoKey },
         entries: [],
       }),
     );
@@ -56,7 +57,6 @@ describe('ReadReviewDocumentLogoUseCase', () => {
     scopeChecker = new FakeCommunityScopeChecker();
     profileRepository = new InMemoryOrganizationProfileRepository();
     fileStorage = new InMemoryFileStorage();
-    logoReader = new GetOrganizationLogoUseCase(profileRepository, fileStorage);
     useCase = new ReadReviewDocumentLogoUseCase(
       new ReviewHistoryAccessService(
         sessionRepository,
@@ -64,12 +64,12 @@ describe('ReadReviewDocumentLogoUseCase', () => {
         new FakeCompanyScopeChecker(),
         new FakeManagerCapabilityChecker(),
       ),
-      logoReader,
+      fileStorage,
     );
   });
 
-  it('returns the logo of a document the caller may open', async () => {
-    seedSession('completed');
+  it('returns the logo frozen on a document the caller may open', async () => {
+    seedSession('completed', 'user-1', 'logos/logo-1.png');
     scopeChecker.assign('user-1', 'community-1');
     await seedLogo();
 
@@ -79,9 +79,44 @@ describe('ReadReviewDocumentLogoUseCase', () => {
     });
   });
 
-  it('resolves null when the organization has no logo', async () => {
+  it('still returns the frozen file after the profile logo was replaced', async () => {
+    seedSession('completed', 'user-1', 'logos/logo-1.png');
+    scopeChecker.assign('user-1', 'community-1');
+    await seedLogo();
+    const webp = Buffer.from('webp-bytes');
+    await fileStorage.put('logos/logo-2.webp', webp);
+    await profileRepository.setLogoAssetId('logos/logo-2.webp');
+
+    await expect(useCase.execute('session-1', technician)).resolves.toEqual({
+      content: png,
+      contentType: 'image/png',
+    });
+  });
+
+  it('still returns the frozen file after the profile logo was removed', async () => {
+    seedSession('completed', 'user-1', 'logos/logo-1.png');
+    scopeChecker.assign('user-1', 'community-1');
+    await seedLogo();
+    await profileRepository.clearLogoAssetId('logos/logo-1.png');
+
+    await expect(useCase.execute('session-1', technician)).resolves.toEqual({
+      content: png,
+      contentType: 'image/png',
+    });
+  });
+
+  it('resolves null when no logo was frozen, even if the profile has one now', async () => {
     seedSession('completed');
     scopeChecker.assign('user-1', 'community-1');
+    await seedLogo();
+
+    await expect(useCase.execute('session-1', technician)).resolves.toBeNull();
+  });
+
+  it('resolves null when the frozen logo file is missing', async () => {
+    seedSession('completed', 'user-1', 'logos/gone.png');
+    scopeChecker.assign('user-1', 'community-1');
+    await seedLogo();
 
     await expect(useCase.execute('session-1', technician)).resolves.toBeNull();
   });
@@ -104,7 +139,7 @@ describe('ReadReviewDocumentLogoUseCase', () => {
     async (_label, arrange: () => void) => {
       arrange();
       await seedLogo();
-      const readSpy = jest.spyOn(logoReader, 'execute');
+      const readSpy = jest.spyOn(fileStorage, 'get');
 
       await expect(useCase.execute('session-1', technician)).rejects.toThrow(
         ReviewSessionNotFoundError,

@@ -748,7 +748,7 @@ describe('Organization Profile (e2e)', () => {
       },
     );
 
-    it('removes the logo: hasLogo becomes false, the file is deleted and the logo read is 404 (spec: The logo is removed)', async () => {
+    it('removes the logo: hasLogo becomes false, the file is kept and the logo read is 404 (spec: The logo is removed)', async () => {
       const agent = await loginAgent(app, adminEmail);
       await agent
         .put('/organization-profile/logo')
@@ -761,7 +761,8 @@ describe('Organization Profile (e2e)', () => {
 
       expect(removed.body).toMatchObject({ hasLogo: false });
       expect(removed.body).not.toHaveProperty('logoAssetId');
-      expect(fileStorage.keys()).toEqual([]);
+      // label-snapshot S4: a completed session may reference the file.
+      expect(fileStorage.keys()).toHaveLength(1);
       expect(
         (await organizationProfileRepository.get()).logoAssetId,
       ).toBeNull();
@@ -796,7 +797,7 @@ describe('Organization Profile (e2e)', () => {
       expect(logo.headers['content-type']).toBe('image/png');
     });
 
-    it('replaces the previous logo and keeps one stored file (spec: A new upload replaces the logo)', async () => {
+    it('replaces the previous logo and keeps the previous stored file (spec: A new upload replaces the logo)', async () => {
       const agent = await loginAgent(app, adminEmail);
 
       await agent
@@ -810,8 +811,14 @@ describe('Organization Profile (e2e)', () => {
 
       const logo = await agent.get('/organization-profile/logo').expect(200);
       expect(logo.headers['content-type']).toBe('image/jpeg');
-      expect(fileStorage.keys()).toHaveLength(1);
-      expect(fileStorage.keys()[0]).toMatch(/^logos\/[0-9a-f-]{36}\.jpg$/);
+      // label-snapshot S4: the previous file is kept, never deleted.
+      expect(fileStorage.keys()).toHaveLength(2);
+      expect(
+        fileStorage.keys().filter((key) => key.endsWith('.png')),
+      ).toHaveLength(1);
+      expect(fileStorage.keys().filter((key) => key.endsWith('.jpg'))).toEqual([
+        (await organizationProfileRepository.get()).logoAssetId,
+      ]);
     });
 
     it.each([

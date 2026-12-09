@@ -950,6 +950,12 @@ content type`). Today that is the only 415 it raises, but a future one
   shared `sweepOrphanFiles` helper (EN-243, EN-244) could sweep `logos/` too;
   left out of `orphan-signature-sweep` by the user's scope decision. Disk
   space only. Origin: `orphan-signature-sweep` scope, 2026-11-26.
+  Update (`label-snapshot` PR 3/3, 2026-12-09): uploading or removing the
+  logo no longer deletes the previous file at all, because completed review
+  sessions keep the key of the logo in force when they were signed (EN-245).
+  A sweep must delete only `logos/` files that neither the organization
+  profile nor any review session references, with a grace period so a
+  completion in progress cannot lose its logo.
 - **EN-245** (review document, FR-010 slice 2 remainder): the signer's full
   name is done (`signer-name`, PRs #526 and #527: users have a required full
   name, frozen on the session at completion and shown on the document).

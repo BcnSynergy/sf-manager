@@ -64,9 +64,10 @@ import { ReviewHistoryController } from './presentation/review-history.controlle
 // pre-work (`UsersModule` imports nothing from any module).
 // review-export/design.md Decision 4: gains ONE import,
 // `OrganizationProfileModule` (imports nothing itself, so no cycle) — for
-// `ORGANIZATION_PROFILE_READER`, injected by `ReadReviewDocumentUseCase`,
-// and `ORGANIZATION_LOGO_READER`, injected by `ReadReviewDocumentLogoUseCase`
-// (organization-logo S8).
+// `ORGANIZATION_PROFILE_READER` for the snapshot written when a session is
+// completed. Since label-snapshot the document and its logo read the
+// session's own frozen values, so the document use cases inject neither the
+// profile reader nor the logo reader.
 // No new export: `REVIEW_DOCUMENT_NAME_DIRECTORY` stays module-local
 // (spec.md "The lookup port is not exported").
 @Module({

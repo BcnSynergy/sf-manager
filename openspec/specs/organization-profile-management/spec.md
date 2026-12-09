@@ -272,10 +272,15 @@ rejected the same way, never as a server error. A request that is not
 multipart, or whose content type cannot be parsed, carries no file and is
 rejected as such, with `LOGO_FILE_MISSING`.
 
-A new upload MUST replace the previous logo, and the previous file MUST be
-deleted from storage. A rejected upload MUST change nothing: no file is
-stored and the current logo, if any, stays. The bytes MUST be stored
-through a storage port under a fresh key, outside the database.
+A new upload MUST replace the previous logo, and the previous file MUST
+NOT be deleted from storage: a completed review session may reference it as
+its frozen logo (`review-session-management`), so no completed session can
+point at a deleted file. Files no session references are left for a later
+sweep (EN-246). A rejected upload MUST change nothing: no logo is replaced
+and no file is left stored (a file this upload stored and failed to record
+MUST be deleted). The bytes MUST be stored through a storage port under a
+fresh key, outside the database.
+(Previously: the previous file was deleted after the new key was recorded.)
 
 #### Scenario: A PNG, JPEG, WebP or SVG logo is stored
 
@@ -342,7 +347,7 @@ through a storage port under a fresh key, outside the database.
 
 - GIVEN a profile that already has a logo
 - WHEN another logo is uploaded
-- THEN the logo read MUST return the new image, and only the new file MUST remain in storage
+- THEN the logo read MUST return the new image, and the previous file MUST still be in storage next to the new one
 
 ### Requirement: Read the Organization Logo
 
@@ -356,9 +361,11 @@ no logo to serve — none uploaded, or its file is missing from storage — it
 MUST respond 404. Clients MUST read the logo through this endpoint, never
 from a static file path.
 
-A read that overlaps one replacing upload MUST serve either the previous
-or the new logo, never a 404: when the recorded file is missing, the key
-MUST be read once more and, if it changed, the new file served. The key
+A read whose recorded file is missing MUST NOT answer 404 straight away
+when the logo was replaced meanwhile (uploads and removals keep the previous
+file, so this happens only when a file was removed from storage by other
+means): the key MUST be read once more and, if it changed, the new file
+served. The key
 MUST be read at most twice per request, so the read MUST respond 404 when
 the key is unchanged, when the logo was removed in the meantime, or when
 the new file is missing too (a second replacement overlapped the read).
@@ -377,13 +384,13 @@ the new file is missing too (a second replacement overlapped the read).
 
 #### Scenario: A read overlapping a replacing upload
 
-- GIVEN a logo read that has taken the current key, and an upload that then records a new logo and deletes the previous file
+- GIVEN a logo read that has taken the current key, whose file is then gone from storage, and an upload that records a new logo
 - WHEN the read fetches the file
 - THEN the response MUST be 200 with the new logo's bytes and content type
 
 #### Scenario: A read overlapping a removal
 
-- GIVEN a logo read that has taken the current key, and a removal that then clears the key and deletes the file
+- GIVEN a logo read that has taken the current key, whose file is then gone from storage, and a removal that clears the key
 - WHEN the read fetches the file
 - THEN the response MUST be 404
 
@@ -397,13 +404,13 @@ the new file is missing too (a second replacement overlapped the read).
 
 The system MUST let a caller with `organizationProfile:update` remove the
 logo with `DELETE /organization-profile/logo`. The response MUST be the
-profile with `hasLogo: false`. The recorded key MUST be cleared first and
-the file deleted from storage after it, so a failure never leaves the
-profile pointing at a deleted file: if clearing the key fails, the logo
-and its file MUST be kept; if only the file deletion fails, the removal
-MUST still succeed and the file is left orphaned. Removing when there is
-no logo MUST succeed and change nothing. The other profile fields MUST be
-unchanged.
+profile with `hasLogo: false`. The recorded key MUST be cleared and the
+file MUST NOT be deleted from storage, because a completed review session
+may reference it as its frozen logo; files no session references are left
+for a later sweep (EN-246). If clearing the key fails, the logo MUST be
+kept. Removing when there is no logo MUST succeed and change nothing. The
+other profile fields MUST be unchanged.
+(Previously: the file was deleted after the key was cleared.)
 
 The key MUST be cleared only if it is still the one the removal read. When
 an upload records a new logo after the removal read the key, the upload
@@ -415,7 +422,7 @@ removal may have cleared it meanwhile).
 
 - GIVEN a profile with an uploaded logo
 - WHEN a `SYSTEM_ADMIN` removes it
-- THEN the response MUST be 200 with `hasLogo: false` and no `logoAssetId`, the file MUST be deleted from storage, and the logo read MUST respond 404
+- THEN the response MUST be 200 with `hasLogo: false` and no `logoAssetId`, the file MUST still be in storage, and the logo read MUST respond 404
 
 #### Scenario: Removing without a logo
 
