@@ -31,6 +31,9 @@ export interface ReadReviewHistoryResult {
   templateId: string;
   performedById: string;
   performedByEmail: string;
+  // EN-294: the full name frozen on the session at signing, null when the
+  // session has none (the client then shows the email).
+  performedByName: string | null;
   status: ReviewSessionStatus;
   startedAt: Date;
   completedAt: Date | null;
@@ -117,6 +120,7 @@ export class ReadReviewHistoryUseCase {
       templateId: session.templateId,
       performedById: session.performedById,
       performedByEmail,
+      performedByName: session.performerName,
       status: session.status,
       startedAt: session.startedAt,
       completedAt: session.completedAt,

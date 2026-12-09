@@ -29,6 +29,7 @@ const activeElementHistory = {
       reviewSessionId: 'session-1',
       performedById: 'u1',
       performedByEmail: 'tech@sf-manager.example',
+      performedByName: null,
       reviewed: true,
       // Present on purpose: the page shows observations only for unreviewed
       // entries, and the styling test pins that this one stays hidden.
@@ -39,6 +40,7 @@ const activeElementHistory = {
       reviewSessionId: 'session-2',
       performedById: 'u2',
       performedByEmail: 'tech2@sf-manager.example',
+      performedByName: null,
       reviewed: false,
       observations: 'Access blocked',
       recordedAt: '2026-08-01T00:30:00.000Z',
@@ -150,6 +152,25 @@ describe('ElementReviewHistoryPage', () => {
     expect(entry2).toHaveTextContent('Access blocked');
     const link2 = screen.getByTestId('element-review-history-open-session-2');
     expect(link2).toHaveAttribute('href', '/review-history/session-2');
+  });
+
+  // EN-294: the name frozen at signing, as on the signed document; the
+  // email only for a session without one.
+  it('shows the name frozen at signing, and the email for a session without one', async () => {
+    const [first, second] = activeElementHistory.entries;
+    mockedReadElementReviewHistory.mockResolvedValue({
+      ...activeElementHistory,
+      entries: [{ ...first, performedByName: 'Anna Puig' }, second],
+    });
+
+    renderPage();
+
+    const named = await screen.findByTestId('element-review-history-entry-session-1');
+    expect(named).toHaveTextContent('Anna Puig');
+    expect(named).not.toHaveTextContent('tech@sf-manager.example');
+    expect(screen.getByTestId('element-review-history-entry-session-2')).toHaveTextContent(
+      'tech2@sf-manager.example',
+    );
   });
 
   it('shows an empty state for a never-reviewed element (reachable, zero entries)', async () => {

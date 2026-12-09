@@ -444,7 +444,12 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
         status: 'completed',
         ...sessionScope,
       },
-      select: { id: true, performedById: true, completedAt: true },
+      select: {
+        id: true,
+        performedById: true,
+        performerName: true,
+        completedAt: true,
+      },
     });
     const sessionById = new Map(
       sessions.map((session) => [session.id, session]),
@@ -460,6 +465,7 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
         entryId: entry.id,
         reviewSessionId: entry.reviewSessionId,
         performedById: session.performedById,
+        performerName: session.performerName,
         completedAt: session.completedAt,
         recordedAt: entry.recordedAt,
         observations: entry.observations,

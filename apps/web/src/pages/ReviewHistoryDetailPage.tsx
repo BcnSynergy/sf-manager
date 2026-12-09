@@ -195,7 +195,9 @@ export function ReviewHistoryDetailView({ sessionId }: { sessionId: string | und
           </dd>
           <dt>{t('reviewHistory.detail.fieldPerformer')}</dt>
           <dd data-testid="review-history-detail-performer">
-            {detail.performedByEmail || t('reviewHistory.detail.performerUnknown')}
+            {detail.performedByName ||
+              detail.performedByEmail ||
+              t('reviewHistory.detail.performerUnknown')}
           </dd>
           <dt>{t('reviewHistory.detail.fieldCoverage')}</dt>
           <dd data-testid="review-history-detail-coverage">

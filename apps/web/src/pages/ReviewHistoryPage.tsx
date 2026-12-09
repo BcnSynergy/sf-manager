@@ -90,7 +90,9 @@ export function ReviewHistoryPage() {
                     {row.communityName || t('reviewHistory.list.communityUnknown')}
                   </td>
                   <td data-testid={`review-history-performer-${row.id}`}>
-                    {row.performedByEmail || t('reviewHistory.list.performerUnknown')}
+                    {row.performedByName ||
+                      row.performedByEmail ||
+                      t('reviewHistory.list.performerUnknown')}
                   </td>
                   <td className="sf-data sf-date">
                     {formatShortDateTime(new Date(row.completedAt), i18n.language)}

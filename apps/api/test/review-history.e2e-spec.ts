@@ -3976,6 +3976,44 @@ describe('Review History (e2e)', () => {
       ).toBe('Ursula Technician');
     });
 
+    // EN-294: the history list, the by-id read and the element history carry
+    // the same frozen name as the document, after a rename too.
+    it('the history reads carry the name frozen at completion after the user is renamed', async () => {
+      await built.userRepository.updateById('rhdoc-technician-u-id', {
+        fullName: 'Ursula Renamed',
+      });
+
+      const technicianUAgent = await loginAgent(built.app, technicianUEmail);
+      const list = await technicianUAgent.get('/review-history').expect(200);
+      const detail = await technicianUAgent
+        .get(`/review-history/${sessionByUForC.id}`)
+        .expect(200);
+      const elementHistory = await technicianUAgent
+        .get(
+          `/communities/${communityC.id}/inspectable-elements/${elementC.id}/review-history`,
+        )
+        .expect(200);
+
+      const row = (
+        list.body as { id: string; performedByName: string | null }[]
+      ).find((candidate) => candidate.id === sessionByUForC.id);
+      expect(row?.performedByName).toBe('Ursula Technician');
+      expect(
+        (detail.body as { performedByName: string | null }).performedByName,
+      ).toBe('Ursula Technician');
+      const entry = (
+        elementHistory.body as {
+          entries: {
+            reviewSessionId: string;
+            performedByName: string | null;
+          }[];
+        }
+      ).entries.find(
+        (candidate) => candidate.reviewSessionId === sessionByUForC.id,
+      );
+      expect(entry?.performedByName).toBe('Ursula Technician');
+    });
+
     // spec.md review-document "Out-of-scope, nonexistent and draft are
     // indistinguishable" — identical to the history detail's own 404.
     it('out-of-scope, nonexistent and draft sessions are all 404 REVIEW_SESSION_NOT_FOUND', async () => {

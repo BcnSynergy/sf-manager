@@ -14,6 +14,9 @@ export interface ElementReviewEntryRow {
   entryId: string;
   reviewSessionId: string;
   performedById: string;
+  // EN-294: the performer's full name frozen on the session at signing
+  // (signer-name); null for a session completed without one.
+  performerName: string | null;
   completedAt: Date; // non-null: every one of these carries status='completed'
   recordedAt: Date;
   observations: string | null;

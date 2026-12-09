@@ -155,7 +155,9 @@ export function ElementReviewHistoryPage() {
                       {formatShortDateTime(new Date(entry.recordedAt), i18n.language)}
                     </td>
                     <td>
-                      {entry.performedByEmail || t('reviewHistory.elementHistory.performerUnknown')}
+                      {entry.performedByName ||
+                        entry.performedByEmail ||
+                        t('reviewHistory.elementHistory.performerUnknown')}
                     </td>
                     <td>
                       {entry.reviewed ? (

@@ -124,6 +124,7 @@ describe('ReadReviewHistoryUseCase', () => {
       startedAt: new Date('2026-01-01T00:00:00.000Z'),
       completedAt: new Date('2026-01-02T00:00:00.000Z'),
       entries: [entry],
+      performerName: 'Anna Puig',
     });
     sessionRepository.seed(session);
     scopeChecker.assign('user-1', 'community-1');
@@ -135,6 +136,8 @@ describe('ReadReviewHistoryUseCase', () => {
 
     expect(result.id).toBe('session-1');
     expect(result.performedByEmail).toBe('user-1@example.com');
+    // EN-294: the name frozen at signing, as on the signed document.
+    expect(result.performedByName).toBe('Anna Puig');
     expect(result.questions).toEqual([
       { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
     ]);
@@ -189,6 +192,8 @@ describe('ReadReviewHistoryUseCase', () => {
     });
 
     expect(result.performedByEmail).toBe('');
+    // EN-294: a session completed without a frozen name carries null.
+    expect(result.performedByName).toBeNull();
   });
 
   it('a decommissioned element yields elementCode: null rather than dropping the entry', async () => {

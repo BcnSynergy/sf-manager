@@ -816,6 +816,28 @@ to add, replace or remove a photo.
 - WHEN its controls are enumerated
 - THEN none MUST offer to add, replace or remove a photo
 
+### Requirement: The Performer Is Shown by the Name Frozen at Signing
+
+Wherever the history views identify who performed a session — the history
+list, the read-only historical session view, the element history page's
+review record and the home page's recent activity — they MUST show the
+performer's name frozen at signing (`performedByName`), the same name the
+signed document shows. For a session without one they MUST show the
+performer's email, and when neither is known, the existing localized
+unknown-performer label.
+
+#### Scenario: A session with a frozen name shows the name
+
+- GIVEN a completed session whose `performedByName` is `Ana Garcia`
+- WHEN it appears in the history list, the historical session view, an element's review record or the home page's recent activity
+- THEN each MUST show `Ana Garcia` and MUST NOT show the performer's email in its place
+
+#### Scenario: A session without a frozen name shows the email
+
+- GIVEN a completed session whose `performedByName` is `null`
+- WHEN it appears in any of those views
+- THEN each MUST show the performer's email, or the unknown-performer label when the email is empty
+
 ### Requirement: Review Dates Are Short and Localized
 
 The completion date on the history list and on the read-only session

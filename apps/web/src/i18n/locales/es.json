@@ -680,7 +680,7 @@
       "loading": "Cargando la actividad reciente...",
       "error": "No se ha podido cargar la actividad reciente.",
       "none": "Todavía no hay revisiones terminadas.",
-      "completed": "Terminada el {{date}} por {{email}}",
+      "completed": "Terminada el {{date}} por {{performer}}",
       "viewAll": "Ver todo el historial"
     }
   },

@@ -184,6 +184,7 @@ describe('HomePage', () => {
         communityName: 'Dev Seed Residences North',
         performedById: '1',
         performedByEmail: 'technician@sf-manager.example',
+        performedByName: null,
         startedAt: '2026-11-20T10:00:00.000Z',
         completedAt: '2026-11-20T11:00:00.000Z',
       },
