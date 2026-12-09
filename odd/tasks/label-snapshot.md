@@ -22,7 +22,7 @@ Branches: `label-snapshot/NN-slug`, one per PR, `stacked-to-main`. Test runners:
 
 - T1 (PR 1/3): migration adding the snapshot columns to `ReviewSession` (letterhead text fields, logo key, community name, company name, performer email) and `ElementReviewEntry` (element code, name, location), with S3's and S4's backfill in SQL; `complete()` writes them in the same write that completes the session. The document still reads live values. Specs: `review-session-management`. Risk: item 1 (migration that changes existing stored rows).
 - T2 (PR 2/3): the document read uses the frozen text labels (S5); spec `review-document` replaces _Reference Labels Are Read Live in This Slice_. Risk: none (confirmed in L15: read-only change).
-- T3 (PR 3/3): the document logo endpoint reads the session's logo key; logo upload and removal never delete the previous file (S4, L18). Specs: `review-document`, `organization-profile-management`. Risk: item 1 (deletion of stored files).
+- T3 (PR 3/3): the document logo endpoint reads the session's logo key; logo upload and removal never delete the previous file (S4, L18). Specs: `review-document`, `review-document-ui`, `organization-profile-management`, `authorization`, `review-session-management`. Risk: item 1 (deletion of stored files).
 - Route evidence: each PR is one unit of behavior and T2/T3 depend on T1, so no parallelism applies. T1 is delegated to one bounded writer under the long-session backstop (the parent context is already long after EN-294).
 
 ## Log
