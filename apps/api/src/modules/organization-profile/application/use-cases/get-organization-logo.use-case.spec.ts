@@ -66,7 +66,7 @@ describe('GetOrganizationLogoUseCase (organization-logo S3)', () => {
       await repository.setLogoAssetId('logos/old.png');
     });
 
-    it('serves the new logo when a replacing upload deleted the old file', async () => {
+    it('serves the new logo when the old file is gone and the key changed', async () => {
       changeWhenReading({
         'logos/old.png': () =>
           replace('logos/old.png', 'logos/new.webp', 'new-bytes'),

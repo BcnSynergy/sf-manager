@@ -95,7 +95,7 @@ as well: in that same write (one transaction, guarded by `status = draft`),
 the session MUST record the organization letterhead in force (`name`,
 `legalName`, `taxId`, `address`, `phone`, `email`), the key of the
 organization logo in force (null when there is none; the file is shared, not
-copied), the community's name, the maintenance company's name (null when the
+copied, and a later logo upload or removal keeps it), the community's name, the maintenance company's name (null when the
 session has no `performedByCompanyId`), the performer's email, and, for every
 entry present when that write runs (including one recorded just before it),
 the element's `code`, name and location, read in the same transaction. The

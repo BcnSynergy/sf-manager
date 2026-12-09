@@ -8,7 +8,10 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { REVIEWER_SIGNATURE_REPOSITORY } from '../src/modules/reviewer-signature/application/ports/reviewer-signature.repository.port';
 import { InMemoryReviewerSignatureRepository } from '../src/modules/reviewer-signature/application/use-cases/testing/in-memory-reviewer-signature.repository';
-import { pngHeader } from '../src/modules/organization-profile/domain/testing/logo-fixtures';
+import {
+  jpegHeader,
+  pngHeader,
+} from '../src/modules/organization-profile/domain/testing/logo-fixtures';
 import { seedSignatures } from '../src/modules/reviewer-signature/application/use-cases/testing/seed-signatures';
 import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
 import { LOGIN_FAILURE_LIMITER } from '../src/modules/auth/application/ports/login-failure-limiter.port';
@@ -4593,11 +4596,39 @@ describe('Review History (e2e)', () => {
     const companyManagerEmail = 'rhlogo-company-manager@example.com';
 
     let completedSessionId: string;
+    let templateId: string;
     let draftSessionId: string;
     let otherSessionId: string;
 
     function logoPath(sessionId: string): string {
       return `/review-history/${sessionId}/document/logo`;
+    }
+
+    // Opens and completes a session of technician U in a new community (the
+    // draft in community A is still open), so it freezes whatever logo the
+    // profile has at this moment.
+    async function completeSessionNow(): Promise<string> {
+      const adminAgent = await loginAgent(built.app, adminEmail);
+      const community = await createCommunity(
+        adminAgent,
+        `Logo community ${Date.now()}-${Math.random()}`,
+      );
+      await assignTechnician(
+        adminAgent,
+        community.id,
+        'rhlogo-technician-u-id',
+      );
+      const agent = await loginAgent(built.app, technicianUEmail);
+      const opened = (
+        await agent
+          .post('/review-sessions')
+          .send({ communityId: community.id, templateId })
+          .expect(201)
+      ).body as { id: string };
+      return (
+        (await agent.post(`/review-sessions/${opened.id}/complete`).expect(200))
+          .body as SessionBody
+      ).id;
     }
 
     beforeAll(async () => {
@@ -4662,6 +4693,8 @@ describe('Review History (e2e)', () => {
       const template = await createActiveTemplate(adminAgent, 'Logo template', [
         question.id,
       ]);
+
+      templateId = template.id;
 
       const technicianUAgent = await loginAgent(built.app, technicianUEmail);
       const openedByU = (
@@ -4739,9 +4772,12 @@ describe('Review History (e2e)', () => {
       await built.fileStorage.put(svgKey, svgBytes);
       await built.organizationProfileRepository.setLogoAssetId(svgKey);
       try {
+        // The document shows the logo frozen at completion: this session is
+        // completed while the SVG is the profile logo.
+        const svgSessionId = await completeSessionNow();
         const agent = await loginAgent(built.app, technicianUEmail);
 
-        const logo = await agent.get(logoPath(completedSessionId)).expect(200);
+        const logo = await agent.get(logoPath(svgSessionId)).expect(200);
         expect(logo.headers['content-type']).toBe('image/svg+xml');
         expect(logo.headers['content-security-policy']).toBe(
           "default-src 'none'; sandbox",
@@ -4750,6 +4786,70 @@ describe('Review History (e2e)', () => {
         expect(Buffer.from(logo.body as Buffer)).toEqual(svgBytes);
       } finally {
         await built.organizationProfileRepository.setLogoAssetId(LOGO_KEY);
+        // Restore the original bytes too, so a wrongly deleted file fails
+        // only this test, not the ones after it.
+        await built.fileStorage.put(LOGO_KEY, PNG_BYTES);
+      }
+    });
+
+    // label-snapshot S4, S5: a signed document keeps the logo it was
+    // completed with, whatever happens to the profile logo afterwards.
+    it('keeps serving the frozen logo after a new logo is uploaded, while the profile serves the new one', async () => {
+      const jpegBytes = jpegHeader();
+      const adminAgent = await loginAgent(built.app, adminEmail);
+      try {
+        await adminAgent
+          .put('/organization-profile/logo')
+          .attach('file', jpegBytes, 'logo.jpg')
+          .expect(200);
+        const agent = await loginAgent(built.app, technicianUEmail);
+
+        const logo = await agent.get(logoPath(completedSessionId)).expect(200);
+        expect(logo.headers['content-type']).toBe('image/png');
+        expect(Buffer.from(logo.body as Buffer)).toEqual(PNG_BYTES);
+        const document = await agent
+          .get(`/review-history/${completedSessionId}/document`)
+          .expect(200);
+        expect(
+          (document.body as { letterhead: { hasLogo: boolean } }).letterhead
+            .hasLogo,
+        ).toBe(true);
+
+        const profileLogo = await adminAgent
+          .get('/organization-profile/logo')
+          .expect(200);
+        expect(profileLogo.headers['content-type']).toBe('image/jpeg');
+        expect(Buffer.from(profileLogo.body as Buffer)).toEqual(jpegBytes);
+        expect(await built.fileStorage.get(LOGO_KEY)).toEqual(PNG_BYTES);
+      } finally {
+        await built.organizationProfileRepository.setLogoAssetId(LOGO_KEY);
+        // Restore the original bytes too, so a wrongly deleted file fails
+        // only this test, not the ones after it.
+        await built.fileStorage.put(LOGO_KEY, PNG_BYTES);
+      }
+    });
+
+    it('keeps serving the frozen logo after the profile logo is removed', async () => {
+      const adminAgent = await loginAgent(built.app, adminEmail);
+      try {
+        await adminAgent.delete('/organization-profile/logo').expect(200);
+        await adminAgent.get('/organization-profile/logo').expect(404);
+        const agent = await loginAgent(built.app, technicianUEmail);
+
+        const logo = await agent.get(logoPath(completedSessionId)).expect(200);
+        expect(Buffer.from(logo.body as Buffer)).toEqual(PNG_BYTES);
+        const document = await agent
+          .get(`/review-history/${completedSessionId}/document`)
+          .expect(200);
+        expect(
+          (document.body as { letterhead: { hasLogo: boolean } }).letterhead
+            .hasLogo,
+        ).toBe(true);
+      } finally {
+        await built.organizationProfileRepository.setLogoAssetId(LOGO_KEY);
+        // Restore the original bytes too, so a wrongly deleted file fails
+        // only this test, not the ones after it.
+        await built.fileStorage.put(LOGO_KEY, PNG_BYTES);
       }
     });
 
@@ -4840,7 +4940,7 @@ describe('Review History (e2e)', () => {
       }
     });
 
-    it('answers 404 and hasLogo false when the organization has no logo', async () => {
+    it('answers 404 and hasLogo false when the session was completed without a logo, even if the organization has one now', async () => {
       const agent = await loginAgent(built.app, technicianUEmail);
       const profile = await built.organizationProfileRepository.get();
       built.organizationProfileRepository.seed(
@@ -4848,14 +4948,17 @@ describe('Review History (e2e)', () => {
       );
 
       try {
+        const noLogoSessionId = await completeSessionNow();
+        built.organizationProfileRepository.seed(profile);
+
         const document = await agent
-          .get(`/review-history/${completedSessionId}/document`)
+          .get(`/review-history/${noLogoSessionId}/document`)
           .expect(200);
         expect(
           (document.body as { letterhead: { hasLogo: boolean } }).letterhead
             .hasLogo,
         ).toBe(false);
-        await agent.get(logoPath(completedSessionId)).expect(404);
+        await agent.get(logoPath(noLogoSessionId)).expect(404);
       } finally {
         built.organizationProfileRepository.seed(profile);
       }

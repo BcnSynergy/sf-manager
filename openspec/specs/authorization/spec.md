@@ -371,8 +371,8 @@ removal (`DELETE /organization-profile/logo`) MUST require
 `organizationProfile:update`. None MUST be reachable on authentication
 alone, an upload MUST be rejected before its file is read or stored, and
 a rejected removal MUST change nothing. The logo removal clears a field
-of the profile; it does not delete the profile, so it needs no
-`organizationProfile:delete`.
+of the profile and keeps the logo file; it does not delete the profile, so
+it needs no `organizationProfile:delete`.
 
 `ROLE_PERMISSIONS` MUST remain an exhaustive `Record<Role, Permission[]>`,
 and `PermissionChecker.can(role, permission)`'s signature MUST be
@@ -426,7 +426,7 @@ fields — `name`, `legalName`, `taxId`, `address`, `phone`, `email` —
 plus `hasLogo`, and the document logo read
 (`GET /review-history/:sessionId/document/logo`, gated by the same
 `reviewSession:read` permission and the same scope check) MAY return the
-organization logo, to a caller holding no `organizationProfile:*`
+logo frozen on the session, to a caller holding no `organizationProfile:*`
 permission. That exception MUST NOT extend to `id` or `logoAssetId`, MUST NOT add any
 `organizationProfile:*` member to any row of `ROLE_PERMISSIONS`, MUST
 NOT create a new `Permission` member, `ROLE_PERMISSIONS` grant or

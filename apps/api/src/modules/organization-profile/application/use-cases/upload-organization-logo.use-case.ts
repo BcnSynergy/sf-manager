@@ -22,12 +22,14 @@ import {
 } from '../ports/organization-profile.repository.port';
 
 // organization-logo S1-S3: every upload is stored under a fresh key, then
-// the key is recorded on the profile, then the previous file is deleted.
-// Never overwriting in place means a failure at any step leaves the profile
-// pointing at a complete file. The worst outcome of a crash or of two
-// concurrent uploads is an orphaned file, never a profile pointing at a
-// missing or deleted one: keys are unique, so no upload can delete the key
-// another upload just recorded.
+// the key is recorded on the profile. Never overwriting in place means a
+// failure at any step leaves the profile pointing at a complete file.
+// label-snapshot S4: the previous file is never deleted, because a completed
+// session may reference it as its frozen logo; unreferenced files are left
+// for a later sweep (EN-246). The worst outcome of a crash or of two
+// concurrent uploads is an orphaned file, never a profile or a session
+// pointing at a missing one. Only a file this upload stored and failed to
+// record is deleted.
 @Injectable()
 export class UploadOrganizationLogoUseCase {
   private readonly logger = new Logger(UploadOrganizationLogoUseCase.name);
@@ -46,8 +48,6 @@ export class UploadOrganizationLogoUseCase {
     const format = detectLogoFormat(content);
     if (!format) throw new UnsupportedLogoFormatError();
 
-    const previous = (await this.organizationProfileRepository.get())
-      .logoAssetId;
     const key = `logos/${this.idGenerator.generate()}.${format.extension}`;
 
     await this.fileStorage.put(key, content);
@@ -59,12 +59,11 @@ export class UploadOrganizationLogoUseCase {
       throw error;
     }
 
-    if (previous) await this.deleteQuietly(previous);
     return profile;
   }
 
   // A file left behind costs disk space, not correctness, so a failed
-  // cleanup is logged and never fails the upload.
+  // cleanup of an unrecorded upload is logged and never masks the error.
   private async deleteQuietly(key: string): Promise<void> {
     try {
       await this.fileStorage.delete(key);

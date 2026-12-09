@@ -64,11 +64,7 @@ describe('ReadReviewDocumentUseCase', () => {
       questionRepository,
     );
     profileRepository = new InMemoryOrganizationProfileRepository();
-    useCase = new ReadReviewDocumentUseCase(
-      accessService,
-      templateRepository,
-      profileRepository,
-    );
+    useCase = new ReadReviewDocumentUseCase(accessService, templateRepository);
   });
 
   // spec.md "A rejected read issues no name lookup". TD-18 S-5: every
@@ -113,7 +109,7 @@ describe('ReadReviewDocumentUseCase', () => {
       },
     ],
   ])(
-    'a rejected read (%s) issues no template or profile lookup',
+    'a rejected read (%s) issues no template lookup',
     async (_cause, { role, sessionId, seed }) => {
       if (seed) {
         sessionRepository.seed(
@@ -137,14 +133,12 @@ describe('ReadReviewDocumentUseCase', () => {
         templateRepository,
         'findFrozenWithSnapshot',
       );
-      const profileSpy = jest.spyOn(profileRepository, 'get');
 
       await expect(
         useCase.execute(sessionId, { userId: 'user-1', role }),
       ).rejects.toThrow(ReviewSessionNotFoundError);
 
       expect(findFrozenSpy).not.toHaveBeenCalled();
-      expect(profileSpy).not.toHaveBeenCalled();
     },
   );
 
@@ -303,32 +297,57 @@ describe('ReadReviewDocumentUseCase', () => {
   });
 
   // organization-logo S8, review-document "The letterhead says whether a
-  // logo exists": `hasLogo` only, never the stored key.
-  it('the letterhead says a logo exists without exposing its key', async () => {
-    const template = buildTemplate();
-    templateRepository.seed(template, []);
-    sessionRepository.seed(
-      new ReviewSession({
-        id: 'session-1',
-        communityId: 'community-1',
-        templateId: template.id,
-        performedById: 'user-1',
-        status: 'completed',
-        startedAt: new Date('2026-01-01T00:00:00.000Z'),
-        completedAt: new Date('2026-01-02T00:00:00.000Z'),
-        entries: [],
-      }),
-    );
-    scopeChecker.assign('user-1', 'community-1');
-    await profileRepository.setLogoAssetId('logos/logo-1.png');
+  // logo exists": `hasLogo` only, never the stored key. label-snapshot S5:
+  // it follows the logo frozen on the session, not the profile's current one.
+  describe('hasLogo follows the logo frozen at completion (label-snapshot S4, S5)', () => {
+    const actor = { userId: 'user-1', role: 'MAINTENANCE_TECHNICIAN' as Role };
 
-    const result = await useCase.execute('session-1', {
-      userId: 'user-1',
-      role: 'MAINTENANCE_TECHNICIAN',
+    function seedSessionWithLogoKey(letterheadLogoKey: string | null): void {
+      const template = buildTemplate();
+      templateRepository.seed(template, []);
+      sessionRepository.seed(
+        new ReviewSession({
+          id: 'session-1',
+          communityId: 'community-1',
+          templateId: template.id,
+          performedById: 'user-1',
+          status: 'completed',
+          startedAt: new Date('2026-01-01T00:00:00.000Z'),
+          completedAt: new Date('2026-01-02T00:00:00.000Z'),
+          frozenLabels: { letterheadLogoKey },
+          entries: [],
+        }),
+      );
+      scopeChecker.assign('user-1', 'community-1');
+    }
+
+    it('the letterhead says a logo exists without exposing its key', async () => {
+      seedSessionWithLogoKey('logos/logo-1.png');
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.letterhead.hasLogo).toBe(true);
+      expect(JSON.stringify(result)).not.toContain('logos/logo-1.png');
     });
 
-    expect(result.letterhead.hasLogo).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('logos/logo-1.png');
+    it('is still true after the profile logo was removed', async () => {
+      seedSessionWithLogoKey('logos/logo-1.png');
+      await profileRepository.setLogoAssetId('logos/logo-1.png');
+      await profileRepository.clearLogoAssetId('logos/logo-1.png');
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.letterhead.hasLogo).toBe(true);
+    });
+
+    it('is false without a frozen key even when the profile has a logo now', async () => {
+      seedSessionWithLogoKey(null);
+      await profileRepository.setLogoAssetId('logos/logo-2.png');
+
+      const result = await useCase.execute('session-1', actor);
+
+      expect(result.letterhead.hasLogo).toBe(false);
+    });
   });
 
   // signer-name S6: a session completed before names were frozen has none.

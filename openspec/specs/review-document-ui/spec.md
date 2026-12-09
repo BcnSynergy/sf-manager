@@ -198,7 +198,7 @@ all", before the letterhead could show a logo.)
 
 #### Scenario: A fully blank profile prints without letterhead
 
-- GIVEN every organization profile field is blank and the organization has no logo
+- GIVEN a session whose frozen letterhead has every field blank and no logo
 - WHEN the document page renders and is printed
 - THEN the screen MUST show the warning, and the print output MUST contain no letterhead and no warning
 
@@ -247,7 +247,7 @@ warning, which depends only on the six text fields.
 
 #### Scenario: A blank profile with a logo
 
-- GIVEN every organization profile text field is blank and the organization has a logo
+- GIVEN a session whose frozen letterhead has every text field blank and a logo
 - WHEN the document page renders
 - THEN the letterhead MUST show the logo alone, and the incomplete-profile warning MUST still be shown on screen only
 
