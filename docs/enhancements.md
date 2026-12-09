@@ -943,10 +943,10 @@ content type`). Today that is the only 415 it raises, but a future one
   expecting 200 (the `demo-instance` PR 1/4 fresh review did this by hand:
   200 after 7 s, and 502 after 33 s with `web` left stopped). Origin:
   `demo-instance` PR 1/4 fresh review S-1, 2026-11-26.
-- **EN-246** (api): the organization logo upload stores the new file under
-  `logos/` before it records it and then deletes the previous one, like the
-  signature upload, so a process that stops between those writes, two
-  concurrent uploads or a failed delete leaves a file no row references. The
+- **EN-246** (api): files under `logos/` can end up referenced by no row:
+  an upload stores the new file before it records it (a process that stops
+  in between, or two concurrent uploads, leave one behind), and since
+  `label-snapshot` uploads and removals keep the previous file on purpose. The
   shared `sweepOrphanFiles` helper (EN-243, EN-244) could sweep `logos/` too;
   left out of `orphan-signature-sweep` by the user's scope decision. Disk
   space only. Origin: `orphan-signature-sweep` scope, 2026-11-26.
