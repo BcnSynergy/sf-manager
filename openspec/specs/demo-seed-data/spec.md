@@ -122,7 +122,10 @@ session's community in their role. Three completed sessions MUST hold a NO
 answer, each on the one question its entry names (a seal, a restamping and a
 pressure check); every other answer MUST be YES. Each completed session MUST
 carry its performer's signature copy, and a representative's session MUST
-have no performing company.
+have no performing company. The demo logo MUST be uploaded before any
+session is completed, so every completed session freezes it with the rest of
+its letterhead (review-document, _The Document Carries the Organization
+Logo_) and its document shows the logo.
 
 #### Scenario: Who performed what
 
@@ -131,6 +134,13 @@ have no performing company.
 - THEN every annual session's performer is a technician
 - AND at least five quarterly sessions' performers are representatives
 - AND those representative sessions have no performing company
+
+#### Scenario: Completed demo documents show the logo
+
+- GIVEN the demo dataset was seeded
+- WHEN a completed session's frozen letterhead is read
+- THEN its logo is the demo logo uploaded during that seeding
+- AND the session's document reports `hasLogo` true
 
 ### Requirement: Backdated Review Dates
 
