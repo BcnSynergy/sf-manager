@@ -311,7 +311,7 @@ email and full name.", and marked no field.)
 - GIVEN the `SYSTEM_ADMIN` is on a user's edit form
 - WHEN they submit an invalid email and a blank full name
 - THEN no update MUST be sent
-- AND the email field and the full name field MUST each show their own error next to them, and no other field MUST
+- AND the email field and the full name field MUST each show their own error next to them, and no other field MUST show an error
 - AND editing the email MUST clear its error at once while the full name's error remains
 
 #### Scenario: Role field disabled on the admin's own row

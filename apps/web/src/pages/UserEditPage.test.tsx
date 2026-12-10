@@ -362,6 +362,7 @@ describe('UserEditPage', () => {
       'user-edit-email-error',
     );
     expect(screen.getByTestId('user-edit-full-name-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('user-edit-company-error')).not.toBeInTheDocument();
     expect(mockedUpdateUser).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByTestId('user-edit-email'), {

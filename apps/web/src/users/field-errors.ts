@@ -17,7 +17,7 @@ export function failingUserFields(
   const fields = new Set<UserFieldName>();
   for (const issue of issues) {
     const field = issue.path[0];
-    if (typeof field === 'string' && field in USER_FIELD_ERROR_KEYS) {
+    if (typeof field === 'string' && Object.hasOwn(USER_FIELD_ERROR_KEYS, field)) {
       fields.add(field as UserFieldName);
     }
   }
