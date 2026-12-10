@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { Test, TestingModule } from '@nestjs/testing';
 import { RemoveOrganizationLogoUseCase } from '../../modules/organization-profile/application/use-cases/remove-organization-logo.use-case';
 import { detectLogoFormat } from '../../modules/organization-profile/domain/organization-logo';
+import { ReadReviewDocumentLogoUseCase } from '../../modules/review-session/application/use-cases/read-review-document-logo.use-case';
+import { ReadReviewDocumentUseCase } from '../../modules/review-session/application/use-cases/read-review-document.use-case';
 import {
   FILE_STORAGE,
   type FileStorage,
@@ -260,6 +262,30 @@ describe('seedDemoDataset (integration)', () => {
     expect(completed.length).toBeGreaterThan(0);
     for (const session of completed) {
       expect(session.letterheadLogoKey).toBe(profile.logoAssetId);
+    }
+  });
+
+  it("shows the logo on every completed session's document, read by its performer", async () => {
+    const readDocument = moduleRef.get(ReadReviewDocumentUseCase, {
+      strict: false,
+    });
+    const readLogo = moduleRef.get(ReadReviewDocumentLogoUseCase, {
+      strict: false,
+    });
+    const completed = (await demoSessions()).filter(
+      (s) => s.status === 'completed',
+    );
+    expect(completed.length).toBeGreaterThan(0);
+    for (const session of completed) {
+      const performer = await prisma.user.findUniqueOrThrow({
+        where: { id: session.performedById },
+      });
+      const actor = { userId: performer.id, role: performer.role };
+
+      const document = await readDocument.execute(session.id, actor);
+      expect(document.letterhead.hasLogo).toBe(true);
+      const logo = await readLogo.execute(session.id, actor);
+      expect(logo?.contentType).toBe('image/svg+xml');
     }
   });
 

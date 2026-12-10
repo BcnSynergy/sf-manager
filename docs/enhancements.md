@@ -1325,16 +1325,13 @@ content type`). Today that is the only 415 it raises, but a future one
   silently dropped `fullName` from its PATCH until a hard reload
   (Ctrl+Shift+R).
 
-- **EN-295** (api tests): Pin the `hasLogo` line of the demo-seed-data
-  scenario "Completed demo documents show the logo" end to end: read one
-  seeded completed demo session's document through
-  `ReadReviewDocumentUseCase` and assert `hasLogo` is true. Today it is
-  pinned only indirectly: the integration test checks each completed
-  session's frozen `letterheadLogoKey` (`seed-demo-dataset.integration.spec.ts`),
-  and the use case maps `hasLogo` from that key. Origin:
-  `demo-seed-logo-spec` fresh review S-1, 2026-12-10.
-
 ## Done
+
+- **EN-295** (api tests): done (`en-295-demo-logo-document` PR 1/1). The
+  demo seed integration spec reads every completed demo session's document
+  and document logo through `ReadReviewDocumentUseCase` and
+  `ReadReviewDocumentLogoUseCase`, as its performer, and asserts `hasLogo`
+  true and an SVG logo. Origin: `demo-seed-logo-spec` fresh review S-1.
 
 - **EN-291** (web, api docs): done (`en-291-full-name-followups` PR 1/1, #540).
   The edit user form now marks a failing email, full name or required
