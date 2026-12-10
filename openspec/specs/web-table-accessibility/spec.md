@@ -28,6 +28,9 @@ The tables covered are:
 | 7   | ReviewTemplatesList      | one per element type + frequency | that group's `h2` (element type + frequency) |
 | 8   | ReviewSessions           | one                              | page `h1`                                    |
 | 9   | UsersList                | one                              | page `h1`                                    |
+| 10  | ElementReviewHistory     | one                              | the entries section's `h2`                   |
+
+(Previously: nine pages, without ElementReviewHistory, whose table already had its caption and column scope.)
 
 #### Scenario: Single-table page is named by its h1
 
@@ -49,6 +52,12 @@ The tables covered are:
 - THEN there MUST be one table per element type and each table's accessible name MUST equal its group's `h2` text
 - AND no two tables MUST share the same accessible name
   (Today the element type enum has a single value, `EXTINGUISHER`, so this renders exactly one table; the rule applies unchanged when more element types exist.)
+
+#### Scenario: Element history table is named by its section h2
+
+- GIVEN ElementReviewHistory with entries to list
+- WHEN the page renders
+- THEN exactly one table MUST be present and its accessible name MUST equal the entries section's `h2` text
 
 #### Scenario: Caption follows the active language
 
@@ -86,7 +95,7 @@ Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including he
 
 #### Scenario: All header cells declare column scope
 
-- GIVEN each of the 9 covered pages rendering a table
+- GIVEN each of the 10 covered pages rendering a table
 - WHEN the page renders
 - THEN every `<th>` in every `<thead>` MUST have `scope="col"`
 
@@ -119,6 +128,7 @@ This capability MUST apply to the web app only. It MUST NOT change any API, back
 
 #### Scenario: Only the actions key is added
 
-- GIVEN the translation catalogs
-- WHEN the keys this capability uses are listed
-- THEN `common.columnActions` MUST be the only one that exists for it alone, defined in en, es and ca
+- GIVEN any covered table
+- WHEN its caption and header cells render
+- THEN every caption MUST use the same translation key as its nearest heading, and every hidden header text MUST use `common.columnActions`
+- AND `common.columnActions` MUST be defined in en, es and ca

@@ -1313,6 +1313,13 @@ content type`). Today that is the only 415 it raises, but a future one
   silently dropped `fullName` from its PATCH until a hard reload
   (Ctrl+Shift+R).
 
+- **EN-296** (web i18n): `community/AssignmentSection.tsx` names its hidden
+  actions header with its own `community.assignment.columnActions` key, the
+  same strings as the shared `common.columnActions` that EN-70 added. Switch
+  it to the shared key and drop the duplicate from the three locales and
+  the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
+  review S-2, 2026-12-10.
+
 ## Done
 
 - **EN-70** (web a11y): done (`en-70-action-header-label` PR 1/1). The
