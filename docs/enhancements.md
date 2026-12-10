@@ -1327,7 +1327,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-295** (api tests): done (`en-295-demo-logo-document` PR 1/1). The
+- **EN-295** (api tests): done (`en-295-demo-logo-document` PR 1/1, #542). The
   demo seed integration spec reads every completed demo session's document
   and document logo through `ReadReviewDocumentUseCase` and
   `ReadReviewDocumentLogoUseCase`, as its performer, and asserts `hasLogo`
