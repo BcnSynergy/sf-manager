@@ -22,6 +22,7 @@ import { TransactionConflictError } from '../domain/errors/transaction-conflict.
 import { UserNotFoundError } from '../domain/errors/user-not-found.error';
 import { WeakPasswordError } from '../domain/errors/weak-password.error';
 import { MANAGER_CAPABILITIES } from '../domain/manager-capability';
+import { fullNameSchema, passwordSchema } from '@sf-manager/validation';
 import { UsersController } from './users.controller';
 
 describe('UsersController', () => {
@@ -487,6 +488,45 @@ describe('UsersController', () => {
       expect(
         responseSchema?.properties?.managerCapabilities?.items?.enum,
       ).toEqual([...MANAGER_CAPABILITIES]);
+    });
+
+    // EN-291: the documented limits are the ones the shared schemas enforce.
+    it('documents the full name and password limits the shared schemas enforce', async () => {
+      const app = module.createNestApplication();
+      await app.init();
+      let document: OpenAPIObject;
+      try {
+        document = SwaggerModule.createDocument(
+          app,
+          new DocumentBuilder().build(),
+        );
+      } finally {
+        await app.close();
+      }
+      type Limits = Record<string, { minLength?: number; maxLength?: number }>;
+      const bodyProperties = (method: 'post' | 'patch', path: string) =>
+        (
+          document.paths[path]?.[method]?.requestBody as
+            | { content: Record<string, { schema: { properties?: Limits } }> }
+            | undefined
+        )?.content['application/json'].schema.properties ?? {};
+      const createBody = bodyProperties('post', '/users');
+      const updateBody = bodyProperties('patch', '/users/{id}');
+
+      for (const body of [createBody, updateBody]) {
+        const max = body.fullName?.maxLength ?? 0;
+        expect(fullNameSchema.safeParse('a'.repeat(max)).success).toBe(true);
+        expect(fullNameSchema.safeParse('a'.repeat(max + 1)).success).toBe(
+          false,
+        );
+      }
+      const min = createBody.password?.minLength ?? 0;
+      expect(passwordSchema.safeParse(`a1${'b'.repeat(min - 2)}`).success).toBe(
+        true,
+      );
+      expect(passwordSchema.safeParse(`a1${'b'.repeat(min - 3)}`).success).toBe(
+        false,
+      );
     });
   });
 });

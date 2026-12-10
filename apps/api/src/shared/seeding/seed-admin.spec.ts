@@ -60,4 +60,29 @@ describe('seedAdmin', () => {
     expect(admin?.fullName).toBe('Renamed Admin');
     expect(admin?.role).toBe('SYSTEM_ADMIN');
   });
+
+  // EN-293: the upsert revives a soft-deleted admin with the same email, and
+  // dev-seed-data says an existing admin keeps its name, so a deleted one
+  // keeps it too instead of being renamed "System Administrator".
+  it('keeps the full name of a soft-deleted admin it revives', async () => {
+    const repository = new InMemoryUserRepository();
+    repository.seed(
+      new User({
+        id: 'deleted-admin',
+        email: ADMIN_EMAIL,
+        fullName: 'Renamed Admin',
+        passwordHash: 'old-hash',
+        role: 'SYSTEM_ADMIN',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: new Date(),
+      }),
+    );
+
+    await seedAdmin(contextWith(repository), env, () => undefined);
+
+    const admin = await repository.findByEmail(ADMIN_EMAIL);
+    expect(admin?.fullName).toBe('Renamed Admin');
+    expect(admin?.isDeleted).toBe(false);
+  });
 });

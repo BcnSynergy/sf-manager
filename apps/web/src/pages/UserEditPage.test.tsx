@@ -88,7 +88,7 @@ describe('UserEditPage', () => {
     mockedListMaintenanceCompanies.mockResolvedValue(COMPANIES);
   });
 
-  it("prefills email and role from the list, and does not present a password field, when editing another user's row", async () => {
+  it("prefills email, full name and role from the list, and does not present a password field, when editing another user's row", async () => {
     mockedListUsers.mockResolvedValue([admin, otherUser]);
     renderPage(otherUser.id);
 
@@ -323,7 +323,7 @@ describe('UserEditPage', () => {
     expect(await screen.findByTestId('users-list-sentinel')).toBeInTheDocument();
   });
 
-  it('blocks submission and shows the validation alert when the full name is cleared', async () => {
+  it('blocks submission and marks the full name field when the full name is cleared', async () => {
     mockedListUsers.mockResolvedValue([admin, otherUser]);
     renderPage(otherUser.id);
 
@@ -332,8 +332,73 @@ describe('UserEditPage', () => {
     });
     fireEvent.click(screen.getByTestId('user-edit-submit'));
 
-    expect(await screen.findByTestId('user-edit-error')).toBeInTheDocument();
+    expect(await screen.findByTestId('user-edit-error')).toHaveTextContent(
+      'Fix the fields marked below.',
+    );
+    expect(screen.getByTestId('user-edit-full-name-error')).toHaveTextContent(
+      'Enter a full name of up to 100 characters.',
+    );
+    expect(screen.getByTestId('user-edit-full-name')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByTestId('user-edit-email-error')).not.toBeInTheDocument();
     expect(mockedUpdateUser).not.toHaveBeenCalled();
+  });
+
+  // user-admin-ui spec "The edit form marks each failing field" (EN-291).
+  it('marks the email and the full name on their own fields, and clears only the edited one', async () => {
+    mockedListUsers.mockResolvedValue([admin, otherUser]);
+    renderPage(otherUser.id);
+
+    fireEvent.change(await screen.findByTestId('user-edit-email'), {
+      target: { value: 'not-an-email' },
+    });
+    fireEvent.change(screen.getByTestId('user-edit-full-name'), { target: { value: '' } });
+    fireEvent.click(screen.getByTestId('user-edit-submit'));
+
+    expect(await screen.findByTestId('user-edit-email-error')).toHaveTextContent(
+      'Enter a valid email address.',
+    );
+    expect(screen.getByTestId('user-edit-email')).toHaveAttribute(
+      'aria-describedby',
+      'user-edit-email-error',
+    );
+    expect(screen.getByTestId('user-edit-full-name-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('user-edit-company-error')).not.toBeInTheDocument();
+    expect(mockedUpdateUser).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByTestId('user-edit-email'), {
+      target: { value: 'fixed@sf-manager.example' },
+    });
+
+    expect(screen.queryByTestId('user-edit-email-error')).not.toBeInTheDocument();
+    expect(screen.getByTestId('user-edit-full-name-error')).toBeInTheDocument();
+    expect(screen.getByTestId('user-edit-error')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('user-edit-full-name'), {
+      target: { value: 'Second User' },
+    });
+
+    expect(screen.queryByTestId('user-edit-full-name-error')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('user-edit-error')).not.toBeInTheDocument();
+  });
+
+  it('marks a missing maintenance company, and clears it when the role leaves maintenance', async () => {
+    mockedListUsers.mockResolvedValue([admin, otherUser]);
+    renderPage(otherUser.id);
+
+    fireEvent.change(await screen.findByTestId('user-edit-role'), {
+      target: { value: 'MAINTENANCE_TECHNICIAN' },
+    });
+    fireEvent.click(screen.getByTestId('user-edit-submit'));
+
+    expect(await screen.findByTestId('user-edit-company-error')).toHaveTextContent(
+      'Select a maintenance company.',
+    );
+    expect(mockedUpdateUser).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByTestId('user-edit-role'), { target: { value: 'MANAGER' } });
+
+    expect(screen.queryByTestId('user-edit-company-error')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('user-edit-error')).not.toBeInTheDocument();
   });
 
   it('shows a distinct message for a 400 MAINTENANCE_COMPANY_REQUIRED response', async () => {

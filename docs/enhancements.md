@@ -1324,50 +1324,32 @@ content type`). Today that is the only 415 it raises, but a future one
   (`?v=<old hash>`), which the browser caches for a year, so the edit form
   silently dropped `fullName` from its PATCH until a hard reload
   (Ctrl+Shift+R).
-- **EN-291** (web, api docs): two follow-ups of the required full name
-  (`signer-name` T1). The edit user form reports an invalid email or full
-  name with one alert ("Enter a valid email and full name."), while the
-  create form marks the failing field; marking the field on edit too would
-  match it. And the users controller's Swagger `@ApiBody` repeats the full
-  name's 100-character limit by hand, as it does the password's minimum,
-  so changing `fullNameSchema` does not update the docs. Evidence:
-  `apps/web/src/pages/UserEditPage.tsx`,
-  `apps/api/src/modules/users/presentation/users.controller.ts`. Origin:
-  `signer-name` T1 native review (R2-edit-no-field-error,
-  R3-edit-page-no-field-error, R2-dup-max-length), 2026-12-05.
-- **EN-292** (tests): test tidy-ups from the required full name
-  (`signer-name` T1). The migration test splits `migration.sql` on `;` to
-  run it statement by statement, which breaks if the file ever holds a `;`
-  inside a string or a function body; the
-  edit form test for a blank name asserts the generic alert only; one edit
-  form test name no longer matches what it checks; and `users.e2e-spec.ts`
-  repeats a literal user id across cases; its full name test renames a seeded user other cases also read, so their order matters; the migration test's name does
-  not say what it checks, and it reads the migration folder with a
-  non-null assertion; and one update use case test passes a full name it
-  does not need. Evidence:
-  `apps/api/src/modules/users/infrastructure/persistence/user-full-name-migration.integration.spec.ts`,
-  `apps/api/test/users.e2e-spec.ts`, `apps/web/src/pages/UserEditPage.test.tsx`.
-  Origin: `signer-name` T1 native review (R2-fragile-sql-splitting, R3-edit-blank-name-generic-assertion,
-  R2-misleading-test-name-edit, R2-repeated-magic-user-id,
-  R2-vague-migration-test-name, R2-migration-dir-non-null-assertion,
-  R3-e2e-shared-user-mutation,
-  R2-redundant-fullname-in-email-rename), 2026-12-05.
-- **EN-293** (api data): two edges of the required full name
-  (`signer-name` T1 fresh review). The migration fills existing names with
-  the part of the email before the `@`, which the app's email rule allows
-  to exceed the name's 100-character limit, so such a user could not be
-  edited until the name is shortened (a `left(..., 100)` in the migration
-  would avoid it; production held no valid data, L4). And the admin seed
-  looks the admin up with `findByEmail`, which skips soft-deleted rows, so
-  a reseed that revives a soft-deleted admin resets its name to "System
-  Administrator", while `dev-seed-data` says an existing admin keeps its
-  name. Evidence:
-  `apps/api/prisma/migrations/20261205120000_add_user_full_name/migration.sql`,
-  `apps/api/src/shared/seeding/seed-admin.ts`. Origin: `signer-name` T1
-  fresh review (S-1, S-2), 2026-12-05.
 
 ## Done
 
+- **EN-291** (web, api docs): done (`en-291-full-name-followups` PR 1/1, #540).
+  The edit user form now marks a failing email, full name or required
+  maintenance company on its own field, with the create form's messages
+  and the same clear-on-edit behavior (spec `user-admin-ui`, _Edit User_);
+  both forms share `apps/web/src/users/field-errors.ts`. The users
+  controller's Swagger bodies take the limits from `FULL_NAME_MAX_LENGTH`
+  and the new `PASSWORD_MIN_LENGTH`, and a test checks them against the
+  shared schemas.
+- **EN-292** (tests): done (`en-291-full-name-followups` PR 1/1, #540). The
+  full-name migration test runs the file as one PL/pgSQL block instead of
+  splitting it on `;`, has a descriptive name and no non-null assertion;
+  the edit form's blank-name test checks the field error; the prefill test
+  name says it checks the full name; `users.e2e-spec.ts` names the shared
+  user id and gives the full-name test its own user; and the update use
+  case test no longer passes an unneeded full name.
+- **EN-293** (api data): done (`en-291-full-name-followups` PR 1/1, #540). The
+  admin seed reads the existing name including soft-deleted rows
+  (`UserRepository.findByEmailIncludingDeleted`), so an admin it revives
+  keeps its name, as `dev-seed-data` says. Not done, deliberately: the
+  over-long backfilled name. The migration is already applied in
+  production, and editing an applied migration changes its checksum;
+  production held no such user, and an admin can shorten such a name in
+  the edit form, which marks the field.
 - **EN-245** (review document, FR-010 slice 2 remainder): done. The
   signer's full name (`signer-name`, PRs #526 and #527), the reference
   labels frozen at signing (`label-snapshot`, PRs #534, #535 and #536) and

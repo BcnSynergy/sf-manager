@@ -5,9 +5,13 @@ import { z } from 'zod';
 // the web admin form) and is imported by the users/domain PlainPassword VO
 // instead of being re-implemented there. Rule per spec.md "Password Strength
 // Policy": minimum length 10, at least one letter, at least one digit.
+export const PASSWORD_MIN_LENGTH = 10;
+
 export const passwordSchema = z
   .string()
-  .min(10, { message: 'Password must be at least 10 characters long' })
+  .min(PASSWORD_MIN_LENGTH, {
+    message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters long`,
+  })
   .refine((value) => /[A-Za-z]/.test(value), {
     message: 'Password must contain at least one letter',
   })

@@ -40,6 +40,15 @@ export class InMemoryUserRepository implements UserRepository {
     return Promise.resolve(null);
   }
 
+  findByEmailIncludingDeleted(email: string): Promise<User | null> {
+    for (const user of this.usersById.values()) {
+      if (user.email === email) {
+        return Promise.resolve(this.cloneUser(user));
+      }
+    }
+    return Promise.resolve(null);
+  }
+
   // Upsert-by-email (design.md Decision 8) — mirrors
   // PrismaUserRepository.save(), unused by the four use cases added in this
   // PR but kept so this fake fully satisfies the port.

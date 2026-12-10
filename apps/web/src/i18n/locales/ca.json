@@ -62,7 +62,7 @@
       "capabilitiesLabel": "Capacitats de gestor",
       "viewAllReviewsLabel": "Pot veure totes les revisions completades i el calendari de revisions de la instal·lació",
       "submitLabel": "Desa els canvis",
-      "validationError": "Introdueix un correu electrònic i un nom complet vàlids.",
+      "validationError": "Corregeix els camps marcats a sota.",
       "notFound": "No s'ha pogut trobar aquest usuari."
     },
     "error": {

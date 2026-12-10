@@ -52,6 +52,13 @@ export class PrismaUserRepository
     return record ? UserMapper.toDomain(record) : null;
   }
 
+  // EN-293: no default filter, see the port.
+  async findByEmailIncludingDeleted(email: string): Promise<User | null> {
+    const record = await this.prisma.user.findUnique({ where: { email } });
+
+    return record ? UserMapper.toDomain(record) : null;
+  }
+
   // Upsert by unique email (design.md Interfaces/Contracts). On the UPDATE
   // path the `id` field is deliberately omitted from the payload so the
   // existing row's identity is preserved (ADR-009) — a fresh id generated

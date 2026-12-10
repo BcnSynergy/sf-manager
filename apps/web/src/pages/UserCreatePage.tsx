@@ -9,38 +9,15 @@ import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../users/error-messages';
+import {
+  failingUserFields,
+  USER_FIELD_ERROR_KEYS,
+  type UserFieldName,
+} from '../users/field-errors';
 import { mapRoleToLabelKey } from '../users/role-labels';
 
 const ROLE_OPTIONS = roleSchema.options;
 const DEFAULT_ROLE: Role = 'SYSTEM_ADMIN';
-
-type FieldName = 'email' | 'fullName' | 'password' | 'maintenanceCompanyId';
-
-// EN-193: the schema's issue messages are hard-coded English, so each
-// failing field maps to its own i18n key by the issue's path, never by
-// showing the issue's message.
-const FIELD_ERROR_KEYS: Record<FieldName, string> = {
-  email: 'users.create.emailError',
-  fullName: 'users.create.fullNameError',
-  password: 'users.create.passwordRules',
-  maintenanceCompanyId: 'users.create.companyError',
-};
-
-function failingFields(issues: readonly { path: readonly PropertyKey[] }[]): Set<FieldName> {
-  const fields = new Set<FieldName>();
-  for (const issue of issues) {
-    const field = issue.path[0];
-    if (
-      field === 'email' ||
-      field === 'fullName' ||
-      field === 'password' ||
-      field === 'maintenanceCompanyId'
-    ) {
-      fields.add(field);
-    }
-  }
-  return fields;
-}
 
 // spec.md "Create User": client-side validation against the shared
 // createUserSchema/passwordSchema MUST run before any network request
@@ -77,7 +54,7 @@ export function UserCreatePage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Set<FieldName>>(new Set());
+  const [fieldErrors, setFieldErrors] = useState<Set<UserFieldName>>(new Set());
 
   useEffect(() => {
     let cancelled = false;
@@ -101,7 +78,7 @@ export function UserCreatePage() {
 
   // EN-205: editing a marked field clears its own mark; the alert points to
   // the marked fields, so it goes with the last one.
-  function clearFieldError(field: FieldName) {
+  function clearFieldError(field: UserFieldName) {
     if (!fieldErrors.has(field)) {
       return;
     }
@@ -136,7 +113,7 @@ export function UserCreatePage() {
       maintenanceCompanyId: showCompanySelector ? companyId : undefined,
     });
     if (!result.success) {
-      setFieldErrors(failingFields(result.error.issues));
+      setFieldErrors(failingUserFields(result.error.issues));
       showError('users.create.validationError');
       return;
     }
@@ -180,7 +157,7 @@ export function UserCreatePage() {
               className="sf-field-error"
               data-testid="user-create-email-error"
             >
-              {t(FIELD_ERROR_KEYS.email)}
+              {t(USER_FIELD_ERROR_KEYS.email)}
             </p>
           )}
         </div>
@@ -207,7 +184,7 @@ export function UserCreatePage() {
               className="sf-field-error"
               data-testid="user-create-full-name-error"
             >
-              {t(FIELD_ERROR_KEYS.fullName)}
+              {t(USER_FIELD_ERROR_KEYS.fullName)}
             </p>
           )}
         </div>
@@ -235,7 +212,7 @@ export function UserCreatePage() {
               className="sf-field-error"
               data-testid="user-create-password-error"
             >
-              {t(FIELD_ERROR_KEYS.password)}
+              {t(USER_FIELD_ERROR_KEYS.password)}
             </p>
           ) : (
             <small
@@ -243,7 +220,7 @@ export function UserCreatePage() {
               className="sf-field-hint"
               data-testid="user-create-password-rules"
             >
-              {t(FIELD_ERROR_KEYS.password)}
+              {t(USER_FIELD_ERROR_KEYS.password)}
             </small>
           )}
         </div>
@@ -294,7 +271,7 @@ export function UserCreatePage() {
                 className="sf-field-error"
                 data-testid="user-create-company-error"
               >
-                {t(FIELD_ERROR_KEYS.maintenanceCompanyId)}
+                {t(USER_FIELD_ERROR_KEYS.maintenanceCompanyId)}
               </p>
             )}
           </div>
