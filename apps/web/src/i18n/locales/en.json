@@ -463,6 +463,7 @@
       "coverageLabel": "{{reviewed}} reviewed, {{unreviewed}} not reviewed",
       "fieldCoverage": "Coverage",
       "completedNotice": "This session is completed and read-only.",
+      "documentLink": "View document",
       "codeLabel": "Element code",
       "codeSubmitLabel": "Enter element",
       "codeValidationError": "Enter an element code.",

@@ -244,6 +244,22 @@ export function ReviewSessionDetailPage() {
             </button>
           </div>
         )}
+        {/* review-session-ui spec "The completed session links to its
+            document" (EN-245): only the performer reads this view, and a
+            performer can always read the document of a session they
+            performed, so this link never leads to a 404. A draft has no
+            document yet. */}
+        {!isDraft && (
+          <div className="sf-actions">
+            <Link
+              to={`/review-history/${sessionId}/document`}
+              className="sf-btn"
+              data-testid="review-session-detail-document-link"
+            >
+              {t('reviewSession.detail.documentLink')}
+            </Link>
+          </div>
+        )}
       </PageHeader>
 
       {isDraft && completeError && (

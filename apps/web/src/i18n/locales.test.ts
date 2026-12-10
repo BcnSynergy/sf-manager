@@ -418,6 +418,7 @@ describe('locale key-set parity (en/es/ca)', () => {
     'reviewSession.detail.coverageLabel',
     'reviewSession.detail.fieldCoverage',
     'reviewSession.detail.completedNotice',
+    'reviewSession.detail.documentLink',
     'reviewSession.detail.codeLabel',
     'reviewSession.detail.codeSubmitLabel',
     'reviewSession.detail.codeValidationError',

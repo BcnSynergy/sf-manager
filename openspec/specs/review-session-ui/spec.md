@@ -473,17 +473,23 @@ when the user confirms. Cancelling MUST send nothing and MUST leave the
 session a `draft`, with its answers and reasons intact and the user in
 the flow.
 
-After completion the session MUST be read-only in the UI. Neither a
-`draft` nor a completed session MUST offer a link to the review document
-or a print control here: this view's read is scoped by performer, not by
-history, so the only **View document** link lives on
-`review-history-ui`'s read-only historical session view (superseded
-proposal question 3, decided 2026-09-23 — a representative later
-unassigned from the community would otherwise see a link to a uniform
-`404` for a document the history-scoped view would still show).
-(Previously: the completing control and its confirmation carried no
-signing meaning and no irreversibility warning, and the absence of a
-document link was implicit.)
+After completion the session MUST be read-only in the UI. A completed
+session MUST offer a **View document** link to its review document page
+(`/review-history/:sessionId/document`, `review-document-ui`), labelled in
+English, Spanish and Catalan. Only a performer reads this view, and a
+performer can always read the document of a session they performed
+(`review-document` _Document Visibility Is Exactly the Review-History
+Scope_), so the link never leads to a `404` for its reader. A `draft`
+MUST offer no document link, because it has no document yet. Neither
+view MUST offer a print control here, and completing a session MUST NOT
+open the document by itself.
+(Previously: neither a `draft` nor a completed session offered a document
+link, because a representative later unassigned from the community could
+not read the document of a session they performed (superseded proposal
+question 3, decided 2026-09-23); `review-document` has since kept that
+access, and EN-245 added the link. Before that, the completing control and
+its confirmation carried no signing meaning and no irreversibility
+warning.)
 
 When the completion is rejected with `SIGNATURE_REQUIRED` (the performer has
 no registered signature), the page MUST show, in the same danger alert as
@@ -573,17 +579,17 @@ by TD-57.)
 - WHEN the user views it
 - THEN no control MUST offer to edit, reopen, answer, discard or delete it
 
-#### Scenario: The completed session offers no document link
+#### Scenario: The completed session links to its document
 
 - GIVEN a session has just been signed and closed
 - WHEN its read-only view renders
-- THEN no **View document** link and no print control MUST be offered, and the document MUST NOT have opened by itself
+- THEN a **View document** link to `/review-history/:sessionId/document` MUST be offered, no print control MUST be offered, and the document MUST NOT have opened by itself
 
 #### Scenario: A draft offers no document link either
 
 - GIVEN an open `draft` session
 - WHEN its view renders
-- THEN no **View document** link MUST be offered, exactly as on a completed session
+- THEN no **View document** link MUST be offered
 
 ### Requirement: Internationalization Coverage
 

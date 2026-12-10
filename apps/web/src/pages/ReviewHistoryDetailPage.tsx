@@ -171,9 +171,9 @@ export function ReviewHistoryDetailView({ sessionId }: { sessionId: string | und
   return (
     <main>
       <PageHeader title={t('reviewHistory.detail.title')}>
-        {/* review-document-ui spec "Exactly One Entry Link Reaches the
-            Document Page", review-history-ui spec "Read-Only Historical
-            Session View": the single, non-mutating View document link, for
+        {/* review-document-ui spec "Two Entry Links Reach the Document
+            Page", review-history-ui spec "Read-Only Historical Session
+            View": the history view's non-mutating View document link, for
             every one of the five history roles this page already serves —
             this view's read is scoped by history, not by performer, so no
             role branching is needed here (decided 2026-09-23, supersedes
