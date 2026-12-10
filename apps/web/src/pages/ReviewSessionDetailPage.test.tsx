@@ -394,7 +394,7 @@ describe('ReviewSessionDetailPage', () => {
 
     await screen.findByTestId('review-session-detail-code-input');
 
-    expect(screen.queryByText('View document')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /view document/i })).not.toBeInTheDocument();
     expect(document.querySelector(`a[href^="/review-history/${SESSION_ID}/document"]`)).toBeNull();
     expect(screen.queryByTestId('review-document-print-button')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /print/i })).not.toBeInTheDocument();

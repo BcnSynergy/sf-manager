@@ -383,11 +383,11 @@ access, and EN-245 added the field-flow link.)
 - WHEN they activate "View document" on the resulting read-only view in the field flow
 - THEN that session's document page MUST be reached
 
-#### Scenario: A representative unassigned after signing still reaches the document
+#### Scenario: A link already shown survives the representative's unassignment
 
-- GIVEN a `COMMUNITY_REPRESENTATIVE` who signed and closed a session on community C, then had their assignment to C deactivated
-- WHEN they activate "View document" on that session's view in the field flow
-- THEN that session's document page MUST be reached, not a `404`
+- GIVEN a `COMMUNITY_REPRESENTATIVE` who signed and closed a session on community C, with that session's field-flow view already open, whose assignment to C is then deactivated
+- WHEN they activate "View document" on that open view
+- THEN that session's document page MUST be reached, not a `404`; a field-flow view loaded after the deactivation is itself not found, so it shows no link
 
 #### Scenario: Signing does not auto-open the document
 
