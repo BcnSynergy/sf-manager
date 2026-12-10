@@ -1315,7 +1315,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-71** (web a11y): done (`en-71-code-input-error-a11y` PR 1/1). While
+- **EN-71** (web a11y): done (`en-71-code-input-error-a11y` PR 1/1, #544). While
   the review session's "Enter an element code." alert shows, the code input
   has `aria-invalid="true"` and an `aria-describedby` that points at the
   alert, through a new optional `id` prop on `Alert`. No spec change.
