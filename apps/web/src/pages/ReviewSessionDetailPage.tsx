@@ -420,11 +420,14 @@ export function ReviewSessionDetailPage() {
               type="text"
               value={code}
               onChange={(event) => setCode(event.target.value)}
+              aria-invalid={codeError ? true : undefined}
+              aria-describedby={codeError ? 'review-session-detail-code-error' : undefined}
               data-testid="review-session-detail-code-input"
             />
             {codeError && (
               <Alert
                 key={codeErrorAlertKey}
+                id="review-session-detail-code-error"
                 tone="danger"
                 testId="review-session-detail-code-error"
                 message={t(codeError)}
