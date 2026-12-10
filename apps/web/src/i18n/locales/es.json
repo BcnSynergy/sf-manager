@@ -20,7 +20,8 @@
     },
     "pageLoading": "Cargando página…",
     "pageLoadError": "No se ha podido cargar esta página. Recarga para intentarlo de nuevo.",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "columnActions": "Acciones"
   },
   "users": {
     "list": {

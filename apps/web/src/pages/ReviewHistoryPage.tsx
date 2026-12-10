@@ -80,7 +80,9 @@ export function ReviewHistoryPage() {
                 <th scope="col">{t('reviewHistory.list.columnCommunity')}</th>
                 <th scope="col">{t('reviewHistory.list.columnPerformer')}</th>
                 <th scope="col">{t('reviewHistory.list.columnCompletedAt')}</th>
-                <th scope="col"></th>
+                <th scope="col">
+                  <span className="visually-hidden">{t('common.columnActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

@@ -422,18 +422,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   by hand in Chrome. Cover it with a real-browser test (Playwright) if the
   web E2E suite grows one. Origin: `en-62-confirm-dialog-restyle` PR 1
   native review, finding `R3-cancel-initial-focus-unproved`, 2026-10-17.
-- **EN-70** (web a11y): Six list tables leave their link column header
-  empty (`<th scope="col"></th>`), so a screen reader announces a blank
-  header for the actions cells. Give it a `visually-hidden` label
-  ("Actions", in en/es/ca), as the community elements list already shows
-  visibly, on all of them together. Put the class on a `<span>` inside the
-  `<th>`, as `community/AssignmentSection.tsx` does: on the `<th>` itself it
-  takes the cell out of the table flow and cuts the header row short.
-  Evidence: `CommunitiesListPage.tsx`,
-  `MaintenanceCompaniesListPage.tsx`, `ReviewHistoryPage.tsx`,
-  `ReviewSessionsPage.tsx`, `UsersListPage.tsx` and
-  `ElementReviewHistoryPage.tsx` in `apps/web/src/pages/`. Origin:
-  `ui-restyle-element-history` PR 1 fresh review, 2026-10-20.
 - **EN-71** (web a11y): The review session's element code input does not
   point at its validation error: when "Enter an element code." shows, the
   input gets neither `aria-invalid` nor an `aria-describedby` to the alert.
@@ -1326,6 +1314,14 @@ content type`). Today that is the only 415 it raises, but a future one
   (Ctrl+Shift+R).
 
 ## Done
+
+- **EN-70** (web a11y): done (`en-70-action-header-label` PR 1/1). The
+  action column header of CommunitiesList, MaintenanceCompaniesList,
+  ReviewHistory, ReviewSessions, UsersList and ElementReviewHistory now
+  holds the shared `common.columnActions` text ("Actions" / "Acciones" /
+  "Accions") in a `visually-hidden` span, so screen readers no longer
+  announce a blank header (spec `web-table-accessibility`, _Action Column
+  Header Is Named_).
 
 - **EN-295** (api tests): done (`en-295-demo-logo-document` PR 1/1, #542). The
   demo seed integration spec reads every completed demo session's document

@@ -132,7 +132,9 @@ export function CommunitiesListPage() {
                 <th scope="col">{t('community.list.columnName')}</th>
                 <th scope="col">{t('community.list.columnAddress')}</th>
                 <th scope="col">{t('community.list.columnLocale')}</th>
-                <th scope="col"></th>
+                <th scope="col">
+                  <span className="visually-hidden">{t('common.columnActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

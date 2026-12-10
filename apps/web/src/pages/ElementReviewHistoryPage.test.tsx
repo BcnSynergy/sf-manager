@@ -313,11 +313,20 @@ describe('ElementReviewHistoryPage', () => {
         'Performed by',
         'Result',
         'Observations',
-        '',
+        'Actions',
       ]);
       for (const header of headers) {
         expect(header).toHaveAttribute('scope', 'col');
       }
+      // EN-70: the actions column is named for assistive technology only,
+      // hidden on its text so the cell stays in the header row.
+      const actionsHeader = within(table).getByRole('columnheader', {
+        name: i18n.t('common.columnActions'),
+      });
+      expect(actionsHeader).not.toHaveClass('visually-hidden');
+      expect(within(actionsHeader).getByText(i18n.t('common.columnActions'))).toHaveClass(
+        'visually-hidden',
+      );
 
       const rows = within(table).getAllByRole('row').slice(1);
       expect(rows.map((row) => row.dataset.testid)).toEqual([

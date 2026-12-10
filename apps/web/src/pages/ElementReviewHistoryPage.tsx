@@ -142,7 +142,9 @@ export function ElementReviewHistoryPage() {
                   <th scope="col">{t('reviewHistory.elementHistory.columnPerformer')}</th>
                   <th scope="col">{t('reviewHistory.elementHistory.columnResult')}</th>
                   <th scope="col">{t('reviewHistory.elementHistory.columnObservations')}</th>
-                  <th scope="col"></th>
+                  <th scope="col">
+                    <span className="visually-hidden">{t('common.columnActions')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

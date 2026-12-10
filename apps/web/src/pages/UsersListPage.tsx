@@ -185,7 +185,9 @@ export function UsersListPage() {
                 <th scope="col">{t('users.list.columnEmail')}</th>
                 <th scope="col">{t('users.list.columnRole')}</th>
                 <th scope="col">{t('users.list.columnCompany')}</th>
-                <th scope="col"></th>
+                <th scope="col">
+                  <span className="visually-hidden">{t('common.columnActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

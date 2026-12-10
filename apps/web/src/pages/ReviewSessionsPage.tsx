@@ -92,7 +92,9 @@ export function ReviewSessionsPage() {
             <caption className="visually-hidden">{t('reviewSession.entry.title')}</caption>
             <thead>
               <tr>
-                <th scope="col"></th>
+                <th scope="col">
+                  <span className="visually-hidden">{t('common.columnActions')}</span>
+                </th>
                 <th scope="col">{t('reviewSession.names.community')}</th>
                 <th scope="col">{t('reviewSession.names.template')}</th>
                 <th scope="col">{t('reviewSession.names.frequency')}</th>

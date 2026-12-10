@@ -82,7 +82,7 @@ Each table caption MUST NOT be visible on screen or in print, and MUST remain ex
 
 ### Requirement: Column Header Scope
 
-Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including header cells with no visible text (such as action columns). The system MUST NOT add `scope="row"` anywhere, because no covered table has a header cell in `<tbody>`.
+Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including header cells with no visible text (such as action columns, see _Action Column Header Is Named_). The system MUST NOT add `scope="row"` anywhere, because no covered table has a header cell in `<tbody>`.
 
 #### Scenario: All header cells declare column scope
 
@@ -90,7 +90,7 @@ Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including he
 - WHEN the page renders
 - THEN every `<th>` in every `<thead>` MUST have `scope="col"`
 
-#### Scenario: Empty action-column header is scoped
+#### Scenario: Action-column header is scoped
 
 - GIVEN a covered table with a header cell that has no visible text (an action column)
 - WHEN the page renders
@@ -102,12 +102,23 @@ Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including he
 - WHEN the page renders
 - THEN no `<th>` MUST exist in `<tbody>` and no element MUST have `scope="row"`
 
+### Requirement: Action Column Header Is Named
+
+The column of row links and actions in CommunitiesList, MaintenanceCompaniesList, ReviewHistory, ReviewSessions, UsersList and ElementReviewHistory MUST NOT be announced as a blank header. Its `<th>` MUST hold the text of the shared translation key `common.columnActions` ("Actions" / "Acciones" / "Accions") in the active language, wrapped in an element with the `visually-hidden` utility. The `<th>` itself MUST NOT carry the utility, so it stays in the header row and the visible layout does not change. (Previously: those headers were left empty.)
+
+#### Scenario: The actions header has a hidden name
+
+- GIVEN any of those six pages with rows to list
+- WHEN the page renders
+- THEN the table MUST have a column header whose accessible name is the `common.columnActions` text in the active language
+- AND that text MUST sit inside an element with the `visually-hidden` utility, and the `<th>` itself MUST NOT have it
+
 ### Requirement: Scope Limits
 
-This capability MUST apply to the web app only. It MUST NOT change any API, backend behaviour, translation catalog, column layout or styling beyond the `visually-hidden` utility.
+This capability MUST apply to the web app only. It MUST NOT change any API, backend behaviour, column layout or styling beyond the `visually-hidden` utility. Its only translation key is `common.columnActions` (_Action Column Header Is Named_); captions reuse their headings' keys. (Previously: it added no translation key at all.)
 
-#### Scenario: No new strings
+#### Scenario: Only the actions key is added
 
-- GIVEN the translation catalogs before and after the change
-- WHEN they are compared
-- THEN no key MUST have been added or changed
+- GIVEN the translation catalogs
+- WHEN the keys this capability uses are listed
+- THEN `common.columnActions` MUST be the only one that exists for it alone, defined in en, es and ca

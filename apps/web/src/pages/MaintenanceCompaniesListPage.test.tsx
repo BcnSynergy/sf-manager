@@ -104,6 +104,15 @@ describe('MaintenanceCompaniesListPage', () => {
     for (const header of headers) {
       expect(header).toHaveAttribute('scope', 'col');
     }
+    // EN-70: the actions column is named for assistive technology only,
+    // hidden on its text so the cell stays in the header row.
+    const actionsHeader = within(table).getByRole('columnheader', {
+      name: i18n.t('common.columnActions'),
+    });
+    expect(actionsHeader).not.toHaveClass('visually-hidden');
+    expect(within(actionsHeader).getByText(i18n.t('common.columnActions'))).toHaveClass(
+      'visually-hidden',
+    );
     expect(table.querySelector('[scope="row"]')).toBeNull();
   });
 
