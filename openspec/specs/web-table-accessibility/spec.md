@@ -28,6 +28,9 @@ The tables covered are:
 | 7   | ReviewTemplatesList      | one per element type + frequency | that group's `h2` (element type + frequency) |
 | 8   | ReviewSessions           | one                              | page `h1`                                    |
 | 9   | UsersList                | one                              | page `h1`                                    |
+| 10  | ElementReviewHistory     | one                              | the entries section's `h2`                   |
+
+(Previously: nine pages, without ElementReviewHistory, whose table already had its caption and column scope.)
 
 #### Scenario: Single-table page is named by its h1
 
@@ -49,6 +52,12 @@ The tables covered are:
 - THEN there MUST be one table per element type and each table's accessible name MUST equal its group's `h2` text
 - AND no two tables MUST share the same accessible name
   (Today the element type enum has a single value, `EXTINGUISHER`, so this renders exactly one table; the rule applies unchanged when more element types exist.)
+
+#### Scenario: Element history table is named by its section h2
+
+- GIVEN ElementReviewHistory with entries to list
+- WHEN the page renders
+- THEN exactly one table MUST be present and its accessible name MUST equal the entries section's `h2` text
 
 #### Scenario: Caption follows the active language
 
@@ -82,15 +91,15 @@ Each table caption MUST NOT be visible on screen or in print, and MUST remain ex
 
 ### Requirement: Column Header Scope
 
-Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including header cells with no visible text (such as action columns). The system MUST NOT add `scope="row"` anywhere, because no covered table has a header cell in `<tbody>`.
+Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including header cells with no visible text (such as action columns, see _Action Column Header Is Named_). The system MUST NOT add `scope="row"` anywhere, because no covered table has a header cell in `<tbody>`.
 
 #### Scenario: All header cells declare column scope
 
-- GIVEN each of the 9 covered pages rendering a table
+- GIVEN each of the 10 covered pages rendering a table
 - WHEN the page renders
 - THEN every `<th>` in every `<thead>` MUST have `scope="col"`
 
-#### Scenario: Empty action-column header is scoped
+#### Scenario: Action-column header is scoped
 
 - GIVEN a covered table with a header cell that has no visible text (an action column)
 - WHEN the page renders
@@ -102,12 +111,24 @@ Every `<th>` inside a table's `<thead>` MUST declare `scope="col"`, including he
 - WHEN the page renders
 - THEN no `<th>` MUST exist in `<tbody>` and no element MUST have `scope="row"`
 
+### Requirement: Action Column Header Is Named
+
+The column of row links and actions in CommunitiesList, MaintenanceCompaniesList, ReviewHistory, ReviewSessions, UsersList and ElementReviewHistory MUST NOT be announced as a blank header. Its `<th>` MUST hold the text of the shared translation key `common.columnActions` ("Actions" / "Acciones" / "Accions") in the active language, wrapped in an element with the `visually-hidden` utility. The `<th>` itself MUST NOT carry the utility, so it stays in the header row and the visible layout does not change. (Previously: those headers were left empty.)
+
+#### Scenario: The actions header has a hidden name
+
+- GIVEN any of those six pages with rows to list
+- WHEN the page renders
+- THEN the table MUST have a column header whose accessible name is the `common.columnActions` text in the active language
+- AND that text MUST sit inside an element with the `visually-hidden` utility, and the `<th>` itself MUST NOT have it
+
 ### Requirement: Scope Limits
 
-This capability MUST apply to the web app only. It MUST NOT change any API, backend behaviour, translation catalog, column layout or styling beyond the `visually-hidden` utility.
+This capability MUST apply to the web app only. It MUST NOT change any API, backend behaviour, column layout or styling beyond the `visually-hidden` utility. Its only translation key is `common.columnActions` (_Action Column Header Is Named_); captions reuse their headings' keys. (Previously: it added no translation key at all.)
 
-#### Scenario: No new strings
+#### Scenario: Only the actions key is added
 
-- GIVEN the translation catalogs before and after the change
-- WHEN they are compared
-- THEN no key MUST have been added or changed
+- GIVEN any covered table
+- WHEN its caption and header cells render
+- THEN every caption MUST use the same translation key as its nearest heading, and every hidden header text MUST use `common.columnActions`
+- AND `common.columnActions` MUST be defined in en, es and ca

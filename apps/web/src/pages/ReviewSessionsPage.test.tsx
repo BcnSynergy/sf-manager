@@ -99,7 +99,7 @@ describe('ReviewSessionsPage', () => {
     expect(table.querySelector('caption')).toHaveClass('visually-hidden');
     const headers = within(table).getAllByRole('columnheader');
     expect(headers.map((header) => header.textContent)).toEqual([
-      '',
+      'Actions',
       'Community',
       'Template',
       'Frequency',
@@ -108,6 +108,15 @@ describe('ReviewSessionsPage', () => {
     for (const header of headers) {
       expect(header).toHaveAttribute('scope', 'col');
     }
+    // EN-70: the actions column is named for assistive technology only,
+    // hidden on its text so the cell stays in the header row.
+    const actionsHeader = within(table).getByRole('columnheader', {
+      name: i18n.t('common.columnActions'),
+    });
+    expect(actionsHeader).not.toHaveClass('visually-hidden');
+    expect(within(actionsHeader).getByText(i18n.t('common.columnActions'))).toHaveClass(
+      'visually-hidden',
+    );
     expect(table.querySelector('[scope="row"]')).toBeNull();
   });
 
@@ -193,6 +202,22 @@ describe('ReviewSessionsPage', () => {
       .slice(1, 4)
       .map((cell) => cell.textContent);
   }
+
+  it.each([
+    ['es', 'Acciones'],
+    ['ca', 'Accions'],
+  ])('names the hidden actions header in the active language (%s)', async (locale, name) => {
+    mockedListOwnReviewSessions.mockResolvedValue([session]);
+    await i18n.changeLanguage(locale);
+    try {
+      renderPage();
+
+      const table = await screen.findByRole('table');
+      expect(within(table).getByRole('columnheader', { name })).toHaveAttribute('scope', 'col');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
 
   it.each([
     ['en', 'Quarterly'],

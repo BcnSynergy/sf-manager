@@ -20,7 +20,8 @@
     },
     "pageLoading": "Carregant la pàgina…",
     "pageLoadError": "No s'ha pogut carregar aquesta pàgina. Torna a carregar per tornar-ho a provar.",
-    "reload": "Torna a carregar"
+    "reload": "Torna a carregar",
+    "columnActions": "Accions"
   },
   "users": {
     "list": {

@@ -97,7 +97,9 @@ export function MaintenanceCompaniesListPage() {
                 <th scope="col">{t('maintenanceCompany.list.columnName')}</th>
                 <th scope="col">{t('maintenanceCompany.list.columnTaxId')}</th>
                 <th scope="col">{t('maintenanceCompany.list.columnContactInfo')}</th>
-                <th scope="col"></th>
+                <th scope="col">
+                  <span className="visually-hidden">{t('common.columnActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
