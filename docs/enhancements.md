@@ -422,13 +422,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   by hand in Chrome. Cover it with a real-browser test (Playwright) if the
   web E2E suite grows one. Origin: `en-62-confirm-dialog-restyle` PR 1
   native review, finding `R3-cancel-initial-focus-unproved`, 2026-10-17.
-- **EN-71** (web a11y): The review session's element code input does not
-  point at its validation error: when "Enter an element code." shows, the
-  input gets neither `aria-invalid` nor an `aria-describedby` to the alert.
-  The alert is announced (`role="alert"`), but a screen reader user who
-  returns to the field hears no error. Set both while `codeError` is shown.
-  Evidence: `apps/web/src/pages/ReviewSessionDetailPage.tsx` code form.
-  Origin: `ui-restyle-review-session-detail` PR 1 fresh review, 2026-10-20.
 - **EN-214** (delivery tests): the `Deploy` workflow's glue around
   `deploy/resolve-commit.sh` (stderr captured in `resolve.err`, lines
   joined with spaces into one `::error::` annotation, `exit 1`) has no
@@ -1321,6 +1314,11 @@ content type`). Today that is the only 415 it raises, but a future one
   review S-2, 2026-12-10.
 
 ## Done
+
+- **EN-71** (web a11y): done (`en-71-code-input-error-a11y` PR 1/1). While
+  the review session's "Enter an element code." alert shows, the code input
+  has `aria-invalid="true"` and an `aria-describedby` that points at the
+  alert, through a new optional `id` prop on `Alert`. No spec change.
 
 - **EN-70** (web a11y): done (`en-70-action-header-label` PR 1/1, #543). The
   action column header of CommunitiesList, MaintenanceCompaniesList,

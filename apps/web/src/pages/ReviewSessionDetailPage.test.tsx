@@ -195,6 +195,25 @@ describe('ReviewSessionDetailPage', () => {
     expect(screen.queryByTestId('element-page')).not.toBeInTheDocument();
   });
 
+  // EN-71: a screen reader user who returns to the field hears its error.
+  it('points the code input at its validation error while it shows', async () => {
+    mockedReadReviewSession.mockResolvedValue(draftSession);
+
+    renderPage();
+
+    const input = await screen.findByTestId('review-session-detail-code-input');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).not.toHaveAttribute('aria-describedby');
+
+    fireEvent.click(screen.getByTestId('review-session-detail-code-submit'));
+
+    const error = await screen.findByTestId('review-session-detail-code-error');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    // The alert's icon is aria-hidden, so the description is its message.
+    expect(input).toHaveAccessibleDescription(i18n.t('reviewSession.detail.codeValidationError'));
+    expect(error).toHaveTextContent(i18n.t('reviewSession.detail.codeValidationError'));
+  });
+
   // EN-203: the alert stores the i18n key, so it follows a language switch.
   it('shows the code validation error in the new language after a language switch', async () => {
     mockedReadReviewSession.mockResolvedValue(draftSession);

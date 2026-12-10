@@ -19,6 +19,17 @@ describe('Alert', () => {
     expect(alert.children[1]).toHaveTextContent('Name is required.');
   });
 
+  // EN-71: a field points at its error through the alert's id.
+  it('sets the given id on the alert, and none without one', () => {
+    const { rerender } = render(
+      <Alert tone="danger" testId="code-error" message="Enter a code." id="code-error-id" />,
+    );
+    expect(screen.getByTestId('code-error')).toHaveAttribute('id', 'code-error-id');
+
+    rerender(<Alert tone="danger" testId="code-error" message="Enter a code." />);
+    expect(screen.getByTestId('code-error')).not.toHaveAttribute('id');
+  });
+
   // EN-76: a success alert is not a live region itself; it is shown inside a
   // StatusRegion that was already on the page.
   it('renders a success alert without a role, with its icon and message', () => {

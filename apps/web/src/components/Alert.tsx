@@ -4,6 +4,8 @@ type AlertProps = {
   tone: 'danger' | 'success';
   testId: string;
   message: string;
+  // EN-71: lets a field point at this alert with `aria-describedby`.
+  id?: string;
   // Extra content after the message, such as the next-step action.
   children?: ReactNode;
 };
@@ -15,9 +17,10 @@ const ICONS = { danger: '!', success: '✓' } as const;
 // per message, see use-alert-message.ts). A success alert has no role: it
 // goes inside a StatusRegion, because a `role="status"` added already filled
 // is not reliably announced.
-export function Alert({ tone, testId, message, children }: AlertProps) {
+export function Alert({ tone, testId, message, id, children }: AlertProps) {
   return (
     <div
+      id={id}
       className={`sf-alert sf-alert-${tone}`}
       role={tone === 'danger' ? 'alert' : undefined}
       data-testid={testId}
