@@ -196,6 +196,10 @@ describe('Users (e2e)', () => {
     const adminId = '00000000-0000-7000-8000-000000000032';
     const adminEmail = 'crud-admin@example.com';
     const existingEmail = 'existing@example.com';
+    const existingId = '00000000-0000-7000-8000-000000000035';
+    // EN-292: the full name test renames its own user, so no other case
+    // depends on running before or after it.
+    const renamedUserId = '00000000-0000-7000-8000-000000000039';
 
     beforeAll(async () => {
       const admin = await buildSeedUser({
@@ -204,11 +208,16 @@ describe('Users (e2e)', () => {
         role: 'SYSTEM_ADMIN',
       });
       const existing = await buildSeedUser({
-        id: '00000000-0000-7000-8000-000000000035',
+        id: existingId,
         email: existingEmail,
         role: 'MANAGER',
       });
-      ({ app } = await buildApp([admin, existing]));
+      const renamedUser = await buildSeedUser({
+        id: renamedUserId,
+        email: 'full-name-target@example.com',
+        role: 'MANAGER',
+      });
+      ({ app } = await buildApp([admin, existing, renamedUser]));
     });
 
     afterAll(async () => {
@@ -329,19 +338,19 @@ describe('Users (e2e)', () => {
       const agent = await loginAgent(app, adminEmail);
 
       const response = await agent
-        .patch(`/users/${'00000000-0000-7000-8000-000000000035'}`)
+        .patch(`/users/${existingId}`)
         .send({ email: 'renamed@example.com' })
         .expect(200);
 
       expect(response.body).toMatchObject({
-        id: '00000000-0000-7000-8000-000000000035',
+        id: existingId,
         email: 'renamed@example.com',
       });
     });
 
     it("updates only a user's full name and lists it (spec: Admin updates a user's full name)", async () => {
       const agent = await loginAgent(app, adminEmail);
-      const userId = '00000000-0000-7000-8000-000000000035';
+      const userId = renamedUserId;
       type Listed = {
         id: string;
         email: string;

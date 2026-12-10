@@ -62,7 +62,7 @@
       "capabilitiesLabel": "Capacidades de gestor",
       "viewAllReviewsLabel": "Puede ver todas las revisiones completadas y el calendario de revisiones de la instalación",
       "submitLabel": "Guardar cambios",
-      "validationError": "Introduce un correo electrónico y un nombre completo válidos.",
+      "validationError": "Corrige los campos marcados abajo.",
       "notFound": "No se ha podido encontrar este usuario."
     },
     "error": {

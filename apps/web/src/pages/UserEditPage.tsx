@@ -16,6 +16,11 @@ import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../users/error-messages';
+import {
+  failingUserFields,
+  USER_FIELD_ERROR_KEYS,
+  type UserFieldName,
+} from '../users/field-errors';
 import { mapRoleToLabelKey } from '../users/role-labels';
 
 const ROLE_OPTIONS = roleSchema.options;
@@ -65,6 +70,7 @@ export function UserEditPage() {
     show: showError,
     clear: clearError,
   } = useAlertMessage();
+  const [fieldErrors, setFieldErrors] = useState<Set<UserFieldName>>(new Set());
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -124,11 +130,27 @@ export function UserEditPage() {
 
   const isSelf = id !== undefined && id === currentUser?.id;
 
+  // user-admin-ui spec "Edit User" (EN-291), as on the create form (EN-205):
+  // editing a marked field clears its own mark; the alert points to the
+  // marked fields, so it goes with the last one.
+  function clearFieldError(field: UserFieldName) {
+    if (!fieldErrors.has(field)) {
+      return;
+    }
+    const remaining = new Set(fieldErrors);
+    remaining.delete(field);
+    setFieldErrors(remaining);
+    if (remaining.size === 0) {
+      clearError();
+    }
+  }
+
   function handleRoleChange(event: ChangeEvent<HTMLSelectElement>) {
     const nextRole = event.target.value as Role;
     setRole(nextRole);
     if (!isMaintenanceRole(nextRole)) {
       setCompanyId('');
+      clearFieldError('maintenanceCompanyId');
     }
     // design.md Decision 7: resets to unchecked (never remembers the
     // pre-change value), mirroring the maintenance-company selector's reset
@@ -164,9 +186,11 @@ export function UserEditPage() {
       managerCapabilities,
     });
     if (!result.success) {
+      setFieldErrors(failingUserFields(result.error.issues));
       showError('users.edit.validationError');
       return;
     }
+    setFieldErrors(new Set());
 
     if (!id) {
       return;
@@ -229,9 +253,23 @@ export function UserEditPage() {
             id="user-edit-email-input"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              clearFieldError('email');
+            }}
+            aria-invalid={fieldErrors.has('email')}
+            aria-describedby={fieldErrors.has('email') ? 'user-edit-email-error' : undefined}
             data-testid="user-edit-email"
           />
+          {fieldErrors.has('email') && (
+            <p
+              id="user-edit-email-error"
+              className="sf-field-error"
+              data-testid="user-edit-email-error"
+            >
+              {t(USER_FIELD_ERROR_KEYS.email)}
+            </p>
+          )}
         </div>
         <div className="sf-field">
           <label htmlFor="user-edit-full-name-input">{t('users.edit.fullNameLabel')}</label>
@@ -240,9 +278,23 @@ export function UserEditPage() {
             type="text"
             autoComplete="name"
             value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
+            onChange={(event) => {
+              setFullName(event.target.value);
+              clearFieldError('fullName');
+            }}
+            aria-invalid={fieldErrors.has('fullName')}
+            aria-describedby={fieldErrors.has('fullName') ? 'user-edit-full-name-error' : undefined}
             data-testid="user-edit-full-name"
           />
+          {fieldErrors.has('fullName') && (
+            <p
+              id="user-edit-full-name-error"
+              className="sf-field-error"
+              data-testid="user-edit-full-name-error"
+            >
+              {t(USER_FIELD_ERROR_KEYS.fullName)}
+            </p>
+          )}
         </div>
         <div className="sf-field">
           <label htmlFor="user-edit-role-input">{t('users.edit.roleLabel')}</label>
@@ -266,8 +318,15 @@ export function UserEditPage() {
             <select
               id="user-edit-company-input"
               value={companyId}
-              onChange={(event) => setCompanyId(event.target.value)}
+              onChange={(event) => {
+                setCompanyId(event.target.value);
+                clearFieldError('maintenanceCompanyId');
+              }}
               required
+              aria-invalid={fieldErrors.has('maintenanceCompanyId')}
+              aria-describedby={
+                fieldErrors.has('maintenanceCompanyId') ? 'user-edit-company-error' : undefined
+              }
               data-testid="user-edit-company"
             >
               <option value="" disabled>
@@ -279,6 +338,15 @@ export function UserEditPage() {
                 </option>
               ))}
             </select>
+            {fieldErrors.has('maintenanceCompanyId') && (
+              <p
+                id="user-edit-company-error"
+                className="sf-field-error"
+                data-testid="user-edit-company-error"
+              >
+                {t(USER_FIELD_ERROR_KEYS.maintenanceCompanyId)}
+              </p>
+            )}
           </div>
         )}
         {showCapabilityToggle && (

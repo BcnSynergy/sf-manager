@@ -36,6 +36,7 @@ describe('LoginUseCase', () => {
   beforeEach(() => {
     userRepository = {
       findByEmail: jest.fn(),
+      findByEmailIncludingDeleted: jest.fn(),
       save: jest.fn(),
       // user-management-roles PR 5 extended UserRepository with these
       // members (design.md Interfaces/Contracts) — LoginUseCase only ever

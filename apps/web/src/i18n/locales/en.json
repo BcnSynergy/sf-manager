@@ -62,7 +62,7 @@
       "capabilitiesLabel": "Manager capabilities",
       "viewAllReviewsLabel": "Can view every completed review and the review schedule of the installation",
       "submitLabel": "Save changes",
-      "validationError": "Enter a valid email and a full name.",
+      "validationError": "Fix the fields marked below.",
       "notFound": "This user could not be found."
     },
     "error": {

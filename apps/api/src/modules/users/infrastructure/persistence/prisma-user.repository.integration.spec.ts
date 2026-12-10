@@ -60,6 +60,33 @@ describe('PrismaUserRepository (integration)', () => {
     expect(found).toBeNull();
   });
 
+  // EN-293: the seed's lookup sees the row its upsert would revive.
+  it('finds a soft-deleted user by email when deleted users are included', async () => {
+    const email = uniqueEmail('soft-deleted-included');
+    const id = idGenerator.generate();
+    await repository.save(
+      new User({
+        fullName: 'Deleted Name',
+        id,
+        email,
+        passwordHash: 'argon2id$hash',
+        role: 'MANAGER',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: new Date(),
+      }),
+    );
+
+    const found = await repository.findByEmailIncludingDeleted(email);
+
+    expect(found?.id).toBe(id);
+    expect(found?.fullName).toBe('Deleted Name');
+    expect(found?.isDeleted).toBe(true);
+    expect(
+      await repository.findByEmailIncludingDeleted(uniqueEmail('none')),
+    ).toBeNull();
+  });
+
   it('finds an active (non-deleted) user by email', async () => {
     const email = uniqueEmail('active');
     const user = new User({

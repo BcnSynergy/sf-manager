@@ -42,7 +42,9 @@ export async function seedAdmin(
 
   const passwordHash = await passwordHasher.hash(password);
   const now = new Date();
-  const existing = await userRepository.findByEmail(email);
+  // EN-293: the upsert below also revives a soft-deleted admin with this
+  // email, so its name is read including deleted rows.
+  const existing = await userRepository.findByEmailIncludingDeleted(email);
   const user = new User({
     id: idGenerator.generate(),
     email,

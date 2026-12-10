@@ -123,7 +123,6 @@ describe('UpdateUserUseCase', () => {
     const result = await useCase.execute({
       id: 'manager-1',
       email: 'renamed@example.com',
-      fullName: 'Test User',
     });
 
     expect(result).toEqual({

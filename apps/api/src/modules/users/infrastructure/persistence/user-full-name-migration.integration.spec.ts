@@ -17,14 +17,18 @@ describe('User.fullName migration (backfill)', () => {
   const migrationDir = readdirSync(migrationsDir).find((name) =>
     name.endsWith('_add_user_full_name'),
   );
-  const statements = (): string[] =>
-    readFileSync(join(migrationsDir, migrationDir!, 'migration.sql'), 'utf8')
-      .split('\n')
-      .filter((line) => !line.trim().startsWith('--'))
-      .join('\n')
-      .split(';')
-      .map((statement) => statement.trim())
-      .filter((statement) => statement.length > 0);
+  // EN-292: the whole file runs as one PL/pgSQL block, never split on `;`,
+  // so a `;` inside a string or a function body cannot break it.
+  const migrationAsOneStatement = (): string => {
+    if (migrationDir === undefined) {
+      throw new Error('add_user_full_name migration folder not found');
+    }
+    const sql = readFileSync(
+      join(migrationsDir, migrationDir, 'migration.sql'),
+      'utf8',
+    );
+    return `DO $migration$ BEGIN\n${sql}\nEND $migration$`;
+  };
 
   beforeAll(async () => {
     prisma = new PrismaService();
@@ -35,7 +39,7 @@ describe('User.fullName migration (backfill)', () => {
     await prisma.$disconnect();
   });
 
-  it('exists', () => {
+  it('finds the add_user_full_name migration folder', () => {
     expect(migrationDir).toBeDefined();
   });
 
@@ -55,9 +59,7 @@ describe('User.fullName migration (backfill)', () => {
             ('${deleted}', 'old-user@example.com', now())`,
         );
 
-        for (const statement of statements()) {
-          await tx.$executeRawUnsafe(statement);
-        }
+        await tx.$executeRawUnsafe(migrationAsOneStatement());
 
         const rows = await tx.$queryRawUnsafe<
           Array<{ id: string; fullName: string }>

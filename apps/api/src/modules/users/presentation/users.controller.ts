@@ -23,7 +23,12 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { createUserSchema, updateUserSchema } from '@sf-manager/validation';
+import {
+  createUserSchema,
+  FULL_NAME_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  updateUserSchema,
+} from '@sf-manager/validation';
 import { RequirePermission } from '../../../shared/presentation/decorators/require-permission.decorator';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { uuidParamPipe } from '../../../shared/presentation/http/uuid-param.pipe';
@@ -79,8 +84,13 @@ export class UsersController {
       required: ['email', 'fullName', 'password', 'role'],
       properties: {
         email: { type: 'string', format: 'email' },
-        fullName: { type: 'string', minLength: 1, maxLength: 100 },
-        password: { type: 'string', minLength: 10 },
+        // EN-291: the limits come from the shared schemas, never repeated here.
+        fullName: {
+          type: 'string',
+          minLength: 1,
+          maxLength: FULL_NAME_MAX_LENGTH,
+        },
+        password: { type: 'string', minLength: PASSWORD_MIN_LENGTH },
         role: { type: 'string', enum: ROLE_ENUM },
         maintenanceCompanyId: {
           type: 'string',
@@ -140,7 +150,12 @@ export class UsersController {
       type: 'object',
       properties: {
         email: { type: 'string', format: 'email' },
-        fullName: { type: 'string', minLength: 1, maxLength: 100 },
+        // EN-291: the limits come from the shared schemas, never repeated here.
+        fullName: {
+          type: 'string',
+          minLength: 1,
+          maxLength: FULL_NAME_MAX_LENGTH,
+        },
         role: { type: 'string', enum: ROLE_ENUM },
         maintenanceCompanyId: {
           type: 'string',

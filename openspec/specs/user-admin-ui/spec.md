@@ -279,7 +279,17 @@ capability, per _Role-Conditional Manager Capability Toggle_. No password
 field MUST be present. Fields MUST be prefilled from already-known user
 data, including the capability. The role field MUST be disabled when the
 `SYSTEM_ADMIN` is editing their own row.
-(Previously: email and role only, with no capability control.)
+A submission that fails client-side validation MUST send nothing, MUST
+show the alert asking to fix the marked fields, and MUST mark each failing
+field (the email, the full name, and the maintenance company when it is
+required) with its own error next to it, with the same messages as the
+create form. Editing a marked field, or changing the role so that the
+maintenance company field is hidden, MUST clear that field's error at once,
+and the alert MUST disappear once no field shows an error, as on the create
+form.
+(Previously: email and role only, with no capability control. Before
+EN-291, an invalid email or full name showed one alert, "Enter a valid
+email and full name.", and marked no field.)
 
 #### Scenario: Admin edits another user's email and role
 
@@ -295,6 +305,14 @@ data, including the capability. The role field MUST be disabled when the
 - WHEN they change the full name and submit
 - THEN the new full name MUST be sent with the update
 - AND a blank full name MUST block submission with the validation message
+
+#### Scenario: The edit form marks each failing field
+
+- GIVEN the `SYSTEM_ADMIN` is on a user's edit form
+- WHEN they submit an invalid email and a blank full name
+- THEN no update MUST be sent
+- AND the email field and the full name field MUST each show their own error next to them, and no other field MUST
+- AND editing the email MUST clear its error at once while the full name's error remains
 
 #### Scenario: Role field disabled on the admin's own row
 
