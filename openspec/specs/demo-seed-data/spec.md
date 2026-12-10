@@ -139,7 +139,7 @@ Logo_) and its document shows the logo.
 
 - GIVEN the demo dataset was seeded
 - WHEN a completed session's frozen letterhead is read
-- THEN its logo is the organization's demo logo
+- THEN its logo is the demo logo uploaded during that seeding
 - AND the session's document reports `hasLogo` true
 
 ### Requirement: Backdated Review Dates
