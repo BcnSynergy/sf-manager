@@ -1327,7 +1327,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-291** (web, api docs): done (`en-291-full-name-followups` PR 1/1).
+- **EN-291** (web, api docs): done (`en-291-full-name-followups` PR 1/1, #540).
   The edit user form now marks a failing email, full name or required
   maintenance company on its own field, with the create form's messages
   and the same clear-on-edit behavior (spec `user-admin-ui`, _Edit User_);
@@ -1335,14 +1335,14 @@ content type`). Today that is the only 415 it raises, but a future one
   controller's Swagger bodies take the limits from `FULL_NAME_MAX_LENGTH`
   and the new `PASSWORD_MIN_LENGTH`, and a test checks them against the
   shared schemas.
-- **EN-292** (tests): done (`en-291-full-name-followups` PR 1/1). The
+- **EN-292** (tests): done (`en-291-full-name-followups` PR 1/1, #540). The
   full-name migration test runs the file as one PL/pgSQL block instead of
   splitting it on `;`, has a descriptive name and no non-null assertion;
   the edit form's blank-name test checks the field error; the prefill test
   name says it checks the full name; `users.e2e-spec.ts` names the shared
   user id and gives the full-name test its own user; and the update use
   case test no longer passes an unneeded full name.
-- **EN-293** (api data): done (`en-291-full-name-followups` PR 1/1). The
+- **EN-293** (api data): done (`en-291-full-name-followups` PR 1/1, #540). The
   admin seed reads the existing name including soft-deleted rows
   (`UserRepository.findByEmailIncludingDeleted`), so an admin it revives
   keeps its name, as `dev-seed-data` says. Not done, deliberately: the
