@@ -1331,7 +1331,8 @@ content type`). Today that is the only 415 it raises, but a future one
   demo seed integration spec reads every completed demo session's document
   and document logo through `ReadReviewDocumentUseCase` and
   `ReadReviewDocumentLogoUseCase`, as its performer, and asserts `hasLogo`
-  true and an SVG logo. Origin: `demo-seed-logo-spec` fresh review S-1.
+  true and the demo's own SVG logo. Origin: `demo-seed-logo-spec` fresh
+  review S-1, 2026-12-10.
 
 - **EN-291** (web, api docs): done (`en-291-full-name-followups` PR 1/1, #540).
   The edit user form now marks a failing email, full name or required

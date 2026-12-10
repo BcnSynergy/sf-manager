@@ -266,12 +266,11 @@ describe('seedDemoDataset (integration)', () => {
   });
 
   it("shows the logo on every completed session's document, read by its performer", async () => {
-    const readDocument = moduleRef.get(ReadReviewDocumentUseCase, {
-      strict: false,
-    });
-    const readLogo = moduleRef.get(ReadReviewDocumentLogoUseCase, {
-      strict: false,
-    });
+    const readDocument = moduleRef.get(ReadReviewDocumentUseCase);
+    const readLogo = moduleRef.get(ReadReviewDocumentLogoUseCase);
+    const profile = await prisma.organizationProfile.findFirstOrThrow();
+    const demoLogo = await storage.get(profile.logoAssetId!);
+    expect(demoLogo).not.toBeNull();
     const completed = (await demoSessions()).filter(
       (s) => s.status === 'completed',
     );
@@ -286,6 +285,7 @@ describe('seedDemoDataset (integration)', () => {
       expect(document.letterhead.hasLogo).toBe(true);
       const logo = await readLogo.execute(session.id, actor);
       expect(logo?.contentType).toBe('image/svg+xml');
+      expect(logo?.content.equals(demoLogo!)).toBe(true);
     }
   });
 
