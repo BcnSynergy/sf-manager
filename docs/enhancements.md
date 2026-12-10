@@ -1322,7 +1322,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-70** (web a11y): done (`en-70-action-header-label` PR 1/1). The
+- **EN-70** (web a11y): done (`en-70-action-header-label` PR 1/1, #543). The
   action column header of CommunitiesList, MaintenanceCompaniesList,
   ReviewHistory, ReviewSessions, UsersList and ElementReviewHistory now
   holds the shared `common.columnActions` text ("Actions" / "Acciones" /
