@@ -257,9 +257,9 @@ describe('ReviewHistoryDetailPage', () => {
     expect(document.querySelector('input')).not.toBeInTheDocument();
   });
 
-  // review-document-ui spec "Exactly One Entry Link Reaches the Document
+  // review-document-ui spec "Two Entry Links Reach the Document
   // Page", review-history-ui spec "The view offers one View document link":
-  // this is the single link into the document page, offered for every one
+  // this page's link into the document page, offered for every one
   // of the five history roles (this page's API read is already scoped by
   // history for all five — no role-specific branching needed here).
   it("renders exactly one View document link leading to this session's document page", async () => {

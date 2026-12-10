@@ -6,9 +6,9 @@ The printable page of one completed review's document (FR-010, slice 1
 of 2): it renders the data returned by the `review-document` read and
 lets the user print it, or save it as PDF, through the **browser's own**
 print dialog — the same mechanism `element-label-printing` uses. It is
-reached from exactly **one** link, on the read-only session view in
-review history (`review-history-ui`); the field flow carries no link to
-it (supersedes proposal question 3, decided 2026-09-23). What each role
+reached from two links: the read-only session view in review history
+(`review-history-ui`) and the completed session view of the field flow
+(`review-session-ui`, EN-245). What each role
 may open is decided entirely by the server.
 
 Shipped in the same change as its API, per ADR-006's 2026-08-25
@@ -349,24 +349,27 @@ folded into the uniform 404 message. Neither state MUST be a blank page.
 - WHEN the page renders
 - THEN an explicit loading indication MUST be shown, not a blank page
 
-### Requirement: Exactly One Entry Link Reaches the Document Page
+### Requirement: Two Entry Links Reach the Document Page
 
 The document page MUST be reachable without a hand-typed URL through
-**exactly one** "View document" link:
+exactly two "View document" links:
 
-| Link         | Host                                                        | Reached by             |
-| ------------ | ----------------------------------------------------------- | ---------------------- |
-| History link | The read-only historical session view (`review-history-ui`) | All five history roles |
+| Link            | Host                                                               | Reached by              |
+| --------------- | ------------------------------------------------------------------ | ----------------------- |
+| History link    | The read-only historical session view (`review-history-ui`)        | All five history roles  |
+| Field-flow link | The completed session view of the field flow (`review-session-ui`) | The session's performer |
 
-The field flow's own completed-session view (`review-session-ui`) MUST
-offer **no** document link (supersedes proposal question 3, decided
-2026-09-23): that view's read is scoped by performer, not by history, so
-a performer later losing their history scope — a representative
-unassigned from the community, for instance — would otherwise see a link
-to a uniform `404` on a document the history-scoped view would still
-show correctly. Completing a session MUST NOT open the document page
-automatically. No other page MUST link to it, and no `draft` session
-MUST offer the link.
+The field-flow view is read only by the session's performer, and a
+performer can always read the document of a session they performed
+(`review-document` _Document Visibility Is Exactly the Review-History
+Scope_), so the field-flow link never leads to a `404` for its reader.
+Completing a session MUST NOT open the document page automatically. No
+other page MUST link to it, and no `draft` session MUST offer the link.
+(Previously: exactly one link, on the history view; the field flow offered
+none, because a representative unassigned from the community could not
+read the document of a session they performed (superseded proposal
+question 3, decided 2026-09-23). `review-document` has since kept that
+access, and EN-245 added the field-flow link.)
 
 #### Scenario: The history view reaches its session's document
 
@@ -374,11 +377,17 @@ MUST offer the link.
 - WHEN they activate "View document"
 - THEN that session's document page MUST be reached
 
-#### Scenario: The field flow offers no document link
+#### Scenario: The field flow reaches the document of a signed session
 
 - GIVEN a performer who has just signed and closed a session
-- WHEN they view the resulting read-only view in the field flow
-- THEN no "View document" link MUST be offered there; the performer reaches the document only through review history
+- WHEN they activate "View document" on the resulting read-only view in the field flow
+- THEN that session's document page MUST be reached
+
+#### Scenario: A representative unassigned after signing still reaches the document
+
+- GIVEN a `COMMUNITY_REPRESENTATIVE` who signed and closed a session on community C, then had their assignment to C deactivated
+- WHEN they activate "View document" on that session's view in the field flow
+- THEN that session's document page MUST be reached, not a `404`
 
 #### Scenario: Signing does not auto-open the document
 

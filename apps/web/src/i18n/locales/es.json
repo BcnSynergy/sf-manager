@@ -463,6 +463,7 @@
       "coverageLabel": "{{reviewed}} revisados, {{unreviewed}} sin revisar",
       "fieldCoverage": "Cobertura",
       "completedNotice": "Esta sesión está completada y es de solo lectura.",
+      "documentLink": "Ver documento",
       "codeLabel": "Código del elemento",
       "codeSubmitLabel": "Introducir elemento",
       "codeValidationError": "Introduce el código de un elemento.",

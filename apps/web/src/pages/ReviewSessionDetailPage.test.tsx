@@ -38,6 +38,11 @@ function ElementRouteStub() {
   return <div data-testid="element-page">{code}</div>;
 }
 
+function DocumentRouteStub() {
+  const { sessionId } = useParams<{ sessionId: string }>();
+  return <div data-testid="document-page">{sessionId}</div>;
+}
+
 const mockedReadReviewSession = vi.mocked(reviewSessionApi.readReviewSession);
 const mockedCompleteReviewSession = vi.mocked(reviewSessionApi.completeReviewSession);
 const mockedDiscardReviewSession = vi.mocked(reviewSessionApi.discardReviewSession);
@@ -71,6 +76,7 @@ function renderPage() {
           path="/review-sessions"
           element={<div data-testid="review-sessions-page">list</div>}
         />
+        <Route path="/review-history/:sessionId/document" element={<DocumentRouteStub />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -315,19 +321,12 @@ describe('ReviewSessionDetailPage', () => {
     expect(screen.queryByTestId('review-session-detail-code-input')).not.toBeInTheDocument();
   });
 
-  // review-session-ui spec "The completed session offers no document link"
-  // and review-document-ui spec "The field flow offers no document link" /
-  // "Signing does not auto-open the document" (verify-report W-2): the
-  // reassigned-representative risk this guards is that a completed session
-  // shown on THIS page (the field flow, not review-history) could leak a
-  // route to the document to someone whose access to it may since have been
-  // revoked. Static inspection (ReviewSessionDetailPage.tsx has no Link or
-  // window.print reference at all) confirmed the absence before this test
-  // was written; the test itself was mutation-checked by temporarily adding
-  // a `<a href="/review-history/x/document">View document</a>` and a
-  // `window.print()` call to the completed-notice branch, confirming the new
-  // assertions failed, then reverting — no production code changed.
-  it('offers no document link, print control or window.print call after signing, and stays on the session', async () => {
+  // review-session-ui spec "The completed session links to its document",
+  // review-document-ui spec "The field flow reaches the document of a signed
+  // session" and "Signing does not auto-open the document" (EN-245): after
+  // signing, the read-only view offers a link to the document, but no print
+  // control, and neither the document nor a print dialog opens by itself.
+  it('offers a View document link after signing, but no print control or window.print call, and stays on the session', async () => {
     mockedReadReviewSession
       .mockResolvedValueOnce(draftSession)
       .mockResolvedValueOnce(completedSession);
@@ -344,15 +343,47 @@ describe('ReviewSessionDetailPage', () => {
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('review-session-detail-completed-notice')).toBeInTheDocument();
-    expect(screen.queryByText('View document')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /view document/i })).not.toBeInTheDocument();
-    expect(document.querySelector(`a[href^="/review-history/${SESSION_ID}/document"]`)).toBeNull();
+    const link = screen.getByRole('link', { name: 'View document' });
+    expect(link).toHaveAttribute('href', `/review-history/${SESSION_ID}/document`);
     expect(screen.queryByTestId('review-document-print-button')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /print/i })).not.toBeInTheDocument();
     expect(printSpy).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('document-page')).not.toBeInTheDocument();
     expect(screen.getByTestId('review-session-detail-status')).toBeInTheDocument();
 
     printSpy.mockRestore();
+  });
+
+  // EN-245: activating the link reaches the session's document page.
+  it('reaches the document page when View document is activated on a completed session', async () => {
+    mockedReadReviewSession.mockResolvedValue(completedSession);
+
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('link', { name: 'View document' }));
+
+    expect(await screen.findByTestId('document-page')).toHaveTextContent(SESSION_ID);
+  });
+
+  // review-session-ui spec "Internationalization Coverage" (EN-245): the
+  // link label follows the language.
+  it.each([
+    ['es', 'Ver documento'],
+    ['ca', 'Veure document'],
+  ])('labels the document link in %s', async (locale, label) => {
+    mockedReadReviewSession.mockResolvedValue(completedSession);
+    await act(async () => {
+      await i18n.changeLanguage(locale);
+    });
+
+    try {
+      renderPage();
+      expect(await screen.findByRole('link', { name: label })).toBeInTheDocument();
+    } finally {
+      await act(async () => {
+        await i18n.changeLanguage('en');
+      });
+    }
   });
 
   // review-document-ui spec "A draft offers no document link either".

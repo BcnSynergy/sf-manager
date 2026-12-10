@@ -956,16 +956,6 @@ content type`). Today that is the only 415 it raises, but a future one
   A sweep must delete only `logos/` files that neither the organization
   profile nor any review session references, with a grace period so a
   completion in progress cannot lose its logo.
-- **EN-245** (review document, FR-010 slice 2 remainder): the signer's full
-  name is done (`signer-name`, PRs #526 and #527), and the reference labels
-  are frozen at signing (`label-snapshot`, PRs #534, #535 and #536: the
-  letterhead text and logo key, the community and company names, the
-  performer's email and each entry's element code, name and location are
-  stored on the session at completion, existing completed sessions were
-  filled with the values of that moment, and logo uploads and removals keep
-  the previous file). Still open, deferred under FR-010: a link to the
-  document from the field-flow session page. Origin: `reviewer-signature`
-  S6, 2026-11-26.
 - **EN-250** (checklist questions): a checklist question holds one text
   (`ChecklistQuestion.text`, rendered verbatim), so a question cannot carry
   its Spanish and Catalan wording at once, and a template cannot pick one per
@@ -1377,6 +1367,17 @@ content type`). Today that is the only 415 it raises, but a future one
   fresh review (S-1, S-2), 2026-12-05.
 
 ## Done
+
+- **EN-245** (review document, FR-010 slice 2 remainder): done. The
+  signer's full name (`signer-name`, PRs #526 and #527), the reference
+  labels frozen at signing (`label-snapshot`, PRs #534, #535 and #536) and
+  now a **View document** link on the completed session view of the field
+  flow (`en-245-document-link` PR 1/1). The link was kept out on
+  2026-09-23 because an unassigned representative lost the document of a
+  session they performed; `review-document` has since kept that access, so
+  the performer who reads that view can always open it. Specs:
+  `review-session-ui`, `review-document-ui`. Origin: `reviewer-signature`
+  S6, 2026-11-26.
 
 - **EN-294** (review history): the history views now show the name frozen
   at signing, like the signed document (`history-signer-name` PR 1/1, #532:
