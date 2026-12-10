@@ -1372,7 +1372,7 @@ content type`). Today that is the only 415 it raises, but a future one
   signer's full name (`signer-name`, PRs #526 and #527), the reference
   labels frozen at signing (`label-snapshot`, PRs #534, #535 and #536) and
   now a **View document** link on the completed session view of the field
-  flow (`en-245-document-link` PR 1/1). The link was kept out on
+  flow (`en-245-document-link` PR 1/1, #539). The link was kept out on
   2026-09-23 because an unassigned representative lost the document of a
   session they performed; `review-document` has since kept that access, so
   the performer who reads that view can always open it. Specs:
