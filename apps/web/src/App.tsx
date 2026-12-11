@@ -1,4 +1,4 @@
-import { lazy, useState } from 'react';
+import { useState } from 'react';
 import { createBrowserRouter, Route, Routes } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AppLayout } from './layout/AppLayout';
@@ -7,22 +7,23 @@ import { DemoBanner } from './demo/DemoBanner';
 import { DemoProvider } from './demo/DemoProvider';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { NotFound } from './components/NotFound';
-import { PageSuspense } from './components/PageSuspense';
+import { lazyWithChunkError } from './components/page-chunk';
+import { PageCrashError, PageSuspense } from './components/PageSuspense';
 import { AUTHENTICATED_ROUTES } from './routes/authenticated-routes';
 
 // TD-8: lazy like every authenticated page. LoginPage imports
 // @sf-manager/validation (CommonJS, so not tree-shaken), which pulls zod in;
 // loading it on demand keeps both out of the entry chunk.
-const LoginPage = lazy(() =>
-  import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })),
+const LoginPage = lazyWithChunkError(() =>
+  import('./pages/LoginPage').then((module) => module.LoginPage),
 );
 
 // password-reset S8: the two public password reset pages, lazy like LoginPage.
-const ForgotPasswordPage = lazy(() =>
-  import('./pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })),
+const ForgotPasswordPage = lazyWithChunkError(() =>
+  import('./pages/ForgotPasswordPage').then((module) => module.ForgotPasswordPage),
 );
-const ResetPasswordPage = lazy(() =>
-  import('./pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })),
+const ResetPasswordPage = lazyWithChunkError(() =>
+  import('./pages/ResetPasswordPage').then((module) => module.ResetPasswordPage),
 );
 
 // nav-menu/design.md Decision 1: the <Routes> tree is extracted into its own
@@ -94,9 +95,13 @@ export function AppRoutes() {
 // call useBlocker (App.test.tsx stubs every page; a test that renders the
 // organization profile page needs createMemoryRouter). Navigation only: no loaders or
 // actions, so data fetching stays in the pages and api/ modules, not in
-// route definitions.
+// route definitions. EN-134: an error that escapes every page boundary (for
+// example one thrown by AppLayout itself) renders PageCrashError instead of
+// React Router's built-in "Unexpected Application Error!" screen.
 function App() {
-  const [router] = useState(() => createBrowserRouter([{ path: '*', element: <AppRoutes /> }]));
+  const [router] = useState(() =>
+    createBrowserRouter([{ path: '*', element: <AppRoutes />, errorElement: <PageCrashError /> }]),
+  );
   // demo-instance S6: the Demo banner sits above every page, the login page
   // included, on the public demo only.
   return (

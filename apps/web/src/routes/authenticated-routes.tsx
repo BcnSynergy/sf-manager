@@ -1,7 +1,7 @@
 import type { Role } from '@sf-manager/validation';
-import { lazy } from 'react';
 import type { ComponentType, ReactElement } from 'react';
 import { ELEMENT_HISTORY_ALLOWED_ROLES } from '../auth/element-history-route.roles';
+import { lazyWithChunkError } from '../components/page-chunk';
 
 export type AuthenticatedRoute = {
   readonly path: string;
@@ -19,7 +19,7 @@ export type AuthenticatedRoute = {
 // Never import a page module statically here: that pulls it back into the
 // entry chunk (authenticated-routes.test.ts guards this).
 function lazyPage(load: () => Promise<ComponentType>) {
-  const Page = lazy(() => load().then((component) => ({ default: component })));
+  const Page = lazyWithChunkError(load);
   return { element: <Page />, load };
 }
 

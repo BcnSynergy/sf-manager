@@ -7,6 +7,7 @@ import type { Role } from '@sf-manager/validation';
 import i18n from '../i18n';
 import { AuthProvider } from '../auth/AuthProvider';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
+import { lazyWithChunkError } from '../components/page-chunk';
 import { AppLayout } from './AppLayout';
 import { mockAuthFetch as mockFetch } from './test-support/mock-auth-fetch';
 
@@ -512,11 +513,14 @@ describe('AppLayout language selector', () => {
 // with a reload button instead of the whole app going blank.
 describe('AppLayout lazy page loading (TD-8)', () => {
   const PendingPage = lazy(() => new Promise<{ default: ComponentType }>(() => {}));
-  const FailingPage = lazy(() =>
-    Promise.reject<{ default: ComponentType }>(
-      new Error('Failed to fetch dynamically imported module'),
-    ),
+  // EN-51: through the same helper the real routes use, so the failure
+  // reaches the boundary as a chunk-load error.
+  const FailingPage = lazyWithChunkError(() =>
+    Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
   );
+  const CrashingPage = () => {
+    throw new Error('boom');
+  };
 
   function renderWithLazyRoutes(initialEntries: string[]) {
     return render(
@@ -527,6 +531,7 @@ describe('AppLayout lazy page loading (TD-8)', () => {
               <Route path="/" element={<div data-testid="outlet-content">home</div>} />
               <Route path="/pending" element={<PendingPage />} />
               <Route path="/failing" element={<FailingPage />} />
+              <Route path="/crashing" element={<CrashingPage />} />
             </Route>
           </Routes>
         </MemoryRouter>
@@ -585,5 +590,23 @@ describe('AppLayout lazy page loading (TD-8)', () => {
 
     expect(await screen.findByTestId('outlet-content')).toHaveTextContent('home');
     expect(screen.queryByTestId('page-load-error')).not.toBeInTheDocument();
+  });
+
+  // EN-51: a page that crashes while rendering keeps the nav on screen, and
+  // navigating away clears the crash message, as for a chunk failure.
+  it('shows the page-crash error with the nav still present, and clears it on navigation, when a page throws while rendering', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderWithLazyRoutes(['/crashing']);
+    await screen.findByTestId('nav-root');
+
+    expect(await screen.findByTestId('page-crash-error')).toHaveTextContent(
+      /^Something went wrong on this page\.$/,
+    );
+    expect(screen.getByTestId('nav-root')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('nav-link-home'));
+
+    expect(await screen.findByTestId('outlet-content')).toHaveTextContent('home');
+    expect(screen.queryByTestId('page-crash-error')).not.toBeInTheDocument();
   });
 });

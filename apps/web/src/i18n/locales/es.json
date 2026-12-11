@@ -20,6 +20,7 @@
     },
     "pageLoading": "Cargando página…",
     "pageLoadError": "No se ha podido cargar esta página. Recarga para intentarlo de nuevo.",
+    "pageCrashError": "Algo ha fallado en esta página.",
     "reload": "Recargar",
     "columnActions": "Acciones"
   },
