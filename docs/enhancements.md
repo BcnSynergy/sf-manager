@@ -274,15 +274,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   documents why `import.meta.url` does not work under jsdom. A shared helper
   resolving from the Vitest config root would fix both. Origin:
   `td-8-route-code-splitting` (#234) native review, finding `R3-002`, 2026-10-16.
-- **EN-51** (web): `PageLoadBoundary` (`apps/web/src/components/PageSuspense.tsx`)
-  catches every render error, not only chunk-load failures, so a page that
-  crashes at runtime shows "This page could not be loaded" and the real error
-  is not reported (no `componentDidCatch`). Before TD-8 such a crash blanked
-  the whole app, so this is still an improvement. Tell the two cases apart (or
-  word the message generically) and log the error. Also, the `/login`
-  boundary in `App.tsx` has no test for its fallback or error path. Origin:
-  `td-8-route-code-splitting` (#234) native review, findings `R3-001` and `R3-002`,
-  2026-10-16.
 - **EN-52** (web): react-router `RouterProvider` (8.5.1; `BrowserRouter` in
   7, before EN-129) wraps each navigation in `startTransition` (unless
   `useTransitions={false}`), so on in-app navigation
@@ -648,13 +639,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   were saved" test flushes effects first and no test pins the window.
   Origin: `en-129-unsaved-changes-guard` pre-push review, 2026-11-01; window
   note from the PR #317 native review.
-
-- **EN-134** (web): since the data router (EN-129), a render error that
-  escapes the page-level boundaries (`AppLayout`, `ProtectedRoute`) shows
-  React Router's built-in "Unexpected Application Error!" screen instead of
-  unmounting the app to a blank page. Give the catch-all route in `App.tsx`
-  an `errorElement` with the app's own, translated message. Origin:
-  `en-129-unsaved-changes-guard` (PR #317) pre-merge review, 2026-11-01.
 
 - **EN-135** (web tests): the EN-129 leave guard is pinned for the back
   button but not for forward. Both are POP navigations through the same
@@ -1314,6 +1298,22 @@ content type`). Today that is the only 415 it raises, but a future one
   review S-2, 2026-12-10.
 
 ## Done
+
+- **EN-134** (web): done (`en-51-134-page-errors` PR 1/1, #TBD). The data
+  router's catch-all route has an `errorElement` that renders the app's own
+  localized `PageCrashError` with a Reload button, so an error that escapes
+  every page boundary no longer shows React Router's "Unexpected Application
+  Error!" screen (spec `app-navigation`, _A Page That Fails Shows a Localized
+  Error_).
+
+- **EN-51** (web): done (`en-51-134-page-errors` PR 1/1, #TBD). Every lazy
+  page goes through `lazyWithChunkError`, which rethrows a failed dynamic
+  import as `PageChunkLoadError`; the page boundary shows the existing "could
+  not be loaded" message for that type only, and "Something went wrong on
+  this page." for a render crash. React 19 already reports caught errors to
+  `console.error` (`onCaughtError` default), pinned by a test, so no
+  `componentDidCatch` was added. The `/login` boundary now has tests for both
+  paths (spec `app-navigation`, same requirement).
 
 - **EN-71** (web a11y): done (`en-71-code-input-error-a11y` PR 1/1, #544). While
   the review session's "Enter an element code." alert shows, the code input

@@ -841,3 +841,40 @@ route does, so the response MUST NOT reveal whether a path exists.
 - GIVEN a visitor with no session
 - WHEN they open a path that matches no route
 - THEN they MUST be redirected to `/login`, and the "page not found" view MUST NOT render
+
+### Requirement: A Page That Fails Shows a Localized Error
+
+A page that fails MUST NOT blank the app or show a framework's built-in error
+screen. When a page's code fails to download (a network error, or a stale tab
+asking for code a redeploy removed), the page area MUST show the localized
+message "This page could not be loaded. Reload to try again." with a Reload
+button. When a page throws while rendering, the page area MUST instead show
+the localized message "Something went wrong on this page." with a Reload
+button, and the error MUST be reported to the browser console. Inside the
+authenticated layout the navigation MUST stay on screen in both cases. An
+error that escapes every page (for example one thrown by the layout itself)
+MUST show the same "Something went wrong on this page." message and Reload
+button, never React Router's "Unexpected Application Error!" screen. The
+messages MUST NOT include the error's details.
+
+#### Scenario: A page's code fails to download
+
+- GIVEN a visitor opening any page, `/login` included
+- WHEN the page's code fails to download
+- THEN the page area MUST show "This page could not be loaded. Reload to try again.", localized, and a Reload button
+- AND the "Something went wrong on this page." message MUST NOT appear
+
+#### Scenario: A page throws while rendering
+
+- GIVEN a visitor opening any page, `/login` included
+- WHEN the page throws while rendering
+- THEN the page area MUST show "Something went wrong on this page.", localized, and a Reload button
+- AND the "could not be loaded" message MUST NOT appear
+- AND the error MUST be reported to the browser console
+
+#### Scenario: An error escapes every page
+
+- GIVEN a visitor opening any path
+- WHEN an error is thrown outside every page, such as by the authenticated layout
+- THEN the app MUST show "Something went wrong on this page.", localized, and a Reload button
+- AND React Router's "Unexpected Application Error!" screen MUST NOT appear

@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { lazyWithChunkError } from '../components/page-chunk';
 import type { ComponentType } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -512,10 +513,10 @@ describe('AppLayout language selector', () => {
 // with a reload button instead of the whole app going blank.
 describe('AppLayout lazy page loading (TD-8)', () => {
   const PendingPage = lazy(() => new Promise<{ default: ComponentType }>(() => {}));
-  const FailingPage = lazy(() =>
-    Promise.reject<{ default: ComponentType }>(
-      new Error('Failed to fetch dynamically imported module'),
-    ),
+  // EN-51: through the same helper the real routes use, so the failure
+  // reaches the boundary as a chunk-load error.
+  const FailingPage = lazyWithChunkError(() =>
+    Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
   );
 
   function renderWithLazyRoutes(initialEntries: string[]) {
