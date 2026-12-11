@@ -1299,14 +1299,14 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-134** (web): done (`en-51-134-page-errors` PR 1/1, #TBD). The data
+- **EN-134** (web): done (`en-51-134-page-errors` PR 1/1, #545). The data
   router's catch-all route has an `errorElement` that renders the app's own
   localized `PageCrashError` with a Reload button, so an error that escapes
   every page boundary no longer shows React Router's "Unexpected Application
   Error!" screen (spec `app-navigation`, _A Page That Fails Shows a Localized
   Error_).
 
-- **EN-51** (web): done (`en-51-134-page-errors` PR 1/1, #TBD). Every lazy
+- **EN-51** (web): done (`en-51-134-page-errors` PR 1/1, #545). Every lazy
   page goes through `lazyWithChunkError`, which rethrows a failed dynamic
   import as `PageChunkLoadError`; the page boundary shows the existing "could
   not be loaded" message for that type only, and "Something went wrong on
