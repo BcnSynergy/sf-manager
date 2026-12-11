@@ -40,7 +40,8 @@ describe('App error fallbacks', () => {
     render(<App />);
 
     expect(await screen.findByTestId('page-crash-error')).toHaveTextContent(
-      'Something went wrong on this page.',
+      // Exact text: the message never carries the error's details.
+      /^Something went wrong on this page\.$/,
     );
     expect(screen.queryByTestId('nav-root')).not.toBeInTheDocument();
   });
@@ -51,7 +52,8 @@ describe('App error fallbacks', () => {
     render(<App />);
 
     expect(await screen.findByTestId('page-crash-error')).toHaveTextContent(
-      'Something went wrong on this page.',
+      // Exact text: the message never carries the error's details.
+      /^Something went wrong on this page\.$/,
     );
     expect(screen.getByTestId('page-crash-reload')).toHaveTextContent('Reload');
     expect(screen.queryByText('Unexpected Application Error!')).not.toBeInTheDocument();

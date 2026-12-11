@@ -44,7 +44,8 @@ describe('PageSuspense error boundary', () => {
     );
 
     expect(await screen.findByTestId('page-crash-error')).toHaveTextContent(
-      'Something went wrong on this page.',
+      // Exact text: the message never carries the error's details.
+      /^Something went wrong on this page\.$/,
     );
     expect(screen.getByTestId('page-crash-reload')).toHaveTextContent('Reload');
     expect(screen.queryByTestId('page-load-error')).not.toBeInTheDocument();
