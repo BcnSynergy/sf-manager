@@ -16,10 +16,10 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "^6.0.3",
     "eslint": "^10.16.0",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.2"
   },
   "engines": {
     "node": "^24.15.0 || >=26"
