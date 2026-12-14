@@ -1306,7 +1306,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-297** (web): done (`en-297-stale-community-row` PR 1/1). When
+- **EN-297** (web): done (`en-297-stale-community-row` PR 1/1, #551). When
   deleting a community fails with 404, its row now leaves the list along
   with the "no longer exists" message. The row is dropped locally instead
   of refetching, so a failed refetch cannot replace the message (spec
