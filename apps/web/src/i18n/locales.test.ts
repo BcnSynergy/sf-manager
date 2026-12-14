@@ -140,6 +140,7 @@ describe('locale key-set parity (en/es/ca)', () => {
     'community.error.tryAgain',
     'community.error.validationFailed',
     'community.error.assignmentTargetNotFound',
+    'community.error.notFound',
   ];
 
   // Existence guard for maintenance-company (Phase 9), same rationale as

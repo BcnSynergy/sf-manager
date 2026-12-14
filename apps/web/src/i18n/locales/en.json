@@ -122,6 +122,7 @@
       "tryAgain": "Something changed while saving. Please try again.",
       "validationFailed": "Enter a valid user ID.",
       "assignmentTargetNotFound": "This community or user could not be found.",
+      "notFound": "This community no longer exists.",
       "hasActiveElements": "This community still has active inspectable elements. Remove them first."
     },
     "create": {

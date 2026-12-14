@@ -145,6 +145,24 @@ describe('CommunityEditPage', () => {
     expect(screen.queryByTestId('communities-list-sentinel')).not.toBeInTheDocument();
   });
 
+  // EN-63: no user is involved here, so the assignment wording ("community or
+  // user") must not show.
+  it('says the community no longer exists when saving one that was deleted meanwhile', async () => {
+    mockedListCommunities.mockResolvedValue([communityA]);
+    mockedUpdateCommunity.mockRejectedValue(new ApiError(404));
+    renderPage(communityA.id);
+
+    fireEvent.change(await screen.findByTestId('community-edit-address'), {
+      target: { value: '9 New Street' },
+    });
+    fireEvent.click(screen.getByTestId('community-edit-submit'));
+
+    expect((await screen.findByRole('alert')).querySelector('p')?.textContent).toBe(
+      'This community no longer exists.',
+    );
+    expect(screen.getByTestId('community-edit-address')).toHaveValue('9 New Street');
+  });
+
   // EN-209: the alert stores the i18n key, so it follows a language switch.
   it('shows the API error in the new language after a language switch', async () => {
     mockedListCommunities.mockResolvedValue([communityA, communityB]);
