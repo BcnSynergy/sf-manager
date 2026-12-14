@@ -77,9 +77,13 @@ export function CommunitiesListPage() {
       await softDeleteCommunity(id);
       await loadCommunities();
     } catch (error) {
-      showActionError(
-        mapCommunityActionErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)),
-      );
+      const apiError = error instanceof ApiError ? error : new ApiError(0);
+      if (apiError.status === 404) {
+        // EN-297: already deleted elsewhere, so drop its row. No refetch: if
+        // it failed, the error page would replace the message below.
+        setCommunities((current) => current.filter((community) => community.id !== id));
+      }
+      showActionError(mapCommunityActionErrorToMessageKey(apiError));
     }
   }
 
