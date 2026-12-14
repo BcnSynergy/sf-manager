@@ -133,14 +133,13 @@ project's Engram memory on 2026-10-09.
 
 - **TD-52**: Nine open Dependabot alerts have no fix inside the ranges
   their parents allow (rechecked 2026-11-20, 2026-12-05 and 2026-12-14).
-  Alert #71
-  (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
+  Alert #71 (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
   expansion) hits `minimatch`; the fix is in 11.0.1. The latest `eslint`,
   `@eslint/config-array` and `@typescript-eslint/typescript-estree` now ask
   for `^11`, but two parents still hold it at 10 in their latest releases:
   `@jest/reporters` (30.5.2) asks for `glob` `^13.0.6`, and every `glob` 13
-  it allows asks for `minimatch` `^10.2.2` (only `glob` 14 moved to
-  `^11`); and
+  it allows asks for `minimatch` `^10.2.2` (only `glob` 14 and later
+  moved to `^11`); and
   `babel-plugin-istanbul` (8.0.0) asks for `test-exclude` `^7.0.1`, and
   `test-exclude` 7.0.2 asks for `minimatch` `^10.2.2` (installed: `minimatch`
   10.2.6, plus 9.0.9 under its nested `glob` 10.5.0), as does the latest
@@ -185,8 +184,9 @@ project's Engram memory on 2026-10-09.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
   `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
   and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, `svgo` moves to
-  `css-what` 8.1.0+, or Prisma moves to `effect` 3.22.1+, and do not force any of them with
-  `overrides`. Origin:
+  `css-what` 8.1.0+, or Prisma moves to `effect` 3.22.1+ or releases a
+  stable 8 (8.0.0-rc.43 no longer lists `@prisma/config` as a direct
+  dependency), and do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
 ## Resolved
