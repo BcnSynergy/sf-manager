@@ -21,9 +21,10 @@ const LOCALE_OPTIONS = localeSchema.options;
 // against updateCommunitySchema/localeSchema MUST run before any network
 // request (ADR-015 single source of truth, mirrors CommunityCreatePage.tsx).
 // Server-side rejection is mapped exclusively through
-// mapCommunityActionErrorToMessageKey (spec "No Server-Message String Coupling"); this
-// page never reads ApiError.message. The locale <select> renders its
-// options through mapLocaleToLabelKey (spec "Enum Value Label Mapping").
+// mapCommunityActionErrorToMessageKey (spec "No Server-Message String
+// Coupling"); this page never reads ApiError.message. The locale <select>
+// renders its options through mapLocaleToLabelKey (spec "Enum Value Label
+// Mapping").
 export function CommunityEditPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();

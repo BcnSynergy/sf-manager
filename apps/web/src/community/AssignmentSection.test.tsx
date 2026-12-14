@@ -371,6 +371,41 @@ describe('AssignmentSection', () => {
     expect(errorNode).not.toHaveTextContent(i18n.t('community.error.ineligibleRole'));
   });
 
+  // Spec "Generic Not-Found Handling on Assignment Actions": a 404 here may be
+  // the community or the user, unlike the community's own edit and delete
+  // (EN-63), so it keeps the shared wording.
+  it.each(['assign', 'deactivate', 'reactivate'] as const)(
+    'shows the generic community-or-user message on a 404 from %s',
+    async (action) => {
+      const ops = makeOps({
+        list: vi.fn().mockResolvedValue([
+          { communityId: 'c1', userId: 'user-active', deactivatedAt: null },
+          { communityId: 'c1', userId: 'user-inactive', deactivatedAt: '2026-01-01T00:00:00.000Z' },
+        ]),
+        [action]: vi.fn().mockRejectedValue(new ApiError(404)),
+      });
+      renderSection(ops);
+      await screen.findByTestId('representatives-row-user-active');
+
+      if (action === 'assign') {
+        fireEvent.change(screen.getByTestId('representatives-assign-input'), {
+          target: { value: 'user-new' },
+        });
+        fireEvent.click(screen.getByTestId('representatives-assign-submit'));
+      } else if (action === 'deactivate') {
+        fireEvent.click(screen.getByTestId('representatives-deactivate-user-active'));
+        fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      } else {
+        fireEvent.click(screen.getByTestId('representatives-reactivate-user-inactive'));
+      }
+
+      expect((await screen.findByRole('alert')).querySelector('p')?.textContent).toBe(
+        'This community or user could not be found.',
+      );
+      expect(ops[action]).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('requires confirmation before calling ops.deactivate', async () => {
     const ops = makeOps({
       list: vi
