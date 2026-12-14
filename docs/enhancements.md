@@ -1303,7 +1303,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-63** (web UI copy): done (`en-63-community-not-found` PR 1/1). A 404
+- **EN-63** (web UI copy): done (`en-63-community-not-found` PR 1/1, #550). A 404
   when deleting a community, or when saving the edit of one deleted
   meanwhile, now says "This community no longer exists." (en/es/ca) instead
   of the assignment wording "This community or user could not be found."
