@@ -1288,12 +1288,6 @@ content type`). Today that is the only 415 it raises, but a future one
   the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
   review S-2, 2026-12-10.
 
-- **EN-297** (web): after a community delete fails with 404, the list keeps
-  showing the community that no longer exists until the page is reloaded.
-  Refetch the list on that 404 and keep the message. Evidence:
-  `confirmDelete` in `apps/web/src/pages/CommunitiesListPage.tsx`. Origin:
-  `en-63-community-not-found`, 2026-12-14.
-
 - **EN-298** (web UI copy): a 400 when creating or editing a community shows
   `community.error.validationFailed`, "Enter a valid user ID.", which only
   fits the assignment actions. It needs the API to reject what the form's
@@ -1301,7 +1295,22 @@ content type`). Today that is the only 415 it raises, but a future one
   Evidence: the 400 case in `apps/web/src/community/error-messages.ts`.
   Origin: `en-63-community-not-found`, 2026-12-14.
 
+- **EN-299** (web a11y): when a confirmed delete removes a community's row,
+  the button that opened the dialog goes with it, so keyboard focus falls
+  back to the document body (seen in Chrome after a 404; the refetch after
+  a successful delete removes the row too). Move focus to a stable place,
+  for example the page heading, in both cases, and check the other lists
+  whose rows leave after a confirmation. Evidence: `confirmDelete` in
+  `apps/web/src/pages/CommunitiesListPage.tsx`. Origin:
+  `en-297-stale-community-row` fresh review S-2, 2026-12-14.
+
 ## Done
+
+- **EN-297** (web): done (`en-297-stale-community-row` PR 1/1, #551). When
+  deleting a community fails with 404, its row now leaves the list along
+  with the "no longer exists" message. The row is dropped locally instead
+  of refetching, so a failed refetch cannot replace the message (spec
+  `community-admin-ui`, _Soft-Delete Community_).
 
 - **EN-63** (web UI copy): done (`en-63-community-not-found` PR 1/1, #550). A 404
   when deleting a community, or when saving the edit of one deleted

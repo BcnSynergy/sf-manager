@@ -167,6 +167,23 @@ describe('CommunitiesListPage', () => {
 
   it('shows a mapped message (not English server prose) when deletion fails', async () => {
     mockedListCommunities.mockResolvedValue([communityA]);
+    mockedSoftDeleteCommunity.mockRejectedValue(new ApiError(409, 'COMMUNITY_HAS_ACTIVE_ELEMENTS'));
+
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(await screen.findByTestId('communities-list-action-error')).toHaveTextContent(
+      'This community still has active inspectable elements. Remove them first.',
+    );
+    expect(screen.getByTestId(`communities-list-row-${communityA.id}`)).toBeInTheDocument();
+  });
+
+  // EN-297: a 404 means another admin already deleted it, so its row goes too.
+  // No refetch: if it failed, the error page would replace the message.
+  it('drops only the row of a community that no longer exists and keeps the message', async () => {
+    mockedListCommunities.mockResolvedValue([communityA, communityB]);
     mockedSoftDeleteCommunity.mockRejectedValue(new ApiError(404));
 
     renderPage();
@@ -174,8 +191,25 @@ describe('CommunitiesListPage', () => {
     fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
-    expect(await screen.findByTestId('communities-list-action-error')).toBeInTheDocument();
-    expect(screen.getByTestId(`communities-list-row-${communityA.id}`)).toBeInTheDocument();
+    expect(await screen.findByTestId('communities-list-action-error')).toHaveTextContent(
+      'This community no longer exists.',
+    );
+    expect(screen.queryByTestId(`communities-list-row-${communityA.id}`)).not.toBeInTheDocument();
+    expect(screen.getByTestId(`communities-list-row-${communityB.id}`)).toBeInTheDocument();
+    expect(mockedListCommunities).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the message above the empty state when the missing community was the only one', async () => {
+    mockedListCommunities.mockResolvedValue([communityA]);
+    mockedSoftDeleteCommunity.mockRejectedValue(new ApiError(404));
+
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(await screen.findByTestId('communities-list-empty')).toBeInTheDocument();
+    expect(screen.getByTestId('communities-list-action-error')).toBeInTheDocument();
   });
 
   // EN-211: the alert stores the i18n key, so it follows a language switch.

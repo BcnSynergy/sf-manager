@@ -141,7 +141,8 @@ The system MUST let a `SYSTEM_ADMIN` soft-delete a community only
 after an explicit confirmation step. On success, the row MUST
 disappear from the list without a manual page reload. When the API
 answers 404, the list page MUST say that the community no longer
-exists, without mentioning a user.
+exists, without mentioning a user, and its row MUST disappear too.
+After any other failure the row MUST stay.
 
 #### Scenario: Confirmed soft-delete removes the community from the list
 
@@ -165,6 +166,16 @@ exists, without mentioning a user.
   with 404
 - THEN a message that the community no longer exists MUST be shown,
   distinct from the assignment actions' generic not-found message
+- AND that community MUST no longer appear in the list, without a
+  manual reload
+
+#### Scenario: Any other failed deletion keeps the row
+
+- GIVEN the `SYSTEM_ADMIN` confirms the deletion of a community that
+  still has active inspectable elements
+- WHEN the request fails with 409
+- THEN the mapped error message MUST be shown
+- AND that community MUST stay in the list
 
 ### Requirement: Community Detail View
 

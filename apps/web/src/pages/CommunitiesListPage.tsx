@@ -19,9 +19,10 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // loading, empty, and error states (never a blank screen); the list request
 // already excludes soft-deleted communities (mirrors UsersListPage.tsx's
 // precedent — deactivated users are likewise never in listUsers()'s
-// result), so this page performs no client-side filtering of its own.
-// Delete only happens after explicit confirmation (design.md Decision 4's
-// ConfirmDialog) and refetches the list instead of any manual reload. Error
+// result), so this page never filters the loaded list, except to drop the
+// row of a community whose delete answered 404 (EN-297). Delete only happens
+// after explicit confirmation (design.md Decision 4's ConfirmDialog) and, on
+// success, refetches the list instead of any manual reload. Error
 // messages come exclusively from community/error-messages.ts (spec "No
 // Server-Message String Coupling") — this page never reads `ApiError.message`.
 export function CommunitiesListPage() {
@@ -77,9 +78,13 @@ export function CommunitiesListPage() {
       await softDeleteCommunity(id);
       await loadCommunities();
     } catch (error) {
-      showActionError(
-        mapCommunityActionErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)),
-      );
+      const apiError = error instanceof ApiError ? error : new ApiError(0);
+      if (apiError.status === 404) {
+        // EN-297: already deleted elsewhere, so drop its row. No refetch: if
+        // it failed, the error page would replace the message below.
+        setCommunities((current) => current.filter((community) => community.id !== id));
+      }
+      showActionError(mapCommunityActionErrorToMessageKey(apiError));
     }
   }
 
