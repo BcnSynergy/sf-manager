@@ -106,7 +106,9 @@ page reload.
 The system MUST let a `SYSTEM_ADMIN` edit an existing community's
 `name`, `address`, and/or `locale`, validated with
 `updateCommunitySchema`, prefilled from already-known community data.
-On success, the change MUST be visible on return to the list.
+On success, the change MUST be visible on return to the list. When the
+API answers 404, the form MUST say that the community no longer exists,
+without mentioning a user.
 
 #### Scenario: Admin edits a community's fields
 
@@ -123,11 +125,23 @@ On success, the change MUST be visible on return to the list.
 - WHEN the request succeeds
 - THEN the updated value(s) MUST be visible on the communities list
 
+#### Scenario: Saving a community that was deleted meanwhile
+
+- GIVEN the edit form is open for a community that another admin has
+  since soft-deleted
+- WHEN the `SYSTEM_ADMIN` submits a valid change and the request fails
+  with 404
+- THEN a message that the community no longer exists MUST be shown,
+  distinct from the assignment actions' generic not-found message
+- AND the entered values MUST stay in the form
+
 ### Requirement: Soft-Delete Community
 
 The system MUST let a `SYSTEM_ADMIN` soft-delete a community only
 after an explicit confirmation step. On success, the row MUST
-disappear from the list without a manual page reload.
+disappear from the list without a manual page reload. When the API
+answers 404, the list page MUST say that the community no longer
+exists, without mentioning a user.
 
 #### Scenario: Confirmed soft-delete removes the community from the list
 
@@ -142,6 +156,15 @@ disappear from the list without a manual page reload.
 - GIVEN the `SYSTEM_ADMIN` triggers soft-delete for a community
 - WHEN the confirmation step is shown
 - THEN the deletion MUST NOT proceed until explicitly confirmed
+
+#### Scenario: Deleting a community that was already deleted
+
+- GIVEN the list still shows a community that another admin has since
+  soft-deleted
+- WHEN the `SYSTEM_ADMIN` confirms its deletion and the request fails
+  with 404
+- THEN a message that the community no longer exists MUST be shown,
+  distinct from the assignment actions' generic not-found message
 
 ### Requirement: Community Detail View
 

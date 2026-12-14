@@ -47,3 +47,12 @@ export function mapApiErrorToMessageKey(error: ApiError): MessageKey {
       return NETWORK_ERROR_KEY;
   }
 }
+
+// EN-63: for actions on the community itself (edit, soft-delete). No user is
+// involved, so a 404 means only that the community is gone and gets its own
+// message; every other failure keeps the shared mapping.
+export function mapCommunityActionErrorToMessageKey(error: ApiError): MessageKey {
+  return error.status === HTTP_NOT_FOUND
+    ? 'community.error.notFound'
+    : mapApiErrorToMessageKey(error);
+}

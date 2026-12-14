@@ -368,15 +368,6 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   `<p>`; no e2e test reads these ids). Origin:
   `ui-restyle-users` PR 1 native review, finding `R3-alert-textcontent`,
   2026-10-17.
-- **EN-63** (web UI copy): A failed community delete that returns 404 (no
-  error code) shows `community.error.assignmentTargetNotFound`, "This
-  community or user could not be found.", because `mapApiErrorToMessageKey`
-  maps every code-less 404 to the assignment-actions message. It already did
-  this before the restyle; the communities list test now pins it. Give
-  deletes their own not-found message (for example "This community no
-  longer exists") if the shared wording reads wrong. Evidence:
-  `apps/web/src/community/error-messages.ts` 404 case. Origin:
-  `ui-restyle-communities` PR 1 pre-merge fresh review, 2026-10-17.
 - **EN-64** (web tests): The restyled list pages check the loading, empty
   and error states in one test that renders and unmounts the page three
   times (`UsersListPage.test.tsx`, `CommunitiesListPage.test.tsx`,
@@ -756,7 +747,7 @@ content type`). Today that is the only 415 it raises, but a future one
   `./backups` files are root-owned with mode 600, could no longer read them.
   Create the fixtures as root (`--user 0`) and run the script as the
   image's default user, or assert that the image runs as uid 0. Today's
-  1.76.0 image runs as root, like 1.75.2. Origin: Dependabot PR #381
+  1.76.1 image runs as root, like 1.75.2 and 1.76.0. Origin: Dependabot PR #381
   (rclone 1.76.0) fresh review, 2026-11-09.
 - **EN-169** (api tests): since uuid 14 (ESM-only, no `require` export),
   the api Jest runs load it only because every Jest script in
@@ -1297,7 +1288,26 @@ content type`). Today that is the only 415 it raises, but a future one
   the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
   review S-2, 2026-12-10.
 
+- **EN-297** (web): after a community delete fails with 404, the list keeps
+  showing the community that no longer exists until the page is reloaded.
+  Refetch the list on that 404 and keep the message. Evidence:
+  `confirmDelete` in `apps/web/src/pages/CommunitiesListPage.tsx`. Origin:
+  `en-63-community-not-found`, 2026-12-14.
+
+- **EN-298** (web UI copy): a 400 when creating or editing a community shows
+  `community.error.validationFailed`, "Enter a valid user ID.", which only
+  fits the assignment actions. It needs the API to reject what the form's
+  own schema accepted, so it is rare. Give these forms their own text.
+  Evidence: the 400 case in `apps/web/src/community/error-messages.ts`.
+  Origin: `en-63-community-not-found`, 2026-12-14.
+
 ## Done
+
+- **EN-63** (web UI copy): done (`en-63-community-not-found` PR 1/1, #550). A 404
+  when deleting a community, or when saving the edit of one deleted
+  meanwhile, now says "This community no longer exists." (en/es/ca) instead
+  of the assignment wording "This community or user could not be found."
+  (spec `community-admin-ui`, _Edit Community_ and _Soft-Delete Community_).
 
 - **EN-134** (web): done (`en-51-134-page-errors` PR 1/1, #545). The data
   router's catch-all route has an `errorElement` that renders the app's own

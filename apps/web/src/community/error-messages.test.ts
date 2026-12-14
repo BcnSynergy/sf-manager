@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { mapApiErrorToMessageKey } from './error-messages';
+import { mapApiErrorToMessageKey, mapCommunityActionErrorToMessageKey } from './error-messages';
 
 describe('mapApiErrorToMessageKey (community)', () => {
   it('maps ASSIGNMENT_ALREADY_EXISTS to community.error.assignmentExists', () => {
@@ -86,5 +86,22 @@ describe('mapApiErrorToMessageKey (community)', () => {
     expect(mapApiErrorToMessageKey(withOneMessage)).toBe(
       mapApiErrorToMessageKey(withDifferentMessage),
     );
+  });
+});
+
+// EN-63: deleting or editing a community involves no user, so its 404 has its
+// own message; every other failure keeps the shared mapping.
+describe('mapCommunityActionErrorToMessageKey', () => {
+  it('maps a 404 to community.error.notFound', () => {
+    expect(mapCommunityActionErrorToMessageKey(new ApiError(404))).toBe('community.error.notFound');
+  });
+
+  it.each([
+    new ApiError(409, 'COMMUNITY_HAS_ACTIVE_ELEMENTS'),
+    new ApiError(400),
+    new ApiError(500),
+    new ApiError(0),
+  ])('maps any other failure like mapApiErrorToMessageKey (%#)', (error) => {
+    expect(mapCommunityActionErrorToMessageKey(error)).toBe(mapApiErrorToMessageKey(error));
   });
 });

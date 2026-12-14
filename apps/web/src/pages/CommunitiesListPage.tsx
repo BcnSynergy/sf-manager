@@ -7,7 +7,10 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useAlertMessage } from '../components/use-alert-message';
-import { mapApiErrorToMessageKey } from '../community/error-messages';
+import {
+  mapApiErrorToMessageKey,
+  mapCommunityActionErrorToMessageKey,
+} from '../community/error-messages';
 import { mapLocaleToLabelKey } from '../community/locale-labels';
 
 type LoadState = 'loading' | 'loaded' | 'error';
@@ -19,7 +22,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // result), so this page performs no client-side filtering of its own.
 // Delete only happens after explicit confirmation (design.md Decision 4's
 // ConfirmDialog) and refetches the list instead of any manual reload. Error
-// messages come exclusively from mapApiErrorToMessageKey (spec "No
+// messages come exclusively from community/error-messages.ts (spec "No
 // Server-Message String Coupling") — this page never reads `ApiError.message`.
 export function CommunitiesListPage() {
   const { t } = useTranslation();
@@ -74,7 +77,9 @@ export function CommunitiesListPage() {
       await softDeleteCommunity(id);
       await loadCommunities();
     } catch (error) {
-      showActionError(mapApiErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)));
+      showActionError(
+        mapCommunityActionErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)),
+      );
     }
   }
 

@@ -189,10 +189,7 @@ describe('CommunitiesListPage', () => {
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
     await screen.findByTestId('communities-list-action-error');
 
-    await expectAlertFollowsLanguage(
-      'communities-list-action-error',
-      'community.error.assignmentTargetNotFound',
-    );
+    await expectAlertFollowsLanguage('communities-list-action-error', 'community.error.notFound');
   });
 
   it('names the table by its heading and scopes every column header', async () => {
@@ -287,8 +284,6 @@ describe('CommunitiesListPage', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveClass('sf-alert', 'sf-alert-danger');
     expect(alert).toBe(screen.getByTestId('communities-list-action-error'));
-    expect(alert.querySelector('p')?.textContent).toBe(
-      i18n.t('community.error.assignmentTargetNotFound'),
-    );
+    expect(alert.querySelector('p')?.textContent).toBe(i18n.t('community.error.notFound'));
   });
 });

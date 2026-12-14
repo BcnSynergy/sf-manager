@@ -122,6 +122,7 @@
       "tryAgain": "Alguna cosa ha canviat mentre es desava. Torna-ho a provar.",
       "validationFailed": "Introdueix un identificador d'usuari vàlid.",
       "assignmentTargetNotFound": "No s'ha pogut trobar aquesta comunitat o usuari.",
+      "notFound": "Aquesta comunitat ja no existeix.",
       "hasActiveElements": "Aquesta comunitat encara té elements inspeccionables actius. Elimina'ls primer."
     },
     "create": {
