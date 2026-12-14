@@ -14,8 +14,8 @@
     "node": "^24.15.0 || >=26"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.2",
-    "astro": "7.5.0",
+    "@astrojs/starlight": "0.43.3",
+    "astro": "7.5.1",
     "qrcode": "1.5.4"
   },
   "devDependencies": {
