@@ -131,8 +131,9 @@ project's Engram memory on 2026-10-09.
   deployment"), which runs the images CI publishes (EN-91); the `Deploy`
   workflow deploys from CI by hand (EN-185, done in `en-185-ci-deploy`).
 
-- **TD-52**: Six open Dependabot alerts have no fix inside the ranges
-  their parents allow (rechecked 2026-11-20 and 2026-12-05). Alert #71
+- **TD-52**: Nine open Dependabot alerts have no fix inside the ranges
+  their parents allow (rechecked 2026-11-20, 2026-12-05 and 2026-12-14).
+  Alert #71
   (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
   expansion) hits `minimatch`; the fix is in 11.0.1. The latest `eslint`,
   `@eslint/config-array` and `@typescript-eslint/typescript-estree` now ask
@@ -168,12 +169,23 @@ project's Engram memory on 2026-10-09.
   (GHSA-3924-r96c-gp9w, low) hits two copies of `minimatch` 11.0.9, fixed
   in 11.0.10: the one under `@nestjs/cli` (12.0.15, latest), which pins it
   exactly, and the one under `eslint`, whose range (`^11.0.5`) already
-  allows 11.0.10. Until those parents move, Dependabot's security updates
-  for these packages keep failing; that is expected, not a CI fault.
+  allows 11.0.10.
+  Three more alerts, opened 2026-12-14, hit `css-what` 7.0.0 in the user
+  manual (`manual/package-lock.json`), all fixed in 8.1.0: #80
+  (GHSA-9j36-46c5-8qff) and #81 (GHSA-2xp8-p559-r942), where deeply nested
+  selectors overflow the call stack, and #82 (GHSA-4x64-245j-54h4), CSS
+  injection through re-emitted selectors; all medium. It comes from `astro`
+  through `svgo`, whose latest version (4.1.0) asks for `css-what` `^7.0.0`
+  and `css-select` `^6.0.0` (only `css-select` 7 moved to `css-what` 8).
+  GitHub labels them runtime, but the risk is low: the published manual is
+  static files, and Astro loads `svgo` only when its optional SVG optimizer
+  is configured, which `manual/astro.config.mjs` does not do.
+  Until those parents move, Dependabot's security updates for `glob`,
+  `minimatch` and `css-what` keep failing; that is expected, not a CI fault.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
   `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
-  and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, or Prisma
-  moves to `effect` 3.22.1+, and do not force any of them with
+  and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, `svgo` moves to
+  `css-what` 8.1.0+, or Prisma moves to `effect` 3.22.1+, and do not force any of them with
   `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
