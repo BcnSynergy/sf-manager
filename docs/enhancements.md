@@ -1295,6 +1295,15 @@ content type`). Today that is the only 415 it raises, but a future one
   Evidence: the 400 case in `apps/web/src/community/error-messages.ts`.
   Origin: `en-63-community-not-found`, 2026-12-14.
 
+- **EN-299** (web a11y): when a confirmed delete removes a community's row,
+  the button that opened the dialog goes with it, so keyboard focus falls
+  back to the document body (seen in Chrome after a 404; the refetch after
+  a successful delete removes the row too). Move focus to a stable place,
+  for example the page heading, in both cases, and check the other lists
+  whose rows leave after a confirmation. Evidence: `confirmDelete` in
+  `apps/web/src/pages/CommunitiesListPage.tsx`. Origin:
+  `en-297-stale-community-row` fresh review S-2, 2026-12-14.
+
 ## Done
 
 - **EN-297** (web): done (`en-297-stale-community-row` PR 1/1). When

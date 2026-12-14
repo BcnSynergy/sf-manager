@@ -174,7 +174,9 @@ describe('CommunitiesListPage', () => {
     fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
-    expect(await screen.findByTestId('communities-list-action-error')).toBeInTheDocument();
+    expect(await screen.findByTestId('communities-list-action-error')).toHaveTextContent(
+      'This community still has active inspectable elements. Remove them first.',
+    );
     expect(screen.getByTestId(`communities-list-row-${communityA.id}`)).toBeInTheDocument();
   });
 
