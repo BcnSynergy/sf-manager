@@ -68,9 +68,9 @@ Some checks need more:
 - Only the admin and the default organization profile row exist unless
   `apps/api/.env` sets `NODE_ENV` to exactly `development`.
 - The seed never repairs a row that was edited by hand, and every run
-  overwrites the organization profile. To undo hand edits, reset.
+  overwrites the organization profile.
 - Change rows directly only with the user's OK, and restore them
-  afterwards.
+  afterwards. If hand edits cannot be restored, reset (see below).
 
 ### Resetting the dev database
 
