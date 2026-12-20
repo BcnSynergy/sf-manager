@@ -20,36 +20,22 @@ actively, not just as background context:
 - Full architecture context lives in `docs/adr/` (start at
   `docs/adr/INDEX.md`) and `docs/architecture/domain-model-inspections.md`.
 
-### Every domain slice includes its own UI (course correction, 2026-08-25)
+### Every domain slice includes its own UI
 
-`user-management-roles` and `community` both shipped API-only, deferring
-web UI on two known domains — a drift from this ADR's own "thinnest
-possible end-to-end slice = API + one client" premise. See ADR-006's
-2026-08-25 addendum for the full record. Going forward:
-
-- A new domain slice must include its **minimal** web UI in the same
-  change, not as a separate later retrofit. "Minimal" still means
-  minimal — no more UI than the slice's own success criteria require
-  (ADR-006 discipline applies to UI scope exactly as it does to domain
-  scope).
-- Both retrofit slices have landed and been archived (`users-minimal-ui`,
-  `community-minimal-ui` — see `openspec/changes/archive/`). "New slice =
-  domain + UI together" is now the steady state with no backlog behind
-  it. Every slice since `review-history` has been built this way from the
-  start. The most recent is `review-schedule` (FR-009 slice 1, archived
-  2026-10-06).
-- If a slice is about to be planned as API-only, ask explicitly
-  whether that's deliberate (e.g. a pure backend-to-backend concern)
-  before proceeding — don't let it happen silently again.
+- A new domain slice includes its **minimal** web UI in the same change.
+  Two early slices shipped API-only and needed a later retrofit (ADR-006,
+  2026-08-25 addendum). "Minimal" means no more UI than the slice's own
+  success criteria require.
+- If a slice is about to be planned as API-only, ask whether that is
+  deliberate (e.g. a pure backend-to-backend concern) before proceeding.
 
 ## Keeping `openspec/specs/` Current
 
-Every task follows the global ODD (Organic Driven Development) workflow.
-The SDD tooling (`/gentle-sdd-new` and the `sdd-*` phase skills) is no
-longer available, so SDD is not a route any more (2026-10-22).
-`openspec/specs/` is still the living specification of what the system
-does, and ODD work keeps it current. `openspec/changes/archive/` is the
-historical record of the SDD changes; nothing new is added there.
+Every task follows the global ODD (Organic Driven Development) workflow;
+the older SDD tooling is gone. `openspec/specs/` is the living
+specification of what the system does, and ODD work keeps it current.
+`openspec/changes/archive/` is the record of the SDD changes; add nothing
+there.
 
 At the start of every task that will change code, after the minimal
 exploration needed to classify it and before the first write, answer the
@@ -173,63 +159,18 @@ cascade + representative Prisma adapter`). No issue-linking (`Closes
 
 ## Verifying UI Changes
 
-Per the general rule to test UI changes in a real browser before calling
-them done: once a PR touches `apps/web/**`, actually
-start the dev server (`npm run dev` from the repo root runs both API and
-web via Turborepo; `apps/web` alone via `npm run dev --workspace=apps/web`,
-Vite) and exercise the feature in a browser (`claude-in-chrome` skill) —
-golden path and the edge cases the slice's spec calls out — before
-reporting the task complete. Passing unit/component/E2E tests verify
-correctness, not that the feature actually works end-to-end in the app;
-say so explicitly if a UI change was only test-verified, not
-browser-verified. In `review-export` PR 12, the browser pass caught a print
-bug that neither the tests nor the fresh review found. Headings printed
-near-white because `h1`/`h2` set their own `--text-h` color, which a print
-wrapper's forced black does not reach.
+Any change that touches `apps/web/**` is exercised in a real browser before
+it is reported complete. Follow the `verify` skill
+(`.claude/skills/verify/SKILL.md`): it covers starting the app, logging in,
+the seeded data, and print and translation checks. If a UI change was only
+test-verified, say so explicitly.
 
-Practicalities learned so far:
+## Dev Database
 
-- **Logging in**: Claude cannot type passwords. The user logs in, and
-  Claude drives the page after that.
-- **Printing**: the native print dialog blocks the Chrome extension. Check
-  print CSS by copying the `@media print` rules into a screen `<style>`
-  via `javascript_tool` and taking a screenshot. When a spec requires real
-  print-preview evidence, ask the user to open the preview.
-- **Dev data is seeded, not empty**: `prisma migrate reset` then
-  `prisma db seed` (see `README.md`) yields the admin
-  (`admin@sfmanager.local`) plus the `dev-seed-data` dataset, but only when
-  `NODE_ENV=development` is set in `apps/api/.env`; otherwise only the admin
-  and the default organization profile row exist. The dataset:
-  - Users (all with the public password `sf-manager-dev-1`):
-    `technician@`, `technician2@`, `companymgr@`, `rep@`, `manager@`
-    (`VIEW_ALL_REVIEWS`) and `manager-nocap@sf-manager.example`.
-  - Two companies (`Dev Seed Fire Safety A`/`B`), two communities (`Dev Seed
-Residences North`/`South`, two extinguishers each), one active
-    EXTINGUISHER x QUARTERLY template and one active EXTINGUISHER x ANNUAL
-    template, four completed sessions (three QUARTERLY, one ANNUAL in North)
-    and one draft.
-  - Seeded rows are named `Dev Seed ...`, and seeded users have
-    `@sf-manager.example` emails; anything else is QA data. Every run
-    overwrites the organization profile. Otherwise the seed is additive and
-    never repairs a drifted row: after hand edits, reset again.
-  - The web app has no search in the user or community lists yet. Find ids
-    with `psql` via `docker compose exec -T postgres` and hand the user
-    direct URLs.
-  - Change dev-DB rows directly only with the user's OK, and restore them
-    afterwards.
-  - Get the user's explicit OK before attempting `migrate reset` at all.
-    Prisma then refuses it when an AI agent runs it, and needs
-    `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION` set to the exact text of
-    a consent given after its warning. When it refuses, show the user the
-    warning and ask again, then rerun with their reply as the value.
-- **Dev-DB pollution**: since `hermetic-integration-tests`, each
-  `npm run test:integration` run gets its own freshly created, uniquely
-  named database — it never reads or writes `sfmanager`. Running the full
-  integration suite, including concurrently in multiple terminals, is safe
-  and routine; it does not soft-delete the seeded admin or touch dev data
-  in any way. If `sfmanager` itself ever needs resetting (e.g. after manual
-  row edits for QA), see the one-time dev reset procedure in `README.md`.
-- **Locale**: the web app has a language selector (nav and login page), so
-  ES/CA can be verified in the browser. The choice persists in
-  `localStorage['sf-manager.locale']`; without it the browser language
-  applies (else `en`).
+- Change rows in the dev database (`sfmanager`) directly only with the
+  user's OK, and restore them afterwards. Get their explicit OK before
+  attempting `prisma migrate reset`; the `verify` skill has the procedure.
+- **Dev-DB pollution**: each `npm run test:integration` run gets its own
+  freshly created, uniquely named database and never touches `sfmanager`.
+  Running the full integration suite, including concurrently in several
+  terminals, is safe and routine.
