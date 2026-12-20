@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
@@ -48,21 +49,29 @@ function sessionWithStatus(status: 'draft' | 'completed') {
   };
 }
 
+// A data router, like the app's: the page's leave guard uses useBlocker,
+// which throws under a declarative <MemoryRouter>.
 function renderPage() {
-  return render(
-    <MemoryRouter initialEntries={[`/review-sessions/${SESSION_ID}/elements/${CODE}`]}>
-      <Routes>
-        <Route
-          path="/review-sessions/:sessionId/elements/:code"
-          element={<ReviewSessionElementPage />}
-        />
-        <Route
-          path="/review-sessions/:sessionId"
-          element={<div data-testid="detail-page">detail</div>}
-        />
-      </Routes>
-    </MemoryRouter>,
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/review-sessions/:sessionId/elements/:code',
+        element: <ReviewSessionElementPage />,
+      },
+      {
+        path: '/review-sessions/:sessionId',
+        element: <div data-testid="detail-page">detail</div>,
+      },
+    ],
+    {
+      initialEntries: [
+        `/review-sessions/${SESSION_ID}`,
+        `/review-sessions/${SESSION_ID}/elements/${CODE}`,
+      ],
+      initialIndex: 1,
+    },
   );
+  return { router, ...render(<RouterProvider router={router} />) };
 }
 
 const recordedYesYes = {
@@ -682,5 +691,161 @@ describe('ReviewSessionElementPage', () => {
       );
       expect(screen.queryByTestId('review-session-element-save')).not.toBeInTheDocument();
     });
+  });
+});
+
+// review-session-ui "Leaving an Element With Unsaved Answers".
+describe('ReviewSessionElementPage leave guard', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedResolveElementByCode.mockResolvedValue(resolved);
+    mockedReadReviewSession.mockResolvedValue(sessionWithStatus('draft'));
+    mockedListReviewPhotos.mockResolvedValue([]);
+  });
+
+  async function answer(questionId: string, value: string) {
+    fireEvent.click(
+      await screen.findByTestId(`review-session-element-answer-${questionId}-${value}`),
+    );
+  }
+
+  function leaveDialog() {
+    // The photo section has a dialog of its own.
+    return screen.getByText('Leave without saving?').closest('dialog') as HTMLElement;
+  }
+
+  function unloadIsCancelled() {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+
+  it('asks on the back button with unsaved answers, and cancelling keeps them', async () => {
+    const { router } = renderPage();
+    await answer('q1', 'YES');
+
+    await act(() => router.navigate(-1));
+
+    expect(leaveDialog()).toHaveAttribute('open');
+    expect(leaveDialog()).toHaveTextContent('Leave without saving?');
+    expect(leaveDialog()).toHaveTextContent(
+      'What you entered for this element has not been saved and will be lost.',
+    );
+
+    fireEvent.click(within(leaveDialog()).getByTestId('confirm-dialog-cancel'));
+
+    expect(leaveDialog()).not.toHaveAttribute('open');
+    expect(screen.queryByTestId('detail-page')).not.toBeInTheDocument();
+    expect(screen.getByTestId('review-session-element-answer-q1-YES')).toBeChecked();
+    expect(mockedRecordEntry).not.toHaveBeenCalled();
+  });
+
+  it('leaves without saving when the user confirms', async () => {
+    const { router } = renderPage();
+    await answer('q1', 'YES');
+    await act(() => router.navigate(-1));
+
+    fireEvent.click(within(leaveDialog()).getByTestId('confirm-dialog-confirm'));
+
+    expect(await screen.findByTestId('detail-page')).toBeInTheDocument();
+    expect(mockedRecordEntry).not.toHaveBeenCalled();
+  });
+
+  it.each(['mark', 'observations'])('asks with an unsaved %s edit', async (edit) => {
+    if (edit === 'observations') {
+      mockedResolveElementByCode.mockResolvedValue({
+        ...resolved,
+        entry: { ...recordedYesYes, reviewed: false, observations: 'Blocked', answers: [] },
+      });
+    }
+    const { router } = renderPage();
+    const mark = await screen.findByTestId('review-session-element-mark-unreviewed');
+    if (edit === 'mark') {
+      fireEvent.click(mark);
+    } else {
+      fireEvent.change(screen.getByTestId('review-session-element-observations'), {
+        target: { value: 'Locked room' },
+      });
+    }
+
+    await act(() => router.navigate(-1));
+
+    expect(leaveDialog()).toHaveAttribute('open');
+  });
+
+  it('asks the browser to confirm a reload or tab close only with unsaved answers', async () => {
+    renderPage();
+    await screen.findByTestId('review-session-element-question-q1');
+    expect(unloadIsCancelled()).toBe(false);
+
+    await answer('q1', 'YES');
+
+    expect(unloadIsCancelled()).toBe(true);
+  });
+
+  it('leaves without asking when nothing was entered', async () => {
+    const { router } = renderPage();
+    await screen.findByTestId('review-session-element-question-q1');
+
+    await act(() => router.navigate(-1));
+
+    expect(await screen.findByTestId('detail-page')).toBeInTheDocument();
+  });
+
+  it('leaves without asking when a recorded answer was changed and changed back', async () => {
+    mockedResolveElementByCode.mockResolvedValue({ ...resolved, entry: recordedYesYes });
+    const { router } = renderPage();
+    await answer('q1', 'NO');
+    expect(unloadIsCancelled()).toBe(true);
+    await answer('q1', 'YES');
+
+    await act(() => router.navigate(-1));
+
+    expect(await screen.findByTestId('detail-page')).toBeInTheDocument();
+  });
+
+  it('continues without asking after the answers were saved', async () => {
+    mockedRecordEntry.mockResolvedValue(undefined as never);
+    renderPage();
+    await saveYesYes();
+    // The save resolves outside act; flush the effect that updates the guard.
+    await act(async () => {});
+    expect(unloadIsCancelled()).toBe(false);
+
+    fireEvent.click(screen.getByTestId('review-session-element-continue'));
+
+    expect(await screen.findByTestId('detail-page')).toBeInTheDocument();
+  });
+
+  it('still asks when the save failed', async () => {
+    mockedRecordEntry.mockRejectedValue(new ApiError(0));
+    const { router } = renderPage();
+    await answer('q1', 'YES');
+    await answer('q2', 'YES');
+    fireEvent.click(screen.getByTestId('review-session-element-save'));
+    await screen.findByTestId('review-session-element-save-error');
+
+    await act(() => router.navigate(-1));
+
+    expect(leaveDialog()).toHaveAttribute('open');
+  });
+
+  it('still asks for an edit made while the save was in flight', async () => {
+    let finishSave: () => void = () => {};
+    mockedRecordEntry.mockReturnValue(
+      new Promise((resolve) => {
+        finishSave = () => resolve(undefined as never);
+      }),
+    );
+    const { router } = renderPage();
+    await answer('q1', 'YES');
+    await answer('q2', 'YES');
+    fireEvent.click(screen.getByTestId('review-session-element-save'));
+    await answer('q2', 'NO');
+    await act(async () => finishSave());
+
+    await act(() => router.navigate(-1));
+
+    expect(leaveDialog()).toHaveAttribute('open');
   });
 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createBrowserRouter, Route, Routes } from 'react-router';
+import { createBrowserRouter, Route, Routes, ScrollRestoration } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AppLayout } from './layout/AppLayout';
 import { AuthProvider } from './auth/AuthProvider';
@@ -100,7 +100,21 @@ export function AppRoutes() {
 // React Router's built-in "Unexpected Application Error!" screen.
 function App() {
   const [router] = useState(() =>
-    createBrowserRouter([{ path: '*', element: <AppRoutes />, errorElement: <PageCrashError /> }]),
+    createBrowserRouter([
+      {
+        path: '*',
+        // ScrollRestoration opens each new page at the top. Without it a page
+        // inherited the previous one's scroll position (a scanned element
+        // opened at its last question on a phone).
+        element: (
+          <>
+            <AppRoutes />
+            <ScrollRestoration />
+          </>
+        ),
+        errorElement: <PageCrashError />,
+      },
+    ]),
   );
   // demo-instance S6: the Demo banner sits above every page, the login page
   // included, on the public demo only.

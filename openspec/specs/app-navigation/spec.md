@@ -820,6 +820,18 @@ offered the item, and the existing reachability test MUST cover it unrelaxed.
 - THEN the schedule page MUST render and the "not authorized" view MUST NOT appear
 - AND the shipped reachability test MUST pass with the item included and without any exception or relaxation
 
+### Requirement: A New Page Opens at the Top
+
+Following a link or a control to another page MUST show that page from its
+top, whatever the scroll position of the page being left and however long the
+new page takes to load its content.
+
+#### Scenario: Opening an element from the bottom of a session page
+
+- GIVEN a user on a phone has scrolled to the bottom of a review session page
+- WHEN they enter or scan an element's code
+- THEN the element page MUST be scrolled to its top, and MUST stay there once its questions have loaded
+
 ### Requirement: An Unknown Path Shows a Not-Found Page
 
 A path that matches no route MUST NOT render a blank page. For a signed-in

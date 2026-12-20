@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useBlocker } from 'react-router';
 import { updateOrganizationProfileSchema } from '@sf-manager/validation';
 import {
   getOrganizationProfile,
@@ -12,6 +11,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert, StatusRegion } from '../components/Alert';
 import { useAlertMessage } from '../components/use-alert-message';
+import { useLeaveGuard } from '../components/use-leave-guard';
 import { isProfileIncomplete } from '../organization-profile/is-profile-incomplete';
 import { OrganizationLogoSummary } from '../organization-profile/OrganizationLogoSummary';
 
@@ -129,28 +129,7 @@ export function OrganizationProfilePage() {
   // EN-129: typed but not saved. Typing a field back to its saved value
   // makes it clean again.
   const hasUnsavedEdits = REQUIRED_FIELDS.some((field) => values[field] !== saved[field]);
-  // Any in-app navigation away from this page (Change logo, a nav link,
-  // back/forward) waits for the admin to confirm. Needs the data router set
-  // up in App.tsx. Reloading or closing the tab is the unload guard below.
-  const leaveBlocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      hasUnsavedEdits && currentLocation.pathname !== nextLocation.pathname,
-  );
-
-  // EN-131: reloading or closing the tab with unsaved edits asks first. The
-  // browser shows its own prompt; its text is not ours to set.
-  useEffect(() => {
-    if (!hasUnsavedEdits) {
-      return;
-    }
-    function handleBeforeUnload(event: BeforeUnloadEvent) {
-      event.preventDefault();
-      // Legacy browsers (Chrome/Edge before 119) need returnValue set.
-      event.returnValue = true;
-    }
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasUnsavedEdits]);
+  const leaveBlocker = useLeaveGuard(hasUnsavedEdits);
 
   function handleChange(field: ProfileFieldKey, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
