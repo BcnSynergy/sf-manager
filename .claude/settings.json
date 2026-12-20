@@ -11,6 +11,7 @@
       "Bash(git checkout -f *)",
       "Bash(git checkout --force *)",
       "Bash(git switch -f *)",
+      "Bash(git switch --force *)",
       "Bash(git switch --discard-changes *)",
       "Bash(git restore .)",
       "Bash(git restore * .)",
