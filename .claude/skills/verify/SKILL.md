@@ -1,15 +1,14 @@
 ---
 name: verify
-description: Check an SF-Manager change in the running app before reporting it complete. Use for every change that touches apps/web/**, and whenever a change needs the dev server, the seeded dev data, or a browser check (golden path, spec edge cases, print layout, ES/CA translations).
+description: Check an SF-Manager change in the running app before reporting it complete. Use for every change that touches apps/web/**, and whenever a change needs the dev server, the seeded dev data, a dev database reset, or a browser check (golden path, spec edge cases, print layout, ES/CA translations).
 ---
 
 # Verify a change in the running app
 
 Passing tests show that the code is correct, not that the feature works in
 the app. In `review-export` PR 12 the browser pass found headings that
-printed near-white: `h1`/`h2` set their own `--text-h` color, which a print
-wrapper's forced black does not reach. Neither the tests nor the fresh
-review had caught it.
+printed near-white: they set their own color, which the print wrapper's forced
+black did not reach. Neither the tests nor the fresh review had caught it.
 
 ## 1. Start the app
 
@@ -28,8 +27,8 @@ npm run dev
 - First run on a machine: follow "Setup" in `README.md`.
 - After `npm ci`, run `npm run prisma:generate -w apps/api`. Without it the
   API fails to start, and the symptom in the browser is a broken login.
-- `apps/api/.env` is blocked by a deny rule. Ask the user about its values
-  instead of reading it.
+- Do not read `apps/api/.env`: it holds secrets. Ask the user about its
+  values.
 
 ## 2. Log in
 
@@ -64,12 +63,12 @@ Some checks need more:
 "Setup" step 4 in `README.md` describes the seeded dataset.
 
 - Seeded rows are named `Dev Seed ...` and seeded users have
-  `@sf-manager.example` emails (the admin is `admin@sfmanager.local`).
-  Anything else is QA data.
-- Only the admin and the default organization profile row exist when
-  `NODE_ENV=development` is missing from `apps/api/.env`.
+  `@sf-manager.example` emails (the admin is `SEED_ADMIN_EMAIL`,
+  by convention `admin@sfmanager.local`). Anything else is QA data.
+- Only the admin and the default organization profile row exist unless
+  `apps/api/.env` sets `NODE_ENV` to exactly `development`.
 - The seed never repairs a row that was edited by hand, and every run
-  overwrites the organization profile.
+  overwrites the organization profile. To undo hand edits, reset.
 - Change rows directly only with the user's OK, and restore them
   afterwards.
 
@@ -80,7 +79,7 @@ before trying it. The commands are in `README.md`, "One-time dev database
 reset".
 
 Prisma refuses `migrate reset` when an AI agent runs it. Show the user its
-warning and ask again. Then rerun it with
+warning and ask again. Only if they agree, rerun it with
 `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION` set to the exact text of
 their reply. A consent given before the warning does not count.
 
