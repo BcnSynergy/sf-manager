@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createBrowserRouter, Route, Routes } from 'react-router';
+import { createBrowserRouter, Route, Routes, ScrollRestoration } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { AppLayout } from './layout/AppLayout';
 import { AuthProvider } from './auth/AuthProvider';
@@ -92,15 +92,29 @@ export function AppRoutes() {
 // <BrowserRouter>). One catch-all route renders AppRoutes, which keeps the
 // declarative <Routes> tree above as the single route table and lets tests
 // keep mounting it in a MemoryRouter, as long as the pages they render do not
-// call useBlocker (App.test.tsx stubs every page; a test that renders the
-// organization profile page needs createMemoryRouter). Navigation only: no loaders or
+// call useBlocker (App.test.tsx stubs every page; a test that renders a page
+// using useLeaveGuard needs createMemoryRouter). Navigation only: no loaders or
 // actions, so data fetching stays in the pages and api/ modules, not in
 // route definitions. EN-134: an error that escapes every page boundary (for
 // example one thrown by AppLayout itself) renders PageCrashError instead of
 // React Router's built-in "Unexpected Application Error!" screen.
 function App() {
   const [router] = useState(() =>
-    createBrowserRouter([{ path: '*', element: <AppRoutes />, errorElement: <PageCrashError /> }]),
+    createBrowserRouter([
+      {
+        path: '*',
+        // ScrollRestoration opens each new page at the top. Without it a page
+        // inherited the previous one's scroll position (a scanned element
+        // opened at its last question on a phone).
+        element: (
+          <>
+            <AppRoutes />
+            <ScrollRestoration />
+          </>
+        ),
+        errorElement: <PageCrashError />,
+      },
+    ]),
   );
   // demo-instance S6: the Demo banner sits above every page, the login page
   // included, on the public demo only.

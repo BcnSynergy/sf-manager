@@ -816,6 +816,26 @@ describe('OrganizationProfilePage leave guard', () => {
 
     expect(await screen.findByTestId('logo-page-stub')).toBeInTheDocument();
   });
+
+  it('closes the question when the save in flight succeeds after all', async () => {
+    let finishSave: () => void = () => {};
+    mockedUpdateOrganizationProfile.mockReturnValue(
+      new Promise((resolve) => {
+        finishSave = () => resolve({ ...filledProfile, name: 'Edited name' });
+      }),
+    );
+    const { router } = renderPage();
+    await editName('Edited name');
+    fireEvent.click(screen.getByTestId('organization-profile-submit'));
+    fireEvent.click(screen.getByRole('link', { name: 'Change logo' }));
+    expect(leaveDialog()).toHaveAttribute('open');
+
+    await act(async () => finishSave());
+
+    await waitFor(() => expect(leaveDialog()).not.toHaveAttribute('open'));
+    expect(router.state.location.pathname).toBe('/organization-profile');
+    expect(screen.getByTestId('organization-profile-name')).toHaveValue('Edited name');
+  });
 });
 
 // EN-131: reloading or closing the tab with unsaved edits asks first, through

@@ -162,6 +162,8 @@ saved values, or edits already saved) the page MUST be left without
 asking. Reloading or closing the browser tab with such a difference MUST
 first ask through the browser's own confirmation prompt, whose text the page
 does not set; with no such difference the tab MUST unload without asking.
+If a save in progress succeeds while the confirmation is open, the
+confirmation MUST close and the admin MUST stay on the page.
 Logging out or the session ending is not covered, as they end the session
 before any navigation. (Added by EN-129; reload and tab close added by EN-131.)
 

@@ -1304,6 +1304,14 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/web/src/pages/CommunitiesListPage.tsx`. Origin:
   `en-297-stale-community-row` fresh review S-2, 2026-12-14.
 
+- **EN-300** (web): going back does not return to the previous scroll
+  position on pages that load their data after navigating. React Router
+  restores it while the page still shows its short loading state, so it is
+  cut to that height (seen in Chrome at 412x650: left at 745, back at 129).
+  Keep the loaded data across navigations, or restore once it has loaded.
+  Evidence: `ScrollRestoration` in `apps/web/src/App.tsx`. Origin:
+  `review-answer-guard` browser check, 2026-12-20.
+
 ## Done
 
 - **EN-297** (web): done (`en-297-stale-community-row` PR 1/1, #551). When

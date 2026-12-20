@@ -11,7 +11,9 @@ import {
 } from '../api/review-session';
 import { PageHeader } from '../components/PageHeader';
 import { Alert, StatusRegion } from '../components/Alert';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useAlertMessage } from '../components/use-alert-message';
+import { useLeaveGuard } from '../components/use-leave-guard';
 import { mapAnswerValueToLabelKey } from '../review-session/answer-value-labels';
 import { mapApiErrorToMessageKey } from '../review-session/error-messages';
 import { ReviewPhotosSection } from '../review-session/ReviewPhotosSection';
@@ -19,6 +21,23 @@ import { ReviewPhotosSection } from '../review-session/ReviewPhotosSection';
 const ANSWER_VALUES: AnswerValue[] = ['YES', 'NO', 'NOT_APPLICABLE'];
 
 type LoadState = 'loading' | 'loaded' | 'error';
+
+interface FormValues {
+  answers: Map<string, AnswerValue>;
+  markUnreviewed: boolean;
+  observations: string;
+}
+
+const EMPTY_FORM: FormValues = { answers: new Map(), markUnreviewed: false, observations: '' };
+
+function isSameForm(a: FormValues, b: FormValues): boolean {
+  return (
+    a.markUnreviewed === b.markUnreviewed &&
+    a.observations === b.observations &&
+    a.answers.size === b.answers.size &&
+    [...a.answers].every(([questionId, value]) => b.answers.get(questionId) === value)
+  );
+}
 
 // review-session-ui spec "Code Entry, Typed or Scanned": this route is
 // reached by typing or scanning (EN-163) a code on
@@ -38,7 +57,16 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // control" (TD-39): the resolve response carries no session status, so the
 // session is read alongside it and a completed one renders its recorded
 // entry read-only instead of the answer form.
+//
+// Keyed by element: moving straight from one element to another (a history
+// jump) keeps this route mounted, and nothing entered for the first one may
+// reach the second.
 export function ReviewSessionElementPage() {
+  const { sessionId, code } = useParams<{ sessionId: string; code: string }>();
+  return <ElementAnswerPage key={`${sessionId}/${code}`} />;
+}
+
+function ElementAnswerPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { sessionId, code } = useParams<{ sessionId: string; code: string }>();
@@ -62,6 +90,13 @@ export function ReviewSessionElementPage() {
   const [saved, setSaved] = useState(false);
   // Counts edits, so a save that resolves after one is not confirmed.
   const editCount = useRef(0);
+  // The form as last loaded or saved. Anything different on screen is lost
+  // by leaving, so the guard asks first. Values hidden by the unreviewed mark
+  // count too: unticking it would show them again.
+  const [savedForm, setSavedForm] = useState<FormValues>(EMPTY_FORM);
+  const leaveBlocker = useLeaveGuard(
+    !isSameForm({ answers, markUnreviewed, observations }, savedForm),
+  );
 
   const loadElement = useCallback(() => {
     if (sessionId === undefined || code === undefined) {
@@ -75,9 +110,15 @@ export function ReviewSessionElementPage() {
         setResolved(result);
         setCompleted(session.status === 'completed');
         if (result.entry) {
-          setMarkUnreviewed(!result.entry.reviewed);
-          setObservations(result.entry.observations ?? '');
-          setAnswers(new Map(result.entry.answers.map((a) => [a.questionId, a.answer])));
+          const loaded: FormValues = {
+            answers: new Map(result.entry.answers.map((a) => [a.questionId, a.answer])),
+            markUnreviewed: !result.entry.reviewed,
+            observations: result.entry.observations ?? '',
+          };
+          setMarkUnreviewed(loaded.markUnreviewed);
+          setObservations(loaded.observations);
+          setAnswers(loaded.answers);
+          setSavedForm(loaded);
         }
         setLoadState('loaded');
       })
@@ -148,6 +189,7 @@ export function ReviewSessionElementPage() {
           })),
         });
       }
+      setSavedForm({ answers, markUnreviewed, observations });
       // An edit made while the request was in flight is not in what was
       // saved, so it gets no confirmation.
       setSaved(editCount.current === editsAtSave);
@@ -373,6 +415,15 @@ export function ReviewSessionElementPage() {
           </button>
         </div>
       </form>
+      <ConfirmDialog
+        open={leaveBlocker.state === 'blocked'}
+        title={t('reviewSession.element.leaveConfirmTitle')}
+        message={t('reviewSession.element.leaveConfirmMessage')}
+        confirmLabel={t('reviewSession.element.leaveConfirmLabel')}
+        tone="danger"
+        onConfirm={() => leaveBlocker.proceed?.()}
+        onCancel={() => leaveBlocker.reset?.()}
+      />
     </main>
   );
 }

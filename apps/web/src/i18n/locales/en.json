@@ -505,6 +505,9 @@
       "saveError": "This element could not be saved.",
       "saveConfirmation": "Saved. Enter the next element's code.",
       "backLabel": "Back to session",
+      "leaveConfirmTitle": "Leave without saving?",
+      "leaveConfirmMessage": "What you entered for this element has not been saved and will be lost.",
+      "leaveConfirmLabel": "Leave",
       "unreviewedLabel": "Not reviewed",
       "notRecorded": "No entry was recorded for this element in this session."
     },

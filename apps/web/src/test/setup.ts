@@ -20,3 +20,9 @@ if (
     this.dispatchEvent(new Event('close'));
   };
 }
+
+// jsdom has no layout: its scrollTo only logs "Not implemented". React Router's
+// ScrollRestoration (App.tsx) calls it on every navigation.
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => {};
+}

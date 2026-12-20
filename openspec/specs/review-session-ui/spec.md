@@ -278,6 +278,53 @@ has edited the form MUST NOT be confirmed.
 - WHEN the failure is shown
 - THEN a distinct error state MUST be shown and the user's entered answers MUST still be on screen
 
+### Requirement: Leaving an Element With Unsaved Answers
+
+When the answer form of an element holds something that differs from what was
+last loaded or saved (an answer, the unreviewed mark or its observations), any
+in-app navigation away from the page (a navigation link, the browser's back or
+forward) MUST first ask the user to confirm leaving. Cancelling MUST keep them
+on the page with everything they entered; confirming MUST leave and drop it,
+with no save request. With no such difference (nothing entered, changes
+undone, or everything saved) the page MUST be left without asking. Reloading
+or closing the browser tab with such a difference MUST first ask through the
+browser's own confirmation prompt, whose text the page does not set. Photos
+are stored as they are added, so they never count as unsaved. If a save in
+progress succeeds while the confirmation is open, the confirmation MUST close
+and the user MUST stay on the page. Logging out or the session ending is not
+covered.
+
+#### Scenario: Going back with unsaved answers asks first
+
+- GIVEN the user has answered at least one question without saving
+- WHEN they press the browser's back button and then cancel the confirmation
+- THEN they MUST stay on the element with their answers still selected, and no save request MUST be sent
+
+#### Scenario: Confirming leaves without saving
+
+- GIVEN the user has answered at least one question without saving
+- WHEN they navigate away and confirm leaving
+- THEN the destination page MUST be shown and no save request MUST be sent
+- AND if that page is another element, it MUST NOT show anything entered for the first one
+
+#### Scenario: Nothing unsaved, no confirmation
+
+- GIVEN the form matches what was last loaded or saved
+- WHEN the user navigates away, the continue control after a save included
+- THEN the destination page MUST be shown without a confirmation
+
+#### Scenario: A failed save, or an edit during a save, still asks
+
+- GIVEN a save failed, or the user edited the form while a save was in progress
+- WHEN they navigate away
+- THEN the confirmation MUST be shown
+
+#### Scenario: Reloading or closing the tab with unsaved answers asks first
+
+- GIVEN the user has answered at least one question without saving
+- WHEN they reload the page or close the browser tab
+- THEN the browser MUST first show its own confirmation prompt
+
 ### Requirement: Element Photos
 
 While answering an element of a `draft` session, the performer MUST be

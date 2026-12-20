@@ -505,6 +505,9 @@
       "saveError": "Aquest element no s'ha pogut desar.",
       "saveConfirmation": "Desat. Introdueix el codi del següent element.",
       "backLabel": "Tornar a la sessió",
+      "leaveConfirmTitle": "Sortir sense desar?",
+      "leaveConfirmMessage": "El que has introduït per a aquest element no s'ha desat i es perdrà.",
+      "leaveConfirmLabel": "Sortir",
       "unreviewedLabel": "No revisat",
       "notRecorded": "No s'ha registrat cap entrada per a aquest element en aquesta sessió."
     },

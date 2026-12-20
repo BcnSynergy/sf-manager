@@ -505,6 +505,9 @@
       "saveError": "Este elemento no se ha podido guardar.",
       "saveConfirmation": "Guardado. Introduce el código del siguiente elemento.",
       "backLabel": "Volver a la sesión",
+      "leaveConfirmTitle": "¿Salir sin guardar?",
+      "leaveConfirmMessage": "Lo que has introducido para este elemento no se ha guardado y se perderá.",
+      "leaveConfirmLabel": "Salir",
       "unreviewedLabel": "No revisado",
       "notRecorded": "No se registró ninguna entrada para este elemento en esta sesión."
     },
