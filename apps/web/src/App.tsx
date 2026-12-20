@@ -92,8 +92,8 @@ export function AppRoutes() {
 // <BrowserRouter>). One catch-all route renders AppRoutes, which keeps the
 // declarative <Routes> tree above as the single route table and lets tests
 // keep mounting it in a MemoryRouter, as long as the pages they render do not
-// call useBlocker (App.test.tsx stubs every page; a test that renders the
-// organization profile page needs createMemoryRouter). Navigation only: no loaders or
+// call useBlocker (App.test.tsx stubs every page; a test that renders a page
+// using useLeaveGuard needs createMemoryRouter). Navigation only: no loaders or
 // actions, so data fetching stays in the pages and api/ modules, not in
 // route definitions. EN-134: an error that escapes every page boundary (for
 // example one thrown by AppLayout itself) renders PageCrashError instead of

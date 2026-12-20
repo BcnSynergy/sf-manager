@@ -848,4 +848,62 @@ describe('ReviewSessionElementPage leave guard', () => {
 
     expect(leaveDialog()).toHaveAttribute('open');
   });
+
+  it('closes the question when the save in flight succeeds after all', async () => {
+    let finishSave: () => void = () => {};
+    mockedRecordEntry.mockReturnValue(
+      new Promise((resolve) => {
+        finishSave = () => resolve(undefined as never);
+      }),
+    );
+    const { router } = renderPage();
+    await answer('q1', 'YES');
+    await answer('q2', 'YES');
+    fireEvent.click(screen.getByTestId('review-session-element-save'));
+    await act(() => router.navigate(-1));
+    expect(leaveDialog()).toHaveAttribute('open');
+
+    await act(async () => finishSave());
+
+    await waitFor(() => expect(leaveDialog()).not.toHaveAttribute('open'));
+    expect(screen.getByTestId('review-session-element-saved')).toBeInTheDocument();
+  });
+
+  // A history jump of more than one step goes from one element straight to
+  // another, on the same route.
+  describe('moving straight to another element', () => {
+    const OTHER_CODE = 'BA98765432';
+
+    async function leaveForOtherElement() {
+      const { router } = renderPage();
+      await answer('q1', 'YES');
+      await act(() => router.navigate(`/review-sessions/${SESSION_ID}/elements/${OTHER_CODE}`));
+      fireEvent.click(within(leaveDialog()).getByTestId('confirm-dialog-confirm'));
+    }
+
+    it('does not carry the dropped answers over', async () => {
+      const other = { ...resolved, element: { ...resolved.element, name: 'Garage', id: 'e2' } };
+      mockedResolveElementByCode.mockImplementation((_session, code) =>
+        Promise.resolve(code === CODE ? resolved : other),
+      );
+
+      await leaveForOtherElement();
+
+      expect(await screen.findByText('Garage')).toBeInTheDocument();
+      expect(screen.getByTestId('review-session-element-answer-q1-YES')).not.toBeChecked();
+      expect(unloadIsCancelled()).toBe(false);
+    });
+
+    it('can go back to the session when the other element fails to load', async () => {
+      mockedResolveElementByCode.mockImplementation((_session, code) =>
+        code === CODE ? Promise.resolve(resolved) : Promise.reject(new ApiError(0)),
+      );
+
+      await leaveForOtherElement();
+      await screen.findByTestId('review-session-element-error');
+      fireEvent.click(screen.getByTestId('review-session-element-back'));
+
+      expect(await screen.findByTestId('detail-page')).toBeInTheDocument();
+    });
+  });
 });

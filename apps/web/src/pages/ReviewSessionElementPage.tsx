@@ -57,7 +57,16 @@ function isSameForm(a: FormValues, b: FormValues): boolean {
 // control" (TD-39): the resolve response carries no session status, so the
 // session is read alongside it and a completed one renders its recorded
 // entry read-only instead of the answer form.
+//
+// Keyed by element: moving straight from one element to another (a history
+// jump) keeps this route mounted, and nothing entered for the first one may
+// reach the second.
 export function ReviewSessionElementPage() {
+  const { sessionId, code } = useParams<{ sessionId: string; code: string }>();
+  return <ElementAnswerPage key={`${sessionId}/${code}`} />;
+}
+
+function ElementAnswerPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { sessionId, code } = useParams<{ sessionId: string; code: string }>();
@@ -82,7 +91,8 @@ export function ReviewSessionElementPage() {
   // Counts edits, so a save that resolves after one is not confirmed.
   const editCount = useRef(0);
   // The form as last loaded or saved. Anything different on screen is lost
-  // by leaving, so the guard asks first.
+  // by leaving, so the guard asks first. Values hidden by the unreviewed mark
+  // count too: unticking it would show them again.
   const [savedForm, setSavedForm] = useState<FormValues>(EMPTY_FORM);
   const leaveBlocker = useLeaveGuard(
     !isSameForm({ answers, markUnreviewed, observations }, savedForm),

@@ -25,5 +25,13 @@ export function useLeaveGuard(hasUnsavedEdits: boolean): Blocker {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedEdits]);
 
+  // The edits were saved while the question was open: there is nothing left
+  // to lose, so the question is withdrawn and the user stays on the page.
+  useEffect(() => {
+    if (!hasUnsavedEdits && blocker.state === 'blocked') {
+      blocker.reset();
+    }
+  }, [hasUnsavedEdits, blocker]);
+
   return blocker;
 }

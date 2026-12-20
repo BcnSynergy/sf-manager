@@ -303,6 +303,7 @@ the session ending is not covered.
 - GIVEN the user has answered at least one question without saving
 - WHEN they navigate away and confirm leaving
 - THEN the destination page MUST be shown and no save request MUST be sent
+- AND if that page is another element, it MUST NOT show anything entered for the first one
 
 #### Scenario: Nothing unsaved, no confirmation
 
