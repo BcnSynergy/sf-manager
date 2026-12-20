@@ -289,8 +289,10 @@ with no save request. With no such difference (nothing entered, changes
 undone, or everything saved) the page MUST be left without asking. Reloading
 or closing the browser tab with such a difference MUST first ask through the
 browser's own confirmation prompt, whose text the page does not set. Photos
-are stored as they are added, so they never count as unsaved. Logging out or
-the session ending is not covered.
+are stored as they are added, so they never count as unsaved. If a save in
+progress succeeds while the confirmation is open, the confirmation MUST close
+and the user MUST stay on the page. Logging out or the session ending is not
+covered.
 
 #### Scenario: Going back with unsaved answers asks first
 
