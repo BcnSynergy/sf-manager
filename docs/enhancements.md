@@ -1308,12 +1308,12 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-302** (web a11y): done (`en-301-302-action-focus` PR 1/1). After a
+- **EN-302** (web a11y): done (`en-301-302-action-focus` PR 1/1, #564). After a
   deletion, focus no longer leaves a control the user has moved to while the
   request was running. `useActionFocus` replaces `useHeadingFocus` and acts only
   when focus was lost (spec `web-focus-management`).
 
-- **EN-301** (web a11y): done (`en-301-302-action-focus` PR 1/1). An action that
+- **EN-301** (web a11y): done (`en-301-302-action-focus` PR 1/1, #564). An action that
   disables, replaces or removes its own control no longer drops keyboard
   focus to the document body: it goes back to the control, to the one that
   replaced it, or to the heading. Covers the lists, the edit pages, the
