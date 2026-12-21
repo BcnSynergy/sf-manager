@@ -197,11 +197,12 @@ project's Engram memory on 2026-10-09.
   since the edge proxy arrived on 2026-11-26. The cause is unknown: no
   earlier CI step was found that publishes port 443, and the logs did not say
   what held it. When that start fails, the script now prints the sockets on
-  ports 80 and 443, TCP sockets bound without listening, the Docker Engine
-  version and the containers. Next: read that output at the next failure
-  (`show_port_owners` says what an empty table means) and fix the cause. Do not add a retry before then, because it would
-  hide the evidence. Until then, rerun the failed job. Origin: fresh-context
-  review of PR #560, 2026-12-21.
+  ports 80 and 443, the TCP sockets `ss` does not show (candidates only), the
+  Docker Engine version and the containers. Next: read that output at the
+  next failure (the comment on `show_port_owners` says how) and fix the
+  cause. Do not add a retry before then, because it would hide the evidence.
+  Until then, rerun the failed job. Origin: fresh-context review of PR #560,
+  2026-12-21.
 
 ## Resolved
 

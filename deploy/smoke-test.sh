@@ -121,15 +121,17 @@ fail() {
 # for no password. ss does not show a socket that is bound but neither
 # listening nor connected, although it also blocks the port, so an empty
 # table means such a socket or a holder that is already gone. lsof lists
-# those sockets without their port: its lines are only candidates.
+# those sockets, but without their port and mixed with sockets that were never
+# bound and sockets inside containers (CI's Postgres, for example), so its
+# lines are only candidates.
 show_port_owners() {
   echo "smoke: sockets on ports 80 and 443:" >&2
   filter='( sport = :80 or sport = :443 )'
   sudo -n ss -tuanp "$filter" >&2 2>/dev/null ||
     ss -tuanp "$filter" >&2 ||
     echo "smoke: ss could not list the sockets" >&2
-  echo "smoke: TCP sockets bound without listening, on any port:" >&2
-  sudo -n lsof -nP 2>/dev/null | grep 'protocol: TCP' >&2 ||
+  echo "smoke: TCP sockets ss does not show (bound only, never bound, or in a container), port unknown:" >&2
+  sudo -n lsof -nP -Ki 2>/dev/null | grep 'protocol: TCP' >&2 ||
     echo "smoke: none found, or lsof could not run" >&2
   echo "smoke: Docker Engine version and containers:" >&2
   docker version --format '{{.Server.Version}}' >&2 || true
