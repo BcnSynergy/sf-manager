@@ -107,12 +107,12 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
       const photo = await uploadReviewPhoto(sessionId, elementId, compressed);
       setPhotos((current) => [...current, photo]);
     } catch (uploadError) {
+      showError(photoErrorKey(uploadError, 'reviewSession.photos.uploadError'));
       if (uploadError instanceof ApiError && uploadError.code === 'REVIEW_PHOTO_LIMIT_REACHED') {
         // Awaited, so focus is settled once the new list may have taken the
         // Add button away.
         await reloadPhotos();
       }
-      showError(photoErrorKey(uploadError, 'reviewSession.photos.uploadError'));
     } finally {
       setUploading(false);
       actionFinished();

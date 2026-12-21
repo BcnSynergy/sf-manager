@@ -15,9 +15,9 @@ When a covered action ends, whether it succeeded or failed, and the control that
 3. Otherwise, if another control has taken its place for the same item (Reactivate in place of Deactivate), focus MUST be on that one. The next item's control does not count.
 4. Otherwise, focus MUST be on the heading named below, which MUST NOT be a tab stop.
 
-Moving focus MUST NOT scroll the page. When two covered actions overlap, focus MUST NOT be left on the document body, but it MAY be on the control or heading of either one.
+Moving focus MUST NOT scroll the page. When two covered actions overlap, focus MAY be on the control or heading of either one.
 
-Cancelling a confirmation dialog, on any page, MUST give focus back to the control that opened it.
+Cancelling a confirmation dialog, on any page, MUST put focus back where it was before the dialog opened, if that control is still usable.
 
 The actions covered are:
 

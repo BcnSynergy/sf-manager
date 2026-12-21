@@ -22,6 +22,10 @@ if (
   };
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
     this.removeAttribute('open');
+    // Like a browser, a dialog already out of the document gives nothing back.
+    if (!this.isConnected) {
+      return;
+    }
     const previous = focusedBefore.get(this);
     (document.activeElement as HTMLElement | null)?.blur();
     if (previous instanceof HTMLElement) {
