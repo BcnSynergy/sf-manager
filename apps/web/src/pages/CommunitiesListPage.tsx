@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useAlertMessage } from '../components/use-alert-message';
+import { useHeadingFocus } from '../components/use-heading-focus';
 import {
   mapApiErrorToMessageKey,
   mapCommunityActionErrorToMessageKey,
@@ -27,6 +28,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // Server-Message String Coupling") — this page never reads `ApiError.message`.
 export function CommunitiesListPage() {
   const { t } = useTranslation();
+  const { headingRef, focusHeading } = useHeadingFocus();
   const [communities, setCommunities] = useState<Community[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
@@ -77,12 +79,14 @@ export function CommunitiesListPage() {
     try {
       await softDeleteCommunity(id);
       await loadCommunities();
+      focusHeading();
     } catch (error) {
       const apiError = error instanceof ApiError ? error : new ApiError(0);
       if (apiError.status === 404) {
         // EN-297: already deleted elsewhere, so drop its row. No refetch: if
         // it failed, the error page would replace the message below.
         setCommunities((current) => current.filter((community) => community.id !== id));
+        focusHeading();
       }
       showActionError(mapCommunityActionErrorToMessageKey(apiError));
     }
@@ -102,7 +106,7 @@ export function CommunitiesListPage() {
   if (loadState === 'error') {
     return (
       <main>
-        <PageHeader title={t('community.list.title')} />
+        <PageHeader title={t('community.list.title')} headingRef={headingRef} />
         <p className="sf-empty" data-testid="communities-list-error">
           {t(loadErrorKey ?? 'common.error.network')}
         </p>
@@ -112,7 +116,7 @@ export function CommunitiesListPage() {
 
   return (
     <main>
-      <PageHeader title={t('community.list.title')}>
+      <PageHeader title={t('community.list.title')} headingRef={headingRef}>
         <Link
           to="/communities/new"
           className="sf-btn sf-btn-primary"

@@ -119,13 +119,16 @@ without a manual reload.
 The system MUST let a `SYSTEM_ADMIN` soft-delete a question only after
 an explicit confirmation step. The confirmation MUST NOT warn of, or
 imply, a blocking template dependency — deletion is never blocked. On
-success, the row MUST disappear from the list without a manual reload.
+success, the row MUST disappear from the list without a manual reload,
+and keyboard focus MUST move to the page heading, without scrolling the
+page.
 
 #### Scenario: Confirmed soft-delete removes the question from the list
 
 - GIVEN the `SYSTEM_ADMIN` triggers soft-delete for an active question and confirms
 - WHEN the soft-delete succeeds
 - THEN that question MUST no longer appear in the list, without a manual reload
+- AND keyboard focus MUST be on the page heading
 
 #### Scenario: Soft-delete requires confirmation
 

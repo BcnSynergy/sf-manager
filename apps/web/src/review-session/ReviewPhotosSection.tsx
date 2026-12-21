@@ -128,6 +128,7 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
       // Already gone (removed elsewhere): drop it here too.
       if (removeError instanceof ApiError && removeError.code === 'REVIEW_PHOTO_NOT_FOUND') {
         setPhotos((current) => current.filter((photo) => photo.id !== photoId));
+        headingRef.current?.focus();
       }
       showError(photoErrorKey(removeError, 'reviewSession.photos.removeError'));
     } finally {

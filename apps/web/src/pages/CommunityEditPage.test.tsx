@@ -173,7 +173,7 @@ describe('CommunityEditPage', () => {
 
     await screen.findByTestId('community-edit-error');
 
-    await expectAlertFollowsLanguage('community-edit-error', 'community.error.validationFailed');
+    await expectAlertFollowsLanguage('community-edit-error', 'community.error.invalidDetails');
   });
 
   describe('design system', () => {

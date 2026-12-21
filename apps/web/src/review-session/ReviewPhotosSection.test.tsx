@@ -179,6 +179,7 @@ describe('ReviewPhotosSection', () => {
       'The photo could not be removed.',
     );
     expect(screen.getByTestId('review-photo-p1')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Photos' })).not.toHaveFocus();
 
     mockedDelete.mockRejectedValueOnce(new ApiError(404, 'REVIEW_PHOTO_NOT_FOUND'));
     fireEvent.click(screen.getByTestId('review-photo-remove-p2'));
@@ -187,6 +188,7 @@ describe('ReviewPhotosSection', () => {
     expect(screen.getByTestId('review-photos-error')).toHaveTextContent(
       'This photo no longer exists.',
     );
+    expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus();
   });
 
   it('read-only: shows the photos with no add or remove control', async () => {

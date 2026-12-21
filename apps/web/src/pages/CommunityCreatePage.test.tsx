@@ -147,7 +147,7 @@ describe('CommunityCreatePage', () => {
 
     await screen.findByTestId('community-create-error');
 
-    await expectAlertFollowsLanguage('community-create-error', 'community.error.validationFailed');
+    await expectAlertFollowsLanguage('community-create-error', 'community.error.invalidDetails');
   });
 
   describe('design system', () => {

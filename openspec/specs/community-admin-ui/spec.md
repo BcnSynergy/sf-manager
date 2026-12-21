@@ -83,7 +83,8 @@ The system MUST let a `SYSTEM_ADMIN` create a community by submitting
 `name`, `address`, and `locale`. Client-side validation against
 `createCommunitySchema` MUST run before any network request. On
 success, the new community MUST appear in the list without a manual
-page reload.
+page reload. When the API rejects the details with 400, the form MUST ask
+for valid community details, without mentioning a user.
 
 #### Scenario: Valid submission creates and lists the community
 
@@ -101,6 +102,15 @@ page reload.
 - THEN the form MUST show a validation error
 - AND no network request MUST be sent
 
+#### Scenario: The API rejects details the form accepted
+
+- GIVEN the `SYSTEM_ADMIN` submits details that pass the client-side
+  validation, in the create or the edit form
+- WHEN the request fails with 400
+- THEN a message asking for valid community details MUST be shown,
+  distinct from the assignment actions' message about a user
+- AND the entered values MUST stay in the form
+
 ### Requirement: Edit Community
 
 The system MUST let a `SYSTEM_ADMIN` edit an existing community's
@@ -108,7 +118,8 @@ The system MUST let a `SYSTEM_ADMIN` edit an existing community's
 `updateCommunitySchema`, prefilled from already-known community data.
 On success, the change MUST be visible on return to the list. When the
 API answers 404, the form MUST say that the community no longer exists,
-without mentioning a user.
+and when it answers 400, it MUST ask for valid community details, in both
+cases without mentioning a user.
 
 #### Scenario: Admin edits a community's fields
 
@@ -142,7 +153,8 @@ after an explicit confirmation step. On success, the row MUST
 disappear from the list without a manual page reload. When the API
 answers 404, the list page MUST say that the community no longer
 exists, without mentioning a user, and its row MUST disappear too.
-After any other failure the row MUST stay.
+After any other failure the row MUST stay. When the row disappears,
+keyboard focus MUST move to the page heading, without scrolling the page.
 
 #### Scenario: Confirmed soft-delete removes the community from the list
 
@@ -151,6 +163,7 @@ After any other failure the row MUST stay.
 - WHEN the soft-delete succeeds
 - THEN that community MUST no longer appear in the list, without a
   manual reload
+- AND keyboard focus MUST be on the page heading
 
 #### Scenario: Soft-delete requires confirmation
 
@@ -168,6 +181,7 @@ After any other failure the row MUST stay.
   distinct from the assignment actions' generic not-found message
 - AND that community MUST no longer appear in the list, without a
   manual reload
+- AND keyboard focus MUST be on the page heading
 
 #### Scenario: Any other failed deletion keeps the row
 

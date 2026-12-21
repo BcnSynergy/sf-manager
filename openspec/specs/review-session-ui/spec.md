@@ -368,6 +368,7 @@ and code only.
 - GIVEN the element has a photo in a draft session
 - WHEN the performer chooses to remove it and confirms
 - THEN the photo MUST be deleted and its thumbnail removed
+- AND keyboard focus MUST be on the photos heading, also when the photo had already been removed elsewhere
 - AND cancelling MUST send no request
 
 #### Scenario: A file the browser cannot read is not uploaded
