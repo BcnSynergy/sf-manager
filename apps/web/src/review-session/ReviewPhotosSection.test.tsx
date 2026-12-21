@@ -260,16 +260,23 @@ describe('ReviewPhotosSection', () => {
 
   it('reads the list again after a limit rejection, so the limit note shows', async () => {
     mockedList.mockResolvedValueOnce([photo('p1'), photo('p2')]);
-    mockedList.mockResolvedValueOnce([photo('p1'), photo('p2'), photo('p-other-tab')]);
+    // Not at once: focus must wait for the list that takes the Add button away.
+    mockedList.mockImplementationOnce(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(() => resolve([photo('p1'), photo('p2'), photo('p-other-tab')]), 20),
+        ),
+    );
     mockedCompress.mockResolvedValue(new Blob(['jpeg']));
     mockedUpload.mockRejectedValue(new ApiError(409, 'REVIEW_PHOTO_LIMIT_REACHED'));
     renderSection();
 
-    await screen.findByTestId('review-photos-add');
+    (await screen.findByTestId('review-photos-add')).focus();
     chooseFile();
 
     expect(await screen.findByTestId('review-photos-limit')).toBeInTheDocument();
     expect(screen.getByTestId('review-photo-p-other-tab')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus());
     expect(mockedList).toHaveBeenCalledTimes(2);
   });
 

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PageHeader } from './PageHeader';
 import { useActionFocus } from './use-action-focus';
 
-type Outcome = 'same' | 'replaced' | 'removed';
+type Outcome = 'same' | 'replaced' | 'removed' | 'disabled';
 
 function finish(outcome: Outcome) {
   window.dispatchEvent(new CustomEvent('finish-action', { detail: outcome }));
@@ -18,8 +18,9 @@ function Page() {
   const [outcome, setOutcome] = useState<Outcome>('same');
   useEffect(() => {
     function handleFinish(event: Event) {
-      setBusy(false);
-      setOutcome((event as CustomEvent<Outcome>).detail);
+      const next = (event as CustomEvent<Outcome>).detail;
+      setBusy(next === 'disabled');
+      setOutcome(next);
       actionFinished();
     }
     window.addEventListener('finish-action', handleFinish);
@@ -58,10 +59,13 @@ describe('useActionFocus', () => {
     startAction();
     // What a browser does with a focused control that becomes disabled.
     (document.activeElement as HTMLElement).blur();
+    const button = screen.getByRole('button', { name: 'Deactivate' });
+    const focus = vi.spyOn(button, 'focus');
 
     act(() => finish('same'));
 
-    expect(screen.getByRole('button', { name: 'Deactivate' })).toHaveFocus();
+    expect(button).toHaveFocus();
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
   });
 
   it('moves focus to the control that replaced it', () => {
@@ -82,6 +86,14 @@ describe('useActionFocus', () => {
 
     expect(heading).toHaveFocus();
     expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
+  it('moves focus to the heading when the control stays disabled but still has it', () => {
+    startAction();
+
+    act(() => finish('disabled'));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
   });
 
   it.each<Outcome>(['same', 'replaced', 'removed'])(

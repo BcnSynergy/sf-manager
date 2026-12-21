@@ -263,10 +263,11 @@ describe('ReviewSessionDetailPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('review-session-detail-discard'));
+    pressControl(await screen.findByTestId('review-session-detail-discard'));
     fireEvent.click(screen.getByTestId('confirm-dialog-cancel'));
 
     expect(mockedDiscardReviewSession).not.toHaveBeenCalled();
+    expect(screen.getByTestId('review-session-detail-discard')).toHaveFocus();
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

@@ -1308,7 +1308,8 @@ content type`). Today that is the only 415 it raises, but a future one
   focus to the document body: it goes back to the control, to the one that
   replaced it, or to the heading. Covers the lists, the edit pages, the
   community assignments, signing a session, the template builder and the
-  review photos (new spec `web-focus-management`). Form submit buttons are
+  review photos (new spec `web-focus-management`). Cancelling a dialog that is
+  mounted only while open now gives focus back too. Form submit buttons are
   EN-303.
 
 - **EN-299** (web a11y): done (`en-298-299-community-polish` PR 1/1, #563). When a

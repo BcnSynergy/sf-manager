@@ -18,6 +18,29 @@ function renderDialog(overrides: Partial<Parameters<typeof ConfirmDialog>[0]> = 
 }
 
 describe('ConfirmDialog', () => {
+  // Some pages mount it only while it is open, so cancelling removes it.
+  it('gives focus back to the control that opened it when it is unmounted while open', () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const { unmount } = render(
+      <ConfirmDialog
+        open
+        tone="danger"
+        title="Discard draft"
+        message="The draft is deleted."
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(opener).not.toHaveFocus();
+
+    unmount();
+
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+
   it('is not open when the open prop is false', () => {
     renderDialog({ open: false });
 

@@ -12,10 +12,12 @@ When a covered action ends, whether it succeeded or failed, and the control that
 
 1. If the user has moved to another control that is still usable, focus MUST stay there.
 2. Otherwise, if the control that started the action is still usable, focus MUST be on it.
-3. Otherwise, if another control has taken its place (Reactivate in place of Deactivate), focus MUST be on that one.
+3. Otherwise, if another control has taken its place for the same item (Reactivate in place of Deactivate), focus MUST be on that one. The next item's control does not count.
 4. Otherwise, focus MUST be on the heading named below, which MUST NOT be a tab stop.
 
-Moving focus MUST NOT scroll the page.
+Moving focus MUST NOT scroll the page. When two covered actions overlap, focus MUST NOT be left on the document body, but it MAY be on the control or heading of either one.
+
+Cancelling a confirmation dialog, on any page, MUST give focus back to the control that opened it.
 
 The actions covered are:
 
@@ -41,6 +43,12 @@ The organization logo section has its own rule (`organization-profile-admin-ui`)
 - WHEN the request fails
 - THEN the error message MUST be shown
 - AND focus MUST be on that question's Delete button
+
+#### Scenario: A cancelled confirmation gives focus back
+
+- GIVEN a keyboard user has opened the confirmation to discard a review session draft
+- WHEN they cancel it
+- THEN the draft MUST stay, and focus MUST be on the Discard draft button
 
 #### Scenario: One button replaces another
 

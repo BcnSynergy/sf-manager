@@ -330,16 +330,22 @@ describe('ReviewTemplateDetailPage', () => {
           { questionId: 'question-3', order: 3, text: 'Check the seal' },
         ],
       });
-      mockedListChecklistQuestions.mockResolvedValue([]);
+      mockedListChecklistQuestions.mockResolvedValue([{ ...annualQuestion, id: 'question-4' }]);
       mockedListReviewTemplates.mockResolvedValue([]);
       mockedSetReviewTemplateQuestions.mockRejectedValue(new ApiError(500));
 
       renderPage();
 
-      const heading = await screen.findByRole('heading', { level: 2, name: 'Questions' });
+      pressControl(await screen.findByTestId('review-template-detail-picker-add-question-4'));
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Add questions from the pool' }),
+      ).toHaveFocus();
+
+      const heading = screen.getByRole('heading', { level: 2, name: 'Questions' });
       const down = screen.getByTestId('review-template-detail-question-down-question-1');
       pressControl(down);
       expect(down).toHaveFocus();
+      pressControl(down);
       // Last now, so its Move down button is disabled.
       pressControl(down);
       expect(down).toBeDisabled();
@@ -409,9 +415,10 @@ describe('ReviewTemplateDetailPage', () => {
 
       renderPage();
 
-      fireEvent.click(await screen.findByTestId('review-template-detail-activate'));
+      pressControl(await screen.findByTestId('review-template-detail-activate'));
       expect(screen.getByTestId('confirm-dialog-confirm')).toHaveClass('sf-btn', 'sf-btn-primary');
       fireEvent.click(screen.getByTestId('confirm-dialog-cancel'));
+      expect(screen.getByTestId('review-template-detail-activate')).toHaveFocus();
 
       fireEvent.click(screen.getByTestId('review-template-detail-delete'));
       expect(screen.getByTestId('confirm-dialog-confirm')).toHaveClass('sf-btn', 'sf-btn-danger');

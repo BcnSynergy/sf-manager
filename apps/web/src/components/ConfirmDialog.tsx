@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type ConfirmDialogProps = {
@@ -52,6 +52,18 @@ export function ConfirmDialog({
       dialog.close();
     }
   }, [open]);
+
+  // Some callers mount this only while it is open. Removing an open <dialog>
+  // leaves focus on the document body; closing it first, while it is still in
+  // the document (hence a layout effect), gives focus back to the opener.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, []);
 
   return (
     <dialog

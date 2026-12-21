@@ -290,10 +290,11 @@ describe('AssignmentSection', () => {
     fireEvent.change(screen.getByTestId('representatives-assign-input'), {
       target: { value: 'user-new' },
     });
-    fireEvent.click(screen.getByTestId('representatives-assign-submit'));
+    pressControl(screen.getByTestId('representatives-assign-submit'));
 
     await waitFor(() => expect(ops.assign).toHaveBeenCalledWith('user-new'));
     expect(await screen.findByTestId('representatives-row-user-new')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('representatives-assign-submit')).toHaveFocus());
     expect(ops.list).toHaveBeenCalledTimes(2);
     // The picker is filtered by the refreshed rows, so the user who just got
     // a row is no longer offered and the selection is cleared.

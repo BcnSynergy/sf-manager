@@ -77,7 +77,7 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
   // After a limit rejection (a photo added elsewhere, for example in another
   // tab), the list here is stale: read it again so the limit note shows.
   function reloadPhotos() {
-    listReviewPhotos(sessionId, elementId)
+    return listReviewPhotos(sessionId, elementId)
       .then((listed) => {
         if (mountedRef.current) {
           setPhotos(listed);
@@ -108,7 +108,9 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
       setPhotos((current) => [...current, photo]);
     } catch (uploadError) {
       if (uploadError instanceof ApiError && uploadError.code === 'REVIEW_PHOTO_LIMIT_REACHED') {
-        reloadPhotos();
+        // Awaited, so focus is settled once the new list may have taken the
+        // Add button away.
+        await reloadPhotos();
       }
       showError(photoErrorKey(uploadError, 'reviewSession.photos.uploadError'));
     } finally {
