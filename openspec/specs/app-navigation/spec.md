@@ -822,15 +822,42 @@ offered the item, and the existing reachability test MUST cover it unrelaxed.
 
 ### Requirement: A New Page Opens at the Top
 
-Following a link or a control to another page MUST show that page from its
-top, whatever the scroll position of the page being left and however long the
-new page takes to load its content.
+Following a link or a control to another page, or opening a page by its
+address, MUST show that page from its top, whatever the scroll position of the
+page being left and however long the new page takes to load its content.
 
 #### Scenario: Opening an element from the bottom of a session page
 
 - GIVEN a user on a phone has scrolled to the bottom of a review session page
 - WHEN they enter or scan an element's code
 - THEN the element page MUST be scrolled to its top, and MUST stay there once its questions have loaded
+
+#### Scenario: Opening a page by its address in a tab already used
+
+- GIVEN a user has scrolled down a page
+- WHEN they open another page in the same tab by typing its address or from a bookmark
+- THEN that page MUST be at its top, and MUST stay there once its content has loaded
+
+### Requirement: Going Back Returns to the Previous Scroll Position
+
+Going back or forward in the browser's history, or reloading the page, MUST
+show the page at the scroll position it had when it was left, also when the
+page loads its content again after it is shown. If the page is now too short
+for that position, it MUST show its end. As soon as the user scrolls by any
+means, taps, clicks or presses a key, the system MUST NOT move the page any
+more, whatever loads later.
+
+#### Scenario: Going back to a list that loads again
+
+- GIVEN a user has scrolled down a list and opened one of its items
+- WHEN they press the browser's back button
+- THEN the list MUST be at the position they left it at once it has loaded
+
+#### Scenario: The user scrolls before the content has loaded
+
+- GIVEN a user has gone back to a page that is still loading its content
+- WHEN they scroll, tap, click or press a key, and the content then loads
+- THEN the page MUST NOT jump to the previous position
 
 ### Requirement: An Unknown Path Shows a Not-Found Page
 
