@@ -1288,16 +1288,33 @@ content type`). Today that is the only 415 it raises, but a future one
   the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
   review S-2, 2026-12-10.
 
-- **EN-301** (web a11y): when a confirmed deletion fails, the button that
-  opened the dialog loses keyboard focus on the pages that disable it while
-  the request runs: the dialog cannot hand focus back to a disabled button, so
-  it falls to the document body (seen in Chrome on the checklist questions
-  list). `OrganizationLogoSection.tsx` already solves it by focusing the
-  button once it is enabled again. Evidence: `disabled={deletingId ===
-question.id}` in `apps/web/src/pages/ChecklistQuestionsListPage.tsx`; the
-  edit pages with a delete button and `AssignmentSection.tsx` disable theirs
-  the same way (not checked in the browser). Origin:
-  `en-298-299-community-polish` browser check, 2026-12-21.
+- **EN-301** (web a11y): on several pages the control that had keyboard focus
+  is disabled, replaced or removed by its own action, so focus falls to the
+  document body. Seen in Chrome on the checklist questions list when a
+  deletion fails: the dialog cannot hand focus back to a button that is
+  disabled while the request runs. The rest was found by reading the code and
+  is not checked in a browser:
+  - failures: the edit pages with a delete button, and removing a photo in
+    `ReviewPhotosSection.tsx` (`busy`);
+  - successes: deactivating or reactivating in `AssignmentSection.tsx`,
+    completing in `ReviewSessionDetailPage.tsx`, activating in
+    `ReviewTemplateDetailPage.tsx`, decommissioning or reactivating in
+    `InspectableElementEditPage.tsx`;
+  - a row removed without a confirmation: `removeQuestion` in
+    `ReviewTemplateDetailPage.tsx`.
+
+  `OrganizationLogoSection.tsx` already handles both outcomes, and
+  `use-heading-focus.ts` covers rows that leave. Origin:
+  `en-298-299-community-polish` browser check and fresh review W-1,
+  2026-12-21.
+
+- **EN-302** (web a11y): after a deletion, focus moves to the page heading even
+  if the user has already moved to another control while the request was
+  running, which a slow connection makes possible. Move it only when it is on
+  the document body or in the removed row, and reword the specs that say it
+  MUST move. Evidence: `focusHeading` in
+  `apps/web/src/components/use-heading-focus.ts`. Origin:
+  `en-298-299-community-polish` fresh review S-2, 2026-12-21.
 
 ## Done
 

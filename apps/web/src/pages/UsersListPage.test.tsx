@@ -213,6 +213,23 @@ describe('UsersListPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
   });
 
+  it('keeps focus on the heading when the refetch after a deactivation fails', async () => {
+    mockedListUsers
+      .mockResolvedValueOnce([admin, otherUser])
+      .mockRejectedValueOnce(new ApiError(500));
+    mockedDeactivateUser.mockResolvedValue(undefined);
+
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId(`users-list-deactivate-${otherUser.id}`));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(await screen.findByTestId('users-list-error')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    // Still focusable in the error state; jsdom would keep focus without it.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
+  });
+
   it('does not deactivate when the confirmation dialog is cancelled', async () => {
     mockedListUsers.mockResolvedValue([admin, otherUser]);
 

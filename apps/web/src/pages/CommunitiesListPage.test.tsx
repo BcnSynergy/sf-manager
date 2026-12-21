@@ -168,6 +168,8 @@ describe('CommunitiesListPage', () => {
 
     expect(await screen.findByTestId('communities-list-error')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    // Still focusable in the error state; jsdom would keep focus without it.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
 
   it('does not delete when the confirmation dialog is cancelled', async () => {
