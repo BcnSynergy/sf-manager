@@ -1318,14 +1318,14 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-299** (web a11y): done (`en-298-299-community-polish` PR 1/1). When a
+- **EN-299** (web a11y): done (`en-298-299-community-polish` PR 1/1, #563). When a
   confirmed action removes a row, keyboard focus now moves to the page heading
   instead of falling back to the document body, without scrolling: communities,
   checklist questions and users. A photo already removed elsewhere now moves it
   to the photos heading too (specs `community-admin-ui`,
   `checklist-question-admin-ui`, `user-admin-ui`, `review-session-ui`).
 
-- **EN-298** (web UI copy): done (`en-298-299-community-polish` PR 1/1). A 400
+- **EN-298** (web UI copy): done (`en-298-299-community-polish` PR 1/1, #563). A 400
   when creating or editing a community now says "Enter valid community
   details." (en/es/ca) instead of the assignment wording "Enter a valid user
   ID." (spec `community-admin-ui`, _Create Community_ and _Edit Community_).
