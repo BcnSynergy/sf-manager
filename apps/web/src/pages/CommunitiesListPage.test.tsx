@@ -153,7 +153,7 @@ describe('CommunitiesListPage', () => {
     );
     expect(mockedListCommunities).toHaveBeenCalledTimes(2);
     // EN-299: the button that opened the dialog went with the row.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('keeps focus on the heading when the refetch after a deletion fails', async () => {
@@ -168,7 +168,7 @@ describe('CommunitiesListPage', () => {
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('communities-list-error')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     // Still focusable in the error state; jsdom would keep focus without it.
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
@@ -222,7 +222,7 @@ describe('CommunitiesListPage', () => {
     expect(screen.getByTestId(`communities-list-row-${communityB.id}`)).toBeInTheDocument();
     expect(mockedListCommunities).toHaveBeenCalledTimes(1);
     // EN-299: the button that opened the dialog went with the row.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('shows the message above the empty state when the missing community was the only one', async () => {

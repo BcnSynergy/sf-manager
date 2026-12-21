@@ -116,7 +116,7 @@ describe('ReviewPhotosSection', () => {
     expect(screen.queryByTestId('review-photos-add')).not.toBeInTheDocument();
     expect(screen.queryByTestId('review-photos-input')).not.toBeInTheDocument();
     // The Add button that opened the file picker is gone.
-    expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus());
   });
 
   it('reports a photo the browser cannot read, without uploading', async () => {
@@ -182,7 +182,7 @@ describe('ReviewPhotosSection', () => {
       'The photo could not be removed.',
     );
     expect(screen.getByTestId('review-photo-p1')).toBeInTheDocument();
-    expect(screen.getByTestId('review-photo-remove-p1')).toHaveFocus();
+    await waitFor(() => expect(screen.getByTestId('review-photo-remove-p1')).toHaveFocus());
 
     mockedDelete.mockRejectedValueOnce(new ApiError(404, 'REVIEW_PHOTO_NOT_FOUND'));
     pressControl(screen.getByTestId('review-photo-remove-p2'));
@@ -191,7 +191,7 @@ describe('ReviewPhotosSection', () => {
     expect(screen.getByTestId('review-photos-error')).toHaveTextContent(
       'This photo no longer exists.',
     );
-    expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus());
   });
 
   it('read-only: shows the photos with no add or remove control', async () => {
@@ -323,6 +323,6 @@ describe('ReviewPhotosSection', () => {
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(screen.queryByTestId('review-photo-p1')).not.toBeInTheDocument());
-    expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus());
   });
 });

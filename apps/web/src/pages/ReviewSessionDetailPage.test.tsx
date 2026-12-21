@@ -359,7 +359,7 @@ describe('ReviewSessionDetailPage', () => {
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await screen.findByTestId('review-session-detail-error');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
 

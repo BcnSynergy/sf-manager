@@ -357,7 +357,7 @@ describe('ReviewTemplateDetailPage', () => {
       const save = screen.getByTestId('review-template-detail-save');
       pressControl(save);
       await screen.findByTestId('review-template-detail-save-error');
-      expect(save).toHaveFocus();
+      await waitFor(() => expect(save).toHaveFocus());
     });
 
     it('names the currently active version in the activate confirmation (spec: Confirmation names the version being retired)', async () => {
