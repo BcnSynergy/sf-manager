@@ -6,17 +6,27 @@ import '@testing-library/jest-dom/vitest';
 // version: node_modules/jsdom/lib/jsdom/living/nodes/HTMLDialogElement-impl.js
 // has no method overrides at all. Minimal polyfill so components built on
 // the native <dialog> element (design.md Decision 4, ConfirmDialog) are
-// testable under RTL. Only toggles the reflected `open` attribute — jsdom
-// does not need to simulate real focus-trap/modality for component tests.
+// testable under RTL. Toggles the reflected `open` attribute and moves focus —
+// jsdom does not need to simulate real modality for component tests.
 if (
   typeof HTMLDialogElement !== 'undefined' &&
   typeof HTMLDialogElement.prototype.showModal !== 'function'
 ) {
+  // Focus goes in and comes back as in a browser: to the first control, then to
+  // the one focused before, or to the document body if that one cannot take it.
+  const focusedBefore = new WeakMap<HTMLDialogElement, Element | null>();
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    focusedBefore.set(this, document.activeElement);
     this.setAttribute('open', '');
+    this.querySelector<HTMLElement>('button')?.focus();
   };
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
     this.removeAttribute('open');
+    const previous = focusedBefore.get(this);
+    (document.activeElement as HTMLElement | null)?.blur();
+    if (previous instanceof HTMLElement) {
+      previous.focus();
+    }
     this.dispatchEvent(new Event('close'));
   };
 }

@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as maintenanceCompanyApi from '../api/maintenance-company';
 import { MaintenanceCompanyEditPage } from './MaintenanceCompanyEditPage';
 
@@ -238,7 +239,7 @@ describe('MaintenanceCompanyEditPage', () => {
 
     renderPage(companyA.id);
 
-    fireEvent.click(await screen.findByTestId('maintenance-company-edit-delete'));
+    pressControl(await screen.findByTestId('maintenance-company-edit-delete'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     const error = await screen.findByTestId('maintenance-company-edit-delete-error');
@@ -249,6 +250,9 @@ describe('MaintenanceCompanyEditPage', () => {
       'This tax ID is already in use by another active maintenance company.',
     );
     expect(screen.queryByTestId('maintenance-companies-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('maintenance-company-edit-delete')).toHaveFocus(),
+    );
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

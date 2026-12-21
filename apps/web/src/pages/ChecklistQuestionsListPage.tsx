@@ -11,8 +11,8 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
-import { useHeadingFocus } from '../components/use-heading-focus';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 import { mapApiErrorToMessageKey } from '../checklist-question/error-messages';
 import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
@@ -32,7 +32,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // Soft-Delete" — deletion is never blocked).
 export function ChecklistQuestionsListPage() {
   const { t } = useTranslation();
-  const { headingRef, focusHeading } = useHeadingFocus();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const [questions, setQuestions] = useState<ChecklistQuestion[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
@@ -69,6 +69,7 @@ export function ChecklistQuestionsListPage() {
   }, [loadQuestions]);
 
   function requestDelete(id: string) {
+    actionStarted();
     clearDeleteError();
     setPendingDeleteId(id);
   }
@@ -84,13 +85,13 @@ export function ChecklistQuestionsListPage() {
     try {
       await softDeleteChecklistQuestion(id);
       setQuestions((current) => current.filter((question) => question.id !== id));
-      focusHeading();
-      setDeletingId(null);
     } catch (caughtError) {
       showDeleteError(
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
+    } finally {
       setDeletingId(null);
+      actionFinished();
     }
   }
 

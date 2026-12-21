@@ -153,8 +153,8 @@ after an explicit confirmation step. On success, the row MUST
 disappear from the list without a manual page reload. When the API
 answers 404, the list page MUST say that the community no longer
 exists, without mentioning a user, and its row MUST disappear too.
-After any other failure the row MUST stay. When the row disappears,
-keyboard focus MUST move to the page heading, without scrolling the page.
+After any other failure the row MUST stay. Keyboard focus follows
+`web-focus-management`.
 
 #### Scenario: Confirmed soft-delete removes the community from the list
 
@@ -163,7 +163,8 @@ keyboard focus MUST move to the page heading, without scrolling the page.
 - WHEN the soft-delete succeeds
 - THEN that community MUST no longer appear in the list, without a
   manual reload
-- AND keyboard focus MUST be on the page heading
+- AND keyboard focus MUST be on the page heading, unless the user has moved
+  to another control
 
 #### Scenario: Soft-delete requires confirmation
 
@@ -181,7 +182,8 @@ keyboard focus MUST move to the page heading, without scrolling the page.
   distinct from the assignment actions' generic not-found message
 - AND that community MUST no longer appear in the list, without a
   manual reload
-- AND keyboard focus MUST be on the page heading
+- AND keyboard focus MUST be on the page heading, unless the user has moved
+  to another control
 
 #### Scenario: Any other failed deletion keeps the row
 

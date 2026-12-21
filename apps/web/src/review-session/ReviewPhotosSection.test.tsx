@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../i18n';
 import i18n from '../i18n';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as reviewPhotosApi from '../api/review-photos';
 import * as compressModule from './compress-photo';
 import { ReviewPhotosSection } from './ReviewPhotosSection';
@@ -106,7 +107,7 @@ describe('ReviewPhotosSection', () => {
     mockedUpload.mockResolvedValue(photo('p3'));
     renderSection();
 
-    await screen.findByTestId('review-photos-add');
+    (await screen.findByTestId('review-photos-add')).focus();
     chooseFile();
 
     expect(await screen.findByTestId('review-photos-limit')).toHaveTextContent(
@@ -114,6 +115,8 @@ describe('ReviewPhotosSection', () => {
     );
     expect(screen.queryByTestId('review-photos-add')).not.toBeInTheDocument();
     expect(screen.queryByTestId('review-photos-input')).not.toBeInTheDocument();
+    // The Add button that opened the file picker is gone.
+    expect(screen.getByRole('heading', { name: 'Photos' })).toHaveFocus();
   });
 
   it('reports a photo the browser cannot read, without uploading', async () => {
@@ -173,16 +176,16 @@ describe('ReviewPhotosSection', () => {
     mockedDelete.mockRejectedValueOnce(new ApiError(500));
     renderSection();
 
-    fireEvent.click(await screen.findByTestId('review-photo-remove-p1'));
+    pressControl(await screen.findByTestId('review-photo-remove-p1'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
     expect(await screen.findByTestId('review-photos-error')).toHaveTextContent(
       'The photo could not be removed.',
     );
     expect(screen.getByTestId('review-photo-p1')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Photos' })).not.toHaveFocus();
+    expect(screen.getByTestId('review-photo-remove-p1')).toHaveFocus();
 
     mockedDelete.mockRejectedValueOnce(new ApiError(404, 'REVIEW_PHOTO_NOT_FOUND'));
-    fireEvent.click(screen.getByTestId('review-photo-remove-p2'));
+    pressControl(screen.getByTestId('review-photo-remove-p2'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
     await waitFor(() => expect(screen.queryByTestId('review-photo-p2')).not.toBeInTheDocument());
     expect(screen.getByTestId('review-photos-error')).toHaveTextContent(
@@ -309,7 +312,7 @@ describe('ReviewPhotosSection', () => {
       screen.getByTestId('review-photo-link-p1'),
     );
 
-    fireEvent.click(screen.getByTestId('review-photo-remove-p1'));
+    pressControl(screen.getByTestId('review-photo-remove-p1'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(screen.queryByTestId('review-photo-p1')).not.toBeInTheDocument());

@@ -9,8 +9,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
-import { useHeadingFocus } from '../components/use-heading-focus';
 import { mapApiErrorToMessageKey } from '../users/error-messages';
 import { mapRoleToLabelKey } from '../users/role-labels';
 
@@ -34,7 +34,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // `maintenanceCompany.unknown` label instead of a blank cell or a crash.
 export function UsersListPage() {
   const { t } = useTranslation();
-  const { headingRef, focusHeading } = useHeadingFocus();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -113,6 +113,7 @@ export function UsersListPage() {
   }
 
   function requestDeactivate(id: string) {
+    actionStarted();
     clearActionError();
     setPendingDeactivateId(id);
   }
@@ -127,9 +128,10 @@ export function UsersListPage() {
     try {
       await deactivateUser(id);
       await loadUsers();
-      focusHeading();
     } catch (error) {
       showActionError(mapApiErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)));
+    } finally {
+      actionFinished();
     }
   }
 

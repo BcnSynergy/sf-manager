@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as checklistQuestionApi from '../api/checklist-question';
 import { ChecklistQuestionEditPage } from './ChecklistQuestionEditPage';
 
@@ -170,7 +171,7 @@ describe('ChecklistQuestionEditPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('checklist-question-edit-delete'));
+    pressControl(await screen.findByTestId('checklist-question-edit-delete'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await screen.findByTestId('checklist-question-edit-delete-error');
@@ -179,6 +180,7 @@ describe('ChecklistQuestionEditPage', () => {
       'checklist-question-edit-delete-error',
       'common.error.network',
     );
+    await waitFor(() => expect(screen.getByTestId('checklist-question-edit-delete')).toHaveFocus());
   });
 
   it('shows the generic not-found message when the server rejects with code: CHECKLIST_QUESTION_NOT_FOUND', async () => {

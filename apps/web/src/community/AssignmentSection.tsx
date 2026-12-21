@@ -4,6 +4,7 @@ import { ApiError } from '../api/client';
 import type { Assignment } from '../api/community';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapAssignmentStatusToLabelKey } from './assignment-status-labels';
 import { mapApiErrorToMessageKey } from './error-messages';
@@ -72,6 +73,7 @@ export function AssignmentSection({
   keys,
 }: AssignmentSectionProps) {
   const { t } = useTranslation();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const [rows, setRows] = useState<Assignment[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
@@ -153,6 +155,7 @@ export function AssignmentSection({
       return;
     }
 
+    actionStarted();
     setMutationPending(true);
     try {
       await ops.assign(userId);
@@ -162,10 +165,12 @@ export function AssignmentSection({
       showAssignError(resolveAssignErrorKey(error));
     } finally {
       setMutationPending(false);
+      actionFinished();
     }
   }
 
   function requestDeactivate(userId: string) {
+    actionStarted();
     clearAssignError();
     setPendingDeactivateUserId(userId);
   }
@@ -185,6 +190,7 @@ export function AssignmentSection({
       showAssignError(resolveAssignErrorKey(error));
     } finally {
       setMutationPending(false);
+      actionFinished();
     }
   }
 
@@ -192,6 +198,7 @@ export function AssignmentSection({
   // destructive action requiring it (spec "Representative/Technician
   // Assignment Lifecycle" only names deactivate as confirmation-gated).
   async function handleReactivate(userId: string) {
+    actionStarted();
     clearAssignError();
     setMutationPending(true);
     try {
@@ -201,6 +208,7 @@ export function AssignmentSection({
       showAssignError(resolveAssignErrorKey(error));
     } finally {
       setMutationPending(false);
+      actionFinished();
     }
   }
 
@@ -215,7 +223,9 @@ export function AssignmentSection({
 
   return (
     <section className="sf-section">
-      <h2>{t(keys.title)}</h2>
+      <h2 ref={headingRef} tabIndex={-1}>
+        {t(keys.title)}
+      </h2>
 
       {loadState === 'error' && (
         <p className="sf-empty" data-testid={`${testIdPrefix}-error`}>

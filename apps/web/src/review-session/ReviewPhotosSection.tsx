@@ -13,6 +13,7 @@ import type { ReviewSessionErrorCode } from '../api/review-session';
 import { Alert, StatusRegion } from '../components/Alert';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PhotoLink } from '../components/PhotoLink';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import type { MessageKey } from '../i18n/message-key';
 import { compressPhoto } from './compress-photo';
@@ -37,8 +38,8 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // desktop it opens a file picker. Each thumbnail links to the full photo.
 export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
   const { t } = useTranslation();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const inputRef = useRef<HTMLInputElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const mountedRef = useRef(true);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [photos, setPhotos] = useState<ReviewPhoto[]>([]);
@@ -92,6 +93,7 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
     if (!file) {
       return;
     }
+    actionStarted();
     clear();
     setUploading(true);
     try {
@@ -111,6 +113,7 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
       showError(photoErrorKey(uploadError, 'reviewSession.photos.uploadError'));
     } finally {
       setUploading(false);
+      actionFinished();
     }
   }
 
@@ -121,18 +124,15 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
     try {
       await deleteReviewPhoto(sessionId, photoId);
       setPhotos((current) => current.filter((photo) => photo.id !== photoId));
-      // The Remove button that had focus is gone; keep the keyboard user in
-      // the section.
-      headingRef.current?.focus();
     } catch (removeError) {
       // Already gone (removed elsewhere): drop it here too.
       if (removeError instanceof ApiError && removeError.code === 'REVIEW_PHOTO_NOT_FOUND') {
         setPhotos((current) => current.filter((photo) => photo.id !== photoId));
-        headingRef.current?.focus();
       }
       showError(photoErrorKey(removeError, 'reviewSession.photos.removeError'));
     } finally {
       setRemovingId(null);
+      actionFinished();
     }
   }
 
@@ -179,7 +179,10 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
                 <button
                   type="button"
                   className="sf-btn sf-btn-danger"
-                  onClick={() => setConfirmingId(photo.id)}
+                  onClick={() => {
+                    actionStarted();
+                    setConfirmingId(photo.id);
+                  }}
                   disabled={busy}
                   aria-label={t('reviewSession.photos.removeNumberedLabel', { number: index + 1 })}
                   data-testid={`review-photo-remove-${photo.id}`}

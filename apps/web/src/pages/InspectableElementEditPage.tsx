@@ -11,6 +11,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 import { mapApiErrorToMessageKey } from '../inspectable-element/error-messages';
@@ -38,6 +39,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 // updateInspectableElementSchema's `.nullable()`).
 export function InspectableElementEditPage() {
   const { t } = useTranslation();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const navigate = useNavigate();
   const { communityId, elementId } = useParams<{ communityId: string; elementId: string }>();
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -161,6 +163,7 @@ export function InspectableElementEditPage() {
   }
 
   function requestDelete() {
+    actionStarted();
     clearDeleteError();
     setPendingAction('delete');
   }
@@ -180,6 +183,7 @@ export function InspectableElementEditPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setDeleting(false);
+      actionFinished();
     }
   }
 
@@ -188,6 +192,7 @@ export function InspectableElementEditPage() {
   // (no scenario requires it, mirrors the asymmetry in the spec's own
   // scenario list).
   function requestDecommission() {
+    actionStarted();
     clearDecommissionError();
     setPendingAction('decommission');
   }
@@ -212,6 +217,7 @@ export function InspectableElementEditPage() {
       );
     } finally {
       setDecommissionSubmitting(false);
+      actionFinished();
     }
   }
 
@@ -221,6 +227,7 @@ export function InspectableElementEditPage() {
   }
 
   async function reactivate() {
+    actionStarted();
     await applyDeactivatedChange(false);
   }
 
@@ -263,7 +270,7 @@ export function InspectableElementEditPage() {
 
   return (
     <main>
-      <PageHeader title={t('inspectableElement.edit.title')} />
+      <PageHeader title={t('inspectableElement.edit.title')} headingRef={headingRef} />
       {/* noValidate: validation messages are ours (i18n-driven), not the
           browser's native, locale-inconsistent constraint-validation UI */}
       <form className="sf-form" onSubmit={handleSubmit} noValidate>

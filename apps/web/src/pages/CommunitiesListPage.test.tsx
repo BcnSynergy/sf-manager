@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as communityApi from '../api/community';
 import { CommunitiesListPage } from './CommunitiesListPage';
 
@@ -143,7 +144,7 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(mockedSoftDeleteCommunity).toHaveBeenCalledWith(communityA.id));
@@ -163,7 +164,7 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('communities-list-error')).toBeInTheDocument();
@@ -190,7 +191,7 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('communities-list-action-error')).toHaveTextContent(
@@ -198,6 +199,9 @@ describe('CommunitiesListPage', () => {
     );
     expect(screen.getByTestId(`communities-list-row-${communityA.id}`)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).not.toHaveFocus();
+    await waitFor(() =>
+      expect(screen.getByTestId(`communities-list-delete-${communityA.id}`)).toHaveFocus(),
+    );
   });
 
   // EN-297: a 404 means another admin already deleted it, so its row goes too.
@@ -208,7 +212,7 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('communities-list-action-error')).toHaveTextContent(
