@@ -832,6 +832,26 @@ new page takes to load its content.
 - WHEN they enter or scan an element's code
 - THEN the element page MUST be scrolled to its top, and MUST stay there once its questions have loaded
 
+### Requirement: Going Back Returns to the Previous Scroll Position
+
+Going back or forward in the browser's history MUST show the page at the
+scroll position it had when it was left, also when the page loads its content
+again after it is shown. If the page is now too short for that position, it
+MUST show its end. As soon as the user scrolls, taps, clicks or presses a key,
+the system MUST NOT move the page any more, whatever loads later.
+
+#### Scenario: Going back to a list that loads again
+
+- GIVEN a user has scrolled down a list and opened one of its items
+- WHEN they press the browser's back button
+- THEN the list MUST be at the position they left it at once it has loaded
+
+#### Scenario: The user scrolls before the content has loaded
+
+- GIVEN a user has gone back to a page that is still loading its content
+- WHEN they scroll, tap, click or press a key, and the content then loads
+- THEN the page MUST NOT jump to the previous position
+
 ### Requirement: An Unknown Path Shows a Not-Found Page
 
 A path that matches no route MUST NOT render a blank page. For a signed-in

@@ -1304,15 +1304,14 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/web/src/pages/CommunitiesListPage.tsx`. Origin:
   `en-297-stale-community-row` fresh review S-2, 2026-12-14.
 
-- **EN-300** (web): going back does not return to the previous scroll
-  position on pages that load their data after navigating. React Router
-  restores it while the page still shows its short loading state, so it is
-  cut to that height (seen in Chrome at 412x650: left at 745, back at 129).
-  Keep the loaded data across navigations, or restore once it has loaded.
-  Evidence: `ScrollRestoration` in `apps/web/src/App.tsx`. Origin:
-  `review-answer-guard` browser check, 2026-12-20.
-
 ## Done
+
+- **EN-300** (web): done (`en-300-back-scroll` PR 1/1). Going back or
+  forward now returns to the previous scroll position on pages that load
+  their data after navigating. `LateScrollRestoration` asks for the position
+  React Router saved again each time the page grows, until the user acts or
+  leaves (spec `app-navigation`, _Going Back Returns to the Previous Scroll
+  Position_). No page data is kept across navigations.
 
 - **EN-297** (web): done (`en-297-stale-community-row` PR 1/1, #551). When
   deleting a community fails with 404, its row now leaves the list along

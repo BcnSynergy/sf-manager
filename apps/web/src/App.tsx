@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { DemoBanner } from './demo/DemoBanner';
 import { DemoProvider } from './demo/DemoProvider';
 import { ProtectedRoute } from './auth/ProtectedRoute';
+import { LateScrollRestoration } from './components/LateScrollRestoration';
 import { NotFound } from './components/NotFound';
 import { lazyWithChunkError } from './components/page-chunk';
 import { PageCrashError, PageSuspense } from './components/PageSuspense';
@@ -98,24 +99,29 @@ export function AppRoutes() {
 // route definitions. EN-134: an error that escapes every page boundary (for
 // example one thrown by AppLayout itself) renders PageCrashError instead of
 // React Router's built-in "Unexpected Application Error!" screen.
+function createAppRouter() {
+  const router: ReturnType<typeof createBrowserRouter> = createBrowserRouter([
+    {
+      path: '*',
+      // ScrollRestoration opens each new page at the top. Without it a page
+      // inherited the previous one's scroll position (a scanned element
+      // opened at its last question on a phone). LateScrollRestoration
+      // finishes the way back to a page that loads its data (EN-300).
+      element: (
+        <>
+          <AppRoutes />
+          <ScrollRestoration />
+          <LateScrollRestoration getSavedPosition={() => router.state.restoreScrollPosition} />
+        </>
+      ),
+      errorElement: <PageCrashError />,
+    },
+  ]);
+  return router;
+}
+
 function App() {
-  const [router] = useState(() =>
-    createBrowserRouter([
-      {
-        path: '*',
-        // ScrollRestoration opens each new page at the top. Without it a page
-        // inherited the previous one's scroll position (a scanned element
-        // opened at its last question on a phone).
-        element: (
-          <>
-            <AppRoutes />
-            <ScrollRestoration />
-          </>
-        ),
-        errorElement: <PageCrashError />,
-      },
-    ]),
-  );
+  const [router] = useState(createAppRouter);
   // demo-instance S6: the Demo banner sits above every page, the login page
   // included, on the public demo only.
   return (
