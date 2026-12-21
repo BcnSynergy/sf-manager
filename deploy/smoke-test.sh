@@ -115,8 +115,24 @@ fail() {
   exit 1
 }
 
+# TD-67: on CI, binding port 443 sometimes fails with "address already in
+# use". Show what holds the edge proxy's ports. Every socket state is listed,
+# not only listeners; process names of other users need root, hence sudo when
+# it asks for no password.
+show_port_owners() {
+  echo "smoke: sockets on ports 80 and 443, then containers:" >&2
+  filter='( sport = :80 or sport = :443 )'
+  sudo -n ss -tuanp "$filter" >&2 2>/dev/null ||
+    ss -tuanp "$filter" >&2 ||
+    echo "smoke: ss could not list the sockets" >&2
+  docker ps -a >&2 || true
+}
+
 # The edge proxy creates the sf-edge network the stack joins.
-edge up -d || fail "docker compose up of the edge proxy failed"
+edge up -d || {
+  show_port_owners
+  fail "docker compose up of the edge proxy failed"
+}
 compose up -d --build || fail "docker compose up failed"
 
 # The API applies migrations before it listens, so allow it a while. $1

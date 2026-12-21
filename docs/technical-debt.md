@@ -189,6 +189,19 @@ project's Engram memory on 2026-10-09.
   dependency), and do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
+- **TD-67**: CI's `Images` step (`deploy/smoke-test.sh`) sometimes fails
+  when it starts the edge proxy, before it builds any image. Binding
+  `0.0.0.0:443` is refused with `address already in use`. Three runs failed
+  on their first attempt and passed when rerun: 48789645500 (2026-12-11),
+  50650144184 (2026-12-20) and 50747174106 (2026-12-21), out of about 180
+  since the edge proxy arrived on 2026-11-26. The cause is unknown: no
+  earlier CI step was found that publishes port 443, and the logs did not say
+  what held it. The script now prints the sockets on ports 80 and 443 and the
+  containers when that start fails. Next: read that output at the next
+  failure and fix the cause. Do not add a retry before then, because it would
+  hide the evidence. Until then, rerun the failed job. Origin: fresh-context
+  review of PR #560, 2026-12-21.
+
 ## Resolved
 
 - **TD-60**: in CI's `publish` job, a failed `git ls-remote` (network,
