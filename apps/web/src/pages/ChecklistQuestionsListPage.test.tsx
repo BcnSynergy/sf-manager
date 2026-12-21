@@ -116,6 +116,8 @@ describe('ChecklistQuestionsListPage', () => {
       ).not.toBeInTheDocument(),
     );
     expect(mockedListChecklistQuestions).toHaveBeenCalledTimes(1);
+    // EN-299: the button that opened the dialog went with the row.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
   });
 
   it('does not delete when the confirmation dialog is cancelled', async () => {

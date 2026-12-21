@@ -331,7 +331,8 @@ email and full name.", and marked no field.)
 The system MUST let a `SYSTEM_ADMIN` deactivate a user only after an
 explicit confirmation step. The deactivate action MUST be
 unavailable on the `SYSTEM_ADMIN`'s own row. On success, the user
-MUST be removed from the list.
+MUST be removed from the list, and keyboard focus MUST move to the page
+heading, without scrolling the page.
 
 #### Scenario: Confirmed deactivation removes the user from the list
 
@@ -339,6 +340,7 @@ MUST be removed from the list.
   user and confirms
 - WHEN the deactivation succeeds
 - THEN that user MUST no longer appear in the list
+- AND keyboard focus MUST be on the page heading
 
 #### Scenario: Deactivation unavailable on the admin's own row
 

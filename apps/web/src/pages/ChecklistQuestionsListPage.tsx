@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useAlertMessage } from '../components/use-alert-message';
+import { useHeadingFocus } from '../components/use-heading-focus';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 import { mapApiErrorToMessageKey } from '../checklist-question/error-messages';
 import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
@@ -31,6 +32,7 @@ type LoadState = 'loading' | 'loaded' | 'error';
 // Soft-Delete" — deletion is never blocked).
 export function ChecklistQuestionsListPage() {
   const { t } = useTranslation();
+  const { headingRef, focusHeading } = useHeadingFocus();
   const [questions, setQuestions] = useState<ChecklistQuestion[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
@@ -82,6 +84,7 @@ export function ChecklistQuestionsListPage() {
     try {
       await softDeleteChecklistQuestion(id);
       setQuestions((current) => current.filter((question) => question.id !== id));
+      focusHeading();
       setDeletingId(null);
     } catch (caughtError) {
       showDeleteError(
@@ -105,7 +108,7 @@ export function ChecklistQuestionsListPage() {
   if (loadState === 'error') {
     return (
       <main>
-        <PageHeader title={t('checklistQuestion.list.title')} />
+        <PageHeader title={t('checklistQuestion.list.title')} headingRef={headingRef} />
         <p className="sf-empty" data-testid="checklist-question-list-error">
           {t(loadErrorKey ?? 'common.error.network')}
         </p>
@@ -125,7 +128,7 @@ export function ChecklistQuestionsListPage() {
 
   return (
     <main>
-      <PageHeader title={t('checklistQuestion.list.title')}>
+      <PageHeader title={t('checklistQuestion.list.title')} headingRef={headingRef}>
         <Link
           to="/checklist-questions/new"
           className="sf-btn sf-btn-primary"

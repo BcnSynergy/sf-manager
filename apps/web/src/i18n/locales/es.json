@@ -121,6 +121,7 @@
       "ineligibleRole": "El rol actual de este usuario no permite esta asignación.",
       "tryAgain": "Algo ha cambiado mientras se guardaba. Inténtalo de nuevo.",
       "validationFailed": "Introduce un identificador de usuario válido.",
+      "invalidDetails": "Introduce datos válidos de la comunidad.",
       "assignmentTargetNotFound": "No se ha podido encontrar esta comunidad o usuario.",
       "notFound": "Esta comunidad ya no existe.",
       "hasActiveElements": "Esta comunidad todavía tiene elementos inspeccionables activos. Elimínalos primero."

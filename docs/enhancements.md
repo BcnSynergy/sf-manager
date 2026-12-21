@@ -1288,23 +1288,30 @@ content type`). Today that is the only 415 it raises, but a future one
   the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
   review S-2, 2026-12-10.
 
-- **EN-298** (web UI copy): a 400 when creating or editing a community shows
-  `community.error.validationFailed`, "Enter a valid user ID.", which only
-  fits the assignment actions. It needs the API to reject what the form's
-  own schema accepted, so it is rare. Give these forms their own text.
-  Evidence: the 400 case in `apps/web/src/community/error-messages.ts`.
-  Origin: `en-63-community-not-found`, 2026-12-14.
-
-- **EN-299** (web a11y): when a confirmed delete removes a community's row,
-  the button that opened the dialog goes with it, so keyboard focus falls
-  back to the document body (seen in Chrome after a 404; the refetch after
-  a successful delete removes the row too). Move focus to a stable place,
-  for example the page heading, in both cases, and check the other lists
-  whose rows leave after a confirmation. Evidence: `confirmDelete` in
-  `apps/web/src/pages/CommunitiesListPage.tsx`. Origin:
-  `en-297-stale-community-row` fresh review S-2, 2026-12-14.
+- **EN-301** (web a11y): when a confirmed deletion fails, the button that
+  opened the dialog loses keyboard focus on the pages that disable it while
+  the request runs: the dialog cannot hand focus back to a disabled button, so
+  it falls to the document body (seen in Chrome on the checklist questions
+  list). `OrganizationLogoSection.tsx` already solves it by focusing the
+  button once it is enabled again. Evidence: `disabled={deletingId ===
+question.id}` in `apps/web/src/pages/ChecklistQuestionsListPage.tsx`; the
+  edit pages with a delete button and `AssignmentSection.tsx` disable theirs
+  the same way (not checked in the browser). Origin:
+  `en-298-299-community-polish` browser check, 2026-12-21.
 
 ## Done
+
+- **EN-299** (web a11y): done (`en-298-299-community-polish` PR 1/1). When a
+  confirmed action removes a row, keyboard focus now moves to the page heading
+  instead of falling back to the document body, without scrolling: communities,
+  checklist questions and users. A photo already removed elsewhere now moves it
+  to the photos heading too (specs `community-admin-ui`,
+  `checklist-question-admin-ui`, `user-admin-ui`, `review-session-ui`).
+
+- **EN-298** (web UI copy): done (`en-298-299-community-polish` PR 1/1). A 400
+  when creating or editing a community now says "Enter valid community
+  details." (en/es/ca) instead of the assignment wording "Enter a valid user
+  ID." (spec `community-admin-ui`, _Create Community_ and _Edit Community_).
 
 - **EN-300** (web): done (`en-300-back-scroll` PR 1/1, #562). Going back,
   going forward or reloading now returns to the previous scroll position on

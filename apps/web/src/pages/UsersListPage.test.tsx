@@ -209,6 +209,8 @@ describe('UsersListPage', () => {
       expect(screen.queryByTestId(`users-list-row-${otherUser.id}`)).not.toBeInTheDocument(),
     );
     expect(mockedListUsers).toHaveBeenCalledTimes(2);
+    // EN-299: the button that opened the dialog went with the row.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
   });
 
   it('does not deactivate when the confirmation dialog is cancelled', async () => {

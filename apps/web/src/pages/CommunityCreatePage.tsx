@@ -7,7 +7,7 @@ import { createCommunity } from '../api/community';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useAlertMessage } from '../components/use-alert-message';
-import { mapApiErrorToMessageKey } from '../community/error-messages';
+import { mapCommunityActionErrorToMessageKey } from '../community/error-messages';
 import { mapLocaleToLabelKey } from '../community/locale-labels';
 
 const LOCALE_OPTIONS = localeSchema.options;
@@ -19,7 +19,7 @@ const DEFAULT_LOCALE: Locale = 'en';
 // success the caller is sent back to /communities, which refetches the list
 // on mount — "appears in the list without a manual reload" per the spec.
 // Server-side rejection is mapped exclusively through
-// mapApiErrorToMessageKey (spec "No Server-Message String Coupling"); this
+// mapCommunityActionErrorToMessageKey (spec "No Server-Message String Coupling"); this
 // page never reads ApiError.message. The locale <select> renders its
 // options through mapLocaleToLabelKey (spec "Enum Value Label Mapping") —
 // the raw enum value only backs <option value>.
@@ -53,7 +53,9 @@ export function CommunityCreatePage() {
       navigate('/communities');
     } catch (caughtError) {
       showError(
-        mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
+        mapCommunityActionErrorToMessageKey(
+          caughtError instanceof ApiError ? caughtError : new ApiError(0),
+        ),
       );
       setSubmitting(false);
     }

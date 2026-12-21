@@ -121,6 +121,7 @@
       "ineligibleRole": "This user's current role does not allow this assignment.",
       "tryAgain": "Something changed while saving. Please try again.",
       "validationFailed": "Enter a valid user ID.",
+      "invalidDetails": "Enter valid community details.",
       "assignmentTargetNotFound": "This community or user could not be found.",
       "notFound": "This community no longer exists.",
       "hasActiveElements": "This community still has active inspectable elements. Remove them first."
