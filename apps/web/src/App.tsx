@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { DemoBanner } from './demo/DemoBanner';
 import { DemoProvider } from './demo/DemoProvider';
 import { ProtectedRoute } from './auth/ProtectedRoute';
+import { ensureHistoryEntryKey } from './components/history-entry-key';
 import { LateScrollRestoration } from './components/LateScrollRestoration';
 import { NotFound } from './components/NotFound';
 import { lazyWithChunkError } from './components/page-chunk';
@@ -100,6 +101,7 @@ export function AppRoutes() {
 // example one thrown by AppLayout itself) renders PageCrashError instead of
 // React Router's built-in "Unexpected Application Error!" screen.
 function createAppRouter() {
+  ensureHistoryEntryKey();
   const router: ReturnType<typeof createBrowserRouter> = createBrowserRouter([
     {
       path: '*',
