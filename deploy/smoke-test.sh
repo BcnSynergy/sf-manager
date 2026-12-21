@@ -116,15 +116,23 @@ fail() {
 }
 
 # TD-67: on CI, binding port 443 sometimes fails with "address already in
-# use". Show what holds the edge proxy's ports. Every socket state is listed,
-# not only listeners; process names of other users need root, hence sudo when
-# it asks for no password.
+# use". Show what holds the edge proxy's ports: listeners, connections and
+# TIME-WAIT. Process names of other users need root, hence sudo when it asks
+# for no password. ss does not show a socket that is bound but neither
+# listening nor connected, although it also blocks the port, so an empty
+# table means such a socket or a holder that is already gone. lsof lists
+# those sockets without their port: its lines are only candidates.
 show_port_owners() {
-  echo "smoke: sockets on ports 80 and 443, then containers:" >&2
+  echo "smoke: sockets on ports 80 and 443:" >&2
   filter='( sport = :80 or sport = :443 )'
   sudo -n ss -tuanp "$filter" >&2 2>/dev/null ||
     ss -tuanp "$filter" >&2 ||
     echo "smoke: ss could not list the sockets" >&2
+  echo "smoke: TCP sockets bound without listening, on any port:" >&2
+  sudo -n lsof -nP 2>/dev/null | grep 'protocol: TCP' >&2 ||
+    echo "smoke: none found, or lsof could not run" >&2
+  echo "smoke: Docker Engine version and containers:" >&2
+  docker version --format '{{.Server.Version}}' >&2 || true
   docker ps -a >&2 || true
 }
 
