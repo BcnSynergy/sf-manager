@@ -29,5 +29,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check https://sfmanager.bcnsynergy.com
-        run: sh deploy/check-production.sh https://sfmanager.bcnsynergy.com
+      # The address is a repository variable (README "Monitoring"). Without it
+      # the run fails, so the site never goes unchecked in silence.
+      - name: Check the production site
+        env:
+          SITE_URL: ${{ vars.PROD_URL }}
+        run: |
+          [ -n "$SITE_URL" ] || {
+            echo "::error::the repository variable PROD_URL is not set (README \"Monitoring\")"
+            exit 1
+          }
+          sh deploy/check-production.sh "$SITE_URL"

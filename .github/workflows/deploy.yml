@@ -36,15 +36,25 @@ jobs:
     if: github.repository == 'BcnSynergy/sf-manager'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # The target's site, written once: the approval link and the final check
-    # both read it.
+    # The target's site, set once: the approval link and the final check both
+    # read it. Production's is a repository variable (README "Monitoring").
     env:
       TARGET: ${{ inputs.target }}
-      SITE_URL: ${{ inputs.target == 'demo' && 'https://sfmanager.demo.bcnsynergy.com' || 'https://sfmanager.bcnsynergy.com' }}
+      SITE_URL: ${{ inputs.target == 'demo' && 'https://sfmanager.demo.bcnsynergy.com' || vars.PROD_URL }}
     environment:
       name: ${{ inputs.target }}
       url: ${{ env.SITE_URL }}
     steps:
+      # Before anything is deployed: the final check could not run without it.
+      - name: Check the site address is set
+        run: |
+          case "$SITE_URL" in
+            https://?*) ;;
+            *)
+              echo "::error::the repository variable PROD_URL must be set to an https:// address (README \"Monitoring\")"
+              exit 1
+              ;;
+          esac
       - uses: actions/checkout@v7
         with:
           ref: main
