@@ -157,22 +157,21 @@ project's Engram memory on 2026-10-09.
   `mysql2` 3.26.1), and do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
-- **TD-67**: CI's `Images` step (`deploy/smoke-test.sh`) sometimes fails
-  when it starts the edge proxy, before it builds any image. Binding
-  `0.0.0.0:443` is refused with `address already in use`. Three runs failed
-  on their first attempt and passed when rerun: 48789645500 (2026-12-11),
-  50650144184 (2026-12-20) and 50747174106 (2026-12-21), out of about 180
-  since the edge proxy arrived on 2026-11-26. The cause is unknown: no
-  earlier CI step was found that publishes port 443, and the logs did not say
-  what held it. When that start fails, the script now prints the sockets on
-  ports 80 and 443, the TCP sockets `ss` does not show (candidates only), the
-  Docker Engine version and the containers. Next: read that output at the
-  next failure (the comment on `show_port_owners` says how) and fix the
-  cause. Do not add a retry before then, because it would hide the evidence.
-  Until then, rerun the failed job. Origin: fresh-context review of PR #560,
-  2026-12-21.
-
 ## Resolved
+
+- **TD-67**: CI's `Images` step (`deploy/smoke-test.sh`) sometimes failed
+  when it started the edge proxy, before it built any image: binding
+  `0.0.0.0:443` was refused with `address already in use`. Three runs
+  failed on their first attempt and passed when rerun (2026-12-11,
+  2026-12-20 and 2026-12-21). The diagnostics added in PR #561 named the
+  cause at the next failure (main run 51022564760, 2026-12-22): on some
+  runners a process of the runner itself, `outbound-proxy`, listens on
+  `127.0.0.2:443`, and a wildcard bind of the same port then fails. Resolved
+  by `td-67-smoke-loopback-ports`: the smoke test publishes the edge
+  proxy's ports on `127.0.0.1` only, through a Compose override, so they no
+  longer collide; the production edge proxy keeps listening on every
+  address. The diagnostics stay. Origin: fresh-context review of PR #560,
+  2026-12-21.
 
 - **TD-60**: in CI's `publish` job, a failed `git ls-remote` (network,
   outage, or a private repository) left `head` empty, because the step ran
