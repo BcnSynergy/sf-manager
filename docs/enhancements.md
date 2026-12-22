@@ -1306,6 +1306,15 @@ content type`). Today that is the only 415 it raises, but a future one
   now does, so cancelling a scan probably loses focus too (not tested).
   Origin: `en-301-302-action-focus` fresh review W-1 and N-7, 2026-12-21.
 
+- **EN-305** (tooling): move to TypeScript 7. 7.1.2 is the stable release
+  since 2026-12-17, but the repo stays on 6.0.3 because its tools do not
+  accept 7 yet (checked 2026-12-22): `typescript-eslint` 8.77.0 asks for
+  `>=4.8.4 <6.1.0`, `ts-jest` 29.4.15 for `>=4.3 <7`, `@nestjs/schematics`
+  12.0.17 for `^6.0.0`, and `@nestjs/cli` 12.0.15 bundles `typescript`
+  `~6.0.2`. Recheck when those releases accept 7. Origin: Dependabot PR #566
+  (`ts-loader` 10, which needs TypeScript 7.1.2+), closed 2026-12-22; the
+  unused `ts-loader` was removed in `ts-loader-removal` PR 1/1.
+
 ## Done
 
 - **EN-302** (web a11y): done (`en-301-302-action-focus` PR 1/1, #564). After a
