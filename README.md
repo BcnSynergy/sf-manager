@@ -972,7 +972,8 @@ HTTPS URL. One-time setup:
    Then delete the private key from your machine.
 
 4. Set the repository variable `PROD_URL` to the production site's address
-   ("Monitoring"): a production deploy refuses to start without it.
+   ("Monitoring"): without an `https://` address a production deploy fails
+   right after the approval, before it contacts the server.
 
 To deploy the demo from CI too (demo-instance T3), give it a key and an
 environment of its own, once the demo runs from `~/sf-manager-demo` ("Demo
@@ -1039,7 +1040,8 @@ Notifications > Actions controls that email). Know its limits:
   that recent runs exist.
 - Each failed run sends its own email, so an outage repeats every quarter
   of an hour until the site recovers.
-- To move the site to another domain, change the URL in the workflow.
+- To move the site to another domain, change the repository variable
+  `PROD_URL`.
 
 CI tests the script against a fake site on every PR:
 `sh deploy/test-check-production.sh`, from the repository root (needs

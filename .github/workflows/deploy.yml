@@ -48,10 +48,13 @@ jobs:
       # Before anything is deployed: the final check could not run without it.
       - name: Check the site address is set
         run: |
-          [ -n "$SITE_URL" ] || {
-            echo "::error::the repository variable PROD_URL is not set (README \"Monitoring\")"
-            exit 1
-          }
+          case "$SITE_URL" in
+            https://?*) ;;
+            *)
+              echo "::error::the repository variable PROD_URL must be set to an https:// address (README \"Monitoring\")"
+              exit 1
+              ;;
+          esac
       - uses: actions/checkout@v7
         with:
           ref: main
