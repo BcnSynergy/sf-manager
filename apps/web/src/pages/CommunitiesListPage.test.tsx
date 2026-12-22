@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as communityApi from '../api/community';
 import { CommunitiesListPage } from './CommunitiesListPage';
 
@@ -143,7 +144,7 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(mockedSoftDeleteCommunity).toHaveBeenCalledWith(communityA.id));
@@ -152,7 +153,7 @@ describe('CommunitiesListPage', () => {
     );
     expect(mockedListCommunities).toHaveBeenCalledTimes(2);
     // EN-299: the button that opened the dialog went with the row.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('keeps focus on the heading when the refetch after a deletion fails', async () => {
@@ -163,11 +164,11 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('communities-list-error')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     // Still focusable in the error state; jsdom would keep focus without it.
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
@@ -190,7 +191,7 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('communities-list-action-error')).toHaveTextContent(
@@ -198,6 +199,9 @@ describe('CommunitiesListPage', () => {
     );
     expect(screen.getByTestId(`communities-list-row-${communityA.id}`)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).not.toHaveFocus();
+    await waitFor(() =>
+      expect(screen.getByTestId(`communities-list-delete-${communityA.id}`)).toHaveFocus(),
+    );
   });
 
   // EN-297: a 404 means another admin already deleted it, so its row goes too.
@@ -208,7 +212,7 @@ describe('CommunitiesListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+    pressControl(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('communities-list-action-error')).toHaveTextContent(
@@ -218,7 +222,7 @@ describe('CommunitiesListPage', () => {
     expect(screen.getByTestId(`communities-list-row-${communityB.id}`)).toBeInTheDocument();
     expect(mockedListCommunities).toHaveBeenCalledTimes(1);
     // EN-299: the button that opened the dialog went with the row.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('shows the message above the empty state when the missing community was the only one', async () => {

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import type { Assignment } from '../api/community';
 import {
   AssignmentSection,
@@ -289,10 +290,11 @@ describe('AssignmentSection', () => {
     fireEvent.change(screen.getByTestId('representatives-assign-input'), {
       target: { value: 'user-new' },
     });
-    fireEvent.click(screen.getByTestId('representatives-assign-submit'));
+    pressControl(screen.getByTestId('representatives-assign-submit'));
 
     await waitFor(() => expect(ops.assign).toHaveBeenCalledWith('user-new'));
     expect(await screen.findByTestId('representatives-row-user-new')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('representatives-assign-submit')).toHaveFocus());
     expect(ops.list).toHaveBeenCalledTimes(2);
     // The picker is filtered by the refreshed rows, so the user who just got
     // a row is no longer offered and the selection is cleared.
@@ -433,7 +435,7 @@ describe('AssignmentSection', () => {
 
     renderSection(ops);
 
-    fireEvent.click(await screen.findByTestId('representatives-deactivate-user-a'));
+    pressControl(await screen.findByTestId('representatives-deactivate-user-a'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(ops.deactivate).toHaveBeenCalledWith('user-a'));
@@ -441,6 +443,9 @@ describe('AssignmentSection', () => {
       expect(screen.getByTestId('representatives-row-user-a')).toHaveTextContent('Deactivated'),
     );
     expect(ops.list).toHaveBeenCalledTimes(2);
+    await waitFor(() =>
+      expect(screen.getByTestId('representatives-reactivate-user-a')).toHaveFocus(),
+    );
   });
 
   it('does not deactivate when the confirmation dialog is cancelled', async () => {
@@ -470,13 +475,16 @@ describe('AssignmentSection', () => {
 
     renderSection(ops);
 
-    fireEvent.click(await screen.findByTestId('representatives-reactivate-user-a'));
+    pressControl(await screen.findByTestId('representatives-reactivate-user-a'));
 
     await waitFor(() => expect(ops.reactivate).toHaveBeenCalledWith('user-a'));
     await waitFor(() =>
       expect(screen.getByTestId('representatives-row-user-a')).toHaveTextContent('Active'),
     );
     expect(ops.list).toHaveBeenCalledTimes(2);
+    await waitFor(() =>
+      expect(screen.getByTestId('representatives-deactivate-user-a')).toHaveFocus(),
+    );
   });
 
   it('disables action buttons while a mutation is in flight', async () => {

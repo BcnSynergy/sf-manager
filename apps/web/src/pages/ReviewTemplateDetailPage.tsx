@@ -14,6 +14,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
@@ -53,6 +54,22 @@ const ACTIVATE_UNSAVED_HINT_ID = 'review-template-detail-activate-unsaved';
 
 export function ReviewTemplateDetailPage() {
   const { t } = useTranslation();
+  // One per heading: the page's actions, the chosen questions, the picker.
+  const {
+    headingRef: pageHeadingRef,
+    actionStarted: pageActionStarted,
+    actionFinished: pageActionFinished,
+  } = useActionFocus();
+  const {
+    headingRef: questionsHeadingRef,
+    actionStarted: questionsActionStarted,
+    actionFinished: questionsActionFinished,
+  } = useActionFocus();
+  const {
+    headingRef: pickerHeadingRef,
+    actionStarted: pickerActionStarted,
+    actionFinished: pickerActionFinished,
+  } = useActionFocus();
   const navigate = useNavigate();
   const { templateId } = useParams<{ templateId: string }>();
 
@@ -155,15 +172,20 @@ export function ReviewTemplateDetailPage() {
   }, [loadAll]);
 
   function addQuestion(question: ChecklistQuestion) {
+    pickerActionStarted();
     setSelectedQuestionIds((current) => [...current, question.id]);
     setSelectedQuestionText((current) => new Map(current).set(question.id, question.text));
+    pickerActionFinished();
   }
 
   function removeQuestion(questionId: string) {
+    questionsActionStarted();
     setSelectedQuestionIds((current) => current.filter((id) => id !== questionId));
+    questionsActionFinished();
   }
 
   function moveQuestion(questionId: string, direction: -1 | 1) {
+    questionsActionStarted();
     setSelectedQuestionIds((current) => {
       const index = current.indexOf(questionId);
       const targetIndex = index + direction;
@@ -175,12 +197,14 @@ export function ReviewTemplateDetailPage() {
       next.splice(targetIndex, 0, moved as string);
       return next;
     });
+    questionsActionFinished();
   }
 
   async function handleSave() {
     if (templateId === undefined) {
       return;
     }
+    pickerActionStarted();
     clearSaveError();
     setSaving(true);
     try {
@@ -192,10 +216,12 @@ export function ReviewTemplateDetailPage() {
       );
     } finally {
       setSaving(false);
+      pickerActionFinished();
     }
   }
 
   function requestActivate() {
+    pageActionStarted();
     clearActivateError();
     setPendingActivate(true);
   }
@@ -216,10 +242,12 @@ export function ReviewTemplateDetailPage() {
       );
     } finally {
       setActivating(false);
+      pageActionFinished();
     }
   }
 
   function requestDelete() {
+    pageActionStarted();
     clearDeleteError();
     setPendingDelete(true);
   }
@@ -238,6 +266,7 @@ export function ReviewTemplateDetailPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setDeleting(false);
+      pageActionFinished();
     }
   }
 
@@ -305,7 +334,7 @@ export function ReviewTemplateDetailPage() {
 
   return (
     <main>
-      <PageHeader title={t('reviewTemplate.detail.title')}>
+      <PageHeader title={t('reviewTemplate.detail.title')} headingRef={pageHeadingRef}>
         {isDraft && (
           <div className="sf-actions">
             <button
@@ -390,7 +419,9 @@ export function ReviewTemplateDetailPage() {
       </div>
 
       <section className="sf-section" data-testid="review-template-detail-questions">
-        <h2>{t('reviewTemplate.detail.questionsTitle')}</h2>
+        <h2 ref={questionsHeadingRef} tabIndex={-1}>
+          {t('reviewTemplate.detail.questionsTitle')}
+        </h2>
         {selectedQuestionIds.length === 0 ? (
           <p className="sf-empty" data-testid="review-template-detail-questions-empty">
             {t('reviewTemplate.detail.questionsEmpty')}
@@ -446,7 +477,9 @@ export function ReviewTemplateDetailPage() {
 
       {isDraft && (
         <section className="sf-section" data-testid="review-template-detail-picker">
-          <h2>{t('reviewTemplate.detail.pickerTitle')}</h2>
+          <h2 ref={pickerHeadingRef} tabIndex={-1}>
+            {t('reviewTemplate.detail.pickerTitle')}
+          </h2>
           <label htmlFor="review-template-detail-show-all-frequencies">
             <input
               id="review-template-detail-show-all-frequencies"

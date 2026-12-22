@@ -11,6 +11,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../maintenance-company/error-messages';
 
@@ -37,6 +38,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 // them into two separate error slots rather than one shared `error` state.
 export function MaintenanceCompanyEditPage() {
   const { t } = useTranslation();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -115,6 +117,7 @@ export function MaintenanceCompanyEditPage() {
   }
 
   function requestDelete() {
+    actionStarted();
     clearDeleteError();
     setPendingDelete(true);
   }
@@ -134,6 +137,7 @@ export function MaintenanceCompanyEditPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setDeleting(false);
+      actionFinished();
     }
   }
 
@@ -172,7 +176,7 @@ export function MaintenanceCompanyEditPage() {
 
   return (
     <main>
-      <PageHeader title={t('maintenanceCompany.edit.title')} />
+      <PageHeader title={t('maintenanceCompany.edit.title')} headingRef={headingRef} />
       {/* noValidate: validation messages are ours (i18n-driven), not the
           browser's native, locale-inconsistent constraint-validation UI */}
       <form className="sf-form" onSubmit={handleSubmit} noValidate>

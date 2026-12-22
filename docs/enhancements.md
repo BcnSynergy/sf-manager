@@ -1288,35 +1288,39 @@ content type`). Today that is the only 415 it raises, but a future one
   the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
   review S-2, 2026-12-10.
 
-- **EN-301** (web a11y): on several pages the control that had keyboard focus
-  is disabled, replaced or removed by its own action, so focus falls to the
-  document body. Seen in Chrome on the checklist questions list when a
-  deletion fails: the dialog cannot hand focus back to a button that is
-  disabled while the request runs. The rest was found by reading the code and
-  is not checked in a browser:
-  - failures: the edit pages with a delete button, and removing a photo in
-    `ReviewPhotosSection.tsx` (`busy`);
-  - successes: deactivating or reactivating in `AssignmentSection.tsx`,
-    completing in `ReviewSessionDetailPage.tsx`, activating in
-    `ReviewTemplateDetailPage.tsx`, decommissioning or reactivating in
-    `InspectableElementEditPage.tsx`;
-  - a row removed without a confirmation: `removeQuestion` in
-    `ReviewTemplateDetailPage.tsx`.
+- **EN-303** (web a11y): forms outside the table of the `web-focus-management`
+  spec disable their submit button while they save, so when the save fails,
+  or succeeds on a page that stays open, a keyboard user who pressed that
+  button loses focus to the document body. Found by reading the code, not
+  checked in a browser. Use `useActionFocus` there and extend the table.
+  Evidence: `disabled={submitting` in `apps/web/src`. Origin:
+  `en-301-302-action-focus`, 2026-12-21.
 
-  `OrganizationLogoSection.tsx` already handles both outcomes, and
-  `use-heading-focus.ts` covers rows that leave. Origin:
-  `en-298-299-community-polish` browser check and fresh review W-1,
-  2026-12-21.
-
-- **EN-302** (web a11y): after a deletion, focus moves to the page heading even
-  if the user has already moved to another control while the request was
-  running, which a slow connection makes possible. Move it only when it is on
-  the document body or in the removed row, and reword the specs that say it
-  MUST move. Evidence: `focusHeading` in
-  `apps/web/src/components/use-heading-focus.ts`. Origin:
-  `en-298-299-community-polish` fresh review S-2, 2026-12-21.
+- **EN-304** (web a11y): two rare ways to lose keyboard focus around a dialog
+  remain. (1) On a review session, confirm Sign and close and open Discard
+  draft while the request still runs: if signing succeeds, the draft's
+  buttons go, and cancelling the dialog then leaves focus on the document
+  body (reproduced in jsdom; the template page has the same path by reading).
+  Disable each button while the other action runs. (2) `ScanCodeDialog` is
+  mounted only while open and does not close itself first, as `ConfirmDialog`
+  now does, so cancelling a scan probably loses focus too (not tested).
+  Origin: `en-301-302-action-focus` fresh review W-1 and N-7, 2026-12-21.
 
 ## Done
+
+- **EN-302** (web a11y): done (`en-301-302-action-focus` PR 1/1, #564). After a
+  deletion, focus no longer leaves a control the user has moved to while the
+  request was running. `useActionFocus` replaces `useHeadingFocus` and acts only
+  when focus was lost (spec `web-focus-management`).
+
+- **EN-301** (web a11y): done (`en-301-302-action-focus` PR 1/1, #564). An action that
+  disables, replaces or removes its own control no longer drops keyboard
+  focus to the document body: it goes back to the control, to the one that
+  replaced it, or to the heading. Covers the lists, the edit pages, the
+  community assignments, signing a session, the template builder and the
+  review photos (new spec `web-focus-management`). Cancelling a dialog that is
+  mounted only while open now gives focus back too. Form submit buttons are
+  EN-303.
 
 - **EN-299** (web a11y): done (`en-298-299-community-polish` PR 1/1, #563). When a
   confirmed action removes a row, keyboard focus now moves to the page heading

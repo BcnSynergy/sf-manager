@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as reviewSessionApi from '../api/review-session';
 import * as qrReader from '../review-session/qr-reader';
 import { ReviewSessionDetailPage } from './ReviewSessionDetailPage';
@@ -262,10 +263,11 @@ describe('ReviewSessionDetailPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('review-session-detail-discard'));
+    pressControl(await screen.findByTestId('review-session-detail-discard'));
     fireEvent.click(screen.getByTestId('confirm-dialog-cancel'));
 
     expect(mockedDiscardReviewSession).not.toHaveBeenCalled();
+    expect(screen.getByTestId('review-session-detail-discard')).toHaveFocus();
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.
@@ -330,7 +332,7 @@ describe('ReviewSessionDetailPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('review-session-detail-complete'));
+    pressControl(await screen.findByTestId('review-session-detail-complete'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(mockedCompleteReviewSession).toHaveBeenCalledWith(SESSION_ID));
@@ -338,6 +340,27 @@ describe('ReviewSessionDetailPage', () => {
     expect(screen.queryByTestId('review-session-detail-complete')).not.toBeInTheDocument();
     expect(screen.queryByTestId('review-session-detail-discard')).not.toBeInTheDocument();
     expect(screen.queryByTestId('review-session-detail-code-input')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+  });
+
+  it('keeps focus on the heading when the reload after signing fails', async () => {
+    mockedReadReviewSession
+      .mockResolvedValueOnce(draftSession)
+      .mockRejectedValueOnce(new ApiError(0));
+    mockedCompleteReviewSession.mockResolvedValue({
+      id: SESSION_ID,
+      status: 'completed',
+      completedAt: '2026-09-08T01:00:00.000Z',
+    });
+
+    renderPage();
+
+    pressControl(await screen.findByTestId('review-session-detail-complete'));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    await screen.findByTestId('review-session-detail-error');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
 
   // review-session-ui spec "The completed session links to its document",
@@ -577,7 +600,7 @@ describe('ReviewSessionDetailPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('review-session-detail-complete'));
+    pressControl(await screen.findByTestId('review-session-detail-complete'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await screen.findByTestId('review-session-detail-complete-error');
@@ -586,6 +609,7 @@ describe('ReviewSessionDetailPage', () => {
       'review-session-detail-complete-error',
       'common.error.network',
     );
+    await waitFor(() => expect(screen.getByTestId('review-session-detail-complete')).toHaveFocus());
   });
 
   describe('design system styling', () => {
@@ -768,12 +792,15 @@ describe('ReviewSessionDetailPage', () => {
 
       renderPage();
 
-      fireEvent.click(await screen.findByTestId('review-session-detail-discard'));
+      pressControl(await screen.findByTestId('review-session-detail-discard'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
       const error = await screen.findByTestId('review-session-detail-discard-error');
       expect(error).toHaveClass('sf-alert', 'sf-alert-danger');
       expect(error).toHaveAttribute('role', 'alert');
+      await waitFor(() =>
+        expect(screen.getByTestId('review-session-detail-discard')).toHaveFocus(),
+      );
     });
   });
 

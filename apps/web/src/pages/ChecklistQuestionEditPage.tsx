@@ -16,6 +16,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../checklist-question/error-messages';
 import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
@@ -44,6 +45,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 // InspectableElementEditPage.tsx's identical guard).
 export function ChecklistQuestionEditPage() {
   const { t } = useTranslation();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const navigate = useNavigate();
   const { questionId } = useParams<{ questionId: string }>();
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -144,6 +146,7 @@ export function ChecklistQuestionEditPage() {
   }
 
   function requestDelete() {
+    actionStarted();
     clearDeleteError();
     setPendingDelete(true);
   }
@@ -163,6 +166,7 @@ export function ChecklistQuestionEditPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setDeleting(false);
+      actionFinished();
     }
   }
 
@@ -201,7 +205,7 @@ export function ChecklistQuestionEditPage() {
 
   return (
     <main>
-      <PageHeader title={t('checklistQuestion.edit.title')} />
+      <PageHeader title={t('checklistQuestion.edit.title')} headingRef={headingRef} />
       {/* noValidate: validation messages are ours (i18n-driven), not the
           browser's native, locale-inconsistent constraint-validation UI */}
       <form className="sf-form" onSubmit={handleSubmit} noValidate>

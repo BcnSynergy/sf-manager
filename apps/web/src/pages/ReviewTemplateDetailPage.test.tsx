@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as checklistQuestionApi from '../api/checklist-question';
 import * as reviewTemplateApi from '../api/review-template';
 import { ReviewTemplateDetailPage } from './ReviewTemplateDetailPage';
@@ -320,6 +321,45 @@ describe('ReviewTemplateDetailPage', () => {
       );
     });
 
+    it('keeps keyboard focus while the questions are added, moved, removed and saved', async () => {
+      mockedReadReviewTemplate.mockResolvedValue({
+        ...draftTemplate,
+        questions: [
+          { questionId: 'question-1', order: 1, text: 'Check the pressure gauge' },
+          { questionId: 'question-2', order: 2, text: 'Check the hose' },
+          { questionId: 'question-3', order: 3, text: 'Check the seal' },
+        ],
+      });
+      mockedListChecklistQuestions.mockResolvedValue([{ ...annualQuestion, id: 'question-4' }]);
+      mockedListReviewTemplates.mockResolvedValue([]);
+      mockedSetReviewTemplateQuestions.mockRejectedValue(new ApiError(500));
+
+      renderPage();
+
+      pressControl(await screen.findByTestId('review-template-detail-picker-add-question-4'));
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Add questions from the pool' }),
+      ).toHaveFocus();
+
+      const heading = screen.getByRole('heading', { level: 2, name: 'Questions' });
+      const down = screen.getByTestId('review-template-detail-question-down-question-1');
+      pressControl(down);
+      expect(down).toHaveFocus();
+      pressControl(down);
+      // Last now, so its Move down button is disabled.
+      pressControl(down);
+      expect(down).toBeDisabled();
+      expect(heading).toHaveFocus();
+
+      pressControl(screen.getByTestId('review-template-detail-question-remove-question-2'));
+      expect(heading).toHaveFocus();
+
+      const save = screen.getByTestId('review-template-detail-save');
+      pressControl(save);
+      await screen.findByTestId('review-template-detail-save-error');
+      await waitFor(() => expect(save).toHaveFocus());
+    });
+
     it('names the currently active version in the activate confirmation (spec: Confirmation names the version being retired)', async () => {
       mockedReadReviewTemplate.mockResolvedValue(draftTemplate);
       mockedListChecklistQuestions.mockResolvedValue([]);
@@ -375,9 +415,10 @@ describe('ReviewTemplateDetailPage', () => {
 
       renderPage();
 
-      fireEvent.click(await screen.findByTestId('review-template-detail-activate'));
+      pressControl(await screen.findByTestId('review-template-detail-activate'));
       expect(screen.getByTestId('confirm-dialog-confirm')).toHaveClass('sf-btn', 'sf-btn-primary');
       fireEvent.click(screen.getByTestId('confirm-dialog-cancel'));
+      expect(screen.getByTestId('review-template-detail-activate')).toHaveFocus();
 
       fireEvent.click(screen.getByTestId('review-template-detail-delete'));
       expect(screen.getByTestId('confirm-dialog-confirm')).toHaveClass('sf-btn', 'sf-btn-danger');
@@ -398,13 +439,14 @@ describe('ReviewTemplateDetailPage', () => {
 
       renderPage();
 
-      fireEvent.click(await screen.findByTestId('review-template-detail-activate'));
+      pressControl(await screen.findByTestId('review-template-detail-activate'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
       await waitFor(() => expect(mockedActivateReviewTemplate).toHaveBeenCalledWith(TEMPLATE_ID));
       expect(await screen.findByTestId('review-template-detail-status')).toHaveTextContent(
         'Active',
       );
+      await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     });
 
     // EN-203: the alert stores the i18n key, so it follows a language switch.
@@ -415,13 +457,16 @@ describe('ReviewTemplateDetailPage', () => {
       mockedActivateReviewTemplate.mockRejectedValue(new ApiError(409, 'REVIEW_TEMPLATE_EMPTY'));
       renderPage();
 
-      fireEvent.click(await screen.findByTestId('review-template-detail-activate'));
+      pressControl(await screen.findByTestId('review-template-detail-activate'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
       await screen.findByTestId('review-template-detail-activate-error');
 
       await expectAlertFollowsLanguage(
         'review-template-detail-activate-error',
         'reviewTemplate.error.empty',
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId('review-template-detail-activate')).toHaveFocus(),
       );
     });
 
@@ -468,7 +513,7 @@ describe('ReviewTemplateDetailPage', () => {
 
       renderPage();
 
-      fireEvent.click(await screen.findByTestId('review-template-detail-delete'));
+      pressControl(await screen.findByTestId('review-template-detail-delete'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
       await screen.findByTestId('review-template-detail-delete-error');
@@ -476,6 +521,9 @@ describe('ReviewTemplateDetailPage', () => {
       await expectAlertFollowsLanguage(
         'review-template-detail-delete-error',
         'common.error.network',
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId('review-template-detail-delete')).toHaveFocus(),
       );
     });
 

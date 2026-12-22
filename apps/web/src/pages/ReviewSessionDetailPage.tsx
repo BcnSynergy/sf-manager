@@ -12,6 +12,7 @@ import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequ
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../review-session/error-messages';
 import { canScan } from '../review-session/qr-reader';
@@ -44,6 +45,7 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 // anticipates directly.
 export function ReviewSessionDetailPage() {
   const { t } = useTranslation();
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const navigate = useNavigate();
   const { sessionId } = useParams<{ sessionId: string }>();
 
@@ -134,6 +136,7 @@ export function ReviewSessionDetailPage() {
   }
 
   function requestComplete() {
+    actionStarted();
     clearCompleteError();
     setUnreviewedCodes(null);
     setSignatureRequired(false);
@@ -159,10 +162,12 @@ export function ReviewSessionDetailPage() {
       showCompleteError(mapApiErrorToMessageKey(apiError));
     } finally {
       setCompleting(false);
+      actionFinished();
     }
   }
 
   function requestDiscard() {
+    actionStarted();
     clearDiscardError();
     setPendingDiscard(true);
   }
@@ -181,6 +186,7 @@ export function ReviewSessionDetailPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setDiscarding(false);
+      actionFinished();
     }
   }
 
@@ -198,7 +204,7 @@ export function ReviewSessionDetailPage() {
   if (loadState === 'not-found') {
     return (
       <main>
-        <PageHeader title={t('reviewSession.detail.title')} />
+        <PageHeader title={t('reviewSession.detail.title')} headingRef={headingRef} />
         <p className="sf-empty" data-testid="review-session-detail-not-found">
           {t('reviewSession.detail.notFound')}
         </p>
@@ -209,7 +215,7 @@ export function ReviewSessionDetailPage() {
   if (loadState === 'error' || session === null) {
     return (
       <main>
-        <PageHeader title={t('reviewSession.detail.title')} />
+        <PageHeader title={t('reviewSession.detail.title')} headingRef={headingRef} />
         <p className="sf-empty" data-testid="review-session-detail-error">
           {t('reviewSession.detail.error')}
         </p>
@@ -221,7 +227,7 @@ export function ReviewSessionDetailPage() {
 
   return (
     <main>
-      <PageHeader title={t('reviewSession.detail.title')}>
+      <PageHeader title={t('reviewSession.detail.title')} headingRef={headingRef}>
         {isDraft && (
           <div className="sf-actions">
             <button

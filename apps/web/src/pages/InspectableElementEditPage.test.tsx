@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as inspectableElementApi from '../api/inspectable-element';
 import { InspectableElementEditPage } from './InspectableElementEditPage';
 
@@ -284,11 +285,14 @@ describe('InspectableElementEditPage', () => {
 
     renderPage(elementA.id);
 
-    fireEvent.click(await screen.findByTestId('inspectable-element-edit-delete'));
+    pressControl(await screen.findByTestId('inspectable-element-edit-delete'));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('inspectable-element-edit-delete-error')).toBeInTheDocument();
     expect(screen.queryByTestId('community-elements-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('inspectable-element-edit-delete')).toHaveFocus(),
+    );
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.
@@ -368,7 +372,7 @@ describe('InspectableElementEditPage', () => {
 
       renderPage(elementA.id);
 
-      fireEvent.click(await screen.findByTestId('inspectable-element-edit-decommission'));
+      pressControl(await screen.findByTestId('inspectable-element-edit-decommission'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
       await waitFor(() =>
@@ -377,6 +381,9 @@ describe('InspectableElementEditPage', () => {
         }),
       );
       expect(await screen.findByTestId('inspectable-element-edit-reactivate')).toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.getByTestId('inspectable-element-edit-reactivate')).toHaveFocus(),
+      );
     });
 
     it('reactivates a decommissioned element without a confirmation dialog', async () => {
@@ -388,7 +395,7 @@ describe('InspectableElementEditPage', () => {
 
       renderPage(elementB.id);
 
-      fireEvent.click(await screen.findByTestId('inspectable-element-edit-reactivate'));
+      pressControl(await screen.findByTestId('inspectable-element-edit-reactivate'));
 
       await waitFor(() =>
         expect(mockedUpdateInspectableElement).toHaveBeenCalledWith(COMMUNITY_ID, elementB.id, {
@@ -398,6 +405,9 @@ describe('InspectableElementEditPage', () => {
       expect(
         await screen.findByTestId('inspectable-element-edit-decommission'),
       ).toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.getByTestId('inspectable-element-edit-decommission')).toHaveFocus(),
+      );
     });
 
     it('shows a distinct error and leaves the displayed state unchanged on a failed decommission', async () => {
@@ -406,13 +416,16 @@ describe('InspectableElementEditPage', () => {
 
       renderPage(elementA.id);
 
-      fireEvent.click(await screen.findByTestId('inspectable-element-edit-decommission'));
+      pressControl(await screen.findByTestId('inspectable-element-edit-decommission'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
       expect(
         await screen.findByTestId('inspectable-element-edit-decommission-error'),
       ).toBeInTheDocument();
       expect(screen.getByTestId('inspectable-element-edit-decommission')).toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.getByTestId('inspectable-element-edit-decommission')).toHaveFocus(),
+      );
     });
 
     // EN-209: the alert stores the i18n key, so it follows a language switch.

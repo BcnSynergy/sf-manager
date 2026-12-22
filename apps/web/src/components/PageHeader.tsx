@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from 'react';
 type PageHeaderProps = {
   title: ReactNode;
   children?: ReactNode;
-  // Lets the page move focus to its heading (use-heading-focus.ts).
+  // Lets the page move focus to its heading (use-action-focus.ts).
   headingRef?: Ref<HTMLHeadingElement>;
 };
 

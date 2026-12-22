@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as checklistQuestionApi from '../api/checklist-question';
 import { ChecklistQuestionsListPage } from './ChecklistQuestionsListPage';
 
@@ -104,7 +105,7 @@ describe('ChecklistQuestionsListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`checklist-question-list-delete-${questionOne.id}`));
+    pressControl(await screen.findByTestId(`checklist-question-list-delete-${questionOne.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() =>
@@ -117,7 +118,7 @@ describe('ChecklistQuestionsListPage', () => {
     );
     expect(mockedListChecklistQuestions).toHaveBeenCalledTimes(1);
     // EN-299: the button that opened the dialog went with the row.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('does not delete when the confirmation dialog is cancelled', async () => {
@@ -242,13 +243,16 @@ describe('ChecklistQuestionsListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`checklist-question-list-delete-${questionOne.id}`));
+    pressControl(await screen.findByTestId(`checklist-question-list-delete-${questionOne.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveClass('sf-alert', 'sf-alert-danger');
     expect(alert).toBe(screen.getByTestId('checklist-question-list-delete-error'));
     expect(alert.querySelector('p')?.textContent).toBe(i18n.t('checklistQuestion.error.notFound'));
+    await waitFor(() =>
+      expect(screen.getByTestId(`checklist-question-list-delete-${questionOne.id}`)).toHaveFocus(),
+    );
   });
 
   // EN-211: the alert stores the i18n key, so it follows a language switch.

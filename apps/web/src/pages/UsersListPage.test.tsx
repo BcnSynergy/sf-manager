@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as maintenanceCompanyApi from '../api/maintenance-company';
 import * as usersApi from '../api/users';
 import { useAuth } from '../auth/AuthProvider';
@@ -201,7 +202,7 @@ describe('UsersListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`users-list-deactivate-${otherUser.id}`));
+    pressControl(await screen.findByTestId(`users-list-deactivate-${otherUser.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     await waitFor(() => expect(mockedDeactivateUser).toHaveBeenCalledWith(otherUser.id));
@@ -210,7 +211,7 @@ describe('UsersListPage', () => {
     );
     expect(mockedListUsers).toHaveBeenCalledTimes(2);
     // EN-299: the button that opened the dialog went with the row.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('keeps focus on the heading when the refetch after a deactivation fails', async () => {
@@ -221,11 +222,11 @@ describe('UsersListPage', () => {
 
     renderPage();
 
-    fireEvent.click(await screen.findByTestId(`users-list-deactivate-${otherUser.id}`));
+    pressControl(await screen.findByTestId(`users-list-deactivate-${otherUser.id}`));
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
     expect(await screen.findByTestId('users-list-error')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     // Still focusable in the error state; jsdom would keep focus without it.
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
