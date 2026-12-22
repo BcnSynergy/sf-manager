@@ -14,7 +14,7 @@ app; what each user can see and do depends on their role and scope.
 - **Slides (Spanish):** [product presentation](https://claude.ai/artifact/EyM6B9SibzZDjfZcgACcZc)
   and [master's thesis (TFM) presentation](https://claude.ai/artifact/DDp4XE7RZ2w5neGD4NP3Wb)
 - **Run it:** [Quick start](#quick-start)
-- **Production:** <https://sfmanager.bcnsynergy.com> (private, no test accounts)
+- **Production:** a private instance (no test accounts)
 
 Contents: [Live demo](#live-demo) ·
 [Main features](#main-features) ·
@@ -81,15 +81,15 @@ current behavior in detail.
 
 ## Tech stack
 
-| Part           | Technologies                                                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **API**        | Node.js 24, TypeScript, NestJS 12, REST with OpenAPI (Swagger, in development), Zod                                            |
-| **Data**       | PostgreSQL 18, Prisma 7                                                                                                        |
-| **Web**        | React 19, Vite 8, React Router, i18next                                                                                        |
-| **Security**   | JWT access tokens and rotating refresh tokens in httpOnly cookies, Argon2id, Postgres-backed rate limits                       |
-| **Tests**      | Jest and Supertest (API), Vitest and Testing Library (web)                                                                     |
-| **Monorepo**   | npm workspaces, Turborepo, ESLint, Prettier                                                                                    |
-| **Operations** | Docker Compose, Caddy, GitHub Actions, GitHub Container Registry, Oracle Cloud (arm64), Cloudflare R2 for the off-site backups |
+| Part           | Technologies                                                                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **API**        | Node.js 24, TypeScript, NestJS 12, REST with OpenAPI (Swagger, in development), Zod                                                            |
+| **Data**       | PostgreSQL 18, Prisma 7                                                                                                                        |
+| **Web**        | React 19, Vite 8, React Router, i18next                                                                                                        |
+| **Security**   | JWT access tokens and rotating refresh tokens in httpOnly cookies, Argon2id, Postgres-backed rate limits                                       |
+| **Tests**      | Jest and Supertest (API), Vitest and Testing Library (web)                                                                                     |
+| **Monorepo**   | npm workspaces, Turborepo, ESLint, Prettier                                                                                                    |
+| **Operations** | Docker Compose, Caddy, GitHub Actions, GitHub Container Registry, an arm64 cloud server, S3-compatible object storage for the off-site backups |
 
 ## Project structure
 
@@ -964,7 +964,7 @@ HTTPS URL. One-time setup:
    could run with the secrets once approved), and add these environment
    secrets:
    - `DEPLOY_SSH_KEY`: the private key file `sf-manager-deploy`.
-   - `DEPLOY_SSH_TARGET`: `ubuntu@<server address>`.
+   - `DEPLOY_SSH_TARGET`: `<user>@<server address>`.
    - `DEPLOY_SSH_KNOWN_HOSTS`: the server's host key as a `known_hosts`
      line, taken from the server itself rather than from the network:
      `echo "<server address> $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)"`.
@@ -1008,9 +1008,9 @@ If one stops between steps, check
 
 ### Monitoring
 
-The production site is `https://sfmanager.bcnsynergy.com`. The `Production
-check` workflow (`.github/workflows/production-check.yml`) runs
-`deploy/check-production.sh` against it every 15 minutes, and on demand from
+The `Production check` workflow (`.github/workflows/production-check.yml`)
+runs `deploy/check-production.sh` against the production site every 15
+minutes, and on demand from
 the Actions tab (Run workflow). The check fails when `/api/health` does not
 answer 200 with `"status":"ok"` and `"db":"ok"` over trusted HTTPS, on each
 of three tries 20 seconds apart, or when the certificate expires within 14
@@ -1019,7 +1019,7 @@ the second only fires when renewal has been failing for over two weeks.
 Run it by hand from any machine with `curl` and `openssl`:
 
 ```sh
-sh deploy/check-production.sh https://sfmanager.bcnsynergy.com
+sh deploy/check-production.sh https://<production site>
 ```
 
 A failed run is the alert: GitHub emails it to whoever created the workflow,
@@ -1171,28 +1171,22 @@ files it does not know are deleted.
 ### Email
 
 The API sends email (password reset links) through any SMTP relay,
-configured with the `SMTP_*` values in `prod.env` (ADR-018). Production uses
-Brevo's free plan (300 emails a day): host `smtp-relay.brevo.com`, port
-`587`, and the SMTP login and key from Brevo's "SMTP & API" page. The API
+configured with the `SMTP_*` values in `prod.env` (ADR-018): the relay's
+host and port, and the SMTP login and key the relay gives you. The API
 refuses to start until `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and
 `SMTP_FROM` are set; it opens no connection until it sends something, so a
 wrong key or an unreachable relay shows up as a failed send in
 `docker compose ... logs api`, not at start.
 
-The sender's domain must be authenticated at the relay, or recipients
-reject the mail: `bcnsynergy.com` publishes Brevo's verification TXT and its
-two DKIM CNAMEs (`brevo1._domainkey`, `brevo2._domainkey`). With the
-domain's strict DMARC (`p=reject; adkim=s; aspf=s`) only DKIM aligns, so
-those two records are required; the SPF record does not list Brevo. Reset
-links carry a single-use token and should reach the user unchanged, but
-Brevo applies click tracking, rewriting links through its own redirector,
-and offers no per-message switch to turn it off, so the token passes
-through Brevo. This is accepted for now and tracked as TD-53; asking Brevo
-support to disable it, or switching relays, fixes it.
+The sender's domain must be authenticated at the relay (its verification
+record and DKIM records in the domain's DNS), or recipients reject the
+mail. Reset links carry a single-use token and must reach the user
+unchanged: turn off the relay's click tracking, which rewrites links
+through the relay's own redirector.
 
 To switch relays, change the `SMTP_*` values, authenticate the domain at
-the new relay, and restart the API; no code changes. Brevo's SMTP key
-expires (one year when it was created); renew it before then.
+the new relay, and restart the API; no code changes. If the relay's SMTP
+key expires, renew it before then.
 
 ## License
 

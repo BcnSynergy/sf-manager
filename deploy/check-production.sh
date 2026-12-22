@@ -5,7 +5,7 @@
 # run, and GitHub's failed-run notification is the alert. Run it by hand
 # with:
 #
-#   sh deploy/check-production.sh https://sfmanager.bcnsynergy.com
+#   sh deploy/check-production.sh https://<production site>
 #
 # It fails when:
 # - /api/health does not answer 200 with "status":"ok" and "db":"ok" over a
