@@ -132,7 +132,8 @@ project's Engram memory on 2026-10-09.
   workflow deploys from CI by hand (EN-185, done in `en-185-ci-deploy`).
 
 - **TD-52**: Nine open Dependabot alerts have no fix inside the ranges
-  their parents allow (rechecked 2026-11-20, 2026-12-05 and 2026-12-14).
+  their parents allow (rechecked 2026-11-20, 2026-12-05, 2026-12-14 and
+  2026-12-22).
   Alert #71 (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
   expansion) hits `minimatch`; the fix is in 11.0.1. The latest `eslint`,
   `@eslint/config-array` and `@typescript-eslint/typescript-estree` now ask
@@ -153,16 +154,22 @@ project's Engram memory on 2026-10-09.
   `prisma` is a production dependency (it applies migrations at start), but
   `@prisma/config` uses it only to load our own `prisma.config.ts`, never
   user input, which is why this entry stays Low despite the high advisory.
+  Alert #85 (GHSA-f763-mv98-7rv9, high, opened 2026-12-22: SQL injection
+  under the server's `NO_BACKSLASH_ESCAPES` SQL mode) hits `mysql2` 3.24.4,
+  which `prisma` 7.10.1 (latest stable) pins exactly; the fix is in 3.25.0.
+  It ships in the API image for the same reason as `effect`, but SF-Manager
+  runs on PostgreSQL and never opens a MySQL connection, so it stays Low too.
+  Dependabot's security update for it failed on 2026-12-22 with
+  `security_update_not_possible`.
   Alert #69 (`deepmerge` 4.3.1 via `jest-config`) was marked fixed by
   GitHub on 2026-11-20 with the package unchanged.
-  Four more dev-only alerts share the same blockers (rechecked
+  Three more dev-only alerts share the same blockers (rechecked
   2026-12-05, when Dependabot's security updates for `glob` and
   `minimatch` failed with `security_update_not_possible`): #73
-  (GHSA-qxr8-q827-836c, medium) and #78 (GHSA-c6wh-w8c3-cv3g, medium) hit
-  `glob` 13.0.6, fixed only in 14.0.6, while `@jest/reporters`,
-  `jest-config` and `jest-runtime` (30.5.2, latest) ask for `^13.0.6`;
-  #78 also hits `glob` 10.5.0 under `test-exclude` 7.0.2, which asks for
-  `glob` `^10.4.1` (the latest `test-exclude`, 8.0.0, asks for `^13.0.6`).
+  (GHSA-qxr8-q827-836c, medium) hits `glob` 13.0.6, fixed only in 14.0.6,
+  while `@jest/reporters`, `jest-config` and `jest-runtime` (30.5.2,
+  latest) ask for `^13.0.6`. (#78, GHSA-c6wh-w8c3-cv3g, hit the same
+  `glob` copies; GitHub withdrew that advisory by 2026-12-22.)
   #76 (GHSA-c859-jr93-m5j4, medium) hits `minimatch` 10.2.6 and 9.0.9,
   fixed in 11.0.8, held by the same `glob` and `test-exclude` ranges. #79
   (GHSA-3924-r96c-gp9w, low) hits two copies of `minimatch` 11.0.9, fixed
@@ -184,9 +191,10 @@ project's Engram memory on 2026-10-09.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
   `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
   and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, `svgo` moves to
-  `css-what` 8.1.0+, or Prisma moves to `effect` 3.22.1+ or releases a
-  stable 8 (8.0.0-rc.43 no longer lists `@prisma/config` as a direct
-  dependency), and do not force any of them with `overrides`. Origin:
+  `css-what` 8.1.0+, Prisma moves to `effect` 3.22.1+ or to `mysql2`
+  3.25.0+, or Prisma releases a stable 8 (8.0.0-rc.43 no longer lists
+  `@prisma/config` as a direct dependency, and 8.0.0-rc.45 asks for
+  `mysql2` 3.26.1), and do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
 - **TD-67**: CI's `Images` step (`deploy/smoke-test.sh`) sometimes fails
