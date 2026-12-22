@@ -971,6 +971,9 @@ HTTPS URL. One-time setup:
 
    Then delete the private key from your machine.
 
+4. Set the repository variable `PROD_URL` to the production site's address
+   ("Monitoring"): a production deploy refuses to start without it.
+
 To deploy the demo from CI too (demo-instance T3), give it a key and an
 environment of its own, once the demo runs from `~/sf-manager-demo` ("Demo
 stack"). Its key's forced command passes `demo`, so the script deploys the
@@ -1010,8 +1013,11 @@ If one stops between steps, check
 
 The `Production check` workflow (`.github/workflows/production-check.yml`)
 runs `deploy/check-production.sh` against the production site every 15
-minutes, and on demand from
-the Actions tab (Run workflow). The check fails when `/api/health` does not
+minutes, and on demand from the Actions tab (Run workflow). It reads the
+site's address from the repository variable `PROD_URL`
+(`https://<production site>`; Settings > Secrets and variables > Actions >
+Variables), which the `Deploy` workflow also uses for production. Without it
+both fail and say so. The check fails when `/api/health` does not
 answer 200 with `"status":"ok"` and `"db":"ok"` over trusted HTTPS, on each
 of three tries 20 seconds apart, or when the certificate expires within 14
 days. Caddy renews a 90-day certificate about 30 days before it expires, so
