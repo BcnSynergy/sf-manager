@@ -167,7 +167,7 @@ project's Engram memory on 2026-10-09.
   cause at the next failure (main run 51022564760, 2026-12-22): on some
   runners a process of the runner itself, `outbound-proxy`, listens on
   `127.0.0.2:443`, and a wildcard bind of the same port then fails. Resolved
-  by `td-67-smoke-loopback-ports`: the smoke test publishes the edge
+  by `td-67-smoke-loopback-ports` (#569): the smoke test publishes the edge
   proxy's ports on `127.0.0.1` only, through a Compose override, so they no
   longer collide; the production edge proxy keeps listening on every
   address. The diagnostics stay. Origin: fresh-context review of PR #560,
