@@ -22,8 +22,11 @@
 #
 #   sh deploy/smoke-test.sh
 #
-# Ports 80 and 443 must be free, and no other edge proxy (its sf-edge and
-# sf-edge-demo networks) may exist on the machine. It uses its own Compose projects and
+# Ports 80 and 443 on 127.0.0.1 (and on the wildcard address, as a local web
+# server might hold them) must be free, and no other edge proxy (its
+# sf-edge and sf-edge-demo networks) may exist on the machine. The edge
+# proxy publishes its ports on 127.0.0.1 only, not on every address as on a
+# server (TD-67). It uses its own Compose projects and
 # volumes, and a Compose override puts backups in a volume instead of the
 # checkout's backups/, so nothing lands next to a real stack's backups
 # (EN-119).
@@ -33,6 +36,20 @@ project=sf-manager-smoke
 edge_project=sf-edge-smoke
 edge_env=$(mktemp)
 echo 'SFMANAGER_SITE=localhost' >"$edge_env"
+# TD-67: some CI runners have a process of the runner, `outbound-proxy`,
+# listening on 127.0.0.2:443, and binding 0.0.0.0:443 then fails with
+# "address already in use". 127.0.0.1 is a different address, so it does not
+# collide. Should a runner ever listen on 127.0.0.1:443, the same failure
+# comes back; show_port_owners below names the holder.
+edge_override=$(mktemp)
+cat >"$edge_override" <<'EOF'
+services:
+  caddy:
+    ports: !override
+      - '127.0.0.1:80:80'
+      - '127.0.0.1:443:443'
+      - '127.0.0.1:443:443/udp'
+EOF
 override=$(mktemp)
 cat >"$override" <<'EOF'
 services:
@@ -92,7 +109,7 @@ demo() {
 
 edge() {
   docker compose -p "$edge_project" -f deploy/edge/docker-compose.yml \
-    --env-file "$edge_env" "$@"
+    -f "$edge_override" --env-file "$edge_env" "$@"
 }
 
 # The stacks first: the edge proxy's networks cannot go while a stack's web
@@ -101,7 +118,7 @@ cleanup() {
   demo down -v --remove-orphans >/dev/null 2>&1 || true
   compose down -v --remove-orphans >/dev/null 2>&1 || true
   edge down -v --remove-orphans >/dev/null 2>&1 || true
-  rm -f "$env_file" "$override" "$failing_api" "$edge_env" "$demo_env"
+  rm -f "$env_file" "$override" "$failing_api" "$edge_env" "$edge_override" "$demo_env"
 }
 trap cleanup EXIT
 # dash skips the EXIT trap on a signal, so exit explicitly (Ctrl-C locally).
@@ -115,8 +132,10 @@ fail() {
   exit 1
 }
 
-# TD-67: on CI, binding port 443 sometimes fails with "address already in
-# use". Show what holds the edge proxy's ports: listeners, connections and
+# TD-67: on CI, binding port 443 sometimes failed with "address already in
+# use" (a runner process on 127.0.0.2:443, avoided above by binding
+# 127.0.0.1). These diagnostics stay for any new holder of the ports. Show
+# what holds the edge proxy's ports: listeners, connections and
 # TIME-WAIT. Process names of other users need root, hence sudo when it asks
 # for no password. ss does not show a socket that is bound but neither
 # listening nor connected, although it also blocks the port, so an empty
