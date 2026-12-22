@@ -90,6 +90,13 @@ Rules:
   the FR list still gets a register entry that points there. The register is
   the canonical to-do list; the ADR or FR keeps the design context.
 - When choosing what to work on next, read both registers first.
+- The repository is public. Security findings (vulnerabilities and
+  weaknesses, open or fixed) and production data (domains, server, network
+  and provider details, production configuration, incidents) never go in
+  the registers, specs, ADRs, feature documents, README or commit and PR
+  text. They go to the maintainer's private register; the public register
+  keeps only the ID with the stub "Security item, tracked privately.". Ask
+  the user where the private register lives before writing to it.
 - Picking an item up still follows "Keeping `openspec/specs/` Current" above.
 
 ## Git & PR Conventions

@@ -19,6 +19,11 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
 - If an item turns out to fix a real gap, add it to
   [technical-debt.md](technical-debt.md) with the next free `TD-<n>` and
   "(ex EN-<n>)", and move the EN item to **Done** marked "moved to TD-<n>".
+- This repository is public: security findings and production data are
+  never documented in it (see [technical-debt.md](technical-debt.md), "How
+  to use this file"). Such an item keeps its ID with the stub "Security
+  item, tracked privately.", and its details live in the maintainer's
+  private register.
 
 ## Open
 
@@ -48,10 +53,7 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   Evidence: `apps/api/src/modules/auth/presentation/guards/client-key.spec.ts`;
   `apps/api/src/modules/auth/presentation/guards/login-throttler.guard.spec.ts`.
   Origin: `login-rate-limit-hardening` reviews and `sdd-verify`, 2026-10-12.
-- **EN-8** (docs): Note in the README that a `TRUST_PROXY` larger than the real
-  proxy count makes the client-controlled leftmost `X-Forwarded-For` entry the
-  key, even with no proxy chain at all. Evidence: `README.md` (`TRUST_PROXY`
-  section). Origin: `login-rate-limit-hardening` reviews, 2026-10-12.
+- **EN-8** — Security item, tracked privately.
 - **EN-10** (api tests): Close the adapter and integration test gaps. No case
   uses `ttl != blockDuration` (60 s/1 s and 1 s/60 s); the 1000 ms windows
   could flake on slow CI (widen to about 3000 ms); no app-level
@@ -143,9 +145,8 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   or user id, which is personal data) and for how long, with an automatic
   purge after that period. It would be a new slice: table and migration,
   purge job, an admin permission, an endpoint and a minimal admin page, and
-  a spec change. Nothing requires it yet (2026-11-29: production holds no
-  real users); revisit when real users are in production and an admin needs
-  to see targeted accounts. Evidence:
+  a spec change. Nothing requires it yet; revisit when an admin needs to see targeted
+  accounts. Evidence:
   `apps/api/src/modules/auth/infrastructure/persistence/prisma-login-failure-limiter.adapter.ts`.
   Origin: `login-account-lockout` proposal, 2026-10-13.
 - **EN-28** (api tests): The in-memory limiter's unit spec does not cover the
@@ -203,16 +204,7 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   window can roll over and the 4th request gets 401 instead of 429 (a
   timing-dependent failure, not a false pass). A longer window would make it
   deterministic. Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
-- **EN-39** (api): A client already blocked by its client key can learn, at no
-  cost, whether any email is currently blocked: `LoginThrottlerGuard` raises
-  `Retry-After` above the client-key value when the email block is longer, and
-  the probe records no failure and evaluates no credentials. It does not
-  reveal whether an account exists (unknown emails are counted the same way),
-  and the email-only 429 already exposes block state to unblocked clients, so
-  the extra signal is small and matches the accepted design. Revisit only if
-  block state becomes sensitive. Evidence:
-  `apps/api/src/modules/auth/presentation/guards/login-throttler.guard.ts`.
-  Origin: `login-account-lockout` PR 3/4 review, 2026-10-14.
+- **EN-39** — Security item, tracked privately.
 - **EN-41** (api tests): `login-throttler.guard.spec.ts` has two diverging
   `ExecutionContext` fakes: `rejectWith` builds its own stub (handler, class,
   `switchToHttp`) instead of extending the existing `contextFor` helper with a
@@ -404,129 +396,26 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   by hand in Chrome. Cover it with a real-browser test (Playwright) if the
   web E2E suite grows one. Origin: `en-62-confirm-dialog-restyle` PR 1
   native review, finding `R3-cancel-initial-focus-unproved`, 2026-10-17.
-- **EN-214** (delivery tests): the `Deploy` workflow's glue around
-  `deploy/resolve-commit.sh` (stderr captured in `resolve.err`, lines
-  joined with spaces into one `::error::` annotation, `exit 1`) has no
-  automated test; it was checked by hand with an input holding a newline
-  and `::warning::`. A test that runs that step body would prove the
-  one-line annotation. Origin: `en-185-ci-deploy` Gentle review R3-001,
-  2026-11-20.
-- **EN-219** (delivery tests): two robustness gaps in
-  `deploy/test-deploy.sh`. The closed-output case relies on `true` having
-  exited before the slow fake pull fails a second later; on a loaded runner
-  the reader may still be open and the case would pass without exercising
-  SIGPIPE. A reader closed before the deploy starts (a FIFO, or a fake
-  docker that waits for the reader to be gone) would make it deterministic.
-  Also, the by-hand and closed-output cases copy `run()`'s environment
-  setup inline; a shared helper would keep the three in sync. Origin:
-  `en-185-ci-deploy` Gentle review R3-001 and R2-003, 2026-11-20.
-- **EN-218** (delivery diagnostics): `deploy/resolve-commit.sh` reports
-  any non-zero exit of `git merge-base --is-ancestor` as "is not on main",
-  but exit 128 is a git error (for example a missing or shallow
-  `origin/main`), so the refusal reason can mislead. The refusal itself is
-  right. Tell exit 1 apart from other codes, or let git's stderr through.
-  Origin: `en-185-ci-deploy` Gentle review R3-001, 2026-11-20.
-- **EN-217** (delivery resilience): when a cancelled run only closes the
-  SSH session's pipes (no hangup signal), `deploy/deploy.sh` keeps going.
-  The pull runs with SIGPIPE ignored, so it can still succeed; the script
-  then edits `prod.env` and runs `up -d` with SIGPIPE back at its default,
-  and `up` can die on its next progress write while it recreates
-  containers. Routing docker's output to a log file on the server (and
-  printing it afterwards with `say`) would let a cancelled deploy either
-  finish or stop cleanly. Until then, README "Deploying from CI" says how
-  to check the server and redeploy after a cancelled run. Origin:
-  `en-185-ci-deploy` Gentle review R3-001, 2026-11-20.
-- **EN-216** (delivery tests): no test in `deploy/test-deploy.sh` covers
-  the trap reset in `restore` or `trap - HUP INT TERM PIPE` after the pull
-  in `deploy/deploy.sh`; deleting both still passes the suite. Without the
-  second, a signal during `up -d` would restore the previous checkout while
-  `prod.env` and the stack already run the new tag. A fake-docker case that
-  sends TERM during `up` and asserts the checkout stays on the new commit
-  would pin it. A signal between the checkout and the trap install (a few
-  milliseconds) can also still leave the checkout on the new commit.
-  Origin: `en-185-ci-deploy` scoped fresh review W-2 and N-4, 2026-11-20.
-- **EN-215** (delivery readability): in `deploy/deploy.sh`, the comment on
-  why the pull runs before `prod.env` names the new tag sits above the
-  `say` and `restore` helpers, about 20 lines before the pull it explains.
-  Move it next to the pull. Origin: `en-185-ci-deploy` Gentle review
-  R2-001, 2026-11-20.
-- **EN-213** (delivery): `publish-platform` rebuilds the images instead of
-  pushing the ones `ci` smoke-tested, so the pushed bytes can differ
-  (unpinned `apt-get` and npm registry state), and the deploy workflow
-  (EN-185) deploys the pushed ones. Origin: split from EN-185 in
-  `en-185-ci-deploy`, 2026-11-20 (first noted in EN-185, split from EN-91).
-- **EN-186** (delivery): nothing tests that the documented start command
-  refuses to run an unpublished image. `deploy/smoke-test.sh` builds the
-  images with `up -d --build`, so neither the "Image not published" scenario
-  (pull fails, `up -d --no-build` exits non-zero) nor the rule that CI never
-  publishes the `local` tag has a check. A CI step could pull an unknown
-  `sha-` tag and run `up -d --no-build` against it, expecting both to fail.
-  The README's later `run` commands (seed, restore, off-site copy) do not
-  pass `--no-build`, so a pruned image would be built on the server; adding
-  it there belongs to the same item. Origin: native review advisory R3 in `en-91-registry-deploy`, 2026-11-13.
-- **EN-187** (delivery tests): the smoke test's "API that cannot start"
-  case matches Compose's wording exactly
-  (`container sf-manager-smoke-api-1 is unhealthy` or `... exited`), and it
-  fails when `compose ps -a web` errors. Both hold with the Compose on the
-  CI runner and on Docker Desktop (v5.7.0), but another Compose release
-  could word the error differently (for example
-  `container for service "api" ...`) or error on `ps` for a service with no
-  containers, which would fail the smoke test falsely. Revisit if CI
-  changes its Compose. Smaller points in the same case: it bounds `up -d`
-  with the external `timeout`, missing on stock macOS (exit 127 then reads
-  as "failed without naming the API"); that call repeats the `compose()`
-  helper's arguments, since `timeout` cannot run a shell function; 300 is
-  written in both the bound and the message; and its temp file, like the
-  others, is created before the cleanup trap. The "Database unreachable"
-  scenario of "API health in the stack" has no automated check (verified by
-  hand: the probe exits 1 with Postgres stopped); the smoke test could stop
-  Postgres and wait for `unhealthy`. Origin: native review advisories and
-  the fresh review in `en-92-healthchecks`, 2026-11-13.
+- **EN-214** — Security item, tracked privately.
+- **EN-219** — Security item, tracked privately.
+- **EN-218** — Security item, tracked privately.
+- **EN-217** — Security item, tracked privately.
+- **EN-216** — Security item, tracked privately.
+- **EN-215** — Security item, tracked privately.
+- **EN-213** — Security item, tracked privately.
+- **EN-186** — Security item, tracked privately.
+- **EN-187** — Security item, tracked privately.
 - **EN-108** (delivery): every green push to `main` adds a new version of
   `ghcr.io/bcnsynergy/sf-manager-api` (about 950 MB since EN-93) and
   `sf-manager-web` to GitHub Container Registry, and nothing removes old
   ones. Free for public packages, but the list grows without bound. Add a
   retention rule, for example keep the last N `sha-*` versions. Origin:
   `en-91-ci-images`, 2026-10-26.
-- **EN-188** (operations): the production check (EN-92) alerts only when a
-  scheduled run fails, so monitoring that stops running alerts nobody:
-  GitHub disables the schedule after 60 days without repository activity,
-  and a disabled or skipped schedule sends no email. The README asks for an
-  occasional look at recent runs. A dead-man's switch (the check pings an
-  external heartbeat service on success, which alerts when the pings stop)
-  or a second alert recipient would close it. Evidence:
-  `.github/workflows/production-check.yml`. Origin: `en-92-monitoring`
-  native review (R4-silent-monitor-stop), 2026-11-14.
-- **EN-189** (operations): `deploy/check-production.sh` runs
-  `openssl s_client` without a bound where `timeout` is missing (stock
-  macOS), so a manual run against a port that drops packets hangs until
-  Ctrl-C instead of failing; a background `kill` watchdog would bound it
-  everywhere. No test covers that branch (the Docker client always has
-  `timeout`); running the check with a `PATH` that hides `timeout` would.
-  The scheduled workflow is unaffected (the runner has `timeout`). The
-  probe also reads awkwardly: `! command -v timeout ... || limit=...` is a
-  double negative (a plain `if` says it directly), and the unquoted
-  `$limit` relies on a shellcheck suppression. Origin: `en-92-monitoring`
-  native reviews (R4-001, R3-001, R4-unbounded-s-client,
-  R3-untested-no-timeout-branch, R2-negated-or-idiom), 2026-11-14.
-- **EN-190** (operations tests): `deploy/test-check-production.sh` matches
-  the check's exact messages (`attempt 2/2 failed: HTTP 000`,
-  `certificate ok`, ...), so rewording them breaks the test. Its
-  untrusted-certificate case trusts the 13-day certificate as a foreign CA
-  with no comment saying so; changing the threshold fixtures could change
-  what it tests (a dedicated "other CA" fixture would not). Origin:
-  `en-92-monitoring` native reviews (R3-002, R2-untrusted-ca-reuse),
-  2026-11-14.
-- **EN-191** (operations tests): no case pins `failed=1` in the check's
-  "could not read the certificate" branch on its own: a site whose
-  certificate cannot be read also fails the health check (same host), so
-  the site-down case only asserts the message. Origin: `en-92-monitoring`
-  fresh review (W-2), 2026-11-14.
-- **EN-192** (operations tests): the test's Alpine client image is pinned by
-  digest inside `deploy/test-check-production.sh`, where no Dependabot
-  ecosystem updates it (like EN-107's CI service image), so it drifts until
-  someone bumps it by hand. Origin: `en-92-monitoring` fresh review (S-1),
-  2026-11-14.
+- **EN-188** — Security item, tracked privately.
+- **EN-189** — Security item, tracked privately.
+- **EN-190** — Security item, tracked privately.
+- **EN-191** — Security item, tracked privately.
+- **EN-192** — Security item, tracked privately.
 - **EN-99** (web tests): since `print-check-cascade`, `checkAppNavPrintSuppression`
   parses with `postcss`, which rejects stylesheets the old scan accepted: an
   unclosed non-print rule, comment or string at the end of the file fails
@@ -558,8 +447,8 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   A bootstrap-level test (`/docs` 404 with `NODE_ENV=production`, 200 with
   `API_DOCS_ENABLED=true`) would cover the deployment spec's scenarios. The
   behaviour behind the real Caddy proxy was also not checked; a one-time
-  `curl -i https://<SITE_ADDRESS>/api/docs` and `/api/docs-json` after the
-  next deploy would confirm it. Origin: `td-40-api-docs` pre-merge review
+  request to `/api/docs` and `/api/docs-json` on a deployed site would
+  confirm it. Origin: `td-40-api-docs` pre-merge review
   (#287), 2026-10-26.
 - **EN-107** (delivery): after EN-95, CI's Postgres service image
   (`.github/workflows/ci.yml`, `image: postgres:18-alpine`) is still a
@@ -582,16 +471,7 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   `apps/api/src/modules/organization-profile/presentation/`. Origin:
   `en-115-logo-interceptor` (PR #304) pre-push review, 2026-10-30.
 
-- **EN-123** (deploy): `restore` copies the owner and mode of the archive's
-  `./` entry to `/files`, and excludes `./.restore.partial` from it. Both
-  assume the archive was made like the script's own (`tar -C /files .`).
-  An archive built by hand without that root entry would set `/files` to
-  root, mode 755, so the API could no longer write there, and one without
-  the `./` prefix would keep a `.restore.partial` it holds. Checking for the
-  root entry first would close it, if hand-made archives ever become a
-  documented input. Evidence: `deploy/postgres-backup.sh` (`restore`).
-  Origin: `en-117-restore-files` (PR #305) pre-push review recheck,
-  2026-10-30.
+- **EN-123** — Security item, tracked privately.
 
 - **EN-128** (web tests): tighten the TD-43 CSS tests in
   `apps/web/src/styles/index-css-print-status-region.test.ts`. The print
@@ -636,15 +516,7 @@ none }`) as hiding the nav or footer, although that only hides chrome inside
   blocker, so the gap is small. Origin: `en-129-unsaved-changes-guard` (PR
   #317) pre-merge review, 2026-11-01.
 
-- **EN-141** (web): two notes on the silent refresh (TD-5 PR 3/3 native
-  review). `apiFetch` refreshes and retries on any 401 under the current
-  session, auth routes included; today login and logout use raw `fetch`,
-  so nothing is affected, but a future call that answers 401 for wrong
-  credentials through `apiFetch` would rotate the refresh token and replay
-  the request; exclude such paths if one appears. `refreshSession<T>()`
-  casts the shared in-flight `Promise<unknown>` to `T` without checking it;
-  `AuthProvider` relies on that assertion for `AuthUser`. Origin:
-  `td-5-refresh-token-rotation` PR 3/3 native review, 2026-11-02.
+- **EN-141** — Security item, tracked privately.
 
 - **EN-151** (ci): The "No test or seed helpers in API build" step matches
   `*/seeding/*` anywhere in `apps/api/dist`, not only the emitted
@@ -713,20 +585,7 @@ content type`). Today that is the only 415 it raises, but a future one
   `cross-env`), so a hoisting change breaks one line, not six. Origin:
   `nest-12` (PR #370) Gentle AI readability review, 2026-11-08.
 
-- **EN-165** (web): two notes on the "Cannot reach the server" retry
-  (`session-restore-unavailable`). `AuthProvider`'s session check turns
-  every unavailable cause (network error, 429, 5xx, unavailable refresh,
-  unreadable 200) into the same flag and drops the error, so a malformed
-  `/auth/me` answer cannot be told apart from an outage; log the status or
-  error before setting it. And "Try again" reruns the whole check,
-  refresh included: when the mount-time refresh consumed the token but
-  timed out (the stalled-answer case in EN-142), the retry presents the
-  spent cookie outside the grace window, revokes the family and ends on
-  `/login`. A reload did the same before this change, so it is not a
-  regression, but the retry makes it likelier. EN-142's idempotent replay
-  would have fixed this and EN-142's stalled-answer case, and was dropped, so this half is an accepted
-  limitation. Origin: `session-restore-unavailable` Gentle AI
-  review (resilience lens), 2026-11-09.
+- **EN-165** — Security item, tracked privately.
 
 - **EN-167** (web tests): the Web Locks fake in `apps/web/src/api/client.test.ts`
   (`installFakeLocks`) reports only the refresh lock as held and an empty
@@ -739,16 +598,7 @@ content type`). Today that is the only 415 it raises, but a future one
   handoff and shared-wait tests run against realistic snapshots. Origin:
   `en-142-wait-other-tab` Gentle AI review (reliability lens), 2026-11-09.
 
-- **EN-168** (deploy tests): `deploy/test-offsite-copy.sh` creates its
-  backup fixtures inside the rclone image it tests (`in_volume`, line 82,
-  used at lines 96-99), so they
-  belong to whatever user that image runs as. If a future rclone image ran
-  as a non-root user, the test would still pass while production, whose
-  `./backups` files are root-owned with mode 600, could no longer read them.
-  Create the fixtures as root (`--user 0`) and run the script as the
-  image's default user, or assert that the image runs as uid 0. Today's
-  1.76.1 image runs as root, like 1.75.2 and 1.76.0. Origin: Dependabot PR #381
-  (rclone 1.76.0) fresh review, 2026-11-09.
+- **EN-168** — Security item, tracked privately.
 - **EN-169** (api tests): since uuid 14 (ESM-only, no `require` export),
   the api Jest runs load it only because every Jest script in
   `apps/api/package.json` (lines 20-27) passes `--experimental-vm-modules`.
@@ -819,41 +669,10 @@ content type`). Today that is the only 415 it raises, but a future one
   env-overridable host port (for example `${MAILPIT_SMTP_PORT:-1025}`) and a
   README note would cover it. Origin: `password-reset` T1 native review
   (R3-mailpit-host-ports), 2026-11-14.
-- **EN-202** (web, `password-reset` T3 leftovers): `LoginPage` and
-  `PublicCard` repeat the same card markup (logo, credit, language selector);
-  moving the login page onto `PublicCard` was left out so the login page's
-  behavior stayed untouched. The reset page's weak-password message is the one
-  rules sentence, not a per-rule reason (too short, no letter, no digit); the
-  schema's messages are English, so a per-rule message needs an i18n mapping
-  (see EN-193). Neither page has a show-password toggle. The login test that
-  pins sign-in with the link and the notice in place checks only the request
-  and the absence of an error, not where the user lands after signing in.
-  Origin: `password-reset` T3, 2026-11-15, and its native review
-  (R3-login-regression-weak-assert). From the fix review: clearing the reset
-  flag replaces the route with the bare `/login` path, so a query string or
-  hash on that URL would be dropped (no flow reaches it today); and the
-  success-path history assertion relies on `MemoryRouter` not writing to
-  `window.history` (true today; the invalid-link test pins the same entry). From the PR 4/4
-  fresh review: the forgot page mounts its StatusRegion only on success, so
-  the confirmation is not reliably announced and the focused form vanishes
-  with it (keep the region mounted and fill it); the login page's
-  password-changed notice is a plain paragraph with no live region or focus
-  move; the reset page strips the fragment with `window.history` behind the
-  data router, which keeps `location.hash` with the token in memory while the
-  page is open (nothing reads it today); and an empty `#token=` with a token
-  already in the entry's state reuses that token. No test pins that `forgetToken`
-  keeps the router's own keys (`usr`, `key`, `idx`) in the history state
-  while removing the token (the code spreads them; tests run under
-  `MemoryRouter`, which leaves `window.history` alone).
+- **EN-202** — Security item, tracked privately.
 
 - **EN-206** (web robustness): if `createUserSchema` ever fails on a path the new-user form does not map (anything but `email`, `password`, `maintenanceCompanyId`, for example `role`), the alert says "Fix the fields marked below." but no field is marked. Unreachable today (the role is a `<select>` of valid values); a generic fallback message when the mapped set is empty would cover it. Origin: `user-create-field-errors` Gentle review (R3-empty-field-set-fallback), 2026-11-17.
-- **EN-220** (security): the Content Security Policy in `apps/web/Caddyfile`
-  has no `report-to`/`report-uri`, so a violation in production (a page the
-  policy breaks) is seen only in that user's console. Deferred: an external
-  collector would receive users' URLs, and an own endpoint means a public
-  unauthenticated route (throttling, size limit, `application/csp-report`
-  and `application/reports+json` parsing). Origin: split from EN-106 in
-  `en-106-csp-followups`, 2026-11-22.
+- **EN-220** — Security item, tracked privately.
 - **EN-221** (web tests): eight web tests read source files through
   `join(process.cwd(), ...)` (for example `zod-config.test.ts`,
   `index-html.test.ts`), so they only find the files when Vitest runs from
@@ -881,24 +700,8 @@ content type`). Today that is the only 415 it raises, but a future one
   contributor license agreement, but no CLA text or `CONTRIBUTING.md` exists.
   Write one (or adopt a standard CLA) before accepting the first external
   contribution. Origin: `licensing` fresh review S-3, 2026-11-25.
-- **EN-247** (deployment): production's public domain is set twice,
-  `SFMANAGER_SITE` in `deploy/edge/edge.env` (the edge proxy's certificate
-  and route) and `SITE_ADDRESS` in `prod.env` (the API's CORS origin), and
-  only comments say they must match. A mismatch would serve one domain while
-  CORS expects the other, and nothing would report it until browsers fail. A
-  single source, or a check in the deploy script or
-  `deploy/check-production.sh`, would catch it. Phase 2 of `demo-instance`
-  (the demo's own env) is the natural place to settle the env layout.
-  Origin: `demo-instance` PR 1/4 Gentle review (R2-duplicated-site-config,
-  R3-site-mismatch-unchecked), 2026-11-26.
-- **EN-249** (deployment tests): spec `deployment` "Single public origin"
-  says the edge proxy holds requests for up to 30 seconds while a deploy
-  recreates the stack's Caddy (`lb_try_duration 30s` in
-  `deploy/edge/Caddyfile`), but no test pins it. A smoke check could send a
-  request while `web` is stopped and start `web` within the window,
-  expecting 200 (the `demo-instance` PR 1/4 fresh review did this by hand:
-  200 after 7 s, and 502 after 33 s with `web` left stopped). Origin:
-  `demo-instance` PR 1/4 fresh review S-1, 2026-11-26.
+- **EN-247** — Security item, tracked privately.
+- **EN-249** — Security item, tracked privately.
 - **EN-246** (api): files under `logos/` can end up referenced by no row:
   an upload stores the new file before it records it (a process that stops
   in between, or two concurrent uploads, leave one behind), and since
@@ -920,18 +723,7 @@ content type`). Today that is the only 415 it raises, but a future one
   them, the review flow and the document picking the community's locale)
   are a domain change and a slice of their own (ADR-006). Origin:
   `demo-instance` T2a dataset review, 2026-11-27.
-- **EN-251** (delivery, seeding): dev-seed-data design E8 says dev-only code
-  with a public password does not ship in `dist`, yet since EN-93 the API
-  image compiles `prisma/seed.ts` and everything it imports
-  (`tsconfig.seed.json`), the dev dataset included, into `dist/seed`; the
-  demo seed entry joins it (`demo-seed-data`). Before EN-93 the image held
-  the sources anyway. What keeps the datasets from running is their exact
-  flags (`NODE_ENV=development`, `SEED_DEMO_DATA=true`), and the passwords
-  are public in the repository. To meet E8 again: split the admin seed from
-  the dev seed so the production image compiles only the admin, and run the
-  dev and demo seeds from a separate seed image. Origin: `demo-instance`
-  T2a, 2026-11-27 (user decision: document the flags as the control now,
-  register the rest).
+- **EN-251** — Security item, tracked privately.
 - **EN-252** (seeding tests): the demo seed entry
   (`apps/api/src/shared/seeding/demo-seed.main.ts`) checks the flag before it
   boots the app, so a closed gate writes nothing (not even the admin), exits
@@ -955,17 +747,7 @@ content type`). Today that is the only 415 it raises, but a future one
   account that fills both fields (or signs in directly) would save the
   typing. Left out of `demo-instance` T4 to keep the slice's UI minimal
   (ADR-006). Origin: `demo-instance` T4, 2026-11-27.
-- **EN-256** (deploy, demo): redeploying the version the demo already runs
-  recreates no container, so the demo does not reset; editing `demo.env`
-  and redeploying the same version does recreate the services that read
-  the changed values. The README says both; the `deploy/deploy.sh` comment
-  (lines 105-107) leaves out the `demo.env` condition, and spec
-  `deployment` has no scenario for a same-version redeploy (the "Deploy
-  the demo" scenario now covers only a different commit). Align the
-  comment and add the scenario, or make a demo deploy always reset
-  (`--force-recreate reset`) if that is the behavior wanted. Origin:
-  `demo-instance` PR 6/6 Gentle review (R2-redeploy-condition-drift,
-  R3-same-commit-redeploy-unspecified), 2026-11-28.
+- **EN-256** — Security item, tracked privately.
 - **EN-257** (api): map a counter-store outage to 503 with `Retry-After` on
   the refresh and password-reset routes too. They share
   `PrismaThrottlerStorage` with the login route, which answers
@@ -1008,20 +790,7 @@ content type`). Today that is the only 415 it raises, but a future one
   `login-throttle-g1` PR 2/2 as well. A test that a second hit leaves
   `windowEndsAt` unchanged would catch it. Origin: `login-throttle-g1`
   PR 2/2 fresh review (W-2, mutation probe), 2026-11-29.
-- **EN-262** (api): two follow-ups of the EN-196 reset transaction.
-  `ConfirmPasswordResetUseCase` now hashes the new password before the store
-  checks the link, so an unknown, used or expired link costs one hash; the
-  per-client-key limit on the confirm endpoint (10 per 15 minutes by
-  default) bounds it, and a read-only check of the link before hashing would
-  remove it at the cost of one more query. The integration test that pins
-  the lock order (no deadlock between `completeReset` and
-  `createReplacingUnused`) is probabilistic: it failed 3 of 3 runs with the
-  wrong order on a local Postgres, but a slower or faster machine may not
-  interleave the two transactions. Evidence:
-  `apps/api/src/modules/auth/application/use-cases/confirm-password-reset.use-case.ts`,
-  `apps/api/src/modules/auth/infrastructure/persistence/prisma-password-reset-token-store.adapter.integration.spec.ts`.
-  Origin: `g3-reset-refresh` PR 1/3 native review (R1-001,
-  R4-hash-before-token-check, R3-deadlock-race-probabilistic), 2026-11-29.
+- **EN-262** — Security item, tracked privately.
 - **EN-263** (api tests): two test follow-ups of `g3-reset-refresh` PR 1/3.
   The secret specs each spell their own valid literal
   (`'0123456789abcdef'.repeat(2)`) instead of sharing one fixture, so a
@@ -1068,16 +837,7 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/api/src/modules/auth/application/services/testing/in-memory-refresh-token-store.ts`.
   Origin: `g3-reset-refresh` PR 2/3 fresh review (S-1), 2026-11-30.
 
-- **EN-267** (api): password reset requests run in the background with no
-  cap on how many run at once; only the SMTP socket timeouts bound each one,
-  and the per-client-key limit bounds one client. A cap needs a decision on
-  what to do with the requests over it (queue, drop or refuse). Refusing
-  them changes spec `authentication` "Password Reset Request", which
-  requires 202 for every valid body except during shutdown; dropping
-  accepted work needs a spec decision too. Evidence:
-  `apps/api/src/modules/auth/application/use-cases/request-password-reset.use-case.ts`.
-  Origin: EN-201 (from the `password-reset` B-1 fix review), split out in
-  `g3-reset-refresh` PR 3/3, 2026-11-30.
+- **EN-267** — Security item, tracked privately.
 
 - **EN-268** (api, web): track the extinguishers' five-year pressure test
   (RIPCI Tabla II, RD 809/2021). `docs/architecture/domain-model-inspections.md`
@@ -1419,9 +1179,9 @@ content type`). Today that is the only 415 it raises, but a future one
   admin seed reads the existing name including soft-deleted rows
   (`UserRepository.findByEmailIncludingDeleted`), so an admin it revives
   keeps its name, as `dev-seed-data` says. Not done, deliberately: the
-  over-long backfilled name. The migration is already applied in
-  production, and editing an applied migration changes its checksum;
-  production held no such user, and an admin can shorten such a name in
+  over-long backfilled name. The migration is already applied, and
+  editing an applied migration changes its checksum; no deployment held
+  such a user, and an admin can shorten such a name in
   the edit form, which marks the field.
 - **EN-245** (review document, FR-010 slice 2 remainder): done. The
   signer's full name (`signer-name`, PRs #526 and #527), the reference
@@ -1722,7 +1482,7 @@ content type`). Today that is the only 415 it raises, but a future one
   new window, and a batched transaction would likely send the same
   statements; no measured gain), the migration's lock and the pre-TD-35
   rollback scan (both no longer apply: the migration is applied everywhere
-  and production runs far newer code), and the required `expiresAt` in the
+  and every deployment runs far newer code), and the required `expiresAt` in the
   Prisma client (no application code creates these rows through Prisma, only
   raw SQL, and the schema already says the application never writes it; the
   test helpers that do are EN-20). Done in `en-22-cleanup-maxwait` (#498).
@@ -1850,35 +1610,15 @@ windowEndsAt <= now()`) four times and the window-end expression five
   count of the ones it stood for. Done in `login-throttle-g1` (PR 1/2,
   #496).
 
-- **EN-254** (deployment): the demo's `reset` service runs
-  `deploy/demo-reset.sh` bind-mounted from its checkout, while the code it
-  calls (the migrations and the compiled demo seed) comes from the demo's
-  `IMAGE_TAG`; sharing production's checkout, the two could drift (production
-  deployed, the demo left on an older tag). Resolved by giving the demo its
-  own checkout, `~/sf-manager-demo`, which `deploy/deploy.sh demo` moves
-  together with `IMAGE_TAG` in `demo.env`, so the script always matches the
-  demo's images (README "Demo stack"). Done in `demo-instance` (PR 4/5).
-  Origin: `demo-instance` T2b Gentle review (R4-script-bind-from-checkout),
-  2026-11-27.
+- **EN-254** — Security item, tracked privately.
 
-- **EN-248** (deployment, security): the stack's Caddy
-  (`apps/web/Caddyfile`) trusts `X-Forwarded-For` from every private
-  address, so a container sharing the production web's edge network could
-  set the client address the production API keys its login limit on
-  (`TRUST_PROXY=2`). Resolved by isolation instead of a fixed subnet (which
-  would have needed another production cutover): the demo stack joins its
-  own edge network, `sf-edge-demo`, which the edge proxy also joins, so the
-  production web shares `sf-edge` with the edge proxy only. The smoke test
-  checks that a container on `sf-edge-demo` cannot reach the production web
-  and can reach the demo web; spec `deployment` "Proxy trust" requires the
-  separate networks. Done in `demo-instance` (PR 3/5). Origin:
-  `demo-instance` PR 1/4 Gentle review (R1-001), 2026-11-26.
+- **EN-248** — Security item, tracked privately.
 
 - **EN-243** (reviewer signature): the orphan file sweep now also covers `signatures/`, where an upload stores the new file before it records it and then deletes the previous one (two concurrent uploads by one user, a stop between the writes or a failed delete left a file no row references). A file there that no `ReviewerSignature.storageKey` references and that is more than an hour old is deleted; a referenced one never is. `SweepOrphanSignatureFilesUseCase` lives in `reviewer-signature` with its two reads on that module's repository (`findReferencedStorageKeys`, `hasAnySignature`), uses the shared `sweepOrphanFiles` helper (same age, interrupted-write cleanup, logging and no-row guard), and is exported through the `ORPHAN_SIGNATURE_FILE_SWEEP` port token to review-session's `ReviewFileSweepScheduler`, which runs it after the photo and signature copy sweeps; a failure in one sweep never stops the others. The organization logo's same leftover is EN-246. Done in `orphan-signature-sweep` (PR 2/2, #484; spec `reviewer-signature`). Origin: `reviewer-signature` PR 1/3 fresh review S-3, 2026-11-26.
 - **EN-244** (review sessions): the orphan file sweep now also covers `review-signatures/`, where signing stores the session-owned signature copy before the write that completes the session. A file there that no `ReviewSession.signatureStorageKey` records and that is more than an hour old is deleted; a recorded copy never is. The sweep logic moved into a shared `sweepOrphanFiles` helper (`apps/api/src/shared/application/orphan-file-sweep.ts`), so the new directory gets the same one-hour age, interrupted-write cleanup, logging and no-row guard (nothing is deleted when no session records a copy). The photo sweep keeps its log lines. The scheduler (renamed `ReviewFileSweepScheduler`) runs the photo sweep, then the signature copy sweep; a failure in one is logged and does not stop the other. The two new repository reads are unscoped, so they join the port-surface guard and get a call-site guard (only the sweep may call them). Done in `orphan-signature-sweep` (PR 1/2, #483; specs `review-session-management`, requirement renamed _Orphan Photo and Signature Files Are Swept_, and `review-history`). Origin: `reviewer-signature` PR 2/3 fresh review W-2, 2026-11-26.
 - **EN-236** (api tests): the per-file catch in `LocalFileStorage.deleteUnfinishedWrites` that skips `ENOENT` (a put renamed its temporary file, or something deleted it, between the `stat` and the `rm`) now has tests. The spec replaces `node:fs/promises` with a partial mock that calls the real `rm` unless a test overrides it, as `test-database.spec.ts` does for `node:crypto`, so no seam was added to the adapter. One test makes the sweep's first `rm` (whichever file `readdir` lists first) delete its file for real and then fail with `ENOENT`: the sweep skips it, still deletes the other old temporary file (`rm` is called twice) and resolves 1. Another fails the first `rm` with `EACCES`, which is rethrown. Making the catch always rethrow, swallow every error, or stop the loop on `ENOENT` now fails one test each, in any listing order. Test-only, no spec change. Done in `en-236-unfinished-write-race` (PR 1/1). Origin: `en-234-sweep-tmp-files` fresh review W-1c, 2026-11-24.
 - **EN-239** (api tests): the review-session e2e web scope guard (`apps/api/test/review-session.e2e-spec.ts`) no longer skips the home page alerts whole. `HomeAlerts` files are recognized by their own predicate (`isHomeAlertsFile`, same naming rule as the schedule) and scanned for every forbidden term except `overdue`/`Overdue`; the review schedule files are still skipped. The per-file rules moved into one helper (`webOffendingTerms`) with cases of its own, so a `dueDate` or `jspdf` in a `HomeAlerts` file is now reported (restoring the old skip fails 3 tests). Test-only, no spec change. Done in `en-239-home-alerts-scope-guard` (PR 1/1). Origin: PR #470 (EN-237) scoped fresh review S-2, 2026-11-25.
-- **EN-226** (web), dropped: no failure was seen and the reduced-size decode brought no measurable gain. The photo input has `capture="environment"` (`ReviewPhotosSection.tsx`); on the tested Android phone in Chrome it opened only the browser camera, with no resolution setting and no gallery, so photos arrive at that camera's default resolution there (`capture` is only a hint, so other browsers or systems may still pass a larger file). Measured on 2026-11-25 on a Xiaomi Mi 10 (8 GB, mid/high-end; no low-end device was tested) in Chrome, with a gallery photo of 6768 x 9024 px (8.6 MB) on a standalone test page: the current `compressPhoto` and a variant that reads the upright size from an `<img>` and decodes with `resizeWidth`/`resizeHeight` both succeeded and both took about 5.2 s (the current one's first run took 14.4 s), so Chrome most likely still decodes the full image before scaling. Only time was measured, not peak memory. Orientation stayed correct in both. Reopen only with a failure seen on a real device, ideally a low-end one. Origin: `en-164-review-photos` PR 2/3 fresh review S-3, 2026-11-22.
+- **EN-226** (web), dropped: no failure was seen and the reduced-size decode brought no measurable gain. The photo input has `capture="environment"` (`ReviewPhotosSection.tsx`); on the tested Android phone in Chrome it opened only the browser camera, with no resolution setting and no gallery, so photos arrive at that camera's default resolution there (`capture` is only a hint, so other browsers or systems may still pass a larger file). Measured on 2026-11-25 on a mid/high-end Android phone (8 GB; no low-end device was tested) in Chrome, with a gallery photo of 6768 x 9024 px (8.6 MB) on a standalone test page: the current `compressPhoto` and a variant that reads the upright size from an `<img>` and decodes with `resizeWidth`/`resizeHeight` both succeeded and both took about 5.2 s (the current one's first run took 14.4 s), so Chrome most likely still decodes the full image before scaling. Only time was measured, not peak memory. Orientation stayed correct in both. Reopen only with a failure seen on a real device, ideally a low-end one. Origin: `en-164-review-photos` PR 2/3 fresh review S-3, 2026-11-22.
 - **EN-223** (review photos): the two race tests in `prisma-review-photo.repository.integration.spec.ts` (add against discard, add against complete) no longer repeat random rounds. A third connection locks the session row, each racing operation must queue behind it (checked with `pg_blocking_pids`), and Postgres grants the row to its waiters in arrival order, so both orders of each pair run deterministically as four tests. Dropping the `FOR UPDATE` from `addToDraft` now fails them every time (an add queued behind a discard hits the foreign key, one queued behind a complete lands on the completed session). Test-only, no spec change. Done in `en-223-photo-race-determinism` (PR 1/1). Origin: `en-164-review-photos` fresh review, 2026-11-22.
 - **EN-225** (api tests): the same-performer cross-session case in `apps/api/test/review-photos.e2e-spec.ts` now opens its second draft in a community of its own (created in the test, used by no other test) and discards it in a `finally`, so a failed assertion no longer leaves a draft open or an extra assignment on the completion community. The fresh review found two more cases in the same file that left a draft open on failure (tech2's other-session case, which made both discard tests fail, and tech3's completed-session case, which the review history `beforeAll` reuses); both now discard in a `finally` too. The cleanups do not assert, so the original failure is the one reported. Forcing any of the three to fail now fails only that test. Test-only, no spec change. Done in `en-225-photo-e2e-isolation` (PR 1/1). Origin: `en-164-review-photos` Gentle review (R3-001), 2026-11-22.
 - **EN-240** (api performance): `GET /review-history` accepts an optional `limit` (a whole number from 1 to 100; anything else is a 400) that keeps the newest N sessions of the caller's own scoped list, and the home page's recent activity asks for `limit=5`. The use case cuts the list before resolving community names and emails, so a limited request only looks those up for what it returns; the scoped query still reads every session (pushing the limit into the four repository queries is a later option with the same contract). The history pages still ask for the whole list. Contract change: `review-history` gains _The Session History List Can Be Limited to Its Newest Sessions_ and its List controls row and scenario are narrowed for `limit`; `review-history-ui` and `app-navigation` say who passes it. Done in `review-history-limit` (PR 1/1, #472). Origin: `home-page` slice 3 (EN-238), 2026-11-25.
@@ -1899,7 +1639,7 @@ windowEndsAt <= now()`) four times and the window-end expression five
 - **EN-229** (web): `ReviewHistoryDetailPage` had no guard against a stale detail response, so moving from session A to B to C with B's response arriving after C's showed B's record under C's URL. The detail read now runs in an effect with an `active` guard, so a response for a session the route has left is dropped. A page test navigates A to B to C, resolves B last and checks that C stays on screen (it fails without the guard). Done in `en-229-stale-history-detail` (PR #450). Origin: `en-164-review-photos` PR 3/3 pre-merge fresh review S-3, 2026-11-22.
 - **EN-164** (feature): photos of a review. The technician attaches up to 3 photos to each element reviewed in a draft session, taken with the phone camera (`capture="environment"`) or chosen from files; the web app resizes each to at most 1600 px and re-encodes it as JPEG 0.8 (dropping EXIF), and the API accepts only JPEG by content, at most 2 MiB, 3 per element under concurrent uploads (session row lock). A photo belongs to the element within the session, lives as long as the review, and is deleted with a discarded draft, file included. The performer adds and removes photos while the session is a draft; whoever may read a completed review in the history sees its photos next to each element. Photos in the printable document moved to EN-227. Done in `en-164-review-photos` (PRs #447, #448 and PR 3/3; specs `review-session-management`, `review-session-ui`, `review-history`, `review-history-ui`). Origin: product discussion, 2026-11-09.
 - **EN-106** (security): two leftovers from the CSP in `apps/web/Caddyfile`. `zod-config.test.ts` now checks that `./zod-config` is the first import of `main.tsx` (it fails when the import moves below `react`). The element label page (QR) and the review document page, screen and print rules, were exercised in a browser on the production build served with the production CSP: no violations (an injected inline script was blocked, so the policy was active). Violation reporting moved to EN-220. Done in `en-106-csp-followups` (PR #446). Origin: `en-94-security-headers` pre-push review (#289), 2026-10-26.
-- **EN-185** (delivery): deploying was manual: the operator checked out a commit on the server, set `IMAGE_TAG` and pulled. The `Deploy` workflow (`.github/workflows/deploy.yml`) now does it when started by hand, after the maintainer approves the `production` environment, which alone holds the deploy secrets. It refuses a commit that is not on `main` or has no published images, deploys over SSH with a key whose `authorized_keys` entry forces `deploy/deploy.sh` (only a full commit SHA of `main` is accepted), and runs the production check. Manual trigger chosen over deploying every green `main`; switching is a trigger change. The rebuilt-images note moved to EN-213. Done in `en-185-ci-deploy` (PR #444, spec `deployment`); first real deploy 2026-11-22 (run 45003297293, `sha-98ca626`). Origin: split from EN-91 in `en-91-registry-deploy`, 2026-11-13; covers the deploy part of TD-32.
+- **EN-185** — Security item, tracked privately.
 - **EN-204** (web test coverage): no `UserCreatePage` component test submitted with the email, the password and the company all invalid at once. A new test does, and checks that all three fields are marked and no request is sent. It fails if the page marks only the first issues the schema reports. In this case the company issue comes from the base field (`maintenanceCompanyId` rejects the empty string the page sends), not from the `superRefine`, which for a maintenance role only reports a missing (`undefined`) company. Done in `user-create-field-errors` (PR #438). Origin: `user-create-field-errors` fresh review S-2, 2026-11-17.
 
 - **EN-212** (web readability): `useAlertMessage` returned the stored key as `message`, although since EN-210 it is a `MessageKey`, not text. It now returns it as `messageKey`, and every caller (24 pages and components, plus the hook's own tests) reads that name. The EN-76 test in `components/Alert.test.tsx` now renders `t(messageKey)` like a real page and checks the translated text instead of the raw key. Done in `alert-message-keys` (PR #437). Origin: `alert-message-keys` Gentle review (R2-001) and fresh review S-2, 2026-11-19.
@@ -1913,20 +1653,7 @@ windowEndsAt <= now()`) four times and the window-end expression five
 - **EN-200** (security): the password reset request was also limited per email (3 per hour from any client), so anyone who knew a user's email could spend that limit from rotating IPs and keep the user from ever getting a reset link. The per-email limit is gone; only the per-client-key limit remains (10 per 15 minutes), and its 429 carries `Retry-After` equal to its own window. `PASSWORD_RESET_EMAIL_RATE_LIMIT_*` are no longer read, so a leftover value cannot stop startup. Accepted trade-off: a client with many addresses can send many reset emails to one inbox, with no access to the account. Done in `reset-email-limit` (PR #429, spec `authentication`). Origin: `password-reset` cumulative T2 native review (R4-email-limit-targeted-lockout), 2026-11-15.
 - **EN-193** (web UX): the new-user form showed one generic message on any client-side validation failure, so a 9-character password (`Admin123!`) read as the email being rejected. Each failing field (email, password, maintenance company) now shows its own i18n message next to it, mapped from the schema issue path rather than the schema's English message, and the password rules are stated under the field before submission (the reset page's pattern). The alert above the form now reads "Fix the fields marked below." The edit form's email-only message is unchanged. Done in `user-create-field-errors` (PR #428, spec `user-admin-ui`). Origin: production use, 2026-11-14.
 - **EN-197** (api robustness): the reset request does its lookup, token and send in the background, so a deploy that stopped the API right after a request could drop an email already answered `202`. `RequestPasswordResetUseCase` now implements `onModuleDestroy` and waits for that work for up to 8 s, below Docker's 10 s stop grace (a fixed warning is logged if the timeout wins), and `main.ts` calls `enableShutdownHooks()`. Done in `password-reset` (PR #420). Origin: `password-reset` T2, 2026-11-15.
-- **EN-92** (operations): the production site is monitored from outside.
-  `.github/workflows/production-check.yml` runs `deploy/check-production.sh`
-  every 15 minutes (and by hand): it fails when `/api/health` does not answer
-  200 with `"status":"ok"` and `"db":"ok"` over trusted HTTPS after three
-  tries, or when the certificate expires within 14 days, and GitHub's
-  failed-run email is the alert (spec `deployment`, "Production
-  monitoring"). CI tests the script against a fake site
-  (`deploy/test-check-production.sh`). The API's Compose healthcheck, with
-  Caddy waiting for it, came first (`en-92-healthchecks`, PR #415). Done in
-  `en-92-monitoring` (PR #416).
-  Original entry: the production stack has no monitoring or alerting:
-  nothing reports a down API, a restart loop after a failed migration, or an
-  expiring certificate. Origin: `deployment` (S11) and its pre-push review,
-  2026-10-25.
+- **EN-92** — Security item, tracked privately.
 
 - **EN-91** (delivery): the server runs the images CI publishes instead of
   building them. `docker-compose.prod.yml` names
@@ -1936,8 +1663,8 @@ windowEndsAt <= now()`) four times and the window-end expression five
   `sha-<commit>` of the checkout, and the README deploy and upgrade steps pull
   that tag (spec `deployment`). Each tag is one `linux/amd64` + `linux/arm64`
   image since `en-91-multi-arch` (PR #413), confirmed by its first green
-  `main` run (`imagetools inspect` lists both platforms) for the Oracle Cloud
-  Ampere (arm64) host. Deploying from CI moved to EN-185. Done in
+  `main` run (`imagetools inspect` lists both platforms) for the arm64
+  host. Deploying from CI moved to EN-185. Done in
   `en-91-registry-deploy` (PR #414).
   Original entry: CI builds both images, smoke-tests the stack and publishes
   the images to GitHub Container Registry (`en-91-ci-images`, #291), but
@@ -2300,12 +2027,7 @@ users` case now runs both counts and the soft-delete inside one
   `useBlocker`. Reload and tab close are EN-131. Done in
   `en-129-unsaved-changes-guard` (PR #317), 2026-11-01.
 
-- **EN-121** (deploy tests): the `BACKUP_RETENTION_DAYS=x` service case in
-  `deploy/test-postgres-backup.sh` no longer waits out its 30-second
-  `timeout` when the script wrongly starts its loop. A `sleep` placed first
-  on `PATH` exits 99, so the loop fails right after its first cycle with
-  "started its loop"; the timeout stays as a backstop against a hang. Done
-  in `en-121-retention-loop-fast-fail` (PR #313), 2026-10-31.
+- **EN-121** — Security item, tracked privately.
 
 - **EN-127** (web): the logo has a page of its own,
   `/organization-profile/logo`, which uploads and removes it. The profile
@@ -2314,15 +2036,7 @@ users` case now runs both counts and the soft-delete inside one
   keeps to its data and its save button. Done in `en-127-logo-page` (PR
   #316), 2026-11-01.
 
-- **EN-118** (deploy): closed without a change, by decision.
-  `offsite-copy.sh pull` keeps overwriting a local backup of the same name
-  with the bucket's copy. When restoring, the local file may be the damaged
-  one and the bucket's copy should win, and the README's pull step is for
-  restoring on a new server, whose `backups/` is empty. Backup names carry
-  their timestamp and an upload never replaces a copy, so the same name is
-  always the same backup. Revisit only if pulling into a populated directory
-  becomes a normal step. Decided in `en-118-offsite-pull-overwrite` (PR
-  #312), 2026-10-31.
+- **EN-118** — Security item, tracked privately.
 
 - **EN-126** (API tests): the e2e rejection table now has one row for an
   SVG preceded by a no-break space (EN-124) and one for an SVG whose
@@ -2356,22 +2070,11 @@ users` case now runs both counts and the soft-delete inside one
   `ORGANIZATION_PROFILE_READER`. Done in `en-113-logo-reader-wiring`
   (PR #306), 2026-10-30.
 
-- **EN-117** (deploy): `restore` extracts the files archive into
-  `/files/.restore.partial` first and only then swaps it in by renames, so
-  an archive that cannot be extracted, such as on a full disk, leaves the
-  uploaded files as they were and says so. Backups exclude that directory
-  and a restore removes a leftover one. Done in
-  `en-117-restore-files` (PR #305), 2026-10-30.
+- **EN-117** — Security item, tracked privately.
 
-- **EN-119** (deploy tests): `deploy/smoke-test.sh` adds a Compose
-  override that mounts a volume at `/backups` for the backup and offsite
-  services, so a local run no longer leaves dumps in the checkout's
-  `backups/`. Done in `en-117-restore-files` (PR #305), 2026-10-30.
+- **EN-119** — Security item, tracked privately.
 
-- **EN-120** (deploy tests): the smoke test's restore check also writes
-  an uploaded file as the API's user before the dump, changes it, and
-  checks that the restore brings it back with that owner. Done in
-  `en-117-restore-files` (PR #305), 2026-10-30.
+- **EN-120** — Security item, tracked privately.
 
 - **EN-115** (API): `LogoFileInterceptor` now answers busboy's
   `Malformed content type` with `LOGO_FILE_MISSING`, the code the spec gives an
@@ -2386,21 +2089,8 @@ users` case now runs both counts and the soft-delete inside one
   other error is rethrown unchanged. Done in
   `en-115-logo-interceptor` (PR #304), 2026-10-30.
 
-- **EN-105** (deployment tests): CI runs ShellCheck on `deploy/*.sh`, and
-  `deploy/test-postgres-backup.sh` and `deploy/test-offsite-copy.sh` test
-  the backup and off-site copy scripts against throwaway containers (a
-  Postgres, and `rclone serve s3` as the bucket), covering the scenarios of
-  "Database backups" and "Off-site backup copies". `deploy/smoke-test.sh`
-  now also restores a dump taken before the newest migration and checks
-  that the API applies it. Done in `en-105-deploy-tests` (PR #303),
-  2026-10-30.
-- **EN-104** (deployment): an `offsite` service (rclone) copies the dumps
-  and files archives in `backups/` every hour to an S3-compatible bucket at
-  another provider, encrypted with `OFFSITE_ENCRYPTION_PASSWORD` before they
-  leave the server. It is off until every `OFFSITE_*` value is set, only
-  adds files (expiry is the bucket's lifecycle rule), and `pull` downloads
-  and decrypts the copies for a restore. Done in `en-104-offsite-backups`
-  (PR #302), 2026-10-29.
+- **EN-105** — Security item, tracked privately.
+- **EN-104** — Security item, tracked privately.
 - **EN-114** (API): a logo removal clears the key only if it is still the
   one it read, with one conditional write (`updateManyAndReturn` on the expected
   key). An upload that recorded a new logo in between wins: the removal

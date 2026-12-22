@@ -16,6 +16,12 @@ that add value without fixing a defect or gap live in
   numbers. Do not delete it.
 - Severity: **Medium** affects users, security, or correctness; **Low** affects
   maintainability, test quality, or operations.
+- This repository is public: security findings and production data are
+  never documented in it. Vulnerabilities and security weaknesses (open or
+  fixed), production domains, server, network and provider details,
+  production configuration and incidents go to the maintainer's private
+  register. Here such an item keeps its ID with the stub "Security item,
+  tracked privately.", so references to it still resolve.
 
 Inventory first verified 2026-10-06 at `main` `b0276b7`; migrated from the
 project's Engram memory on 2026-10-09.
@@ -24,30 +30,7 @@ project's Engram memory on 2026-10-09.
 
 ### Medium
 
-- **TD-53**: Brevo rewrites the password-reset link through its click-tracking
-  redirector (`…sendibt3.com/tr/cl/…`), so the single-use reset token (in
-  the link's fragment) passes through and may be logged by Brevo before the
-  user reaches `sfmanager.bcnsynergy.com`. Found on the first production
-  email (password-reset S7, 2026-11-15). Brevo has no per-message SMTP
-  header to turn tracking off; account-wide disabling is reportedly on
-  request, possibly Enterprise only. Brevo's "anonymous email tracking"
-  (help article 11643306229906, checked 2026-11-20) can be turned on for
-  transactional mail separately from campaigns, but it only anonymizes data
-  that identifies the recipient (for example their email or IP address).
-  Clicks are still counted, and confirmed 2026-11-20: with it on for
-  transactional mail, a production reset email still linked through the
-  click-tracking redirector (`…sendibt2.com/tr/cl/…`; the redirector host
-  varies, `sendibt2`/`sendibt3`), so the token still passes through Brevo.
-  Accepted for now by the maintainer ("por el momento opcion 3"): the
-  token is single use, expires in 30 minutes and is spent only by
-  submitting the reset form (visiting the link does not consume it).
-  Anonymous tracking stays on for transactional mail: it reduces what
-  Brevo can tie to a token, but does not close this item. Fix: ask Brevo
-  support to disable click tracking for transactional mail, or move to a
-  relay without forced tracking (for example Amazon SES in an EU region)
-  by changing the `SMTP_*` values and DNS only (ADR-018). The comment in `apps/web/src/pages/ResetPasswordPage.tsx`
-  about the fragment token now names this exception (2026-11-20). Origin:
-  `password-reset` T3 production check.
+- **TD-53** — Security item, tracked privately.
 
 - **TD-62**: the app shows no privacy notice. Neither the login page nor
   the app tells users who the data controller is, what personal data is
@@ -88,35 +71,8 @@ project's Engram memory on 2026-10-09.
   TD-66's schedule. Evidence: `apps/api/prisma/schema.prisma`
   (`ReviewerSignature`, `ReviewSession`, `ReviewPhoto`). Origin:
   data-protection review, 2026-12-05.
-- **TD-65**: the processors that receive personal data are not fully
-  documented. Oracle Cloud hosts the server and database; Cloudflare R2
-  holds the off-site backups (dumps and files archives, encrypted with
-  `OFFSITE_ENCRYPTION_PASSWORD` before they leave the server); Brevo sends
-  the emails (see TD-53). ADR-018 records Brevo as an EU company with EU
-  data, but the repo records no data processing agreement (GDPR Article 28)
-  for any of them, and no data location or transfer safeguard for Oracle
-  or R2. Fix: record each processor, its agreement, its region and any
-  transfer safeguard in an operations document. Evidence: README (stack
-  table, "Off-site copies"), ADR-018. Origin: data-protection review,
-  2026-12-05.
-- **TD-66**: there is no record of processing activities and no retention
-  schedule. GDPR Article 30 asks the controller (and processors) for a
-  record of what is processed, why, for whom and for how long. Some
-  short-lived data is already deleted after it expires (password reset
-  tokens, refresh token families, the token denylist, throttle counters),
-  though only the next time a login, logout, confirmed reset or throttled
-  request runs the cleanup, not on a schedule; and the local dumps and files archives are kept 14 days
-  (`BACKUP_RETENTION_DAYS`). No retention rule exists for accounts, review
-  records, signatures, photos or logs, and the off-site copy never deletes
-  anything in its bucket, so its encrypted backups stay there indefinitely
-  unless the bucket has a lifecycle rule. Fix: write the record and a
-  retention schedule (accounts, review records with RIPCI's five-year
-  minimum, signatures, photos, backups, logs, and EN-24's open question on
-  blocked-login identities), then apply it (for example a lifecycle rule
-  on the off-site bucket, and TD-63's erase path). Evidence: README
-  ("Database backups", "Off-site copies"), the expiry purges in
-  `apps/api/src/modules/auth/infrastructure/persistence/`. Origin:
-  data-protection review, 2026-12-05.
+- **TD-65** — Security item, tracked privately.
+- **TD-66** — Security item, tracked privately.
 
 ### Low
 
@@ -262,23 +218,7 @@ project's Engram memory on 2026-10-09.
   `user-manual` PR 2/7. Origin: `user-manual` PR 1 fresh review (W-2),
   2026-12-01.
 
-- **TD-57**: a `COMMUNITY_REPRESENTATIVE` could open, perform and sign an
-  `ANNUAL` review, a tier that RIPCI's Tabla II reserves for the
-  manufacturer's or a maintenance company's staff
-  (`docs/compliance/ripci-extinguisher-maintenance-program.md`). One domain
-  rule, `canPerformReview`
-  (`apps/api/src/modules/review-session/domain/review-performer.policy.ts`),
-  now allows `ANNUAL` only to a `MAINTENANCE_TECHNICIAN`. Opening and
-  completing answer 403 `ANNUAL_REVIEW_NOT_ALLOWED` to any other role that
-  can reach them, and `GET /review-scope` does not offer it annual
-  templates, so the web app hides the option. An existing draft cannot be
-  signed, but it can still be answered or discarded. Decided 2026-12-01:
-  no migration and no change to the schedule (`review-schedule`), because
-  no such sessions are expected: none were found in the dev database or in
-  either seed dataset (the live demo and production databases were not
-  checked). Specs: `review-session-management` and `review-session-ui`.
-  Done in `td-57-annual-review-role` (PR 1/1, #506). Origin:
-  `readme-overview` PR 1 fresh review (N-5), 2026-11-30.
+- **TD-57** — Security item, tracked privately.
 
 - **TD-55**: in `CompleteReviewSessionUseCase`
   (`apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`),
@@ -307,17 +247,7 @@ project's Engram memory on 2026-10-09.
   `td-56-photo-failure-flake` (PR 1/1, #490). Origin: `demo-instance` PR 2/5 CI,
   2026-11-27.
 
-- **TD-54**: Review photos (EN-164) opened in a new tab by a plain browser
-  request that sent the access cookie alone, without `apiFetch`'s silent
-  refresh, so a page left open past the access token's lifetime showed a raw
-  401 JSON body instead of the photo. The photo links on the element page and
-  the review history detail now use `PhotoLink`: a plain click opens the tab
-  at once, checks the session with `GET /auth/me` through `apiFetch` (which
-  refreshes an expired one), then loads the photo there; a refused session
-  closes the tab and ends the session as any other request does. Thumbnails
-  still load on page load, like the organization logo. Origin:
-  `en-164-review-photos` PR 2/3 fresh review W-2 and PR 3/3 S-1, 2026-11-22.
-  Resolved by `td-54-photo-session-refresh` (PR #457), 2026-11-23.
+- **TD-54** — Security item, tracked privately.
 
 - **TD-51**: The root `package.json` (and the lockfile's root entry) now
   declares the Node engine as `^24.15.0 || >=26`, the range the NestJS 12 dev
@@ -328,33 +258,7 @@ project's Engram memory on 2026-10-09.
   Origin: `nest-12` (PR #370) Gentle AI reliability review, 2026-11-08.
   Resolved by `node-engine-floor` (PR #378), 2026-11-09.
 
-- **TD-50**: The root `package.json` carried a scoped npm override,
-  `"@nestjs/platform-express": { "multer": "2.5.0" }`, to close Dependabot
-  alert #59 (GHSA-q7qp-rjg7-q26m, high: denial of service via a pending
-  asynchronous `fileFilter` after request teardown; fixed in multer 2.5.0).
-  `@nestjs/platform-express` 11.2.8, the latest 11.x, pins `multer` to exactly
-  2.4.0; the first release that ships 2.5.0 is 12.4.0. An override is a hidden
-  version pin: remove it when NestJS moves to 12.x (or a later 11.x ships
-  multer 2.5.0 or newer), and check that the installed `multer` is still at
-  least 2.5.0. A flat `"multer"` override does not work with npm 11.17 (it
-  keeps 2.4.0, or drops `multer` from the tree once its lock entry is
-  removed); the scoped form needs the `node_modules/multer` and
-  `node_modules/@nestjs/platform-express` lock entries removed before `npm
-install`. Exposure before the override was low: the only multer use,
-  `LogoFileInterceptor`, sets `limits` (`files: 1`) and no `fileFilter`,
-  behind `organizationProfile:update`, whose guard runs before the
-  interceptor. Evidence: `package.json` (`overrides`); `npm view
-@nestjs/platform-express@11.2.8 dependencies.multer`;
-  `apps/api/src/modules/organization-profile/presentation/logo-file.interceptor.ts`.
-  Origin: `security-runtime-alerts` (PR #359) fresh review, 2026-11-06.
-  Resolved by `nest-12` (PR #370): all `@nestjs/*` packages moved to 12.x
-  (`@nestjs/platform-express` 12.4.0 depends on `multer` 2.5.0), and the
-  override is gone. Removing the lock entries for `node_modules/multer` alone
-  dropped `multer` from the tree, and a partial regeneration left its nested
-  `type-is` 1.6.18 resolving the root `media-typer` 1.x and `mime-types` 3.x,
-  so no upload was seen as multipart. Regenerating the `multer` and
-  `@nestjs/platform-express` entries together fixed it; `npm ls --all`
-  reports no invalid or missing package.
+- **TD-50** — Security item, tracked privately.
 
 - **TD-48**: `@nestjs/throttler` was stuck at 6.4.0. Dependabot's grouped
   npm PR #345 bumped it to 6.7.1 and the API build failed with `TS2415: Class
@@ -459,34 +363,20 @@ install`. Exposure before the override was low: the only multer use,
   `AuthenticatedGuard` and the checker use. The granted manager through the
   real checker was the part never covered.
 
-- **TD-5**: No refresh-token rotation (2-hour access tokens, no refresh
-  token). Resolved by `td-5-refresh-token-rotation` (#318, #319 and PR
-  3/3): 15-minute access tokens renewed silently by the web with a
-  rotating refresh token (reuse detection, 8 h idle, 7 days absolute);
-  ADR-011 2026-11-01 addendum.
+- **TD-5** — Security item, tracked privately.
 - **TD-1**: No CI. Resolved by `ci-pipeline` (#189, #191, #192; ADR-017).
 - **TD-2**: Lint `--fix`. Resolved in #188.
-- **TD-3**: Stale token after soft-delete or role change. Resolved by
-  `auth-live-user-check` (#193, #194, #195; ADR-011 2026-10-06 addendum).
-- **TD-4**: No login rate limiting. Resolved by `login-rate-limit` (#196,
-  #197; ADR-011 2026-10-07 addendum).
+- **TD-3** — Security item, tracked privately.
+- **TD-4** — Security item, tracked privately.
 - **TD-6**: A signer lost access to their own document after being
   unassigned. Resolved by `representative-retained-access` (#200, #201).
 - **TD-7**: Web i18n hardcoded to English, with no language selector.
   Resolved by `web-locale-switch` (#198, #199).
 - **TD-14**: Web tables had no caption or `scope="col"`. Resolved by
   `table-accessibility` (#203, #204).
-- **TD-28**: Production `TRUST_PROXY` depends on topology; only off or one
-  hop was supported. Resolved by `login-rate-limit-hardening` (#206):
-  `TRUST_PROXY` accepts a hop count N and invalid values fail at startup;
-  README and ADR-011 (2026-10-12 addendum) carry the topology table. Which
-  value production needs remains an open deployment question in the addendum.
-- **TD-29**: IPv6 clients could rotate the low 64 bits to evade the login
-  limit. Resolved by `login-rate-limit-hardening` (#206): the client key is the
-  `/64` prefix.
-- **TD-30**: The in-memory login throttle counters reset on every restart.
-  Resolved by `login-rate-limit-hardening` (#207, #208): counters persist in
-  Postgres and are shared by all instances.
+- **TD-28** — Security item, tracked privately.
+- **TD-29** — Security item, tracked privately.
+- **TD-30** — Security item, tracked privately.
 - **TD-17**: `ReviewDocumentPage` fell back to the raw `questionId` for an
   unknown question. Resolved by 5356761 (#165, 2026-09-24): it now shows the
   localized `reviewDocument.record.questionTextUnknown` label
@@ -514,23 +404,8 @@ install`. Exposure before the override was low: the only multer use,
   `AuthProvider`, `ProtectedRoute` and `LoginPage` and covers the 401, the
   redirect to `/login` and the session-ended notice in one test. Origin:
   `auth-live-user-check`.
-- **TD-35**: Every login attempt, including an already-blocked one, rewrote
-  the `ThrottleCounter` row, and the awaited expired-row cleanup could scan
-  expired-but-still-blocked rows with no statement timeout. Resolved by
-  `td-35-throttle-db-load` (ODD, #213): a blocked attempt only locks the row
-  and does not rewrite it, cleanup selects on an indexed, trigger-maintained
-  `expiresAt` column, and it runs under a 500 ms `statement_timeout`
-  (`apps/api/src/modules/auth/infrastructure/persistence/prisma-throttler-storage.adapter.ts`).
-  Origin: `login-rate-limit-hardening` PR 2 and PR 3 RDD reviews, 2026-10-12.
-- **TD-31**: Account lockout and per-email rate-limit keying were deferred, so
-  a distributed attack on one account was not limited. Resolved by
-  `login-account-lockout` (#214, #215, #216, #217): failed logins are now counted
-  per normalized email across all client keys, with a hashed key in
-  `ThrottleCounter`, block on reaching the limit, reset on success and a
-  combined `Retry-After` (ADR-011 addendum 2026-10-14). A persistent account
-  lock with an admin unlock (EN-23) and a blocked-login audit table (EN-24)
-  stay out of scope. Origin:
-  `login-rate-limit` archive-report, open question 5.
+- **TD-35** — Security item, tracked privately.
+- **TD-31** — Security item, tracked privately.
 - **TD-36**: 36 `tsc` TS2554 errors in the `PrismaThrottlerStorage` specs,
   which called `increment()` with the library's five arguments on a variable
   typed as the four-parameter adapter. Resolved by
@@ -636,18 +511,8 @@ install`. Exposure before the override was low: the only multer use,
   the completed notice, the recorded answers (or the not-reviewed reason, or
   that nothing was recorded) read-only, and Back to session as the only
   action. The API is unchanged.
-- **TD-40**: Swagger UI and the OpenAPI document were public in production at
-  `/api/docs`. Resolved by `td-40-api-docs` (#287): the API mounts them only
-  when `API_DOCS_ENABLED=true`, or when it is unset and `NODE_ENV` is not
-  `production`; any other value fails at startup. The production stack
-  passes `API_DOCS_ENABLED` from `prod.env`, default `false`.
-- **TD-41**: The production stack had no database backups. Resolved by
-  `td-41-db-backups` (#288): a `backup` service runs
-  `deploy/postgres-backup.sh`, which dumps the database at start and every
-  24 hours into `backups/`, keeps `BACKUP_RETENTION_DAYS` days (default 14),
-  and restores a dump with one command; the restore was tested against the
-  real schema. Copying the dumps off the server is a documented operator
-  step (README "Database backups"); doing it from the stack is EN-104.
+- **TD-40** — Security item, tracked privately.
+- **TD-41** — Security item, tracked privately.
 - **TD-44**: `PUT /organization-profile/logo` answered 500 for a multipart
   type other than form-data, such as `multipart/mixed`, because busboy
   rejects it with a plain `Error`. Resolved by `td-44-logo-content-type` (#299):
@@ -655,14 +520,7 @@ install`. Exposure before the override was low: the only multer use,
   `LOGO_UPLOAD_INVALID` and lets every other error through. A malformed
   content type never reached busboy (multer does not take it as multipart)
   and already answered 400 `LOGO_FILE_MISSING`; the spec now says so.
-- **TD-42**: The production `backup` service dumped only the database, not
-  the `api-files` volume holding uploaded files (the organization logo).
-  Resolved by `td-42-files-backup` (#301): after each dump it writes
-  `sfmanager-<same timestamp>.files.tar.gz` with the same temporary-name
-  rename and retention, and `restore` replaces the uploaded files with the
-  archive of the dump's timestamp (owner kept); a dump without one restores
-  the database only, and an unreadable archive stops the restore before
-  anything changes.
+- **TD-42** — Security item, tracked privately.
 - **TD-45**: The e2e test "rejects a non-admin upload with 403 before
   reading an oversized file" was flaky: it sent the whole 3 MiB body, and
   the server answering 403 and closing the connection mid-send sometimes
