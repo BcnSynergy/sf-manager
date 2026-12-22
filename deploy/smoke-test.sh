@@ -22,7 +22,8 @@
 #
 #   sh deploy/smoke-test.sh
 #
-# Ports 80 and 443 on 127.0.0.1 must be free, and no other edge proxy (its
+# Ports 80 and 443 on 127.0.0.1 (and on the wildcard address, as a local web
+# server might hold them) must be free, and no other edge proxy (its
 # sf-edge and sf-edge-demo networks) may exist on the machine. The edge
 # proxy publishes its ports on 127.0.0.1 only, not on every address as on a
 # server (TD-67). It uses its own Compose projects and
@@ -35,9 +36,11 @@ project=sf-manager-smoke
 edge_project=sf-edge-smoke
 edge_env=$(mktemp)
 echo 'SFMANAGER_SITE=localhost' >"$edge_env"
-# TD-67: some CI runners have a process listening on 127.0.0.2:443, and
-# binding 0.0.0.0:443 then fails with "address already in use". 127.0.0.1
-# is a different address, so it does not collide.
+# TD-67: some CI runners have a process of the runner, `outbound-proxy`,
+# listening on 127.0.0.2:443, and binding 0.0.0.0:443 then fails with
+# "address already in use". 127.0.0.1 is a different address, so it does not
+# collide. Should a runner ever listen on 127.0.0.1:443, the same failure
+# comes back; show_port_owners below names the holder.
 edge_override=$(mktemp)
 cat >"$edge_override" <<'EOF'
 services:
@@ -129,8 +132,10 @@ fail() {
   exit 1
 }
 
-# TD-67: on CI, binding port 443 sometimes fails with "address already in
-# use". Show what holds the edge proxy's ports: listeners, connections and
+# TD-67: on CI, binding port 443 sometimes failed with "address already in
+# use" (a runner process on 127.0.0.2:443, avoided above by binding
+# 127.0.0.1). These diagnostics stay for any new holder of the ports. Show
+# what holds the edge proxy's ports: listeners, connections and
 # TIME-WAIT. Process names of other users need root, hence sudo when it asks
 # for no password. ss does not show a socket that is bound but neither
 # listening nor connected, although it also blocks the port, so an empty
