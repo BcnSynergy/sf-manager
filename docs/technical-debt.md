@@ -16,12 +16,16 @@ that add value without fixing a defect or gap live in
   numbers. Do not delete it.
 - Severity: **Medium** affects users, security, or correctness; **Low** affects
   maintainability, test quality, or operations.
-- This repository is public: security findings and production data are
-  never documented in it. Vulnerabilities and security weaknesses (open or
-  fixed), production domains, server, network and provider details,
-  production configuration and incidents go to the maintainer's private
-  register. Here such an item keeps its ID with the stub "Security item,
-  tracked privately.", so references to it still resolve.
+- This repository is public. Security findings (vulnerabilities and
+  weaknesses, open or fixed) and details of the maintainer's production
+  instance (its domains, server, network, provider accounts and
+  configuration, and incidents) are never written in it: not in the
+  registers, specs, ADRs, feature documents, README, or commit and PR text.
+  They go to the maintainer's private register; here such an item keeps its
+  ID with the stub "Security item, tracked privately.", so references to it
+  still resolve, and a resolved one loses its change name and PR numbers on
+  purpose. Generic deployment instructions, and which providers the project
+  chose (ADR-018), may stay public.
 
 Inventory first verified 2026-10-06 at `main` `b0276b7`; migrated from the
 project's Engram memory on 2026-10-09.
