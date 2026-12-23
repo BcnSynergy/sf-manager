@@ -157,6 +157,21 @@ describe('ScanCodeDialog (EN-163)', () => {
     expect(onDetected).not.toHaveBeenCalled();
   });
 
+  // The page mounts it only while it is open, so cancelling removes it.
+  it('gives focus back to the control that opened it when it is unmounted while open', () => {
+    getUserMedia.mockReturnValue(new Promise(() => {}));
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const { view } = renderDialog();
+    expect(opener).not.toHaveFocus();
+
+    view.unmount();
+
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+
   it('does not open the camera while closed', () => {
     renderDialog(false);
 

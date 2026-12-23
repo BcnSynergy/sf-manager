@@ -681,6 +681,8 @@ describe('ReviewTemplateDetailPage', () => {
       fireEvent.click(await screen.findByTestId('review-template-detail-save'));
       fireEvent.click(screen.getByTestId('review-template-detail-activate'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      // Delete is disabled until the activation ends.
+      await screen.findByTestId('review-template-detail-activate-error');
       fireEvent.click(screen.getByTestId('review-template-detail-delete'));
       fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
@@ -690,5 +692,36 @@ describe('ReviewTemplateDetailPage', () => {
         expect(error).toHaveAttribute('role', 'alert');
       }
     });
+  });
+
+  // review-template-admin-ui: one action at a time on the same draft.
+  it.each([
+    ['activate', 'delete'],
+    ['delete', 'activate'],
+  ])('disables both draft actions while %s runs', async (running, other) => {
+    mockedReadReviewTemplate.mockResolvedValue(draftTemplate);
+    let fail: (error: Error) => void = () => undefined;
+    const request = new Promise<never>((_resolve, reject) => {
+      fail = reject;
+    });
+    mockedActivateReviewTemplate.mockReturnValue(request);
+    mockedSoftDeleteDraftReviewTemplate.mockReturnValue(request);
+    renderPage();
+
+    pressControl(await screen.findByTestId(`review-template-detail-${running}`));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(screen.getByTestId(`review-template-detail-${running}`)).toBeDisabled();
+    expect(screen.getByTestId(`review-template-detail-${other}`)).toBeDisabled();
+
+    fail(new ApiError(500));
+
+    await waitFor(() =>
+      expect(screen.getByTestId(`review-template-detail-${other}`)).toBeEnabled(),
+    );
+    expect(screen.getByTestId(`review-template-detail-${running}`)).toBeEnabled();
+    await waitFor(() =>
+      expect(screen.getByTestId(`review-template-detail-${running}`)).toHaveFocus(),
+    );
   });
 });

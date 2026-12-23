@@ -867,4 +867,33 @@ describe('ReviewSessionDetailPage', () => {
       }
     },
   );
+
+  // review-session-ui: one action at a time on the same draft.
+  it.each([
+    ['complete', 'discard'],
+    ['discard', 'complete'],
+  ])('disables both draft actions while %s runs', async (running, other) => {
+    mockedReadReviewSession.mockResolvedValue(draftSession);
+    let fail: (error: Error) => void = () => undefined;
+    const request = new Promise<never>((_resolve, reject) => {
+      fail = reject;
+    });
+    mockedCompleteReviewSession.mockReturnValue(request);
+    mockedDiscardReviewSession.mockReturnValue(request);
+    renderPage();
+
+    pressControl(await screen.findByTestId(`review-session-detail-${running}`));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(screen.getByTestId(`review-session-detail-${running}`)).toBeDisabled();
+    expect(screen.getByTestId(`review-session-detail-${other}`)).toBeDisabled();
+
+    fail(new ApiError(500));
+
+    await waitFor(() => expect(screen.getByTestId(`review-session-detail-${other}`)).toBeEnabled());
+    expect(screen.getByTestId(`review-session-detail-${running}`)).toBeEnabled();
+    await waitFor(() =>
+      expect(screen.getByTestId(`review-session-detail-${running}`)).toHaveFocus(),
+    );
+  });
 });

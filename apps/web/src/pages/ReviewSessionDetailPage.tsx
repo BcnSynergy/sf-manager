@@ -224,6 +224,8 @@ export function ReviewSessionDetailPage() {
   }
 
   const isDraft = session.status === 'draft';
+  // One action at a time: the other one would act on a draft that is going away.
+  const actionRunning = completing || discarding;
 
   return (
     <main>
@@ -235,7 +237,7 @@ export function ReviewSessionDetailPage() {
               className="sf-btn sf-btn-primary"
               data-testid="review-session-detail-complete"
               onClick={requestComplete}
-              disabled={completing}
+              disabled={actionRunning}
             >
               {t('reviewSession.detail.completeLabel')}
             </button>
@@ -244,7 +246,7 @@ export function ReviewSessionDetailPage() {
               className="sf-btn sf-btn-danger"
               data-testid="review-session-detail-discard"
               onClick={requestDiscard}
-              disabled={discarding}
+              disabled={actionRunning}
             >
               {t('reviewSession.detail.discardLabel')}
             </button>

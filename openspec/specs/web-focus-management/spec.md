@@ -17,7 +17,7 @@ When a covered action ends, whether it succeeded or failed, and the control that
 
 Moving focus MUST NOT scroll the page. When two covered actions overlap, focus MAY be on the control or heading of either one.
 
-Cancelling a confirmation dialog, on any page, MUST put focus back where it was before the dialog opened, if that control is still usable.
+Cancelling a confirmation dialog, on any page, or the dialog that scans an element's code MUST put focus back where it was before the dialog opened, if that control is still usable.
 
 The actions covered are:
 
@@ -57,6 +57,12 @@ Removing the organization logo has its own rule (`organization-profile-admin-ui`
 - GIVEN a keyboard user has opened the confirmation to discard a review session draft
 - WHEN they cancel it
 - THEN the draft MUST stay, and focus MUST be on the Discard draft button
+
+#### Scenario: A cancelled scan gives focus back
+
+- GIVEN a keyboard user has opened the scan dialog with the Scan button
+- WHEN they cancel it
+- THEN focus MUST be on the Scan button
 
 #### Scenario: One button replaces another
 

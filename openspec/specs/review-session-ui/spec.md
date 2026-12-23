@@ -189,8 +189,8 @@ only. When a code is read, the system MUST stop the camera, close the
 dialog and open that element exactly as a typed and submitted code would
 (same trimming, case folding, validation and route), so a code the session
 does not accept gets the uniform rejection message. While scanning, the
-user MUST be able to cancel, which stops the camera and returns to the code
-field. A camera that is denied or fails, or a reader that cannot load,
+user MUST be able to cancel, which stops the camera and closes the dialog
+(focus: `web-focus-management`). A camera that is denied or fails, or a reader that cannot load,
 MUST show a message in the dialog and leave typed entry available. The
 system MUST use the browser's native barcode reader when it supports QR
 codes and otherwise load a bundled reader, served from the app's own origin
@@ -416,7 +416,8 @@ The system MUST let the user leave the flow at any point without losing
 recorded work, and MUST offer an entry point to resume their own open
 draft with all prior answers and reasons shown. A resume entry point for a
 session MUST be offered only to the user who opened it. The system MUST
-offer a discard action for a draft, behind an explicit confirmation.
+offer a discard action for a draft, behind an explicit confirmation. While
+signing and closing or discarding is running, both actions MUST be disabled.
 
 #### Scenario: Leaving and returning preserves recorded work
 
@@ -435,6 +436,13 @@ offer a discard action for a draft, behind an explicit confirmation.
 - GIVEN the user has an open draft
 - WHEN they trigger discard
 - THEN an explicit confirmation MUST be required, and only on confirming MUST the draft be discarded
+
+#### Scenario: Only one draft action runs at a time
+
+- GIVEN the performer has confirmed Sign and close, and the request is still running
+- WHEN they look at the draft's actions
+- THEN Sign and close and Discard draft MUST both be disabled
+- AND if the request fails, both MUST be enabled again
 
 ### Requirement: The Draft List Shows a Short, Localized Start Date
 
