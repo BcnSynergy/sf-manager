@@ -5,6 +5,7 @@ import { PASSWORD_RESET_LOCALES, passwordResetRequestSchema } from '@sf-manager/
 import { requestPasswordReset } from '../api/password-reset';
 import { Alert, StatusRegion } from '../components/Alert';
 import { PublicCard } from '../components/PublicCard';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { passwordResetErrorKey } from './password-reset-error-key';
 
@@ -17,6 +18,7 @@ export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const error = useAlertMessage();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,6 +32,7 @@ export function ForgotPasswordPage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await requestPasswordReset(result.data.email, result.data.locale);
@@ -38,11 +41,12 @@ export function ForgotPasswordPage() {
       error.show(passwordResetErrorKey(err));
     } finally {
       setSubmitting(false);
+      actionFinished();
     }
   }
 
   return (
-    <PublicCard title={t('auth.passwordReset.forgot.title')}>
+    <PublicCard title={t('auth.passwordReset.forgot.title')} headingRef={headingRef}>
       {sent ? (
         <StatusRegion>
           <Alert

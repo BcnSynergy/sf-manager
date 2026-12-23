@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as maintenanceCompanyApi from '../api/maintenance-company';
 import { MaintenanceCompanyCreatePage } from './MaintenanceCompanyCreatePage';
 
@@ -142,13 +143,16 @@ describe('MaintenanceCompanyCreatePage', () => {
     fireEvent.change(screen.getByTestId('maintenance-company-create-contact-info'), {
       target: { value: VALID_CONTACT_INFO },
     });
-    fireEvent.click(screen.getByTestId('maintenance-company-create-submit'));
+    pressControl(screen.getByTestId('maintenance-company-create-submit'));
 
     const error = await screen.findByTestId('maintenance-company-create-error');
     expect(error).toHaveTextContent(
       'This tax ID is already in use by another active maintenance company.',
     );
     expect(screen.queryByTestId('maintenance-companies-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('maintenance-company-create-submit')).toHaveFocus(),
+    );
   });
 
   it('shows a mapped error message (not English server prose) for a generic failure', async () => {

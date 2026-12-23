@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as organizationProfileApi from '../api/organization-profile';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
 import { useAuth } from '../auth/AuthProvider';
@@ -379,11 +380,12 @@ describe('OrganizationProfilePage', () => {
     fireEvent.change(screen.getByTestId('organization-profile-name'), {
       target: { value: 'Acme Property Management' },
     });
-    fireEvent.click(screen.getByTestId('organization-profile-submit'));
+    pressControl(screen.getByTestId('organization-profile-submit'));
 
     expect(await screen.findByTestId('organization-profile-error')).toBeInTheDocument();
     expect(screen.getByTestId('organization-profile-name')).toHaveValue('Acme Property Management');
     expect(screen.getByTestId('organization-profile-incomplete')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('organization-profile-submit')).toHaveFocus());
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.
@@ -450,10 +452,27 @@ describe('OrganizationProfilePage', () => {
     fireEvent.change(screen.getByTestId('organization-profile-name'), {
       target: { value: 'Acme Property Management' },
     });
-    fireEvent.click(screen.getByTestId('organization-profile-submit'));
+    pressControl(screen.getByTestId('organization-profile-submit'));
 
     await waitFor(() => expect(mockedUpdateOrganizationProfile).toHaveBeenCalled());
     expect(screen.getByTestId('organization-profile-name')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('organization-profile-submit')).toHaveFocus());
+  });
+
+  // web-focus-management: Enter in a field also saves, and the fields are
+  // disabled meanwhile, so the field itself has to get focus back.
+  it('returns focus to the field when the profile is saved with Enter', async () => {
+    mockedGetOrganizationProfile.mockResolvedValue(filledProfile);
+    mockedUpdateOrganizationProfile.mockResolvedValue(filledProfile);
+    renderPage();
+    const field = await screen.findByTestId('organization-profile-phone');
+    field.focus();
+
+    fireEvent.submit(field.closest('form') as HTMLFormElement);
+    expect(field).toBeDisabled();
+    field.blur();
+
+    await waitFor(() => expect(field).toHaveFocus());
   });
 
   // design.md Decision 5: "The page stays put and shows a success

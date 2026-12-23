@@ -10,6 +10,7 @@ import { ApiError } from '../api/client';
 import { createInspectableElement } from '../api/inspectable-element';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 import { mapApiErrorToMessageKey } from '../inspectable-element/error-messages';
@@ -46,6 +47,7 @@ export function InspectableElementCreatePage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,6 +75,7 @@ export function InspectableElementCreatePage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await createInspectableElement(communityId, result.data);
@@ -82,6 +85,7 @@ export function InspectableElementCreatePage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

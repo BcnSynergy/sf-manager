@@ -192,10 +192,11 @@ describe('ChecklistQuestionEditPage', () => {
     renderPage();
 
     await screen.findByTestId('checklist-question-edit-text');
-    fireEvent.click(screen.getByTestId('checklist-question-edit-submit'));
+    pressControl(screen.getByTestId('checklist-question-edit-submit'));
 
     const error = await screen.findByTestId('checklist-question-edit-error');
     expect(error).toHaveTextContent('This checklist question could not be found.');
+    await waitFor(() => expect(screen.getByTestId('checklist-question-edit-submit')).toHaveFocus());
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

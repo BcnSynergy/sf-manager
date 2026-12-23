@@ -10,6 +10,7 @@ import {
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PageHeader } from '../components/PageHeader';
 import { Alert, StatusRegion } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { useLeaveGuard } from '../components/use-leave-guard';
 import { isProfileIncomplete } from '../organization-profile/is-profile-incomplete';
@@ -90,6 +91,7 @@ export function OrganizationProfilePage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
   // design.md Decision 5, "The page stays put and shows a success
   // indication.": there is no navigate() to serve as an implicit
   // confirmation (Decision 5, "No navigate() after save"), so on an
@@ -169,6 +171,7 @@ export function OrganizationProfilePage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       const updated = await updateOrganizationProfile(result.data);
@@ -180,6 +183,7 @@ export function OrganizationProfilePage() {
       showError('organizationProfile.saveError');
     } finally {
       setSubmitting(false);
+      actionFinished();
     }
   }
 

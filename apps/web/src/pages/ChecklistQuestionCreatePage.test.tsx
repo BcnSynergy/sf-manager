@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as checklistQuestionApi from '../api/checklist-question';
 import { ChecklistQuestionCreatePage } from './ChecklistQuestionCreatePage';
 
@@ -127,9 +128,12 @@ describe('ChecklistQuestionCreatePage', () => {
       target: { value: VALID_TEXT },
     });
     fireEvent.click(screen.getByTestId('checklist-question-create-frequency-QUARTERLY'));
-    fireEvent.click(screen.getByTestId('checklist-question-create-submit'));
+    pressControl(screen.getByTestId('checklist-question-create-submit'));
 
     expect(await screen.findByTestId('checklist-question-create-error')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('checklist-question-create-submit')).toHaveFocus(),
+    );
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

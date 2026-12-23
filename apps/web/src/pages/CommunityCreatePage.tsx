@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import { createCommunity } from '../api/community';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapCommunityActionErrorToMessageKey } from '../community/error-messages';
 import { mapLocaleToLabelKey } from '../community/locale-labels';
@@ -36,6 +37,7 @@ export function CommunityCreatePage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,6 +49,7 @@ export function CommunityCreatePage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await createCommunity(result.data);
@@ -58,6 +61,7 @@ export function CommunityCreatePage() {
         ),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

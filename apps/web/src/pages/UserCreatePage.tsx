@@ -7,6 +7,7 @@ import { listMaintenanceCompanies, type MaintenanceCompany } from '../api/mainte
 import { createUser } from '../api/users';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../users/error-messages';
 import {
@@ -54,6 +55,7 @@ export function UserCreatePage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
   const [fieldErrors, setFieldErrors] = useState<Set<UserFieldName>>(new Set());
 
   useEffect(() => {
@@ -119,6 +121,7 @@ export function UserCreatePage() {
     }
     setFieldErrors(new Set());
 
+    actionStarted();
     setSubmitting(true);
     try {
       await createUser(result.data);
@@ -128,6 +131,7 @@ export function UserCreatePage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

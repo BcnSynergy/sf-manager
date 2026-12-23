@@ -215,11 +215,14 @@ describe('InspectableElementEditPage', () => {
 
     renderPage(elementA.id);
 
-    fireEvent.click(await screen.findByTestId('inspectable-element-edit-submit'));
+    pressControl(await screen.findByTestId('inspectable-element-edit-submit'));
 
     const error = await screen.findByTestId('inspectable-element-edit-error');
     expect(error).toHaveTextContent('This community or inspectable element could not be found.');
     expect(screen.queryByTestId('community-elements-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('inspectable-element-edit-submit')).toHaveFocus(),
+    );
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

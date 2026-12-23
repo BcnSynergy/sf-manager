@@ -167,13 +167,16 @@ describe('MaintenanceCompanyEditPage', () => {
 
     renderPage(companyB.id);
 
-    fireEvent.click(await screen.findByTestId('maintenance-company-edit-submit'));
+    pressControl(await screen.findByTestId('maintenance-company-edit-submit'));
 
     const error = await screen.findByTestId('maintenance-company-edit-error');
     expect(error).toHaveTextContent(
       'This tax ID is already in use by another active maintenance company.',
     );
     expect(screen.queryByTestId('maintenance-companies-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('maintenance-company-edit-submit')).toHaveFocus(),
+    );
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

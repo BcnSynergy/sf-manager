@@ -14,6 +14,7 @@ import { listUsers, updateUser } from '../api/users';
 import { useAuth } from '../auth/AuthProvider';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../users/error-messages';
 import {
@@ -72,6 +73,7 @@ export function UserEditPage() {
   } = useAlertMessage();
   const [fieldErrors, setFieldErrors] = useState<Set<UserFieldName>>(new Set());
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
 
   useEffect(() => {
     let cancelled = false;
@@ -196,6 +198,7 @@ export function UserEditPage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await updateUser(id, result.data);
@@ -205,6 +208,7 @@ export function UserEditPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

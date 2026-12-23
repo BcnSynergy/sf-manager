@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import { getReviewScope, openReviewSession, type ReviewScope } from '../api/review-session';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 import { mapApiErrorToMessageKey } from '../review-session/error-messages';
@@ -42,6 +43,7 @@ export function ReviewSessionNewPage() {
     clear: clearFormError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
 
   const loadScope = useCallback(() => {
     return getReviewScope()
@@ -73,6 +75,7 @@ export function ReviewSessionNewPage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       const session = await openReviewSession({ communityId, templateId });
@@ -82,6 +85,7 @@ export function ReviewSessionNewPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

@@ -9,6 +9,7 @@ import {
 } from '../api/reviewer-signature';
 import { Alert, StatusRegion } from '../components/Alert';
 import { PageHeader } from '../components/PageHeader';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import type { MessageKey } from '../i18n/message-key';
 
@@ -36,6 +37,7 @@ export function MySignaturePage() {
   const [imageFailed, setImageFailed] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const [saved, setSaved] = useState(false);
   const {
     messageKey: error,
@@ -82,6 +84,7 @@ export function MySignaturePage() {
       return;
     }
 
+    actionStarted();
     setUploading(true);
     try {
       const status = await uploadOwnSignature(file);
@@ -96,6 +99,7 @@ export function MySignaturePage() {
       showError(uploadErrorKey(uploadError));
     } finally {
       setUploading(false);
+      actionFinished();
     }
   }
 
@@ -103,7 +107,7 @@ export function MySignaturePage() {
 
   return (
     <main>
-      <PageHeader title={t('mySignature.title')} />
+      <PageHeader title={t('mySignature.title')} headingRef={headingRef} />
       {loadState === 'loading' && (
         <p className="sf-empty" data-testid="my-signature-loading">
           {t('mySignature.loading')}

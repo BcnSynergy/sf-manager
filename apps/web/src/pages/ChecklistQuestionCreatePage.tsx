@@ -12,6 +12,7 @@ import { ApiError } from '../api/client';
 import { createChecklistQuestion } from '../api/checklist-question';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../checklist-question/error-messages';
 import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
@@ -46,6 +47,7 @@ export function ChecklistQuestionCreatePage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
 
   function toggleFrequency(frequency: ReviewFrequency) {
     setFrequencies((current) =>
@@ -69,6 +71,7 @@ export function ChecklistQuestionCreatePage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await createChecklistQuestion(result.data);
@@ -78,6 +81,7 @@ export function ChecklistQuestionCreatePage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

@@ -5,6 +5,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as reviewSessionApi from '../api/review-session';
 import * as reviewPhotosApi from '../api/review-photos';
 import { ReviewSessionElementPage } from './ReviewSessionElementPage';
@@ -203,7 +204,7 @@ describe('ReviewSessionElementPage', () => {
     await screen.findByTestId('review-session-element-question-q1');
     fireEvent.click(screen.getByTestId('review-session-element-answer-q1-YES'));
     fireEvent.click(screen.getByTestId('review-session-element-answer-q2-YES'));
-    fireEvent.click(screen.getByTestId('review-session-element-save'));
+    pressControl(screen.getByTestId('review-session-element-save'));
 
     await waitFor(() =>
       expect(mockedRecordEntry).toHaveBeenCalledWith(SESSION_ID, 'element-1', {
@@ -214,6 +215,7 @@ describe('ReviewSessionElementPage', () => {
       }),
     );
     expect(await screen.findByTestId('review-session-element-saved')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('review-session-element-save')).toHaveFocus());
 
     fireEvent.click(screen.getByTestId('review-session-element-continue'));
     expect(await screen.findByTestId('detail-page')).toBeInTheDocument();
@@ -454,7 +456,7 @@ describe('ReviewSessionElementPage', () => {
     await screen.findByTestId('review-session-element-question-q1');
     fireEvent.click(screen.getByTestId('review-session-element-answer-q1-YES'));
     fireEvent.click(screen.getByTestId('review-session-element-answer-q2-NO'));
-    fireEvent.click(screen.getByTestId('review-session-element-save'));
+    pressControl(screen.getByTestId('review-session-element-save'));
 
     expect(await screen.findByTestId('review-session-element-save-error')).toBeInTheDocument();
     expect(
@@ -464,6 +466,7 @@ describe('ReviewSessionElementPage', () => {
       (screen.getByTestId('review-session-element-answer-q2-NO') as HTMLInputElement).checked,
     ).toBe(true);
     expect(screen.queryByTestId('review-session-element-saved')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('review-session-element-save')).toHaveFocus());
   });
 
   describe('design system', () => {

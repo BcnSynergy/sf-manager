@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as inspectableElementApi from '../api/inspectable-element';
 import { InspectableElementCreatePage } from './InspectableElementCreatePage';
 
@@ -158,11 +159,14 @@ describe('InspectableElementCreatePage', () => {
     renderPage();
 
     fillRequiredFields();
-    fireEvent.click(screen.getByTestId('inspectable-element-create-submit'));
+    pressControl(screen.getByTestId('inspectable-element-create-submit'));
 
     const error = await screen.findByTestId('inspectable-element-create-error');
     expect(error).toHaveTextContent('This community or inspectable element could not be found.');
     expect(screen.queryByTestId('community-elements-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('inspectable-element-create-submit')).toHaveFocus(),
+    );
   });
 
   it('shows a mapped error message (not English server prose) for a generic failure', async () => {
