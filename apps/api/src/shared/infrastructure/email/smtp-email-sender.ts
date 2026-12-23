@@ -63,8 +63,8 @@ export function smtpTransportOptions(config: SmtpConfig): SmtpTransportOptions {
   return options;
 }
 
-// ADR-018: plain SMTP, so any relay works (Brevo in production, Mailpit in
-// development). No provider API, stored template or tracking feature is used.
+// ADR-018: plain SMTP, so any relay works (Lettermint in production, Mailpit
+// in development). No provider API, stored template or tracking feature is used.
 // A failed send is logged here, whoever the caller is, so an expired key or
 // an unreachable relay always shows in the API log; only error codes are
 // logged, because relay messages can quote the recipient.

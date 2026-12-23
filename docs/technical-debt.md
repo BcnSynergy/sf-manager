@@ -34,8 +34,6 @@ project's Engram memory on 2026-10-09.
 
 ### Medium
 
-- **TD-53** — Security item, tracked privately.
-
 - **TD-62**: the app shows no privacy notice. Neither the login page nor
   the app tells users who the data controller is, what personal data is
   processed (for example the account email, role and company or community
@@ -158,6 +156,8 @@ project's Engram memory on 2026-10-09.
   `security-dev-alerts` triage, 2026-11-09.
 
 ## Resolved
+
+- **TD-53** — Security item, tracked privately.
 
 - **TD-67**: CI's `Images` step (`deploy/smoke-test.sh`) sometimes failed
   when it started the edge proxy, before it built any image: binding
