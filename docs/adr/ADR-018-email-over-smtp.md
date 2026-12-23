@@ -1,8 +1,9 @@
-# ADR-018: Outgoing email over SMTP (Brevo in production)
+# ADR-018: Outgoing email over SMTP (Lettermint in production)
 
 ## Status
 
-Accepted
+Accepted. The production relay changed from Brevo to Lettermint on 2026-12-23
+(see the addendum of that date); the rest of the decision stands.
 
 ## Context
 
@@ -59,3 +60,19 @@ Options compared on 2026-11-14:
 ## Addendum (2026-11-15)
 
 A follow-up on link handling is tracked privately as TD-53.
+
+## Addendum (2026-12-23): Lettermint replaces Brevo
+
+Production sends through Lettermint's SMTP relay (EU). As the decision
+expected, the switch changed only the `SMTP_*` values and DNS records; no
+application code changed. Where the text above names Brevo as the production
+relay, it describes the setup until this date.
+
+- The other requirements above still apply: DKIM alignment, and click and
+  open tracking off.
+- The free plan allows 300 emails a month (Brevo's allowed 300 a day). That
+  is enough for password resets; FR-009 reminders will probably need a paid
+  plan or another relay.
+- With Lettermint, `SMTP_PASSWORD` is a project token. If it is revoked, every
+  send fails while the API keeps serving, and only the API log shows it, as
+  with Brevo's expired key.

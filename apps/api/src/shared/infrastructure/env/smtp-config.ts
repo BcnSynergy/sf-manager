@@ -2,7 +2,7 @@ import { isProduction } from './is-production';
 import { parsePositiveInteger } from './positive-integer';
 
 // password-reset S2 (ADR-018): outgoing email goes through any SMTP relay
-// (Brevo in production). Production must set every value, so a stack that
+// (Lettermint in production). Production must set every value, so a stack that
 // cannot send email fails to start instead of failing on the first reset
 // request. Outside production an unset SMTP_HOST means the local catcher
 // from docker-compose.yml (Mailpit), with no credentials. Messages never
