@@ -224,7 +224,8 @@ export function ReviewSessionDetailPage() {
   }
 
   const isDraft = session.status === 'draft';
-  // One action at a time: the other one would act on a draft that is going away.
+  // Nothing else opens a dialog meanwhile: the draft, and the button that
+  // would get focus back, may be gone when the action ends.
   const actionRunning = completing || discarding;
 
   return (
@@ -456,6 +457,7 @@ export function ReviewSessionDetailPage() {
                   clearCodeError();
                   setScanning(true);
                 }}
+                disabled={actionRunning}
                 data-testid="review-session-detail-scan"
               >
                 {t('reviewSession.detail.scanLabel')}

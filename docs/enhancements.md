@@ -1057,15 +1057,22 @@ content type`). Today that is the only 415 it raises, but a future one
   (`ts-loader` 10, which needs TypeScript 7.1.2+), closed 2026-12-22; the
   unused `ts-loader` was removed in `ts-loader-removal` PR 1/1.
 
+- **EN-306** (web a11y): the communities and users lists do not disable a
+  row's Delete or Deactivate button while its request runs, as the checklist
+  questions list does. Pressing it again and cancelling that second dialog
+  after the row has gone leaves keyboard focus on the document body (by
+  reading, not reproduced). Disable the row's button while the request runs.
+  Origin: `en-304-dialog-focus` fresh review W-2, 2026-12-23.
+
 ## Done
 
 - **EN-304** (web a11y): done (`en-304-dialog-focus` PR 1/1). Cancelling a
   dialog no longer drops keyboard focus in two rare cases. On a review session
   and on a review template, both draft actions are disabled while either one
-  runs, so a confirmation can no longer be left open over buttons that are
-  gone. The scan dialog closes itself before it is removed, as `ConfirmDialog`
-  does, so focus goes back to Scan (specs `web-focus-management`,
-  `review-session-ui`, `review-template-admin-ui`).
+  runs (Scan too, on the session), so a dialog can no longer be left open over
+  buttons that are gone. The scan dialog closes itself before it is removed,
+  as `ConfirmDialog` does, so focus goes back to Scan (specs
+  `web-focus-management`, `review-session-ui`, `review-template-admin-ui`).
 
 - **EN-303** (web a11y): done (`en-303-form-submit-focus` PR 1/1, #573). The other
   eighteen forms that disable their submit button while they save no longer

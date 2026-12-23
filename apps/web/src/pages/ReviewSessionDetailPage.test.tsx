@@ -174,6 +174,25 @@ describe('ReviewSessionDetailPage', () => {
       expect(screen.getByTestId('review-session-detail-code-input')).toBeInTheDocument();
     });
 
+    it('disables Scan while a draft action runs', async () => {
+      mockedCanScan.mockReturnValue(true);
+      mockedReadReviewSession.mockResolvedValue(draftSession);
+      let fail: (error: Error) => void = () => undefined;
+      mockedCompleteReviewSession.mockReturnValue(
+        new Promise<never>((_resolve, reject) => {
+          fail = reject;
+        }),
+      );
+      renderPage();
+
+      fireEvent.click(await screen.findByTestId('review-session-detail-complete'));
+      fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      expect(screen.getByTestId('review-session-detail-scan')).toBeDisabled();
+
+      fail(new ApiError(500));
+      await waitFor(() => expect(screen.getByTestId('review-session-detail-scan')).toBeEnabled());
+    });
+
     it('offers no Scan control on a completed session', async () => {
       mockedCanScan.mockReturnValue(true);
       mockedReadReviewSession.mockResolvedValue(completedSession);
