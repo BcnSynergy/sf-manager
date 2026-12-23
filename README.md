@@ -1,5 +1,10 @@
 # SF-Manager
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/logo-on-dark.svg">
+  <img src="apps/web/public/logo.svg" alt="SF-Manager logo" width="240">
+</picture>
+
 SF-Manager helps property managers keep up with the quarterly and annual
 fire extinguisher reviews required by Spanish fire safety rules
 ([RIPCI](docs/compliance/README.md)). It shows where a review is
