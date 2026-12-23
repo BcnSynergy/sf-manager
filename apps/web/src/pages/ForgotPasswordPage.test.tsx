@@ -76,6 +76,7 @@ describe('ForgotPasswordPage', () => {
     expect(screen.queryByTestId('forgot-email')).toBeNull();
     expect(screen.getByTestId('forgot-back-to-login')).toHaveAttribute('href', '/login');
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
 
   it.each([

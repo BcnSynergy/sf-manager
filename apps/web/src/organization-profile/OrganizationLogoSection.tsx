@@ -9,6 +9,7 @@ import {
 } from '../api/organization-profile';
 import { Alert, StatusRegion } from '../components/Alert';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import type { MessageKey } from '../i18n/message-key';
 
@@ -39,7 +40,8 @@ type Props = {
 export function OrganizationLogoSection({ hasLogo: initialHasLogo }: Props) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  // The removal below has its own focus rule (organization-profile-admin-ui).
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const removeRef = useRef<HTMLButtonElement>(null);
   const refocusRemoveRef = useRef(false);
   const [hasLogo, setHasLogo] = useState(initialHasLogo);
@@ -84,6 +86,7 @@ export function OrganizationLogoSection({ hasLogo: initialHasLogo }: Props) {
       return;
     }
 
+    actionStarted();
     setUploading(true);
     try {
       const profile = await uploadOrganizationLogo(file);
@@ -100,6 +103,7 @@ export function OrganizationLogoSection({ hasLogo: initialHasLogo }: Props) {
       showError(uploadErrorKey(uploadError));
     } finally {
       setUploading(false);
+      actionFinished();
     }
   }
 

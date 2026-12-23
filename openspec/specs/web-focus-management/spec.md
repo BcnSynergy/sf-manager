@@ -39,10 +39,11 @@ The actions covered are:
 | 14  | ForgotPassword                                                                                                                                                            | request the link                                         | the page heading               |
 | 15  | ResetPassword                                                                                                                                                             | a failed save, including a rejected link                 | the page heading               |
 | 16  | MySignature                                                                                                                                                               | upload the signature                                     | the page heading               |
+| 17  | OrganizationLogo                                                                                                                                                          | upload the logo                                          | the logo section's heading     |
 
 A form can also be submitted with Enter from one of its fields. The control that started the action is then that field.
 
-The organization logo section has its own rule (`organization-profile-admin-ui`). Submitting a form outside this table is not covered.
+Removing the organization logo has its own rule (`organization-profile-admin-ui`). Submitting a form outside this table is not covered.
 
 #### Scenario: A failed deletion gives focus back
 

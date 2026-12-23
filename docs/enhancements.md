@@ -1070,12 +1070,14 @@ content type`). Today that is the only 415 it raises, but a future one
 ## Done
 
 - **EN-303** (web a11y): done (`en-303-form-submit-focus` PR 1/1). The other
-  seventeen forms that disable their submit button while they save no longer
+  eighteen forms that disable their submit button while they save no longer
   drop keyboard focus to the document body: it goes back to the button, or to
   the field when the form was sent with Enter and its fields were disabled.
   When the button is gone or stays disabled (forgot password, a rejected reset
-  link, my signature) it goes to the page heading (spec
-  `web-focus-management`). Reproduced in a browser before the fix.
+  link, my signature, the organization logo) it goes to the heading (spec
+  `web-focus-management`). Checked in a browser on the forgot and reset
+  password pages, the new community form and the organization profile; the
+  other forms are covered by tests only.
 
 - **EN-302** (web a11y): done (`en-301-302-action-focus` PR 1/1, #564). After a
   deletion, focus no longer leaves a control the user has moved to while the
