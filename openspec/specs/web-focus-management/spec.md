@@ -21,21 +21,29 @@ Cancelling a confirmation dialog, on any page, MUST put focus back where it was 
 
 The actions covered are:
 
-| #   | Page                                          | Actions                                            | Heading                       |
-| --- | --------------------------------------------- | -------------------------------------------------- | ----------------------------- |
-| 1   | CommunitiesList                               | delete                                             | the page heading              |
-| 2   | ChecklistQuestionsList                        | delete                                             | the page heading              |
-| 3   | UsersList                                     | deactivate                                         | the page heading              |
-| 4   | ChecklistQuestionEdit, MaintenanceCompanyEdit | a failed delete                                    | the page heading              |
-| 5   | InspectableElementEdit                        | a failed delete, decommission, reactivate          | the page heading              |
-| 6   | CommunityDetail                               | assign, deactivate and reactivate, in each section | the section's heading         |
-| 7   | ReviewSessionDetail                           | sign and close, a failed discard                   | the page heading              |
-| 8   | ReviewTemplateDetail                          | activate, a failed delete                          | the page heading              |
-| 9   | ReviewTemplateDetail                          | move or remove a chosen question                   | the chosen questions' heading |
-| 10  | ReviewTemplateDetail                          | add a question, save the selection                 | the picker's heading          |
-| 11  | ReviewSessionElement                          | upload or remove a photo                           | the photos heading            |
+| #   | Page                                                                                                                                                                      | Actions                                                  | Heading                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------ |
+| 1   | CommunitiesList                                                                                                                                                           | delete                                                   | the page heading               |
+| 2   | ChecklistQuestionsList                                                                                                                                                    | delete                                                   | the page heading               |
+| 3   | UsersList                                                                                                                                                                 | deactivate                                               | the page heading               |
+| 4   | ChecklistQuestionEdit, MaintenanceCompanyEdit                                                                                                                             | a failed delete, a failed save                           | the page heading               |
+| 5   | InspectableElementEdit                                                                                                                                                    | a failed delete, a failed save, decommission, reactivate | the page heading               |
+| 6   | CommunityDetail                                                                                                                                                           | assign, deactivate and reactivate, in each section       | the section's heading          |
+| 7   | ReviewSessionDetail                                                                                                                                                       | sign and close, a failed discard                         | the page heading               |
+| 8   | ReviewTemplateDetail                                                                                                                                                      | activate, a failed delete                                | the page heading               |
+| 9   | ReviewTemplateDetail                                                                                                                                                      | move or remove a chosen question                         | the chosen questions' heading  |
+| 10  | ReviewTemplateDetail                                                                                                                                                      | add a question, save the selection                       | the picker's heading           |
+| 11  | ReviewSessionElement                                                                                                                                                      | upload or remove a photo                                 | the photos heading             |
+| 12  | ChecklistQuestionCreate, CommunityCreate, CommunityEdit, InspectableElementCreate, MaintenanceCompanyCreate, ReviewSessionNew, ReviewTemplateCreate, UserCreate, UserEdit | a failed save                                            | none: the control stays usable |
+| 13  | OrganizationProfile, ReviewSessionElement                                                                                                                                 | save                                                     | none: the control stays usable |
+| 14  | ForgotPassword                                                                                                                                                            | request the link                                         | the page heading               |
+| 15  | ResetPassword                                                                                                                                                             | a failed save, including a rejected link                 | the page heading               |
+| 16  | MySignature                                                                                                                                                               | upload the signature                                     | the page heading               |
+| 17  | OrganizationLogo                                                                                                                                                          | upload the logo                                          | the logo section's heading     |
 
-The organization logo section has its own rule (`organization-profile-admin-ui`). Submitting a form outside this table is not covered.
+A form can also be submitted with Enter from one of its fields. The control that started the action is then that field.
+
+Removing the organization logo has its own rule (`organization-profile-admin-ui`). Submitting a form outside this table is not covered.
 
 #### Scenario: A failed deletion gives focus back
 
@@ -61,6 +69,25 @@ The organization logo section has its own rule (`organization-profile-admin-ui`)
 - GIVEN a keyboard user signs and closes a review session
 - WHEN the session is shown as completed
 - THEN focus MUST be on the page heading, and the page MUST NOT scroll
+
+#### Scenario: A failed save gives focus back
+
+- GIVEN a keyboard user presses the submit button of the form to create a community
+- WHEN the request fails
+- THEN the error message MUST be shown
+- AND focus MUST be on the submit button
+
+#### Scenario: A form saved with Enter gives focus back to the field
+
+- GIVEN a keyboard user presses Enter in a field of the organization profile, whose fields are disabled while it saves
+- WHEN the save ends
+- THEN focus MUST be on that field
+
+#### Scenario: The form is gone after it was sent
+
+- GIVEN a keyboard user requests a password reset link
+- WHEN the confirmation replaces the form
+- THEN focus MUST be on the page heading
 
 #### Scenario: The user has moved elsewhere meanwhile
 

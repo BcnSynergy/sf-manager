@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as reviewTemplateApi from '../api/review-template';
 import { ReviewTemplateCreatePage } from './ReviewTemplateCreatePage';
 
@@ -121,12 +122,13 @@ describe('ReviewTemplateCreatePage', () => {
     fireEvent.change(screen.getByTestId('review-template-create-name'), {
       target: { value: VALID_NAME },
     });
-    fireEvent.click(screen.getByTestId('review-template-create-submit'));
+    pressControl(screen.getByTestId('review-template-create-submit'));
 
     const error = await screen.findByTestId('review-template-create-error');
     expect(error).toHaveTextContent(
       'A draft already exists for this element type and review frequency.',
     );
+    await waitFor(() => expect(screen.getByTestId('review-template-create-submit')).toHaveFocus());
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

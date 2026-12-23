@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as passwordResetApi from '../api/password-reset';
 import { ResetPasswordPage } from './ResetPasswordPage';
 
@@ -31,7 +32,7 @@ function renderPage() {
 function fill(password: string, confirm: string) {
   fireEvent.change(screen.getByTestId('reset-password'), { target: { value: password } });
   fireEvent.change(screen.getByTestId('reset-password-confirm'), { target: { value: confirm } });
-  fireEvent.click(screen.getByTestId('reset-submit'));
+  pressControl(screen.getByTestId('reset-submit'));
 }
 
 describe('ResetPasswordPage', () => {
@@ -214,6 +215,7 @@ describe('ResetPasswordPage', () => {
     expect(await screen.findByTestId('reset-invalid-link')).toBeInTheDocument();
     expect(screen.getByTestId('reset-request-new')).toHaveAttribute('href', '/forgot-password');
     expect(JSON.stringify(window.history.state ?? {})).not.toContain('abc123');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('shows the password rule message on a 400 without the invalid-token code', async () => {
@@ -225,7 +227,7 @@ describe('ResetPasswordPage', () => {
       'At least 10 characters, with at least one letter and one digit.',
     );
     expect(screen.queryByTestId('reset-invalid-link')).toBeNull();
-    await waitFor(() => expect(screen.getByTestId('reset-submit')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('reset-submit')).toHaveFocus());
   });
 
   it('points each field at its own message for assistive technology', () => {

@@ -1048,14 +1048,6 @@ content type`). Today that is the only 415 it raises, but a future one
   the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
   review S-2, 2026-12-10.
 
-- **EN-303** (web a11y): forms outside the table of the `web-focus-management`
-  spec disable their submit button while they save, so when the save fails,
-  or succeeds on a page that stays open, a keyboard user who pressed that
-  button loses focus to the document body. Found by reading the code, not
-  checked in a browser. Use `useActionFocus` there and extend the table.
-  Evidence: `disabled={submitting` in `apps/web/src`. Origin:
-  `en-301-302-action-focus`, 2026-12-21.
-
 - **EN-304** (web a11y): two rare ways to lose keyboard focus around a dialog
   remain. (1) On a review session, confirm Sign and close and open Discard
   draft while the request still runs: if signing succeeds, the draft's
@@ -1076,6 +1068,16 @@ content type`). Today that is the only 415 it raises, but a future one
   unused `ts-loader` was removed in `ts-loader-removal` PR 1/1.
 
 ## Done
+
+- **EN-303** (web a11y): done (`en-303-form-submit-focus` PR 1/1, #573). The other
+  eighteen forms that disable their submit button while they save no longer
+  drop keyboard focus to the document body: it goes back to the button, or to
+  the field when the form was sent with Enter and its fields were disabled.
+  When the button is gone or stays disabled (forgot password, a rejected reset
+  link, my signature, the organization logo) it goes to the heading (spec
+  `web-focus-management`). Checked in a browser on the forgot and reset
+  password pages, the new community form and the organization profile; the
+  other forms are covered by tests only.
 
 - **EN-302** (web a11y): done (`en-301-302-action-focus` PR 1/1, #564). After a
   deletion, focus no longer leaves a control the user has moved to while the

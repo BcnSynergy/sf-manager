@@ -12,6 +12,7 @@ import {
 import { PageHeader } from '../components/PageHeader';
 import { Alert, StatusRegion } from '../components/Alert';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { useLeaveGuard } from '../components/use-leave-guard';
 import { mapAnswerValueToLabelKey } from '../review-session/answer-value-labels';
@@ -81,6 +82,7 @@ function ElementAnswerPage() {
   const [observations, setObservations] = useState('');
 
   const [saving, setSaving] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
   const {
     messageKey: saveError,
     key: saveErrorAlertKey,
@@ -165,6 +167,7 @@ function ElementAnswerPage() {
     setSaved(false);
     const editsAtSave = editCount.current;
 
+    actionStarted();
     setSaving(true);
     try {
       if (markUnreviewed) {
@@ -202,6 +205,7 @@ function ElementAnswerPage() {
       );
     } finally {
       setSaving(false);
+      actionFinished();
     }
   }
 

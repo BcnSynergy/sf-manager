@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as maintenanceCompanyApi from '../api/maintenance-company';
 import * as usersApi from '../api/users';
 import { UserCreatePage } from './UserCreatePage';
@@ -250,17 +251,18 @@ describe('UserCreatePage', () => {
         target: { value: VALID_FULL_NAME },
       });
       fireEvent.change(screen.getByTestId('user-create-password'), { target: { value: 'short' } });
-      fireEvent.click(screen.getByTestId('user-create-submit'));
+      pressControl(screen.getByTestId('user-create-submit'));
       await screen.findByTestId('user-create-password-error');
 
       fireEvent.change(screen.getByTestId('user-create-password'), {
         target: { value: VALID_PASSWORD },
       });
-      fireEvent.click(screen.getByTestId('user-create-submit'));
+      pressControl(screen.getByTestId('user-create-submit'));
 
       await waitFor(() => expect(mockedCreateUser).toHaveBeenCalledTimes(1));
       expect(screen.queryByTestId('user-create-password-error')).not.toBeInTheDocument();
       expect(screen.getByTestId('user-create-password-rules')).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByTestId('user-create-submit')).toHaveFocus());
     });
 
     // EN-205: editing a marked field clears its own mark only; the alert

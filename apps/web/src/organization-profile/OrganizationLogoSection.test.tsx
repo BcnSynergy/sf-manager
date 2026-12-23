@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
+import { pressControl } from '../test/press-control';
 import i18n from '../i18n';
 import { ApiError } from '../api/client';
 import * as organizationProfileApi from '../api/organization-profile';
@@ -279,6 +280,29 @@ describe('OrganizationLogoSection (organization-logo S1, S2)', () => {
     chooseFile(logoFile());
 
     expect(screen.queryByTestId('organization-logo-success')).not.toBeInTheDocument();
+  });
+
+  // web-focus-management: the file is cleared, so the button stays disabled.
+  it('moves focus to the heading after an upload', async () => {
+    mockedUpload.mockResolvedValue(profile);
+    render(<OrganizationLogoSection hasLogo={false} />);
+    chooseFile(logoFile());
+
+    pressControl(screen.getByTestId('organization-logo-upload'));
+
+    await screen.findByTestId('organization-logo-success');
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Logo' })).toHaveFocus());
+  });
+
+  it('gives focus back to the upload button when the upload fails', async () => {
+    mockedUpload.mockRejectedValue(new ApiError(500));
+    render(<OrganizationLogoSection hasLogo={false} />);
+    chooseFile(logoFile());
+
+    pressControl(screen.getByTestId('organization-logo-upload'));
+
+    await screen.findByRole('alert');
+    await waitFor(() => expect(screen.getByTestId('organization-logo-upload')).toHaveFocus());
   });
 });
 

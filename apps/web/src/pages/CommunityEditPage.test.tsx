@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as communityApi from '../api/community';
 import { CommunityEditPage } from './CommunityEditPage';
 
@@ -139,10 +140,11 @@ describe('CommunityEditPage', () => {
     mockedUpdateCommunity.mockRejectedValue(new ApiError(400));
     renderPage(communityB.id);
 
-    fireEvent.click(await screen.findByTestId('community-edit-submit'));
+    pressControl(await screen.findByTestId('community-edit-submit'));
 
     expect(await screen.findByTestId('community-edit-error')).toBeInTheDocument();
     expect(screen.queryByTestId('communities-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('community-edit-submit')).toHaveFocus());
   });
 
   // EN-63: no user is involved here, so the assignment wording ("community or

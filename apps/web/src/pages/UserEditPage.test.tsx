@@ -5,6 +5,7 @@ import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import type { ManagerCapability } from '@sf-manager/validation';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as maintenanceCompanyApi from '../api/maintenance-company';
 import * as usersApi from '../api/users';
 import { useAuth } from '../auth/AuthProvider';
@@ -204,12 +205,13 @@ describe('UserEditPage', () => {
     mockedUpdateUser.mockRejectedValue(new ApiError(409, 'LAST_SYSTEM_ADMIN'));
     renderPage(otherUser.id);
 
-    fireEvent.click(await screen.findByTestId('user-edit-submit'));
+    pressControl(await screen.findByTestId('user-edit-submit'));
 
     expect(await screen.findByTestId('user-edit-error')).toHaveTextContent(
       'The last system administrator cannot be removed.',
     );
     expect(screen.queryByTestId('users-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('user-edit-submit')).toHaveFocus());
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

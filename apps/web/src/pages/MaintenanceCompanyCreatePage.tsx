@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import { createMaintenanceCompany } from '../api/maintenance-company';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapApiErrorToMessageKey } from '../maintenance-company/error-messages';
 
@@ -31,6 +32,7 @@ export function MaintenanceCompanyCreatePage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +44,7 @@ export function MaintenanceCompanyCreatePage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await createMaintenanceCompany(result.data);
@@ -51,6 +54,7 @@ export function MaintenanceCompanyCreatePage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

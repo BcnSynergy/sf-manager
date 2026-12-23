@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as communityApi from '../api/community';
 import { CommunityCreatePage } from './CommunityCreatePage';
 
@@ -126,10 +127,11 @@ describe('CommunityCreatePage', () => {
     fireEvent.change(screen.getByTestId('community-create-address'), {
       target: { value: VALID_ADDRESS },
     });
-    fireEvent.click(screen.getByTestId('community-create-submit'));
+    pressControl(screen.getByTestId('community-create-submit'));
 
     expect(await screen.findByTestId('community-create-error')).toBeInTheDocument();
     expect(screen.queryByTestId('communities-list-sentinel')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('community-create-submit')).toHaveFocus());
   });
 
   // EN-209: the alert stores the i18n key, so it follows a language switch.

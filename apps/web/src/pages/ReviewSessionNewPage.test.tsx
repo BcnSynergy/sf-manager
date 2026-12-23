@@ -4,6 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as reviewSessionApi from '../api/review-session';
 import { ReviewSessionNewPage } from './ReviewSessionNewPage';
 
@@ -93,8 +94,9 @@ describe('ReviewSessionNewPage', () => {
     mockedOpenReviewSession.mockRejectedValue(new ApiError(409, 'OPEN_DRAFT_ALREADY_EXISTS'));
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('review-session-new-submit'));
+    pressControl(await screen.findByTestId('review-session-new-submit'));
     await screen.findByTestId('review-session-new-error-message');
+    await waitFor(() => expect(screen.getByTestId('review-session-new-submit')).toHaveFocus());
 
     await expectAlertFollowsLanguage(
       'review-session-new-error-message',

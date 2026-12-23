@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import { updateCommunity } from '../api/community';
 import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { mapCommunityActionErrorToMessageKey } from '../community/error-messages';
 import { mapLocaleToLabelKey } from '../community/locale-labels';
@@ -40,6 +41,7 @@ export function CommunityEditPage() {
     clear: clearError,
   } = useAlertMessage();
   const [submitting, setSubmitting] = useState(false);
+  const { actionStarted, actionFinished } = useActionFocus();
   // Tracks which community's fields are currently reflected in the form
   // state, so a freshly-loaded community is synced exactly once. Adjusting
   // state during render (the React-docs-endorsed alternative to an effect
@@ -70,6 +72,7 @@ export function CommunityEditPage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await updateCommunity(id, result.data);
@@ -81,6 +84,7 @@ export function CommunityEditPage() {
         ),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

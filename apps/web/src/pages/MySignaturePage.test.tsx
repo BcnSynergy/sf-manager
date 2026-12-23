@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import '../i18n';
 import i18n from '../i18n';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as signatureApi from '../api/reviewer-signature';
 import { MySignaturePage } from './MySignaturePage';
 
@@ -32,7 +33,7 @@ async function upload(file: File) {
   fireEvent.change(await screen.findByTestId('my-signature-input'), {
     target: { files: [file] },
   });
-  fireEvent.click(screen.getByTestId('my-signature-upload'));
+  pressControl(screen.getByTestId('my-signature-upload'));
 }
 
 describe('MySignaturePage (reviewer-signature-ui)', () => {
@@ -93,6 +94,7 @@ describe('MySignaturePage (reviewer-signature-ui)', () => {
     expect(await screen.findByTestId('my-signature-success')).toHaveTextContent('Signature saved.');
     expect(screen.getByTestId('my-signature-preview')).toHaveAttribute('src', '/signature?v=2001');
     expect(screen.queryByTestId('my-signature-empty')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   it('keeps the current signature and names the cause when the API rejects the format', async () => {
@@ -106,6 +108,7 @@ describe('MySignaturePage (reviewer-signature-ui)', () => {
       'The signature must be a PNG, JPEG or WebP image.',
     );
     expect(screen.getByTestId('my-signature-preview')).toHaveAttribute('src', '/signature?v=1000');
+    await waitFor(() => expect(screen.getByTestId('my-signature-upload')).toHaveFocus());
   });
 
   it('names the size limit when the API answers 413', async () => {

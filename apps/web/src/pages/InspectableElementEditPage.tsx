@@ -150,6 +150,7 @@ export function InspectableElementEditPage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await updateInspectableElement(communityId, elementId, result.data);
@@ -159,6 +160,7 @@ export function InspectableElementEditPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 

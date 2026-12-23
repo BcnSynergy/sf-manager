@@ -6,6 +6,7 @@ import { ApiError } from '../api/client';
 import { confirmPasswordReset } from '../api/password-reset';
 import { Alert } from '../components/Alert';
 import { PublicCard } from '../components/PublicCard';
+import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { passwordResetErrorKey } from './password-reset-error-key';
 
@@ -61,6 +62,7 @@ export function ResetPasswordPage() {
   const [passwordError, setPasswordError] = useState(false);
   const [confirmError, setConfirmError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const error = useAlertMessage();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -75,6 +77,7 @@ export function ResetPasswordPage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await confirmPasswordReset(token, password);
@@ -92,12 +95,13 @@ export function ResetPasswordPage() {
         error.show(passwordResetErrorKey(err));
       }
       setSubmitting(false);
+      actionFinished();
     }
   }
 
   if (linkInvalid) {
     return (
-      <PublicCard title={t('auth.passwordReset.reset.title')}>
+      <PublicCard title={t('auth.passwordReset.reset.title')} headingRef={headingRef}>
         <Alert
           tone="danger"
           testId="reset-invalid-link"
@@ -111,7 +115,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <PublicCard title={t('auth.passwordReset.reset.title')}>
+    <PublicCard title={t('auth.passwordReset.reset.title')} headingRef={headingRef}>
       <form className="sf-form" onSubmit={handleSubmit} noValidate>
         <div className="sf-field">
           <label htmlFor="reset-password-input">

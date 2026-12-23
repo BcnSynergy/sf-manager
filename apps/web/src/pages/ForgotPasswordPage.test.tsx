@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 import { ApiError } from '../api/client';
+import { pressControl } from '../test/press-control';
 import * as passwordResetApi from '../api/password-reset';
 import { ForgotPasswordPage } from './ForgotPasswordPage';
 
@@ -23,7 +24,7 @@ function renderPage() {
 
 function submit(email: string) {
   fireEvent.change(screen.getByTestId('forgot-email'), { target: { value: email } });
-  fireEvent.click(screen.getByTestId('forgot-submit'));
+  pressControl(screen.getByTestId('forgot-submit'));
 }
 
 describe('ForgotPasswordPage', () => {
@@ -74,6 +75,8 @@ describe('ForgotPasswordPage', () => {
     expect(mockedRequest).toHaveBeenCalledWith('user@example.com', 'ca');
     expect(screen.queryByTestId('forgot-email')).toBeNull();
     expect(screen.getByTestId('forgot-back-to-login')).toHaveAttribute('href', '/login');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
 
   it.each([
@@ -99,7 +102,7 @@ describe('ForgotPasswordPage', () => {
     );
     expect(screen.queryByTestId('forgot-confirmation')).toBeNull();
     expect(screen.getByTestId('forgot-email')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByTestId('forgot-submit')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('forgot-submit')).toHaveFocus());
   });
 
   it.each([

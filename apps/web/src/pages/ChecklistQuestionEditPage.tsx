@@ -133,6 +133,7 @@ export function ChecklistQuestionEditPage() {
       return;
     }
 
+    actionStarted();
     setSubmitting(true);
     try {
       await updateChecklistQuestion(questionId, result.data);
@@ -142,6 +143,7 @@ export function ChecklistQuestionEditPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
       setSubmitting(false);
+      actionFinished();
     }
   }
 
