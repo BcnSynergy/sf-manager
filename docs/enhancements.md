@@ -1069,7 +1069,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-303** (web a11y): done (`en-303-form-submit-focus` PR 1/1). The other
+- **EN-303** (web a11y): done (`en-303-form-submit-focus` PR 1/1, #573). The other
   eighteen forms that disable their submit button while they save no longer
   drop keyboard focus to the document body: it goes back to the button, or to
   the field when the form was sent with Enter and its fields were disabled.
