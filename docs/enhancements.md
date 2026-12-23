@@ -1048,16 +1048,6 @@ content type`). Today that is the only 415 it raises, but a future one
   the `locales.test.ts` list. Origin: `en-70-action-header-label` fresh
   review S-2, 2026-12-10.
 
-- **EN-304** (web a11y): two rare ways to lose keyboard focus around a dialog
-  remain. (1) On a review session, confirm Sign and close and open Discard
-  draft while the request still runs: if signing succeeds, the draft's
-  buttons go, and cancelling the dialog then leaves focus on the document
-  body (reproduced in jsdom; the template page has the same path by reading).
-  Disable each button while the other action runs. (2) `ScanCodeDialog` is
-  mounted only while open and does not close itself first, as `ConfirmDialog`
-  now does, so cancelling a scan probably loses focus too (not tested).
-  Origin: `en-301-302-action-focus` fresh review W-1 and N-7, 2026-12-21.
-
 - **EN-305** (tooling): move to TypeScript 7. 7.1.2 is the stable release
   since 2026-12-17, but the repo stays on 6.0.3 because its tools do not
   accept 7 yet (checked 2026-12-22): `typescript-eslint` 8.77.0 asks for
@@ -1067,7 +1057,22 @@ content type`). Today that is the only 415 it raises, but a future one
   (`ts-loader` 10, which needs TypeScript 7.1.2+), closed 2026-12-22; the
   unused `ts-loader` was removed in `ts-loader-removal` PR 1/1.
 
+- **EN-306** (web a11y): the communities and users lists do not disable a
+  row's Delete or Deactivate button while its request runs, as the checklist
+  questions list does. Pressing it again and cancelling that second dialog
+  after the row has gone leaves keyboard focus on the document body (by
+  reading, not reproduced). Disable the row's button while the request runs.
+  Origin: `en-304-dialog-focus` fresh review W-2, 2026-12-23.
+
 ## Done
+
+- **EN-304** (web a11y): done (`en-304-dialog-focus` PR 1/1, #574). Cancelling a
+  dialog no longer drops keyboard focus in two rare cases. On a review session
+  and on a review template, both draft actions are disabled while either one
+  runs (Scan too, on the session), so a dialog can no longer be left open over
+  buttons that are gone. The scan dialog closes itself before it is removed,
+  as `ConfirmDialog` does, so focus goes back to Scan (specs
+  `web-focus-management`, `review-session-ui`, `review-template-admin-ui`).
 
 - **EN-303** (web a11y): done (`en-303-form-submit-focus` PR 1/1, #573). The other
   eighteen forms that disable their submit button while they save no longer

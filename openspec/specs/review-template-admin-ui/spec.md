@@ -175,6 +175,9 @@ the question selection first, so that unsaved changes are never
 silently dropped by activating. Activate MUST be enabled again as soon
 as the selection is saved or the change is undone.
 
+While activating or deleting a draft is running, Activate and Delete MUST
+both be disabled.
+
 #### Scenario: Confirmation names the version being retired
 
 - GIVEN `(EXTINGUISHER, QUARTERLY)` has an `active` version 1 and a `draft` with questions
@@ -198,6 +201,13 @@ as the selection is saved or the change is undone.
 - GIVEN a confirmed activation succeeds over an existing `active` version
 - WHEN the list is shown
 - THEN the new version MUST read `active` and its predecessor `retired`, without a manual reload
+
+#### Scenario: Only one draft action runs at a time
+
+- GIVEN the `SYSTEM_ADMIN` has confirmed the activation of a `draft`, and the request is still running
+- WHEN they look at the draft's actions
+- THEN Activate and Delete MUST both be disabled
+- AND if the request fails, both MUST be enabled again
 
 #### Scenario: Activate disabled while the selection is unsaved
 

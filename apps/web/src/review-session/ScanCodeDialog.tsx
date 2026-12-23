@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createQrReader } from './qr-reader';
 
@@ -46,6 +46,17 @@ export function ScanCodeDialog({ open, onDetected, onClose }: Props) {
       dialog.close();
     }
   }, [open]);
+
+  // Closed before it is removed, so focus goes back to the opener (see
+  // ConfirmDialog).
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) {

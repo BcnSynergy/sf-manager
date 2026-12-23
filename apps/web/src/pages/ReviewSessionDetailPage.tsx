@@ -224,6 +224,9 @@ export function ReviewSessionDetailPage() {
   }
 
   const isDraft = session.status === 'draft';
+  // Nothing else opens a dialog meanwhile: the draft, and the button that
+  // would get focus back, may be gone when the action ends.
+  const actionRunning = completing || discarding;
 
   return (
     <main>
@@ -235,7 +238,7 @@ export function ReviewSessionDetailPage() {
               className="sf-btn sf-btn-primary"
               data-testid="review-session-detail-complete"
               onClick={requestComplete}
-              disabled={completing}
+              disabled={actionRunning}
             >
               {t('reviewSession.detail.completeLabel')}
             </button>
@@ -244,7 +247,7 @@ export function ReviewSessionDetailPage() {
               className="sf-btn sf-btn-danger"
               data-testid="review-session-detail-discard"
               onClick={requestDiscard}
-              disabled={discarding}
+              disabled={actionRunning}
             >
               {t('reviewSession.detail.discardLabel')}
             </button>
@@ -454,6 +457,7 @@ export function ReviewSessionDetailPage() {
                   clearCodeError();
                   setScanning(true);
                 }}
+                disabled={actionRunning}
                 data-testid="review-session-detail-scan"
               >
                 {t('reviewSession.detail.scanLabel')}

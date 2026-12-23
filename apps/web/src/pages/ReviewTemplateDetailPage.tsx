@@ -304,6 +304,8 @@ export function ReviewTemplateDetailPage() {
   }
 
   const isDraft = template.status === 'draft';
+  // One action at a time: the other one would act on a draft that is going away.
+  const actionRunning = activating || deleting;
 
   // Pre-filter the available panel by the template's own frequency
   // (spec "Frequency pre-filter is a default, not a lock") — the toggle
@@ -342,7 +344,7 @@ export function ReviewTemplateDetailPage() {
               className="sf-btn sf-btn-primary"
               data-testid="review-template-detail-activate"
               onClick={requestActivate}
-              disabled={activating || hasUnsavedSelection}
+              disabled={actionRunning || hasUnsavedSelection}
               aria-describedby={hasUnsavedSelection ? ACTIVATE_UNSAVED_HINT_ID : undefined}
             >
               {t('reviewTemplate.detail.activateLabel')}
@@ -352,7 +354,7 @@ export function ReviewTemplateDetailPage() {
               className="sf-btn sf-btn-danger"
               data-testid="review-template-detail-delete"
               onClick={requestDelete}
-              disabled={deleting}
+              disabled={actionRunning}
             >
               {t('reviewTemplate.detail.deleteLabel')}
             </button>
