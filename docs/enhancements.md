@@ -1066,7 +1066,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-304** (web a11y): done (`en-304-dialog-focus` PR 1/1). Cancelling a
+- **EN-304** (web a11y): done (`en-304-dialog-focus` PR 1/1, #574). Cancelling a
   dialog no longer drops keyboard focus in two rare cases. On a review session
   and on a review template, both draft actions are disabled while either one
   runs (Scan too, on the session), so a dialog can no longer be left open over
