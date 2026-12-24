@@ -108,8 +108,9 @@ packages/
   api-contracts/   Shared API types (empty for now, ADR-014)
 deploy/            Deployment, backup and monitoring scripts, and the edge proxy
 manual/            User manual website (Starlight, with its own dependencies)
-docs/              ADRs, domain model, requirements, regulations, and the
-                   technical debt and enhancements registers
+docs/              ADRs, domain model, requirements, regulations, the development
+                   and deployment guides, and the technical debt and
+                   enhancements registers
 openspec/          Living specifications, and the archive of past changes
 odd/tasks/         Feature documents: specs, tasks and decision log
 .github/           CI, deployment and production check workflows

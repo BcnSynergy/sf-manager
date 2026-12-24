@@ -664,10 +664,10 @@ content type`). Today that is the only 415 it raises, but a future one
 
 - **EN-194** (dev setup): `docker compose up -d` now also starts Mailpit,
   which publishes host ports 1025 and 8025 (loopback only). On a machine
-  where either port is taken, the README's setup step fails where it used
+  where either port is taken, the setup step in `docs/development.md` fails where it used
   to start only Postgres. Postgres's 5432 has the same exposure already. An
   env-overridable host port (for example `${MAILPIT_SMTP_PORT:-1025}`) and a
-  README note would cover it. Origin: `password-reset` T1 native review
+  note there would cover it. Origin: `password-reset` T1 native review
   (R3-mailpit-host-ports), 2026-11-14.
 - **EN-202** — Security item, tracked privately.
 
@@ -1032,7 +1032,7 @@ content type`). Today that is the only 415 it raises, but a future one
   rules while the tests and the API run the new ones. Found in
   `signer-name` T1: the create form sent a blank full name to the API until
   the cache was cleared. Fix: document `vite --force` (or deleting
-  `node_modules/.vite/deps`) in the README's development section, or make
+  `node_modules/.vite/deps`) in `docs/development.md`, or make
   the dev script force a fresh pre-bundle when the package's `dist`
   changes. Evidence: `apps/web/vite.config.ts`. Origin: `signer-name` T1
   browser check, 2026-12-05. Seen again in T2: after the cache was rebuilt
