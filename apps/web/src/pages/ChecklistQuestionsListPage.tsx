@@ -43,7 +43,8 @@ export function ChecklistQuestionsListPage() {
     show: showDeleteError,
     clear: clearDeleteError,
   } = useAlertMessage();
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  // EN-307: a list, because requests for several rows can overlap.
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
 
   // Mirrors CommunityElementsListPage.tsx's mount-effect pattern: a
   // .then/.catch chain (not async/await) so every setState call lives
@@ -81,7 +82,7 @@ export function ChecklistQuestionsListPage() {
       return;
     }
 
-    setDeletingId(id);
+    setDeletingIds((current) => [...current, id]);
     try {
       await softDeleteChecklistQuestion(id);
       setQuestions((current) => current.filter((question) => question.id !== id));
@@ -90,7 +91,7 @@ export function ChecklistQuestionsListPage() {
         mapApiErrorToMessageKey(caughtError instanceof ApiError ? caughtError : new ApiError(0)),
       );
     } finally {
-      setDeletingId(null);
+      setDeletingIds((current) => current.filter((runningId) => runningId !== id));
       actionFinished();
     }
   }
@@ -203,7 +204,7 @@ export function ChecklistQuestionsListPage() {
                             type="button"
                             className="sf-btn sf-btn-danger"
                             data-testid={`checklist-question-list-delete-${question.id}`}
-                            disabled={deletingId === question.id}
+                            disabled={deletingIds.includes(question.id)}
                             onClick={() => requestDelete(question.id)}
                           >
                             {t('checklistQuestion.list.delete')}

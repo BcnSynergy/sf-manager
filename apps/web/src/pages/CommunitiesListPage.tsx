@@ -8,6 +8,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
+import { useResponseOrder } from '../components/use-response-order';
 import {
   mapApiErrorToMessageKey,
   mapCommunityActionErrorToMessageKey,
@@ -32,6 +33,7 @@ export function CommunitiesListPage() {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
+  const requestSent = useResponseOrder();
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   // EN-306: a list, because requests for several rows can overlap.
   const [deletingIds, setDeletingIds] = useState<string[]>([]);
@@ -48,19 +50,26 @@ export function CommunitiesListPage() {
   // directly in an effect" rule, and reused unchanged for the post-delete
   // refetch.
   const loadCommunities = useCallback(() => {
+    const isNewest = requestSent();
     return listCommunities()
       .then((result) => {
+        if (!isNewest()) {
+          return;
+        }
         setCommunities(result);
         setLoadState('loaded');
         setLoadErrorKey(null);
       })
       .catch((error: unknown) => {
+        if (!isNewest()) {
+          return;
+        }
         setLoadErrorKey(
           mapApiErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)),
         );
         setLoadState('error');
       });
-  }, []);
+  }, [requestSent]);
 
   useEffect(() => {
     void loadCommunities();

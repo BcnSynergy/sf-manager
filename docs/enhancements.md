@@ -1057,20 +1057,16 @@ content type`). Today that is the only 415 it raises, but a future one
   (`ts-loader` 10, which needs TypeScript 7.1.2+), closed 2026-12-22; the
   unused `ts-loader` was removed in `ts-loader-removal` PR 1/1.
 
-- **EN-307** (web): the checklist questions list remembers only one running
-  deletion (`deletingId`), so confirming a second one while the first runs
-  enables the first row's Delete button again (by reading, not reproduced).
-  Keep a list of ids, as the communities and users lists do since EN-306.
-  Origin: `en-306-row-action-disabled`, 2026-12-24.
-
-- **EN-308** (web): the communities and users lists do not order overlapping
-  refetches. If two rows are deleted or deactivated at once and the first
-  refetch, read before the second change was saved, arrives last, the second
-  row comes back until the next load (by reading, not reproduced). Ignore a
-  refetch that is not the latest. Origin: `en-306-row-action-disabled` fresh
-  review W-1, 2026-12-24.
-
 ## Done
+
+- **EN-307** and **EN-308** (web): done (`en-307-308-overlapping-deletes`
+  PR 1/1). The checklist questions list keeps the Delete button of every row
+  being deleted disabled, also when several requests overlap; before, a second
+  deletion enabled the first row's button again. The communities and users
+  lists ignore a list response older than the one already shown
+  (`useResponseOrder`), so a deleted or deactivated row no longer comes back,
+  nor does a late failure replace the list with the error page (specs
+  `checklist-question-admin-ui`, `community-admin-ui`, `user-admin-ui`).
 
 - **EN-306** (web a11y): done (`en-306-row-action-disabled` PR 1/1, #575). The
   communities and users lists now disable a row's Delete or Deactivate button

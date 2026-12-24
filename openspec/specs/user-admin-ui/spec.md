@@ -334,6 +334,9 @@ unavailable on the `SYSTEM_ADMIN`'s own row. On success, the user
 MUST be removed from the list. While a user's deactivation is running,
 until the list has been updated or the request has failed, that row's
 deactivate button MUST be disabled; other rows' buttons are not affected.
+When several deactivations overlap, a list response that arrives after a
+newer one has been shown MUST be ignored, so a deactivated user does not
+come back.
 Keyboard focus follows `web-focus-management`.
 
 #### Scenario: Confirmed deactivation removes the user from the list
@@ -354,6 +357,14 @@ Keyboard focus follows `web-focus-management`.
 - AND the deactivate button of the other row MUST stay enabled
 - AND if the request fails and the row stays, its button MUST be enabled
   again
+
+#### Scenario: A late list response does not bring a deactivated user back
+
+- GIVEN the `SYSTEM_ADMIN` has deactivated two users one right after the
+  other, and each deactivation requested the list again
+- WHEN the newer list response arrives first, and then the older one, which
+  still has the second user or is a failure
+- THEN the list MUST keep showing the newer response
 
 #### Scenario: Deactivation unavailable on the admin's own row
 

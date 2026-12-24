@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
@@ -233,6 +233,63 @@ describe('CommunitiesListPage', () => {
       expect(screen.queryByTestId(`communities-list-row-${communityB.id}`)).not.toBeInTheDocument(),
     );
     expect(first).toBeDisabled();
+  });
+
+  // EN-308: each refetch is read by the server at its own moment, so an older
+  // one that arrives last must not replace what a newer one already showed.
+  describe('overlapping refetches', () => {
+    async function deleteBothRows() {
+      const refetches: {
+        resolve: (rows: communityApi.Community[]) => void;
+        reject: (error: Error) => void;
+      }[] = [];
+      mockedListCommunities
+        .mockResolvedValueOnce([communityA, communityB])
+        .mockImplementation(
+          () => new Promise((resolve, reject) => refetches.push({ resolve, reject })),
+        );
+      mockedSoftDeleteCommunity.mockResolvedValue(undefined);
+
+      renderPage();
+
+      await screen.findByTestId(`communities-list-row-${communityA.id}`);
+      for (const [index, row] of [communityA, communityB].entries()) {
+        fireEvent.click(screen.getByTestId(`communities-list-delete-${row.id}`));
+        fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+        await waitFor(() => expect(refetches).toHaveLength(index + 1));
+      }
+      return refetches;
+    }
+
+    it('does not bring back a deleted row when the older refetch arrives last', async () => {
+      const refetches = await deleteBothRows();
+
+      await act(async () => refetches[1].resolve([]));
+      expect(screen.getByTestId('communities-list-empty')).toBeInTheDocument();
+      await act(async () => refetches[0].resolve([communityB]));
+
+      expect(screen.queryByTestId(`communities-list-row-${communityB.id}`)).not.toBeInTheDocument();
+      expect(screen.getByTestId('communities-list-empty')).toBeInTheDocument();
+    });
+
+    it('keeps the list when the older refetch fails last', async () => {
+      const refetches = await deleteBothRows();
+
+      await act(async () => refetches[1].resolve([]));
+      await act(async () => refetches[0].reject(new ApiError(500)));
+
+      expect(screen.queryByTestId('communities-list-error')).not.toBeInTheDocument();
+      expect(screen.getByTestId('communities-list-empty')).toBeInTheDocument();
+    });
+
+    it('shows the older refetch while the newer one has not arrived', async () => {
+      const refetches = await deleteBothRows();
+
+      await act(async () => refetches[0].resolve([communityB]));
+
+      expect(screen.queryByTestId(`communities-list-row-${communityA.id}`)).not.toBeInTheDocument();
+      expect(screen.getByTestId(`communities-list-delete-${communityB.id}`)).toBeDisabled();
+    });
   });
 
   it('does not delete when the confirmation dialog is cancelled', async () => {

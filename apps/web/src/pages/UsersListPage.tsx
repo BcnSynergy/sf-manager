@@ -11,6 +11,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
+import { useResponseOrder } from '../components/use-response-order';
 import { mapApiErrorToMessageKey } from '../users/error-messages';
 import { mapRoleToLabelKey } from '../users/role-labels';
 
@@ -39,6 +40,7 @@ export function UsersListPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
+  const requestSent = useResponseOrder();
   const [pendingDeactivateId, setPendingDeactivateId] = useState<string | null>(null);
   // EN-306: a list, because requests for several rows can overlap.
   const [deactivatingIds, setDeactivatingIds] = useState<string[]>([]);
@@ -60,19 +62,26 @@ export function UsersListPage() {
   // setState calls to live inside a promise-continuation callback, not the
   // synchronous prefix of an async function invoked from the effect body.
   const loadUsers = useCallback(() => {
+    const isNewest = requestSent();
     return listUsers()
       .then((result) => {
+        if (!isNewest()) {
+          return;
+        }
         setUsers(result);
         setLoadState('loaded');
         setLoadErrorKey(null);
       })
       .catch((error: unknown) => {
+        if (!isNewest()) {
+          return;
+        }
         setLoadErrorKey(
           mapApiErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)),
         );
         setLoadState('error');
       });
-  }, []);
+  }, [requestSent]);
 
   useEffect(() => {
     void loadUsers();

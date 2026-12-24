@@ -120,6 +120,8 @@ The system MUST let a `SYSTEM_ADMIN` soft-delete a question only after
 an explicit confirmation step. The confirmation MUST NOT warn of, or
 imply, a blocking template dependency — deletion is never blocked. On
 success, the row MUST disappear from the list without a manual reload.
+While a question's deletion is running, its Delete button MUST be disabled,
+whatever other rows do; other rows' buttons are not affected.
 Keyboard focus follows `web-focus-management`.
 
 #### Scenario: Confirmed soft-delete removes the question from the list
@@ -128,6 +130,16 @@ Keyboard focus follows `web-focus-management`.
 - WHEN the soft-delete succeeds
 - THEN that question MUST no longer appear in the list, without a manual reload
 - AND keyboard focus MUST be on the page heading, unless the user has moved to another control
+
+#### Scenario: Delete stays disabled while the row's deletion runs
+
+- GIVEN the `SYSTEM_ADMIN` has confirmed the deletion of two questions and
+  neither request has finished
+- WHEN the request of one of them succeeds
+- THEN the Delete button of the other MUST stay disabled until its own
+  request ends
+- AND if that request fails and the row stays, its button MUST be enabled
+  again
 
 #### Scenario: Soft-delete requires confirmation
 
