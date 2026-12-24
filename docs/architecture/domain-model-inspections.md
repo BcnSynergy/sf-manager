@@ -469,8 +469,8 @@ guards only what a table constraint honestly can).
 A photo of one element within one session (EN-164, at most three per
 element). `id`, `reviewSessionId`, `inspectableElementId`, `storageKey` (the
 file, behind the `FileStorage` port), `sizeBytes`, `createdAt`. It hangs from
-the session and the element, not from `ElementReviewEntry`, because saving
-an element's answers again recreates its entry. It lives as long as the
+the session and the element, not from `ElementReviewEntry`, because a photo
+can be added before the element has an entry. It lives as long as the
 review: only the performer changes photos, only while the session is a draft,
 and discarding the draft deletes them.
 
