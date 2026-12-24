@@ -1072,7 +1072,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-306** (web a11y): done (`en-306-row-action-disabled` PR 1/1). The
+- **EN-306** (web a11y): done (`en-306-row-action-disabled` PR 1/1, #575). The
   communities and users lists now disable a row's Delete or Deactivate button
   while its request and the list refetch run, also when requests for several
   rows overlap. A second dialog can no longer be opened over a row this user
