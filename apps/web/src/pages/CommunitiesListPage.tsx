@@ -33,6 +33,8 @@ export function CommunitiesListPage() {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  // EN-306: a list, because requests for several rows can overlap.
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
   const {
     messageKey: actionErrorKey,
     key: actionErrorAlertKey,
@@ -77,6 +79,7 @@ export function CommunitiesListPage() {
       return;
     }
 
+    setDeletingIds((current) => [...current, id]);
     try {
       await softDeleteCommunity(id);
       await loadCommunities();
@@ -89,6 +92,7 @@ export function CommunitiesListPage() {
       }
       showActionError(mapCommunityActionErrorToMessageKey(apiError));
     } finally {
+      setDeletingIds((current) => current.filter((runningId) => runningId !== id));
       actionFinished();
     }
   }
@@ -179,6 +183,7 @@ export function CommunitiesListPage() {
                         className="sf-btn sf-btn-danger"
                         data-testid={`communities-list-delete-${row.id}`}
                         onClick={() => requestDelete(row.id)}
+                        disabled={deletingIds.includes(row.id)}
                       >
                         {t('community.list.delete')}
                       </button>

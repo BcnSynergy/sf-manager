@@ -231,6 +231,68 @@ describe('UsersListPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
 
+  // EN-306: a second press could leave a dialog open over a row that is gone.
+  it('disables only the Deactivate button of the row whose request is running', async () => {
+    let rejectRequest: (error: Error) => void = () => {};
+    mockedListUsers.mockResolvedValue([otherUser, technician]);
+    mockedDeactivateUser.mockReturnValue(
+      new Promise((_resolve, reject) => {
+        rejectRequest = reject;
+      }),
+    );
+
+    renderPage();
+
+    const button = await screen.findByTestId(`users-list-deactivate-${otherUser.id}`);
+    fireEvent.click(button);
+    expect(button).toBeEnabled();
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    await waitFor(() => expect(button).toBeDisabled());
+    expect(screen.getByTestId(`users-list-deactivate-${technician.id}`)).toBeEnabled();
+
+    rejectRequest(new ApiError(500));
+    expect(await screen.findByTestId('users-list-action-error')).toBeInTheDocument();
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+
+  it('keeps a Deactivate button disabled until its own request and the refetch end, whatever other rows do', async () => {
+    const finish: Record<string, () => void> = {};
+    let finishRefetch: () => void = () => {};
+    mockedListUsers.mockResolvedValueOnce([otherUser, technician]).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishRefetch = () => resolve([otherUser]);
+      }),
+    );
+    mockedDeactivateUser.mockImplementation(
+      (id) =>
+        new Promise((resolve) => {
+          finish[id] = () => resolve(undefined);
+        }),
+    );
+
+    renderPage();
+
+    const first = await screen.findByTestId(`users-list-deactivate-${otherUser.id}`);
+    const second = screen.getByTestId(`users-list-deactivate-${technician.id}`);
+    fireEvent.click(first);
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+    fireEvent.click(second);
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+    await waitFor(() => expect(second).toBeDisabled());
+    expect(first).toBeDisabled();
+
+    finish[technician.id]();
+    await waitFor(() => expect(mockedListUsers).toHaveBeenCalledTimes(2));
+    expect(second).toBeDisabled();
+
+    finishRefetch();
+    await waitFor(() =>
+      expect(screen.queryByTestId(`users-list-row-${technician.id}`)).not.toBeInTheDocument(),
+    );
+    expect(first).toBeDisabled();
+  });
+
   it('does not deactivate when the confirmation dialog is cancelled', async () => {
     mockedListUsers.mockResolvedValue([admin, otherUser]);
 

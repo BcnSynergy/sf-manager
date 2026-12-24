@@ -331,8 +331,10 @@ email and full name.", and marked no field.)
 The system MUST let a `SYSTEM_ADMIN` deactivate a user only after an
 explicit confirmation step. The deactivate action MUST be
 unavailable on the `SYSTEM_ADMIN`'s own row. On success, the user
-MUST be removed from the list. Keyboard focus follows
-`web-focus-management`.
+MUST be removed from the list. While a user's deactivation is running,
+until the list has been updated or the request has failed, that row's
+deactivate button MUST be disabled; other rows' buttons are not affected.
+Keyboard focus follows `web-focus-management`.
 
 #### Scenario: Confirmed deactivation removes the user from the list
 
@@ -342,6 +344,16 @@ MUST be removed from the list. Keyboard focus follows
 - THEN that user MUST no longer appear in the list
 - AND keyboard focus MUST be on the page heading, unless the user has
   moved to another control
+
+#### Scenario: Deactivate is disabled while the row's deactivation runs
+
+- GIVEN the list shows two other active users
+- WHEN the `SYSTEM_ADMIN` confirms the deactivation of one and the request
+  has not finished
+- THEN the deactivate button of that row MUST be disabled
+- AND the deactivate button of the other row MUST stay enabled
+- AND if the request fails and the row stays, its button MUST be enabled
+  again
 
 #### Scenario: Deactivation unavailable on the admin's own row
 

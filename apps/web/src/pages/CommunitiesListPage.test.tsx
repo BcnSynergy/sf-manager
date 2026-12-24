@@ -173,6 +173,68 @@ describe('CommunitiesListPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
   });
 
+  // EN-306: a second press could leave a dialog open over a row that is gone.
+  it('disables only the Delete button of the row whose request is running', async () => {
+    let rejectRequest: (error: Error) => void = () => {};
+    mockedListCommunities.mockResolvedValue([communityA, communityB]);
+    mockedSoftDeleteCommunity.mockReturnValue(
+      new Promise((_resolve, reject) => {
+        rejectRequest = reject;
+      }),
+    );
+
+    renderPage();
+
+    const button = await screen.findByTestId(`communities-list-delete-${communityA.id}`);
+    fireEvent.click(button);
+    expect(button).toBeEnabled();
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    await waitFor(() => expect(button).toBeDisabled());
+    expect(screen.getByTestId(`communities-list-delete-${communityB.id}`)).toBeEnabled();
+
+    rejectRequest(new ApiError(500));
+    expect(await screen.findByTestId('communities-list-action-error')).toBeInTheDocument();
+    await waitFor(() => expect(button).toBeEnabled());
+  });
+
+  it('keeps a Delete button disabled until its own request and the refetch end, whatever other rows do', async () => {
+    const finish: Record<string, () => void> = {};
+    let finishRefetch: () => void = () => {};
+    mockedListCommunities.mockResolvedValueOnce([communityA, communityB]).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishRefetch = () => resolve([communityA]);
+      }),
+    );
+    mockedSoftDeleteCommunity.mockImplementation(
+      (id) =>
+        new Promise((resolve) => {
+          finish[id] = () => resolve(undefined);
+        }),
+    );
+
+    renderPage();
+
+    const first = await screen.findByTestId(`communities-list-delete-${communityA.id}`);
+    const second = screen.getByTestId(`communities-list-delete-${communityB.id}`);
+    fireEvent.click(first);
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+    fireEvent.click(second);
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+    await waitFor(() => expect(second).toBeDisabled());
+    expect(first).toBeDisabled();
+
+    finish[communityB.id]();
+    await waitFor(() => expect(mockedListCommunities).toHaveBeenCalledTimes(2));
+    expect(second).toBeDisabled();
+
+    finishRefetch();
+    await waitFor(() =>
+      expect(screen.queryByTestId(`communities-list-row-${communityB.id}`)).not.toBeInTheDocument(),
+    );
+    expect(first).toBeDisabled();
+  });
+
   it('does not delete when the confirmation dialog is cancelled', async () => {
     mockedListCommunities.mockResolvedValue([communityA]);
 
