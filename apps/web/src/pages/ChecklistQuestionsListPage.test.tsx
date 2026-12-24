@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
@@ -119,6 +119,42 @@ describe('ChecklistQuestionsListPage', () => {
     expect(mockedListChecklistQuestions).toHaveBeenCalledTimes(1);
     // EN-299: the button that opened the dialog went with the row.
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+  });
+
+  // EN-307: requests for several rows can overlap.
+  it('keeps a Delete button disabled until its own request ends, whatever other rows do', async () => {
+    const questionTwo = { ...questionOne, id: 'question-2', text: 'Check the seal' };
+    const requests: Record<string, { resolve: () => void; reject: (error: Error) => void }> = {};
+    mockedListChecklistQuestions.mockResolvedValue([questionOne, questionTwo]);
+    mockedSoftDeleteChecklistQuestion.mockImplementation(
+      (id) =>
+        new Promise((resolve, reject) => {
+          requests[id] = { resolve: () => resolve(undefined), reject };
+        }),
+    );
+
+    renderPage();
+
+    const first = await screen.findByTestId(`checklist-question-list-delete-${questionOne.id}`);
+    const second = screen.getByTestId(`checklist-question-list-delete-${questionTwo.id}`);
+    fireEvent.click(first);
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+    expect(first).toBeDisabled();
+    expect(second).toBeEnabled();
+
+    fireEvent.click(second);
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+    expect(second).toBeDisabled();
+    expect(first).toBeDisabled();
+
+    await act(async () => requests[questionTwo.id].resolve());
+    expect(
+      screen.queryByTestId(`checklist-question-list-row-${questionTwo.id}`),
+    ).not.toBeInTheDocument();
+    expect(first).toBeDisabled();
+
+    await act(async () => requests[questionOne.id].reject(new ApiError(500)));
+    expect(first).toBeEnabled();
   });
 
   it('does not delete when the confirmation dialog is cancelled', async () => {

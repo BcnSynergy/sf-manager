@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ApiError } from '../api/client';
@@ -8,6 +8,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Alert } from '../components/Alert';
 import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
+import { useResponseOrder } from '../components/use-response-order';
 import {
   mapApiErrorToMessageKey,
   mapCommunityActionErrorToMessageKey,
@@ -32,6 +33,10 @@ export function CommunitiesListPage() {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
+  const requestSent = useResponseOrder();
+  // Communities whose delete answered 404: a refetch read before that must not
+  // bring their rows back.
+  const missingIds = useRef(new Set<string>());
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   // EN-306: a list, because requests for several rows can overlap.
   const [deletingIds, setDeletingIds] = useState<string[]>([]);
@@ -48,19 +53,26 @@ export function CommunitiesListPage() {
   // directly in an effect" rule, and reused unchanged for the post-delete
   // refetch.
   const loadCommunities = useCallback(() => {
+    const acceptResponse = requestSent();
     return listCommunities()
       .then((result) => {
-        setCommunities(result);
+        if (!acceptResponse()) {
+          return;
+        }
+        setCommunities(result.filter((community) => !missingIds.current.has(community.id)));
         setLoadState('loaded');
         setLoadErrorKey(null);
       })
       .catch((error: unknown) => {
+        if (!acceptResponse()) {
+          return;
+        }
         setLoadErrorKey(
           mapApiErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)),
         );
         setLoadState('error');
       });
-  }, []);
+  }, [requestSent]);
 
   useEffect(() => {
     void loadCommunities();
@@ -88,6 +100,7 @@ export function CommunitiesListPage() {
       if (apiError.status === 404) {
         // EN-297: already deleted elsewhere, so drop its row. No refetch: if
         // it failed, the error page would replace the message below.
+        missingIds.current.add(id);
         setCommunities((current) => current.filter((community) => community.id !== id));
       }
       showActionError(mapCommunityActionErrorToMessageKey(apiError));

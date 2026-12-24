@@ -155,7 +155,10 @@ answers 404, the list page MUST say that the community no longer
 exists, without mentioning a user, and its row MUST disappear too.
 After any other failure the row MUST stay. While a community's deletion is
 running, until the list has been updated or the request has failed, its
-Delete button MUST be disabled; other rows' buttons are not affected.
+Delete button MUST be disabled; other rows' buttons are not affected. When
+several deletions overlap, a list response that arrives after a newer one
+has been shown MUST be ignored, so a deleted row does not come back. The row
+of a community that answered 404 MUST NOT come back either.
 Keyboard focus follows `web-focus-management`.
 
 #### Scenario: Confirmed soft-delete removes the community from the list
@@ -183,6 +186,23 @@ Keyboard focus follows `web-focus-management`.
 - AND the Delete button of the other row MUST stay enabled
 - AND if the request fails and the row stays, its button MUST be enabled
   again
+
+#### Scenario: A late list response does not bring a deleted row back
+
+- GIVEN the `SYSTEM_ADMIN` has deleted two communities one right after the
+  other, and each deletion requested the list again
+- WHEN the newer list response arrives first, and then the older one, which
+  still has the second community or is a failure
+- THEN the page MUST keep showing the newer response, even if that one is
+  the load error
+
+#### Scenario: An older list response that arrives first is shown
+
+- GIVEN the same two overlapping requests for the list
+- WHEN the older response arrives first
+- THEN the first community MUST no longer appear in the list
+- AND the second one, if it still appears, MUST keep its Delete button
+  disabled until the newer response arrives
 
 #### Scenario: Deleting a community that was already deleted
 

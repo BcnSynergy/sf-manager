@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import i18n from '../i18n';
@@ -229,6 +229,72 @@ describe('UsersListPage', () => {
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     // Still focusable in the error state; jsdom would keep focus without it.
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('tabindex', '-1');
+  });
+
+  // EN-308: each refetch is read by the server at its own moment, so an older
+  // one that arrives last must not replace what a newer one already showed.
+  describe('overlapping refetches', () => {
+    async function deactivateBothRows() {
+      const refetches: {
+        resolve: (rows: usersApi.User[]) => void;
+        reject: (error: Error) => void;
+      }[] = [];
+      mockedListUsers
+        .mockResolvedValueOnce([otherUser, technician])
+        .mockImplementation(
+          () => new Promise((resolve, reject) => refetches.push({ resolve, reject })),
+        );
+      mockedDeactivateUser.mockResolvedValue(undefined);
+
+      renderPage();
+
+      await screen.findByTestId(`users-list-row-${otherUser.id}`);
+      for (const [index, row] of [otherUser, technician].entries()) {
+        fireEvent.click(screen.getByTestId(`users-list-deactivate-${row.id}`));
+        fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+        await waitFor(() => expect(refetches).toHaveLength(index + 1));
+      }
+      return refetches;
+    }
+
+    it('does not bring back a deactivated row when the older refetch arrives last', async () => {
+      const refetches = await deactivateBothRows();
+
+      await act(async () => refetches[1].resolve([]));
+      expect(screen.getByTestId('users-list-empty')).toBeInTheDocument();
+      await act(async () => refetches[0].resolve([technician]));
+
+      expect(screen.queryByTestId(`users-list-row-${technician.id}`)).not.toBeInTheDocument();
+      expect(screen.getByTestId('users-list-empty')).toBeInTheDocument();
+    });
+
+    it('keeps the list when the older refetch fails last', async () => {
+      const refetches = await deactivateBothRows();
+
+      await act(async () => refetches[1].resolve([]));
+      await act(async () => refetches[0].reject(new ApiError(500)));
+
+      expect(screen.queryByTestId('users-list-error')).not.toBeInTheDocument();
+      expect(screen.getByTestId('users-list-empty')).toBeInTheDocument();
+    });
+
+    it('keeps the error of the newer refetch when the older one succeeds last', async () => {
+      const refetches = await deactivateBothRows();
+
+      await act(async () => refetches[1].reject(new ApiError(500)));
+      await act(async () => refetches[0].resolve([technician]));
+
+      expect(screen.getByTestId('users-list-error')).toBeInTheDocument();
+    });
+
+    it('shows the older refetch while the newer one has not arrived', async () => {
+      const refetches = await deactivateBothRows();
+
+      await act(async () => refetches[0].resolve([technician]));
+
+      expect(screen.queryByTestId(`users-list-row-${otherUser.id}`)).not.toBeInTheDocument();
+      expect(screen.getByTestId(`users-list-deactivate-${technician.id}`)).toBeDisabled();
+    });
   });
 
   // EN-306: a second press could leave a dialog open over a row that is gone.
