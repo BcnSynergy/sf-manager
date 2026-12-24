@@ -1060,7 +1060,7 @@ content type`). Today that is the only 415 it raises, but a future one
 ## Done
 
 - **EN-307** and **EN-308** (web): done (`en-307-308-overlapping-deletes`
-  PR 1/1). The checklist questions list keeps the Delete button of every row
+  PR 1/1, #578). The checklist questions list keeps the Delete button of every row
   being deleted disabled, also when several requests overlap; before, a second
   deletion enabled the first row's button again. The communities and users
   lists ignore a list response older than the one already shown
