@@ -278,6 +278,15 @@ describe('UsersListPage', () => {
       expect(screen.getByTestId('users-list-empty')).toBeInTheDocument();
     });
 
+    it('keeps the error of the newer refetch when the older one succeeds last', async () => {
+      const refetches = await deactivateBothRows();
+
+      await act(async () => refetches[1].reject(new ApiError(500)));
+      await act(async () => refetches[0].resolve([technician]));
+
+      expect(screen.getByTestId('users-list-error')).toBeInTheDocument();
+    });
+
     it('shows the older refetch while the newer one has not arrived', async () => {
       const refetches = await deactivateBothRows();
 

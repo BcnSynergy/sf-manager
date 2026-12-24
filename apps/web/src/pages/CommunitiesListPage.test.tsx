@@ -282,6 +282,41 @@ describe('CommunitiesListPage', () => {
       expect(screen.getByTestId('communities-list-empty')).toBeInTheDocument();
     });
 
+    it('keeps the error of the newer refetch when the older one succeeds last', async () => {
+      const refetches = await deleteBothRows();
+
+      await act(async () => refetches[1].reject(new ApiError(500)));
+      await act(async () => refetches[0].resolve([communityB]));
+
+      expect(screen.getByTestId('communities-list-error')).toBeInTheDocument();
+    });
+
+    it('does not bring back the row of a community that no longer exists', async () => {
+      let resolveRefetch: (rows: communityApi.Community[]) => void = () => {};
+      mockedListCommunities.mockResolvedValueOnce([communityA, communityB]).mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveRefetch = resolve;
+        }),
+      );
+      mockedSoftDeleteCommunity
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new ApiError(404));
+
+      renderPage();
+
+      fireEvent.click(await screen.findByTestId(`communities-list-delete-${communityA.id}`));
+      fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      await waitFor(() => expect(mockedListCommunities).toHaveBeenCalledTimes(2));
+      fireEvent.click(screen.getByTestId(`communities-list-delete-${communityB.id}`));
+      fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      await screen.findByTestId('communities-list-action-error');
+
+      // Read by the server before the other admin deleted the second one.
+      await act(async () => resolveRefetch([communityB]));
+
+      expect(screen.getByTestId('communities-list-empty')).toBeInTheDocument();
+    });
+
     it('shows the older refetch while the newer one has not arrived', async () => {
       const refetches = await deleteBothRows();
 

@@ -62,10 +62,10 @@ export function UsersListPage() {
   // setState calls to live inside a promise-continuation callback, not the
   // synchronous prefix of an async function invoked from the effect body.
   const loadUsers = useCallback(() => {
-    const isNewest = requestSent();
+    const acceptResponse = requestSent();
     return listUsers()
       .then((result) => {
-        if (!isNewest()) {
+        if (!acceptResponse()) {
           return;
         }
         setUsers(result);
@@ -73,7 +73,7 @@ export function UsersListPage() {
         setLoadErrorKey(null);
       })
       .catch((error: unknown) => {
-        if (!isNewest()) {
+        if (!acceptResponse()) {
           return;
         }
         setLoadErrorKey(

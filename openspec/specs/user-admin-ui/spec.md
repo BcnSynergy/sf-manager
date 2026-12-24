@@ -364,7 +364,16 @@ Keyboard focus follows `web-focus-management`.
   other, and each deactivation requested the list again
 - WHEN the newer list response arrives first, and then the older one, which
   still has the second user or is a failure
-- THEN the list MUST keep showing the newer response
+- THEN the page MUST keep showing the newer response, even if that one is
+  the load error
+
+#### Scenario: An older list response that arrives first is shown
+
+- GIVEN the same two overlapping requests for the list
+- WHEN the older response arrives first
+- THEN the first user MUST no longer appear in the list
+- AND the second one, if it still appears, MUST keep its deactivate button
+  disabled until the newer response arrives
 
 #### Scenario: Deactivation unavailable on the admin's own row
 
