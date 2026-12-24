@@ -1059,13 +1059,22 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
+- **EN-309** (web): done (`en-309-stale-user-row` PR 1/1, #579). When deactivating
+  a user fails with 404 because another admin already did it, the row now
+  leaves the users list along with a "no longer exists" message, as in the
+  communities list since EN-297, and a late list response does not bring it
+  back. The edit form shows the same message when saving fails with 404
+  (spec `user-admin-ui`, _Deactivate User_ and _Edit User_). Origin:
+  `en-307-308-overlapping-deletes` pre-merge review S-3, 2026-12-24.
+
 - **EN-307** and **EN-308** (web): done (`en-307-308-overlapping-deletes`
   PR 1/1, #578). The checklist questions list keeps the Delete button of every row
   being deleted disabled, also when several requests overlap; before, a second
   deletion enabled the first row's button again. The communities and users
   lists ignore a list response older than the one already shown
   (`useResponseOrder`), so a deleted or deactivated row no longer comes back,
-  nor does a late failure replace the list with the error page (specs
+  nor does a late failure replace the list with the error page. The row of a
+  community that answered 404 does not come back either (specs
   `checklist-question-admin-ui`, `community-admin-ui`, `user-admin-ui`).
 
 - **EN-306** (web a11y): done (`en-306-row-action-disabled` PR 1/1, #575). The

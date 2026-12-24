@@ -287,6 +287,7 @@ create form. Editing a marked field, or changing the role so that the
 maintenance company field is hidden, MUST clear that field's error at once,
 and the alert MUST disappear once no field shows an error, as on the create
 form.
+When the API answers 404, the form MUST say that the user no longer exists.
 (Previously: email and role only, with no capability control. Before
 EN-291, an invalid email or full name showed one alert, "Enter a valid
 email and full name.", and marked no field.)
@@ -314,6 +315,15 @@ email and full name.", and marked no field.)
 - AND the email field and the full name field MUST each show their own error next to them, and no other field MUST show an error
 - AND editing the email MUST clear its error at once while the full name's error remains
 
+#### Scenario: Saving a user that was deactivated meanwhile
+
+- GIVEN the edit form is open for a user that another admin has since
+  deactivated
+- WHEN the `SYSTEM_ADMIN` submits a valid change and the request fails
+  with 404
+- THEN a message that the user no longer exists MUST be shown
+- AND the entered values MUST stay in the form
+
 #### Scenario: Role field disabled on the admin's own row
 
 - GIVEN the `SYSTEM_ADMIN` opens the edit form for their own user row
@@ -331,7 +341,10 @@ email and full name.", and marked no field.)
 The system MUST let a `SYSTEM_ADMIN` deactivate a user only after an
 explicit confirmation step. The deactivate action MUST be
 unavailable on the `SYSTEM_ADMIN`'s own row. On success, the user
-MUST be removed from the list. While a user's deactivation is running,
+MUST be removed from the list. When the API answers 404, the list page MUST
+say that the user no longer exists, and that user's row MUST disappear too
+and MUST NOT come back with a late list response. After any other failure
+the row MUST stay. While a user's deactivation is running,
 until the list has been updated or the request has failed, that row's
 deactivate button MUST be disabled; other rows' buttons are not affected.
 When several deactivations overlap, a list response that arrives after a
@@ -374,6 +387,24 @@ Keyboard focus follows `web-focus-management`.
 - THEN the first user MUST no longer appear in the list
 - AND the second one, if it still appears, MUST keep its deactivate button
   disabled until the newer response arrives
+
+#### Scenario: Deactivating a user that was already deactivated
+
+- GIVEN the list still shows a user that another admin has since deactivated
+- WHEN the `SYSTEM_ADMIN` confirms the deactivation and the request fails
+  with 404
+- THEN a message that the user no longer exists MUST be shown
+- AND that user MUST no longer appear in the list, without a manual reload,
+  not even if a list response requested earlier arrives later
+- AND keyboard focus MUST be on the page heading, unless the user has moved
+  to another control
+
+#### Scenario: Any other failed deactivation keeps the row
+
+- GIVEN the `SYSTEM_ADMIN` confirms the deactivation of a user
+- WHEN the request fails with any other error
+- THEN the mapped error message MUST be shown
+- AND that user MUST stay in the list
 
 #### Scenario: Deactivation unavailable on the admin's own row
 

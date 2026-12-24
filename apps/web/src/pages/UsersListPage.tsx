@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { isMaintenanceRole } from '@sf-manager/validation';
@@ -41,6 +41,9 @@ export function UsersListPage() {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
   const requestSent = useResponseOrder();
+  // Users whose deactivation answered 404: a refetch read before that must not
+  // bring their rows back.
+  const missingIds = useRef(new Set<string>());
   const [pendingDeactivateId, setPendingDeactivateId] = useState<string | null>(null);
   // EN-306: a list, because requests for several rows can overlap.
   const [deactivatingIds, setDeactivatingIds] = useState<string[]>([]);
@@ -68,7 +71,7 @@ export function UsersListPage() {
         if (!acceptResponse()) {
           return;
         }
-        setUsers(result);
+        setUsers(result.filter((user) => !missingIds.current.has(user.id)));
         setLoadState('loaded');
         setLoadErrorKey(null);
       })
@@ -141,7 +144,14 @@ export function UsersListPage() {
       await deactivateUser(id);
       await loadUsers();
     } catch (error) {
-      showActionError(mapApiErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)));
+      const apiError = error instanceof ApiError ? error : new ApiError(0);
+      if (apiError.status === 404) {
+        // EN-309: already deactivated elsewhere, so drop its row. No refetch: if
+        // it failed, the error page would replace the message below.
+        missingIds.current.add(id);
+        setUsers((current) => current.filter((user) => user.id !== id));
+      }
+      showActionError(mapApiErrorToMessageKey(apiError));
     } finally {
       setDeactivatingIds((current) => current.filter((runningId) => runningId !== id));
       actionFinished();

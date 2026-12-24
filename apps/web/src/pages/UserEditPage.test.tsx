@@ -214,6 +214,23 @@ describe('UserEditPage', () => {
     await waitFor(() => expect(screen.getByTestId('user-edit-submit')).toHaveFocus());
   });
 
+  // EN-309: the message is shared with the users list.
+  it('says the user no longer exists when saving one that was deactivated meanwhile', async () => {
+    mockedListUsers.mockResolvedValue([admin, otherUser]);
+    mockedUpdateUser.mockRejectedValue(new ApiError(404));
+    renderPage(otherUser.id);
+
+    fireEvent.change(await screen.findByTestId('user-edit-email'), {
+      target: { value: 'new@example.com' },
+    });
+    fireEvent.click(screen.getByTestId('user-edit-submit'));
+
+    expect(await screen.findByTestId('user-edit-error')).toHaveTextContent(
+      'This user no longer exists.',
+    );
+    expect(screen.getByTestId('user-edit-email')).toHaveValue('new@example.com');
+  });
+
   // EN-209: the alert stores the i18n key, so it follows a language switch.
   it('shows the API error in the new language after a language switch', async () => {
     mockedListUsers.mockResolvedValue([admin, otherUser]);

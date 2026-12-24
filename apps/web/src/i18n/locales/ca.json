@@ -72,7 +72,7 @@
       "lastSystemAdmin": "No es pot eliminar l'últim administrador del sistema.",
       "tryAgain": "Alguna cosa ha canviat mentre es desava. Torna-ho a provar.",
       "weakPassword": "La contrasenya no compleix els requisits de seguretat.",
-      "notFound": "No s'ha pogut trobar aquest usuari.",
+      "notFound": "Aquest usuari ja no existeix.",
       "maintenanceCompanyRequired": "Aquest rol requereix seleccionar una empresa de manteniment.",
       "maintenanceCompanyNotAllowed": "Aquest rol no accepta una empresa de manteniment.",
       "maintenanceCompanyNotFound": "L'empresa de manteniment seleccionada ja no existeix.",

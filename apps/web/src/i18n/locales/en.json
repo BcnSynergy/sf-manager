@@ -72,7 +72,7 @@
       "lastSystemAdmin": "The last system administrator cannot be removed.",
       "tryAgain": "Something changed while saving. Please try again.",
       "weakPassword": "The password does not meet the strength requirements.",
-      "notFound": "This user could not be found.",
+      "notFound": "This user no longer exists.",
       "maintenanceCompanyRequired": "This role requires selecting a maintenance company.",
       "maintenanceCompanyNotAllowed": "This role does not accept a maintenance company.",
       "maintenanceCompanyNotFound": "The selected maintenance company no longer exists.",

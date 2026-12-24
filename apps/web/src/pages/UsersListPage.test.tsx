@@ -287,6 +287,32 @@ describe('UsersListPage', () => {
       expect(screen.getByTestId('users-list-error')).toBeInTheDocument();
     });
 
+    it('does not bring back the row of a user that no longer exists', async () => {
+      let resolveRefetch: (rows: usersApi.User[]) => void = () => {};
+      mockedListUsers.mockResolvedValueOnce([otherUser, technician]).mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveRefetch = resolve;
+        }),
+      );
+      mockedDeactivateUser
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new ApiError(404));
+
+      renderPage();
+
+      fireEvent.click(await screen.findByTestId(`users-list-deactivate-${otherUser.id}`));
+      fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      await waitFor(() => expect(mockedListUsers).toHaveBeenCalledTimes(2));
+      fireEvent.click(screen.getByTestId(`users-list-deactivate-${technician.id}`));
+      fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+      await screen.findByTestId('users-list-action-error');
+
+      // Read by the server before the other admin deactivated the second one.
+      await act(async () => resolveRefetch([technician]));
+
+      expect(screen.getByTestId('users-list-empty')).toBeInTheDocument();
+    });
+
     it('shows the older refetch while the newer one has not arrived', async () => {
       const refetches = await deactivateBothRows();
 
@@ -295,6 +321,25 @@ describe('UsersListPage', () => {
       expect(screen.queryByTestId(`users-list-row-${otherUser.id}`)).not.toBeInTheDocument();
       expect(screen.getByTestId(`users-list-deactivate-${technician.id}`)).toBeDisabled();
     });
+  });
+
+  // EN-309: another admin deactivated the user after this list was loaded.
+  it('drops only the row of a user that no longer exists and keeps the message', async () => {
+    mockedListUsers.mockResolvedValue([otherUser, technician]);
+    mockedDeactivateUser.mockRejectedValue(new ApiError(404));
+
+    renderPage();
+
+    pressControl(await screen.findByTestId(`users-list-deactivate-${otherUser.id}`));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(await screen.findByTestId('users-list-action-error')).toHaveTextContent(
+      'This user no longer exists.',
+    );
+    expect(screen.queryByTestId(`users-list-row-${otherUser.id}`)).not.toBeInTheDocument();
+    expect(screen.getByTestId(`users-list-row-${technician.id}`)).toBeInTheDocument();
+    expect(mockedListUsers).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   });
 
   // EN-306: a second press could leave a dialog open over a row that is gone.
