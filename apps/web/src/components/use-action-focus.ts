@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Focus is lost when it fell to the document body, or is still on a control
-// that can no longer hold it (browsers move it away a moment later).
+// that can no longer hold it: disabled, or inside a dialog that has closed
+// (browsers move it away a moment later).
 function isFocusLost(): boolean {
   const active = document.activeElement;
-  return active === null || active === document.body || active.matches(':disabled');
+  return (
+    active === null ||
+    active === document.body ||
+    active.matches(':disabled') ||
+    active.closest('dialog:not([open])') !== null
+  );
 }
 
 // EN-301, EN-302 (spec web-focus-management): an action can disable, replace or

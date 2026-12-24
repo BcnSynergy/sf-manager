@@ -42,6 +42,9 @@ function Page() {
           </button>
         ))}
       <a href="#other">Other</a>
+      <dialog>
+        <button type="button">Confirm</button>
+      </dialog>
     </>
   );
 }
@@ -66,6 +69,23 @@ describe('useActionFocus', () => {
 
     expect(button).toHaveFocus();
     expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
+  // A browser leaves focus on the closed dialog's button until the next frame
+  // when the opener is disabled; an action can fail before that (EN-306).
+  it('returns focus to the control when it is still inside a closed dialog', () => {
+    startAction();
+    const confirm = screen.getByRole('button', { name: 'Confirm', hidden: true });
+    const dialog = confirm.closest('dialog') as HTMLDialogElement;
+    dialog.setAttribute('open', '');
+    confirm.focus();
+    // Not close(): the test polyfill moves focus out at once.
+    dialog.removeAttribute('open');
+    expect(confirm).toHaveFocus();
+
+    act(() => finish('same'));
+
+    expect(screen.getByRole('button', { name: 'Deactivate' })).toHaveFocus();
   });
 
   it('moves focus to the control that replaced it', () => {

@@ -40,6 +40,8 @@ export function UsersListPage() {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
   const [pendingDeactivateId, setPendingDeactivateId] = useState<string | null>(null);
+  // EN-306: a list, because requests for several rows can overlap.
+  const [deactivatingIds, setDeactivatingIds] = useState<string[]>([]);
   const {
     messageKey: actionErrorKey,
     key: actionErrorAlertKey,
@@ -125,12 +127,14 @@ export function UsersListPage() {
       return;
     }
 
+    setDeactivatingIds((current) => [...current, id]);
     try {
       await deactivateUser(id);
       await loadUsers();
     } catch (error) {
       showActionError(mapApiErrorToMessageKey(error instanceof ApiError ? error : new ApiError(0)));
     } finally {
+      setDeactivatingIds((current) => current.filter((runningId) => runningId !== id));
       actionFinished();
     }
   }
@@ -217,6 +221,7 @@ export function UsersListPage() {
                           className="sf-btn sf-btn-danger"
                           data-testid={`users-list-deactivate-${row.id}`}
                           onClick={() => requestDeactivate(row.id)}
+                          disabled={deactivatingIds.includes(row.id)}
                         >
                           {t('users.list.deactivate')}
                         </button>

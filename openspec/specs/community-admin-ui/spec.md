@@ -153,8 +153,10 @@ after an explicit confirmation step. On success, the row MUST
 disappear from the list without a manual page reload. When the API
 answers 404, the list page MUST say that the community no longer
 exists, without mentioning a user, and its row MUST disappear too.
-After any other failure the row MUST stay. Keyboard focus follows
-`web-focus-management`.
+After any other failure the row MUST stay. While a community's deletion is
+running, until the list has been updated or the request has failed, its
+Delete button MUST be disabled; other rows' buttons are not affected.
+Keyboard focus follows `web-focus-management`.
 
 #### Scenario: Confirmed soft-delete removes the community from the list
 
@@ -171,6 +173,16 @@ After any other failure the row MUST stay. Keyboard focus follows
 - GIVEN the `SYSTEM_ADMIN` triggers soft-delete for a community
 - WHEN the confirmation step is shown
 - THEN the deletion MUST NOT proceed until explicitly confirmed
+
+#### Scenario: Delete is disabled while the row's deletion runs
+
+- GIVEN the list shows two communities
+- WHEN the `SYSTEM_ADMIN` confirms the deletion of one and the request has
+  not finished
+- THEN the Delete button of that row MUST be disabled
+- AND the Delete button of the other row MUST stay enabled
+- AND if the request fails and the row stays, its button MUST be enabled
+  again
 
 #### Scenario: Deleting a community that was already deleted
 

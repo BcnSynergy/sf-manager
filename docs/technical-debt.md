@@ -89,9 +89,9 @@ project's Engram memory on 2026-10-09.
   deployment"), which runs the images CI publishes (EN-91); the `Deploy`
   workflow deploys from CI by hand (EN-185, done in `en-185-ci-deploy`).
 
-- **TD-52**: Nine open Dependabot alerts have no fix inside the ranges
-  their parents allow (rechecked 2026-11-20, 2026-12-05, 2026-12-14 and
-  2026-12-22).
+- **TD-52**: Ten open Dependabot alerts have no fix inside the ranges
+  their parents allow (rechecked 2026-11-20, 2026-12-05, 2026-12-14,
+  2026-12-22 and, for #86 only, 2026-12-24).
   Alert #71 (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
   expansion) hits `minimatch`; the fix is in 11.0.1. The latest `eslint`,
   `@eslint/config-array` and `@typescript-eslint/typescript-estree` now ask
@@ -144,12 +144,17 @@ project's Engram memory on 2026-10-09.
   GitHub labels them runtime, but the risk is low: the published manual is
   static files, and Astro loads `svgo` only when its optional SVG optimizer
   is configured, which `manual/astro.config.mjs` does not do.
+  Alert #86 (GHSA-qx47-vpjg-465w, medium, opened 2026-12-24: quadratic time
+  on deeply nested documents) hits `domutils` 3.2.2 in the same lockfile,
+  fixed in 4.1.0. It comes from the same `svgo` through `css-select` 6.0.0,
+  which asks for `^3.2.2`, so the risk is the same. Dependabot's security
+  update for it failed that day.
   Until those parents move, Dependabot's security updates for `glob`,
-  `minimatch` and `css-what` keep failing; that is expected, not a CI fault.
+  `minimatch`, `css-what` and `domutils` keep failing; that is expected, not a CI fault.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
   `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
   and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, `svgo` moves to
-  `css-what` 8.1.0+, Prisma moves to `effect` 3.22.1+ or to `mysql2`
+  `css-what` 8.1.0+ and `domutils` 4.1.0+, Prisma moves to `effect` 3.22.1+ or to `mysql2`
   3.25.0+, or Prisma releases a stable 8 (8.0.0-rc.43 no longer lists
   `@prisma/config` as a direct dependency, and 8.0.0-rc.45 asks for
   `mysql2` 3.26.1), and do not force any of them with `overrides`. Origin:
