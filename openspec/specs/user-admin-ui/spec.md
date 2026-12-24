@@ -287,6 +287,7 @@ create form. Editing a marked field, or changing the role so that the
 maintenance company field is hidden, MUST clear that field's error at once,
 and the alert MUST disappear once no field shows an error, as on the create
 form.
+When the API answers 404, the form MUST say that the user no longer exists.
 (Previously: email and role only, with no capability control. Before
 EN-291, an invalid email or full name showed one alert, "Enter a valid
 email and full name.", and marked no field.)
@@ -313,6 +314,15 @@ email and full name.", and marked no field.)
 - THEN no update MUST be sent
 - AND the email field and the full name field MUST each show their own error next to them, and no other field MUST show an error
 - AND editing the email MUST clear its error at once while the full name's error remains
+
+#### Scenario: Saving a user that was deactivated meanwhile
+
+- GIVEN the edit form is open for a user that another admin has since
+  deactivated
+- WHEN the `SYSTEM_ADMIN` submits a valid change and the request fails
+  with 404
+- THEN a message that the user no longer exists MUST be shown
+- AND the entered values MUST stay in the form
 
 #### Scenario: Role field disabled on the admin's own row
 

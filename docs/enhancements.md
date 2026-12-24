@@ -1063,7 +1063,8 @@ content type`). Today that is the only 415 it raises, but a future one
   a user fails with 404 because another admin already did it, the row now
   leaves the users list along with a "no longer exists" message, as in the
   communities list since EN-297, and a late list response does not bring it
-  back (spec `user-admin-ui`, _Deactivate User_). Origin:
+  back. The edit form shows the same message when saving fails with 404
+  (spec `user-admin-ui`, _Deactivate User_ and _Edit User_). Origin:
   `en-307-308-overlapping-deletes` pre-merge review S-3, 2026-12-24.
 
 - **EN-307** and **EN-308** (web): done (`en-307-308-overlapping-deletes`
