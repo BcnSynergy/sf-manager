@@ -1063,14 +1063,21 @@ content type`). Today that is the only 415 it raises, but a future one
   Keep a list of ids, as the communities and users lists do since EN-306.
   Origin: `en-306-row-action-disabled`, 2026-12-24.
 
+- **EN-308** (web): the communities and users lists do not order overlapping
+  refetches. If two rows are deleted or deactivated at once and the first
+  refetch, read before the second change was saved, arrives last, the second
+  row comes back until the next load (by reading, not reproduced). Ignore a
+  refetch that is not the latest. Origin: `en-306-row-action-disabled` fresh
+  review W-1, 2026-12-24.
+
 ## Done
 
 - **EN-306** (web a11y): done (`en-306-row-action-disabled` PR 1/1). The
   communities and users lists now disable a row's Delete or Deactivate button
   while its request and the list refetch run, also when requests for several
-  rows overlap. A second dialog can no longer be left open over a row that is
-  gone, which dropped keyboard focus to the document body (specs
-  `community-admin-ui`, `user-admin-ui`). `useActionFocus` now also treats
+  rows overlap. A second dialog can no longer be opened over a row this user
+  is already deleting, which dropped keyboard focus to the document body once
+  the row had gone (specs `community-admin-ui`, `user-admin-ui`). `useActionFocus` now also treats
   focus inside a closed dialog as lost: a request that failed at once (for
   example offline) left it on the document body, on the checklist questions
   list too.

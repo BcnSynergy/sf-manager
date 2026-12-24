@@ -150,12 +150,13 @@ project's Engram memory on 2026-10-09.
   which asks for `^3.2.2`, so the risk is the same. Dependabot's security
   update for it failed that day.
   Until those parents move, Dependabot's security updates for `glob`,
-  `minimatch`, `css-what` and `domutils` keep failing; that is expected, not a CI fault.
+  `minimatch`, `css-what` and `domutils` keep failing; that is expected, not
+  a CI fault.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
   `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
   and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, `svgo` moves to
-  `css-what` 8.1.0+ and `domutils` 4.1.0+, Prisma moves to `effect` 3.22.1+ or to `mysql2`
-  3.25.0+, or Prisma releases a stable 8 (8.0.0-rc.43 no longer lists
+  `css-what` 8.1.0+ and `domutils` 4.1.0+, Prisma moves to `effect`
+  3.22.1+ or to `mysql2` 3.25.0+, or Prisma releases a stable 8 (8.0.0-rc.43 no longer lists
   `@prisma/config` as a direct dependency, and 8.0.0-rc.45 asks for
   `mysql2` 3.26.1), and do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
