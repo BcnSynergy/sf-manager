@@ -85,7 +85,7 @@ project's Engram memory on 2026-10-09.
   and for npm and GitHub Actions in `td-32-dependabot-npm-actions` (PR #344). Evidence:
   `openspec/changes/archive/2026-10-06-ci-pipeline/archive-report.md`
   ("Follow-ups and deferred items", line 83 onward). Origin: `ci-pipeline`.
-  `deployment` added a manual production stack (README "Production
+  `deployment` added a manual production stack (`docs/deployment.md` "Production
   deployment"), which runs the images CI publishes (EN-91); the `Deploy`
   workflow deploys from CI by hand (EN-185, done in `en-185-ci-deploy`).
 

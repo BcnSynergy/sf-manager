@@ -1,4 +1,4 @@
-# Public demo stack (README "Demo stack"; spec `deployment`, "Demo stack").
+# Public demo stack (docs/deployment.md "Demo stack"; spec `deployment`, "Demo stack").
 # An override of docker-compose.prod.yml run as its own Compose project, with
 # its own database, uploaded files and settings (demo.env), behind the same
 # edge proxy on its own edge network:

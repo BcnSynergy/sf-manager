@@ -28,7 +28,7 @@
 # a failed or interrupted backup never leaves a file that looks like one.
 # Backups older than BACKUP_RETENTION_DAYS are deleted after each successful
 # backup; a failed archive skips that, so old backups stay while it is
-# broken. Copying them off the server is the operator's job (README
+# broken. Copying them off the server is the operator's job (docs/deployment.md
 # "Database backups").
 set -eu
 

@@ -259,7 +259,7 @@ if [ -z "$offsite" ] || [ "$(docker inspect -f '{{.State.Running}}' "$offsite")"
 fi
 echo "smoke: offsite service disabled and idle"
 
-# The documented admin seed command (README, spec `deployment`, "First
+# The documented admin seed command (docs/deployment.md, spec `deployment`, "First
 # admin") runs the seed compiled into the image, which no build step
 # executes (EN-93), so run it here and check it left exactly that admin. No
 # earlier step creates users, so the user table holds only that admin.
@@ -435,7 +435,7 @@ codes=$(demo_codes) || codes=''
   demo_fail "expected 24 fixed demo codes, found '$codes'"
 demo_sql "delete from \"QuestionAnswer\"; delete from \"ElementReviewEntry\"; delete from \"ReviewSession\"; update \"InspectableElement\" set name = 'changed by a visitor'" >/dev/null ||
   demo_fail "could not change the demo data"
-# The README's command, inside sh -c so Git Bash on Windows leaves the
+# The docs/deployment.md command, inside sh -c so Git Bash on Windows leaves the
 # container path alone.
 demo exec -T reset sh -c 'sh /usr/local/bin/demo-reset.sh once' >/dev/null ||
   demo_fail "demo-reset.sh once failed"
@@ -496,7 +496,7 @@ sql "create table smoke_marker (v text); insert into smoke_marker values ('from-
 # shellcheck disable=SC2016 # expanded in the container
 compose run --rm --no-deps -T api sh -c 'echo from-dump >"$FILE_STORAGE_DIR/smoke-marker"' ||
   fail "could not write the uploaded-file marker"
-# The README's commands, so they are checked too.
+# The docs/deployment.md commands, so they are checked too.
 backup=$(compose run --rm -T backup once) || fail "backup once failed on the older database"
 dump=$(printf '%s\n' "$backup" | sed -n 's/^backup: wrote \(sfmanager-[0-9TZ]*\.dump\).*/\1/p')
 [ -n "$dump" ] || fail "the backup service wrote no dump of the older database"

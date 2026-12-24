@@ -136,11 +136,11 @@ A newer run for the same pull request MUST cancel the in-progress older run. Run
 
 ### Requirement: Documentation
 
-`README.md` MUST describe what CI runs and the `main` branch-protection policy (required check, no admin bypass, non-strict).
+`docs/development.md` MUST describe what CI runs and the `main` branch-protection policy (required check, no admin bypass, non-strict).
 
 #### Scenario: Reader finds CI policy
 
-- GIVEN the README on `main`
+- GIVEN `docs/development.md` on `main`
 - WHEN a contributor looks for CI information
 - THEN it states the tiers CI runs and the protection policy
 

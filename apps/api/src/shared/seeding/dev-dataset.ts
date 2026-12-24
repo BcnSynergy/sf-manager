@@ -10,7 +10,7 @@ import type {
 import type { ManagerCapability } from '../../modules/users/domain/manager-capability';
 
 // dev-seed-data design.md Decision 9: the one password shared by every dev
-// user. It is public (documented in README.md) and goes through CreateUser,
+// user. It is public (documented in docs/development.md) and goes through CreateUser,
 // so PlainPassword validates it; dev-dataset.spec.ts asserts the policy
 // accepts it.
 export const DEV_SEED_PASSWORD = 'sf-manager-dev-1';

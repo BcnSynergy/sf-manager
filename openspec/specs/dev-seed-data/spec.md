@@ -33,7 +33,7 @@ the target database host (host only, never credentials).
 ### Requirement: Local Environment Declares Development
 
 The local `apps/api/.env` is untracked, so the developer sets it. A tracked
-`apps/api/.env.example` MUST document `NODE_ENV=development`, and `README.md`
+`apps/api/.env.example` MUST document `NODE_ENV=development`, and `docs/development.md`
 MUST instruct setting it. The seed MUST NOT force the value itself.
 
 #### Scenario: Example file documents the gate
@@ -41,7 +41,7 @@ MUST instruct setting it. The seed MUST NOT force the value itself.
 - GIVEN a fresh checkout
 - WHEN `apps/api/.env.example` is read
 - THEN it names `NODE_ENV` with value `development`
-- AND the repo-root `README.md` instructs setting it in `apps/api/.env`
+- AND `docs/development.md` instructs setting it in `apps/api/.env`
 - AND a run without it logs a skip message naming `NODE_ENV=development`
 
 ### Requirement: Shared Dev Password
@@ -49,14 +49,14 @@ MUST instruct setting it. The seed MUST NOT force the value itself.
 All dev users, technician included, MUST share one fixed password that is
 valid under `PlainPassword`. The password and the accounts (`technician@`,
 `rep@`, `companymgr@`, `manager@sf-manager.example`, plus any others) MUST be
-documented in `README.md`.
+documented in `docs/development.md`.
 
 #### Scenario: Password is valid and documented
 
 - GIVEN the seeded dev users
 - WHEN the documented password is checked against `PlainPassword`
 - THEN it is accepted
-- AND each seeded account email and the password appear in `README.md`
+- AND each seeded account email and the password appear in `docs/development.md`
 
 ### Requirement: Dev Dataset Contents
 

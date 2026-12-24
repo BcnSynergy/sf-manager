@@ -12,7 +12,7 @@ import { PrismaService } from './../src/shared/infrastructure/persistence/prisma
 // `test:e2e` — `jest-e2e.json`'s `testRegex` (`.e2e-spec.ts$`) no longer
 // matches this file's name, with no edit to `jest-e2e.json` needed, so the
 // other 10 e2e specs (all of which stub PrismaService) keep needing no
-// Docker. Run via `npm run test:integration` (see README.md).
+// Docker. Run via `npm run test:integration` (see docs/development.md).
 const RUN_DATABASE_NAME_PATTERN =
   /^sf_manager_test_([0-9a-z]{8})_([0-9a-f]{6})$/;
 

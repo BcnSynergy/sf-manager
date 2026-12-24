@@ -24,7 +24,7 @@ npm run dev
 - `npm run dev` runs the API (http://localhost:3000, health at `/health`)
   and the web app (http://localhost:5173). Run it in the background. For
   the web app alone, use `npm run dev --workspace=apps/web`.
-- First run on a machine: follow "Setup" in `README.md`.
+- First run on a machine: follow "Setup" in `docs/development.md`.
 - After `npm ci`, run `npm run prisma:generate -w apps/api`. Without it the
   API fails to start, and the symptom in the browser is a broken login.
 - Do not read `apps/api/.env`: it holds secrets. Ask the user about its
@@ -33,7 +33,7 @@ npm run dev
 ## 2. Log in
 
 Claude cannot type passwords: ask the user to log in, then drive the page.
-"Setup" step 4 in `README.md` lists the seeded accounts and their roles.
+"Setup" step 4 in `docs/development.md` lists the seeded accounts and their roles.
 Say which account the check needs.
 
 ## 3. Exercise the change
@@ -60,7 +60,7 @@ Some checks need more:
 
 ## Dev data
 
-"Setup" step 4 in `README.md` describes the seeded dataset.
+"Setup" step 4 in `docs/development.md` describes the seeded dataset.
 
 - Seeded rows are named `Dev Seed ...` and seeded users have
   `@sf-manager.example` emails (the admin is `SEED_ADMIN_EMAIL`,
@@ -75,7 +75,7 @@ Some checks need more:
 ### Resetting the dev database
 
 This deletes all the data in `sfmanager`, so get the user's explicit OK
-before trying it. The commands are in `README.md`, "One-time dev database
+before trying it. The commands are in `docs/development.md`, "One-time dev database
 reset".
 
 Prisma refuses `migrate reset` when an AI agent runs it. Show the user its
