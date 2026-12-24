@@ -557,7 +557,7 @@ technician's `findCompleted…ForPerformer`). No port method, adapter or
 schema changed; the price is one extra query per representative request.
 
 Deferred (ADR-006): the field-flow link from the session page to the review
-document (FR-010) is not part of this change.
+document (FR-010) is not part of this change. It shipped later (EN-245, #539).
 
 ## Addendum (2026-10-12): `login-rate-limit-hardening` (PRs 1/4 and 3/4) — hop-count `TRUST_PROXY`, IPv6 `/64` client key and persistent counters
 
