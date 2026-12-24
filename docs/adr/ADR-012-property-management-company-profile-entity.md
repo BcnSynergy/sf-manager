@@ -144,3 +144,6 @@ archives the volume with each database dump (TD-42).
 
 **Open question**: when review photos are implemented, decide between this
 volume and object storage (MinIO) with their real volume and backup needs.
+**Answered (2026-11-22, `en-164-review-photos`)**: review photos use this
+same volume through the `FileStorage` port, as the reviewers' signatures do,
+and are covered by the same backups.

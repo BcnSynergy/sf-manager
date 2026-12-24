@@ -22,12 +22,17 @@
 | [ADR-018](ADR-018-email-over-smtp.md)                                       | Outgoing email over SMTP (Lettermint in production)                            | Accepted              |
 
 See also: [domain model — inspections](../architecture/domain-model-inspections.md)
-(entities implementing ADR-011 and ADR-008).
+(entities implementing ADR-011 and ADR-008), and the
+[user manual](https://bcnsynergy.github.io/sf-manager/) for end users, in
+Spanish, Catalan and English (source in [`manual/`](../../manual), spec
+[`user-manual`](../../openspec/specs/user-manual/spec.md)).
 
 ## Open decisions (not yet an ADR)
 
-- **Containerization / Docker Compose layout**: requested as a goal, not yet
-  written up as an ADR.
+- **Containerization / Docker Compose layout**: built and in use
+  (development, production and demo stacks, spec
+  [`deployment`](../../openspec/specs/deployment/spec.md)), but the choice is
+  not written up as an ADR.
 - **i18n libraries/mechanism per platform**: locales are decided (ADR-007).
   The web app uses i18next with react-i18next; the API has no i18n library.
   Neither choice is written up as an ADR, and mobile/desktop are not built yet.
@@ -36,12 +41,8 @@ See also: [domain model — inspections](../architecture/domain-model-inspection
   `ExtinguisherDetails` fields — see open questions in the domain model doc.
 - **API versioning** (ADR-014 follow-up): not implemented (no
   `setGlobalPrefix`/`VersioningType`/`/v1` prefix). Deferred deliberately —
-  all three clients (web/mobile/desktop) live in this monorepo, share types
-  generated from the same OpenAPI spec, and deploy together, so there is no
-  external consumer to protect from a breaking change today. Revisit if a
+  the web app is the only client today; it lives in this monorepo and deploys
+  together with the API, as the planned mobile and desktop apps would, so
+  there is no external consumer to protect from a breaking change. Revisit if a
   third-party/public API consumer appears, or if a client ever needs to be
   deployed on a different cadence than the server.
-- **End-user manual**: not started. SDD specs document the technical
-  contract, not end-user usage. The plan is a living manual per feature once
-  that feature has a real, stable UI, not per spec/PR. Every slice since
-  `review-history` ships with web UI, so when to start it is now open.
