@@ -12,7 +12,7 @@ current platforms; `closed` = a `delivered` requirement built across several
 slices and declared complete (FR-008). Change names refer to
 `openspec/changes/archive/` or, since October 2026, to `odd/tasks/`; smaller
 changes have only their pull requests and their entry in
-[enhancements](../enhancements.md).
+[enhancements](../enhancements.md) or [technical debt](../technical-debt.md).
 
 ## Management (CRUD)
 

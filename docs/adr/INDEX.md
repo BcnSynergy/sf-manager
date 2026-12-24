@@ -30,9 +30,9 @@ Spanish, Catalan and English (source in [`manual/`](../../manual), spec
 ## Open decisions (not yet an ADR)
 
 - **Containerization / Docker Compose layout**: built and in use
-  (development, production and demo stacks, spec
-  [`deployment`](../../openspec/specs/deployment/spec.md)), but the choice is
-  not written up as an ADR.
+  (development, production and demo stacks; the spec
+  [`deployment`](../../openspec/specs/deployment/spec.md) covers the last
+  two), but the choice is not written up as an ADR.
 - **i18n libraries/mechanism per platform**: locales are decided (ADR-007).
   The web app uses i18next with react-i18next; the API has no i18n library.
   Neither choice is written up as an ADR, and mobile/desktop are not built yet.

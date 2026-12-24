@@ -17,7 +17,7 @@ session that still carries the same header data the original form had
 ReviewTemplate (elementType, frequency, name, version, status)
  └── ReviewTemplateQuestion (curated, ordered selection from the ChecklistQuestion pool)
 
-ReviewSession (community, template, date, performedBy)
+ReviewSession (community, template, performer, startedAt, completedAt)
  └── ElementReviewEntry (one per physical element checked)
       └── QuestionAnswer (one per templated question, YES/NO/NA)
 ```
@@ -39,7 +39,8 @@ Every entity's `id` is a **UUIDv7** primary key ([ADR-009](../adr/ADR-009-primar
 — internal, never printed or exposed as a scannable identifier.
 `InspectableElement.code` (below) is the one exception: a separate, short,
 human/QR-facing public identifier, deliberately _not_ time-ordered, distinct
-from `id` on purpose.
+from `id` on purpose. `ReviewerSignature` has no `id`: its primary key is
+`userId`.
 
 Every **reference/master-data** entity — `Community`, `MaintenanceCompany`,
 `User`, `InspectableElement`, `ChecklistQuestion`, `ReviewTemplate` — also
@@ -49,7 +50,8 @@ times. This is separate from any domain-state field an entity already has
 (e.g. `InspectableElement.deactivatedAt`, corrected below —
 `review-session/design.md` Decision 3). `ReviewSession`/`ElementReviewEntry`/
 `QuestionAnswer` deliberately do **not** get `deletedAt` — see ADR-010's
-stricter rule for those.
+stricter rule for those. `ReviewPhoto` and `ReviewerSignature` have no
+`deletedAt` either.
 
 **Correction (`review-session` PR 8)**: this list previously also named
 `CommunityMaintenanceAssignment`. That entity was never shipped — see the
@@ -156,8 +158,8 @@ question in ADR-007, not a field.
   capability, `SYSTEM_ADMIN`-only. **Only `VIEW_ALL_REVIEWS` is built**; each
   of the others arrives with its own slice (FR-001 to FR-005b, FR-013).
 - `MAINTENANCE_COMPANY_MANAGER` — `maintenanceCompanyId` (fixed scope).
-  Read access to every review performed by any of that company's
-  technicians. CRUD over its `MAINTENANCE_TECHNICIAN` users is decided but
+  Read access to every completed review that was opened while its performer
+  belonged to that company (`performedByCompanyId`). CRUD over its `MAINTENANCE_TECHNICIAN` users is decided but
   not built yet (FR-003).
 - `MAINTENANCE_TECHNICIAN` — `maintenanceCompanyId` (fixed, for company
   membership); the scope for _performing_ reviews is resolved dynamically,
@@ -168,8 +170,9 @@ userId)` assignment — **correction**: not via `CommunityMaintenanceAssignment`
   `performedById = self`.
 - `COMMUNITY_REPRESENTATIVE` — no extra field: the scope is the set of
   communities assigned through `CommunityRepresentative`
-  `(communityId, userId)` rows, like a technician's, plus the completed
-  sessions they performed themselves (ADR-011, addendum of 2026-10-08).
+  `(communityId, userId)` rows, like a technician's. For reading only, it
+  also includes the completed sessions they performed themselves (ADR-011,
+  addendum of 2026-10-08).
   This is a resident designated by the community (owner/occupant of record,
   president, vice-president...) on record as responsible in the
   community's meeting minutes — not a property management company
@@ -426,8 +429,8 @@ records the performer's company, which decides what a
   quarter.
 - This is application-layer logic (a scheduling/compliance-calendar domain
   service reading a community's `ReviewSession` history), not new persisted
-  state — needed for FR-007 (creating a session should know what's
-  expected/due) and FR-009 (overdue/upcoming reminders).
+  state. The due calculation is built (`review-schedule`,
+  `review-due.policy.ts`); the reminders of FR-009 are not.
 
 ### ElementReviewEntry
 
@@ -485,7 +488,9 @@ erDiagram
     Community ||--o{ InspectableElement : has
     Community }o--o{ User : "representatives (CommunityRepresentative)"
     Community }o--o{ User : "technician assignment (CommunityTechnician)"
-    MaintenanceCompany ||--o{ User : "technicians"
+    MaintenanceCompany |o--o{ User : "managers and technicians"
+    MaintenanceCompany |o--o{ ReviewSession : "performer's company when opened"
+    Community ||--o{ ReviewSession : "reviewed in"
     InspectableElement ||--o{ ElementReviewEntry : "checked in"
     ReviewTemplate ||--o{ ReviewTemplateQuestion : bundles
     ChecklistQuestion ||--o{ ReviewTemplateQuestion : "included in"
