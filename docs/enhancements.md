@@ -1059,7 +1059,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-309** (web): done (`en-309-stale-user-row` PR 1/1). When deactivating
+- **EN-309** (web): done (`en-309-stale-user-row` PR 1/1, #579). When deactivating
   a user fails with 404 because another admin already did it, the row now
   leaves the users list along with a "no longer exists" message, as in the
   communities list since EN-297, and a late list response does not bring it
