@@ -15,7 +15,7 @@
 # local one changed, and nothing in the bucket is deleted, so a damaged or
 # deleted local backup never replaces or removes its copy. (The access key
 # itself can usually delete; bucket versioning or object lock guards
-# against that, README "Off-site copies".) Expiring old copies is a
+# against that, docs/deployment.md "Off-site copies".) Expiring old copies is a
 # lifecycle rule on the bucket. Without the password the copies cannot be
 # read, so it must be kept somewhere other than this server.
 #

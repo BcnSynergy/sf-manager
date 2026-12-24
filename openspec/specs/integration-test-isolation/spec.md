@@ -234,7 +234,7 @@ are isolated and safe to run at the same time.
 
 #### Scenario: Full-suite warning removed (manual doc review)
 
-- GIVEN the updated `CLAUDE.md` and `README.md`
+- GIVEN the updated `CLAUDE.md` and `docs/development.md`
 - WHEN a reviewer reads them
 - THEN no instruction forbids the full integration suite
 - AND the reset procedure and the run database naming scheme and 24h retention are documented

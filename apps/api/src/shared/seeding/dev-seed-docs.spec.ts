@@ -4,11 +4,11 @@ import { DEV_DATASET, DEV_SEED_PASSWORD } from './dev-dataset';
 
 // dev-seed-data spec "Local Environment Declares Development" and "Shared
 // Dev Password": the untracked apps/api/.env cannot be inspected, so the
-// tracked example file and the README are what tell a developer how to turn
+// tracked example file and docs/development.md are what tell a developer how to turn
 // the seed on and which accounts it creates. Paths are resolved from
 // __dirname because Jest's rootDir is `src`, not the repo root.
 const ENV_EXAMPLE = path.resolve(__dirname, '../../../.env.example');
-const README = path.resolve(__dirname, '../../../../../README.md');
+const DEV_GUIDE = path.resolve(__dirname, '../../../../../docs/development.md');
 
 describe('dev seed documentation', () => {
   it('.env.example declares NODE_ENV=development', () => {
@@ -32,30 +32,30 @@ describe('dev seed documentation', () => {
     }
   });
 
-  it('README documents every seeded account email', () => {
-    const readme = readFileSync(README, 'utf8');
+  it('development guide documents every seeded account email', () => {
+    const guide = readFileSync(DEV_GUIDE, 'utf8');
 
     for (const user of DEV_DATASET.users) {
-      expect(readme).toContain(user.email);
+      expect(guide).toContain(user.email);
     }
   });
 
-  it('README documents the shared dev password', () => {
-    expect(readFileSync(README, 'utf8')).toContain(DEV_SEED_PASSWORD);
+  it('development guide documents the shared dev password', () => {
+    expect(readFileSync(DEV_GUIDE, 'utf8')).toContain(DEV_SEED_PASSWORD);
   });
 
-  it('README tells the developer to set NODE_ENV=development', () => {
-    expect(readFileSync(README, 'utf8')).toContain('NODE_ENV=development');
+  it('development guide tells the developer to set NODE_ENV=development', () => {
+    expect(readFileSync(DEV_GUIDE, 'utf8')).toContain('NODE_ENV=development');
   });
-  it('README describes the seeded communities and the reset then seed flow', () => {
-    const readme = readFileSync(README, 'utf8');
+  it('development guide describes the seeded communities and the reset then seed flow', () => {
+    const guide = readFileSync(DEV_GUIDE, 'utf8');
 
     for (const community of DEV_DATASET.communities) {
-      expect(readme).toContain(community.name);
+      expect(guide).toContain(community.name);
     }
     for (const template of DEV_DATASET.templates) {
-      expect(readme).toContain(template.name);
+      expect(guide).toContain(template.name);
     }
-    expect(readme).toMatch(/migrate reset[\s\S]*db seed/);
+    expect(guide).toMatch(/migrate reset[\s\S]*db seed/);
   });
 });

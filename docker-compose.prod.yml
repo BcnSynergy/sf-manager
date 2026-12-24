@@ -1,4 +1,4 @@
-# Production stack (README "Production deployment"; spec `deployment`).
+# Production stack (docs/deployment.md "Production deployment"; spec `deployment`).
 # It runs behind the edge proxy (deploy/edge/docker-compose.yml), which owns
 # ports 80 and 443 and must be started first: its sf-edge network is joined
 # here as an external network.
@@ -45,7 +45,7 @@ services:
     # which run before the API listens; a failed migration never turns it
     # healthy, so `web` does not start and `docker compose ps` says why.
     # PORT is unset, so the API listens on 3000. start_interval needs Docker
-    # Engine 25 or later (README).
+    # Engine 25 or later (docs/deployment.md).
     healthcheck:
       test:
         - CMD
@@ -82,7 +82,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
       # SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD are deliberately absent: the
-      # one-off admin seed run passes them with `-e` (README), so the
+      # one-off admin seed run passes them with `-e` (docs/deployment.md), so the
       # long-running API never holds the admin password.
     volumes:
       # Uploaded files (the organization logo). The image sets
@@ -92,7 +92,7 @@ services:
 
   # Daily pg_dump and uploaded-files archive into ./backups on the host
   # (TD-41, TD-42). Copying them off the server is the operator's job
-  # (README "Database backups").
+  # (docs/deployment.md "Database backups").
   backup:
     image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     restart: unless-stopped
@@ -116,7 +116,7 @@ services:
       - ./deploy/postgres-backup.sh:/usr/local/bin/postgres-backup.sh:ro
 
   # Hourly encrypted copy of ./backups to an S3-compatible bucket (EN-104).
-  # Off until every OFFSITE_* variable is set in prod.env; README "Off-site
+  # Off until every OFFSITE_* variable is set in prod.env; docs/deployment.md "Off-site
   # copies".
   offsite:
     image: rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134

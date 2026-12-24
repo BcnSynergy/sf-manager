@@ -1,6 +1,6 @@
 #!/bin/sh
 # Deploys one commit of main to production or to the public demo (EN-185,
-# demo-instance T3; spec `deployment`, "Deploy from CI"). It runs the README
+# demo-instance T3; spec `deployment`, "Deploy from CI"). It runs the docs/deployment.md
 # upgrade steps ("Production deployment", step 4): check out the commit, pin
 # IMAGE_TAG to its images, pull them and restart the stack.
 #
@@ -8,7 +8,7 @@
 # forced command of the target's deploy key, so the commit arrives in
 # SSH_ORIGINAL_COMMAND and the key can run nothing else. The target is fixed
 # by that forced command, never by the client: production's key runs it
-# with no argument, the demo's key with `demo` (README, "Deploying from
+# with no argument, the demo's key with `demo` (docs/deployment.md, "Deploying from
 # CI"). Install a copy outside the checkouts, so checking out an older commit
 # cannot remove it. By hand, pass the target (optional, production by
 # default) and the commit:

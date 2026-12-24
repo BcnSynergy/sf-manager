@@ -6,7 +6,7 @@ A public website (`manual/`, built with Starlight) that explains SF-Manager
 to the people who use it, in Spanish, Catalan and English. It is a static
 site, separate from the app: it has its own dependencies and is not part of
 the app's images. Installation, deployment and architecture stay in the
-README and the ADRs, and the manual only links to them.
+README, `docs/` and the ADRs, and the manual only links to them.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 name: Deploy
 
 # Deploys a commit of main to production or to the public demo (EN-185,
-# demo-instance T3; spec `deployment`, "Deploy from CI"; README "Deploying
+# demo-instance T3; spec `deployment`, "Deploy from CI"; docs/deployment.md "Deploying
 # from CI"). Started by hand only. The job waits for approval in the GitHub
 # environment named after the target (`production` or `demo`), which holds
 # that target's deploy secrets, so only an approved run can read them. Each
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # The target's site, set once: the approval link and the final check both
-    # read it. Production's is a repository variable (README "Monitoring").
+    # read it. Production's is a repository variable (docs/deployment.md "Monitoring").
     env:
       TARGET: ${{ inputs.target }}
       SITE_URL: ${{ inputs.target == 'demo' && 'https://sfmanager.demo.bcnsynergy.com' || vars.PROD_URL }}
@@ -51,7 +51,7 @@ jobs:
           case "$SITE_URL" in
             https://?*) ;;
             *)
-              echo "::error::the repository variable PROD_URL must be set to an https:// address (README \"Monitoring\")"
+              echo "::error::the repository variable PROD_URL must be set to an https:// address (docs/deployment.md \"Monitoring\")"
               exit 1
               ;;
           esac
@@ -85,7 +85,7 @@ jobs:
           for app in api web; do
             image="ghcr.io/bcnsynergy/sf-manager-$app:sha-$SHORT"
             docker buildx imagetools inspect "$image" >/dev/null || {
-              echo "::error::$image is not published; was the commit green on main? (CI uses more than 7 characters when 7 are ambiguous; see README)"
+              echo "::error::$image is not published; was the commit green on main? (CI uses more than 7 characters when 7 are ambiguous; see docs/deployment.md)"
               exit 1
             }
           done

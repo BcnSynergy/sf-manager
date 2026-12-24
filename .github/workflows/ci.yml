@@ -74,7 +74,7 @@ jobs:
       - name: Format
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run format:check
-      # The runner image ships ShellCheck (0.9.0 on ubuntu-24.04; README
+      # The runner image ships ShellCheck (0.9.0 on ubuntu-24.04; docs/deployment.md
       # "Images in CI"); `#!/bin/sh` makes it check POSIX sh (EN-105).
       - name: Shellcheck
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

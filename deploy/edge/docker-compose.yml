@@ -1,4 +1,4 @@
-# Edge proxy (spec `deployment`, "Single public origin"; README "Production
+# Edge proxy (spec `deployment`, "Single public origin"; docs/deployment.md "Production
 # deployment", step 0). The server's only public entry point: it owns ports
 # 80 and 443, obtains and renews the HTTPS certificate of every site,
 # redirects plain HTTP to HTTPS and forwards each site to its stack's `web`
