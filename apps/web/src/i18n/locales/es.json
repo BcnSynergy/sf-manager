@@ -72,7 +72,7 @@
       "lastSystemAdmin": "No se puede eliminar al último administrador del sistema.",
       "tryAgain": "Algo ha cambiado mientras se guardaba. Inténtalo de nuevo.",
       "weakPassword": "La contraseña no cumple los requisitos de seguridad.",
-      "notFound": "No se ha podido encontrar este usuario.",
+      "notFound": "Este usuario ya no existe.",
       "maintenanceCompanyRequired": "Este rol requiere seleccionar una empresa de mantenimiento.",
       "maintenanceCompanyNotAllowed": "Este rol no acepta una empresa de mantenimiento.",
       "maintenanceCompanyNotFound": "La empresa de mantenimiento seleccionada ya no existe.",

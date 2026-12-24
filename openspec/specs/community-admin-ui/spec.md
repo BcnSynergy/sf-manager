@@ -213,7 +213,7 @@ Keyboard focus follows `web-focus-management`.
 - THEN a message that the community no longer exists MUST be shown,
   distinct from the assignment actions' generic not-found message
 - AND that community MUST no longer appear in the list, without a
-  manual reload
+  manual reload, not even if a list response requested earlier arrives later
 - AND keyboard focus MUST be on the page heading, unless the user has moved
   to another control
 
