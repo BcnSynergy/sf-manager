@@ -702,17 +702,22 @@ processing agreement with it (GDPR Article 28).
 | `PRIVACY_TRANSFERS`                                        | Transfers outside the EU: `none`, `adequacy` or `standard-clauses`   |
 
 **These periods are statements, not settings: the app does not enforce
-them.** It erases neither accounts nor completed reviews (TD-63), and the
-backup and log periods must match what you configured on the server and at
-the bucket. Publish only periods you can keep: agree beforehand how you will erase what
-reaches its end. The session lifetimes in the
-notice are read from the API's own configuration.
+them.** It erases neither accounts nor completed reviews (TD-63), nor the
+drafts of a user who was deactivated or unassigned, which nobody else can
+complete or discard. The backup and log periods must match what you
+configured on the server and at the bucket. Publish only periods you can
+keep: agree beforehand how you will erase what reaches its end. The session
+lifetimes in the notice are read from the API's own configuration.
 
 For the logs, the stack sets no limit of its own: Docker's default
 `json-file` driver keeps them until the container is replaced, and it can
 limit them by size but not by age. To keep them for a number of days, use
-the `journald` driver on the server and set `MaxRetentionSec` in
-`journald.conf`, for the edge proxy's containers too.
+the `journald` driver on the server and set both `MaxRetentionSec` and
+`MaxFileSec` (for example `1day`) in `journald.conf`: whole journal files
+are deleted, so without the second one entries can outlive the period. Those
+limits apply to all of the server's journal. A new default driver only
+applies to containers created afterwards, so recreate the stack and the edge
+proxy.
 
 If any value is set, all but the optional ones must be; otherwise the API
 does not start and its log names what is missing. Leave all of them empty to

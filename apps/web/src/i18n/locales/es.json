@@ -810,7 +810,7 @@
       "title": "Qué datos tratamos y de dónde proceden",
       "account": "Tu cuenta: nombre, email, rol, comunidades o empresa mantenedora asignadas y contraseña, que se guarda de forma que no se puede leer.",
       "reviews": "Tu trabajo: las revisiones que realizas, sus fotos y observaciones, y la imagen de tu firma si la registras.",
-      "technical": "Datos técnicos: la sesión, los enlaces para restablecer la contraseña y registros de funcionamiento. También contadores de intentos de acceso, que se guardan con un código en lugar de tu email o tu dirección IP.",
+      "technical": "Datos técnicos: la sesión, los enlaces para restablecer la contraseña y registros de funcionamiento. También contadores que limitan los intentos de acceso, de renovar la sesión y de cambiar la contraseña, que se guardan con un código en lugar de tu email o tu dirección IP.",
       "source": "Los datos de tu cuenta los facilita la persona administradora que la crea. El resto lo aportas tú o se genera al usar la aplicación.",
       "required": "Los datos de la cuenta son necesarios para usar la aplicación. Sin una firma registrada no puedes firmar revisiones."
     },
@@ -835,7 +835,7 @@
       "drafts": "Borradores de revisión, con sus fotos: hasta que los completes o los descartes.",
       "session": "Sesión: termina tras {{idle}} sin usar la aplicación y, como máximo, {{max}} después de iniciarla.",
       "passwordReset": "Enlace para restablecer la contraseña: válido durante 30 minutos.",
-      "attempts": "Contadores de intentos de acceso: dejan de contar cuando termina el límite y se borran con los accesos posteriores.",
+      "attempts": "Contadores de intentos: dejan de contar cuando termina el límite y se borran con los intentos posteriores.",
       "backups": "Copias de seguridad: {{period}}.",
       "logs": "Registros de funcionamiento: {{period}}."
     },

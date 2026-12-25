@@ -57,7 +57,9 @@ project's Engram memory on 2026-10-09.
   and the user's registered signature image (`ReviewerSignature`) stays in
   storage, since deactivation does not touch it. Completed review sessions,
   with their signature copy, photos and the performer's email, can never be
-  deleted (ADR-010; drafts can). That rule has a recorded basis: RIPCI
+  deleted (ADR-010; drafts can, but only by the user who opened them while
+  still assigned, so the draft of a deactivated or unassigned user stays,
+  with its photos). That rule has a recorded basis: RIPCI
   obliges the maintenance company to keep the supporting documentation for
   at least five years (ADR-010, `docs/compliance/ripci.txt`). What is
   missing is a maximum period, its GDPR basis, and a way to erase or

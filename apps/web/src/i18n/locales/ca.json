@@ -810,7 +810,7 @@
       "title": "Quines dades tractem i d'on provenen",
       "account": "El teu compte: nom, correu electrònic, rol, comunitats o empresa mantenidora assignades i contrasenya, que es desa de manera que no es pot llegir.",
       "reviews": "La teva feina: les revisions que fas, les seves fotos i observacions, i la imatge de la teva signatura si la registres.",
-      "technical": "Dades tècniques: la sessió, els enllaços per restablir la contrasenya i registres de funcionament. També comptadors d'intents d'accés, que es desen amb un codi en lloc del teu correu electrònic o la teva adreça IP.",
+      "technical": "Dades tècniques: la sessió, els enllaços per restablir la contrasenya i registres de funcionament. També comptadors que limiten els intents d'accés, de renovar la sessió i de canviar la contrasenya, que es desen amb un codi en lloc del teu correu electrònic o la teva adreça IP.",
       "source": "Les dades del teu compte les facilita la persona administradora que el crea. La resta les aportes tu o es generen en fer servir l'aplicació.",
       "required": "Les dades del compte són necessàries per fer servir l'aplicació. Sense una signatura registrada no pots signar revisions."
     },
@@ -835,7 +835,7 @@
       "drafts": "Esborranys de revisió, amb les seves fotos: fins que els completis o els descartis.",
       "session": "Sessió: s'acaba després de {{idle}} sense fer servir l'aplicació i, com a màxim, {{max}} després d'iniciar-la.",
       "passwordReset": "Enllaç per restablir la contrasenya: vàlid durant 30 minuts.",
-      "attempts": "Comptadors d'intents d'accés: deixen de comptar quan acaba el límit i s'esborren amb els accessos posteriors.",
+      "attempts": "Comptadors d'intents: deixen de comptar quan acaba el límit i s'esborren amb els intents posteriors.",
       "backups": "Còpies de seguretat: {{period}}.",
       "logs": "Registres de funcionament: {{period}}."
     },

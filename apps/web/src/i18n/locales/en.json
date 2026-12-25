@@ -810,7 +810,7 @@
       "title": "What data we process and where it comes from",
       "account": "Your account: name, email, role, assigned communities or maintenance company, and password, which is stored so that it cannot be read.",
       "reviews": "Your work: the reviews you perform, their photos and observations, and the image of your signature if you register one.",
-      "technical": "Technical data: your session, password reset links and operating logs. Also sign-in attempt counters, which are stored under a code instead of your email or IP address.",
+      "technical": "Technical data: your session, password reset links and operating logs. Also counters that limit attempts to sign in, renew the session and change the password, which are stored under a code instead of your email or IP address.",
       "source": "The administrator who creates your account provides its data. You provide the rest, or it is generated as you use the app.",
       "required": "The account data is needed to use the app. Without a registered signature you cannot sign reviews."
     },
@@ -835,7 +835,7 @@
       "drafts": "Draft reviews, with their photos: until you complete or discard them.",
       "session": "Session: ends after {{idle}} without using the app and, at most, {{max}} after you sign in.",
       "passwordReset": "Password reset link: valid for 30 minutes.",
-      "attempts": "Sign-in attempt counters: they stop counting when the limit ends and are deleted as later sign-ins happen.",
+      "attempts": "Attempt counters: they stop counting when the limit ends and are deleted as later attempts happen.",
       "backups": "Backups: {{period}}.",
       "logs": "Operating logs: {{period}}."
     },

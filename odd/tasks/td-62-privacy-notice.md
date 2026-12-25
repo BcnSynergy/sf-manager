@@ -29,5 +29,7 @@ Objective: a privacy notice page inside the app, off until an installation confi
 - 2026-12-25, browser (Chrome, fictitious settings): notice off (no link, "none published"), notice on from the login link, en/es/ca, 360px wide without overflow, and the footer link with a simulated `/auth/me` (no real login).
 - Turbo does not pass `PRIVACY_*` from the shell to `npm run dev`; start the API with `npm run dev -w apps/api` to try the notice.
 - Risk: none (new optional settings; without them only a hidden link and one public read are added).
-- Next: push and PR, each with the user's OK. S6 stays open after the merge.
+- PR #580. Next: merge and deploys, each with the user's OK. S6 stays open after the merge.
 - 2026-12-25, fresh review of `b328d79f`: APPROVE, no blockers. W-1..W-4 and S-1..S-6 fixed (log wording, erase procedure and log retention in the docs, es/ca statements tested, drafts and counters in the retention list). S-7 (loading text without a status role) matches the existing `PageLoading` pattern and is left as is. Web 2156 tests green; these text changes were not looked at again in the browser.
+- 2026-12-25, pre-merge review of `b045747b`: APPROVE, no blockers. W-1 (orphan drafts: docs and TD-63), W-2 (`MaxFileSec`) and S-1..S-4 fixed.
+- 2026-12-25, browser: the final text read in en, ca and es with fictitious settings.
