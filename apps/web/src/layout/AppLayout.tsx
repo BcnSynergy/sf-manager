@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { PageSuspense } from '../components/PageSuspense';
+import { PrivacyNoticeLink } from '../privacy/PrivacyNoticeLink';
 import { groupNavItems, NAV_ITEMS_BY_ROLE } from './nav-items';
 
 // nav-menu/design.md Decision 2: the one authenticated shell. It owns no
@@ -128,6 +129,7 @@ export function AppLayout() {
               </picture>
               {t('brand.credit')}
             </span>
+            <PrivacyNoticeLink testId="footer-privacy" />
           </footer>
         )}
       </div>

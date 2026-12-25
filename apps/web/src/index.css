@@ -935,6 +935,28 @@ main.sf-login {
   flex-direction: column;
   gap: var(--space-6);
 }
+.sf-login-card-wide {
+  width: min(720px, 100%);
+}
+.sf-privacy,
+.sf-privacy section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* A long name or address must not widen the page on a phone. */
+  overflow-wrap: anywhere;
+}
+.sf-privacy {
+  gap: var(--space-6);
+}
+.sf-privacy h2 {
+  font-size: 17px;
+  line-height: 24px;
+}
+.sf-privacy ul {
+  margin: 0;
+  padding-left: var(--space-6);
+}
 .sf-login-card h1 {
   font-size: 22px;
   line-height: 28px;

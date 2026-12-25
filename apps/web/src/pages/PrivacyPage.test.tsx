@@ -1,0 +1,124 @@
+import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it } from 'vitest';
+import i18n from '../i18n';
+import { PrivacyNoticeContext, type PrivacyNoticeState } from '../privacy/privacy-notice-context';
+import { NOTICE } from '../privacy/test-support/notice';
+import { PrivacyPage } from './PrivacyPage';
+
+function renderPage(notice: PrivacyNoticeState) {
+  return render(
+    <PrivacyNoticeContext.Provider value={notice}>
+      <MemoryRouter>
+        <PrivacyPage />
+      </MemoryRouter>
+    </PrivacyNoticeContext.Provider>,
+  );
+}
+
+const text = () => screen.getByTestId('privacy-notice').textContent;
+
+// TD-62 (spec `privacy-notice`, "Privacy Notice Page (Web)").
+describe('PrivacyPage', () => {
+  afterEach(async () => {
+    await act(() => i18n.changeLanguage('en'));
+  });
+
+  it('shows every section with the installation details', () => {
+    renderPage(NOTICE);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Privacy notice' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Who is responsible',
+      'What data we process and where it comes from',
+      'Why we use it and on which legal basis',
+      'How long we keep it',
+      'Who can see it',
+      'Your rights',
+      'Cookies',
+      'Automated decisions',
+    ]);
+    for (const detail of [
+      'Example Org SL, tax ID B00000000, at Example street 1, Barcelona,',
+      'Contact: privacy@example.com.',
+      'performance of the contract',
+      'compliance with a legal obligation',
+      'up to 12 months after it is deactivated',
+      'does not erase its data automatically',
+      'and their photos: 6 years.',
+      'ends after 8 hours without using the app and, at most, 7 days after',
+      'Backups: 14 days.',
+      'Operating logs: 30 days.',
+      'Hosting: Example Hosting.',
+      'Email delivery: Example Mail.',
+      'We do not transfer your data outside the European Union.',
+      'Last updated: December 25, 2026.',
+    ]) {
+      expect(text()).toContain(detail);
+    }
+    expect(screen.getByRole('link', { name: 'www.aepd.es' })).toHaveAttribute(
+      'href',
+      'https://www.aepd.es',
+    );
+    expect(text()).not.toContain('Data protection officer');
+    expect(text()).not.toContain('Backups: Example');
+  });
+
+  it('shows the optional details and the other legal choices', () => {
+    renderPage({
+      ...NOTICE,
+      controller: { ...NOTICE.controller, dpoEmail: 'dpo@example.com' },
+      providers: { ...NOTICE.providers, backup: 'Example Backup' },
+      accountBasis: 'legitimate-interest',
+      reviewBasis: 'legitimate-interest',
+      transfers: 'standard-clauses',
+      session: { idleMinutes: 90, maxMinutes: 1440 },
+    });
+
+    for (const detail of [
+      'Data protection officer: dpo@example.com.',
+      'Backups: Example Backup.',
+      'interest in organizing maintenance',
+      'interest in proving that the reviews were performed',
+      'standard contractual clauses',
+      'ends after 90 minutes without using the app and, at most, 1 day after',
+    ]) {
+      expect(text()).toContain(detail);
+    }
+  });
+
+  it.each([
+    ['es', 'hasta 12 meses después', 'Última actualización: 25 de diciembre de 2026.'],
+    ['ca', 'fins a 12 mesos després', 'Darrera actualització: 25 de desembre'],
+  ])('follows a language switch to %s, periods and date included', async (lng, period, date) => {
+    renderPage(NOTICE);
+    await act(() => i18n.changeLanguage(lng));
+
+    expect(text()).toContain(period);
+    expect(text()).toContain(date);
+  });
+
+  it('says that no notice is published when it is off', () => {
+    renderPage({ enabled: false });
+
+    expect(screen.getByTestId('privacy-none')).toHaveTextContent(
+      'This installation has not published a privacy notice.',
+    );
+    expect(screen.queryByTestId('privacy-error')).toBeNull();
+  });
+
+  it('shows an error, not a missing notice, when it cannot be read', () => {
+    renderPage('failed');
+
+    expect(screen.getByTestId('privacy-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('privacy-none')).toBeNull();
+  });
+
+  it('says neither while the answer is pending', () => {
+    renderPage('loading');
+
+    expect(screen.getByTestId('privacy-loading')).toBeInTheDocument();
+    expect(screen.queryByTestId('privacy-none')).toBeNull();
+    expect(screen.queryByTestId('privacy-error')).toBeNull();
+  });
+});

@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/Alert';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { useDemoInfo } from '../demo/demo-context';
+import { PrivacyNoticeLink } from '../privacy/PrivacyNoticeLink';
 import { mapRoleToLabelKey } from '../users/role-labels';
 import { useAlertMessage } from '../components/use-alert-message';
 import { loginErrorKey } from './login-error-key';
@@ -126,6 +127,7 @@ export function LoginPage() {
         <Link to="/forgot-password" data-testid="login-forgot-password">
           {t('auth.passwordReset.forgotLink')}
         </Link>
+        <PrivacyNoticeLink testId="login-privacy" />
         {/* demo-instance S6: on the public demo only, the accounts a visitor
             can sign in with (spec `deployment`, "Demo identification"). */}
         {demo && (

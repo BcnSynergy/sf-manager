@@ -5,6 +5,7 @@ import { AppLayout } from './layout/AppLayout';
 import { AuthProvider } from './auth/AuthProvider';
 import { DemoBanner } from './demo/DemoBanner';
 import { DemoProvider } from './demo/DemoProvider';
+import { PrivacyNoticeProvider } from './privacy/PrivacyNoticeProvider';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { ensureHistoryEntryKey } from './components/history-entry-key';
 import { LateScrollRestoration } from './components/LateScrollRestoration';
@@ -26,6 +27,11 @@ const ForgotPasswordPage = lazyWithChunkError(() =>
 );
 const ResetPasswordPage = lazyWithChunkError(() =>
   import('./pages/ResetPasswordPage').then((module) => module.ResetPasswordPage),
+);
+
+// TD-62: the public privacy notice.
+const PrivacyPage = lazyWithChunkError(() =>
+  import('./pages/PrivacyPage').then((module) => module.PrivacyPage),
 );
 
 // nav-menu/design.md Decision 1: the <Routes> tree is extracted into its own
@@ -60,6 +66,14 @@ export function AppRoutes() {
         element={
           <PageSuspense>
             <ResetPasswordPage />
+          </PageSuspense>
+        }
+      />
+      <Route
+        path="/privacy"
+        element={
+          <PageSuspense>
+            <PrivacyPage />
           </PageSuspense>
         }
       />
@@ -129,9 +143,11 @@ function App() {
   return (
     <DemoProvider>
       <DemoBanner />
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <PrivacyNoticeProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </PrivacyNoticeProvider>
     </DemoProvider>
   );
 }

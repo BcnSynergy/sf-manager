@@ -794,5 +794,75 @@
     "banner": "Demo: totes les dades són fictícies i es restableixen cada nit.",
     "accountsTitle": "Comptes de demostració",
     "passwordLabel": "Contrasenya de tots els comptes"
+  },
+  "privacy": {
+    "title": "Avís de privacitat",
+    "loading": "Carregant…",
+    "error": "No s'ha pogut carregar l'avís de privacitat. Recarrega la pàgina per tornar-ho a provar.",
+    "none": "Aquesta instal·lació no ha publicat cap avís de privacitat.",
+    "back": "Torna a l'aplicació",
+    "controller": {
+      "title": "Qui n'és el responsable",
+      "text": "{{name}}, amb NIF {{taxId}} i domicili a {{address}}, és el responsable del tractament de les teves dades. Contacte: {{email}}.",
+      "dpo": "Delegat de protecció de dades: {{email}}."
+    },
+    "data": {
+      "title": "Quines dades tractem i d'on provenen",
+      "account": "El teu compte: nom, correu electrònic, rol, comunitats o empresa mantenidora assignades i contrasenya, que es desa de manera que no es pot llegir.",
+      "reviews": "La teva feina: les revisions que fas, les seves fotos i observacions, i la imatge de la teva signatura si la registres.",
+      "technical": "Dades tècniques: la sessió, els enllaços per restablir la contrasenya, registres de funcionament i comptadors d'intents d'accés, que es desen amb un codi en lloc del teu correu electrònic o la teva adreça IP.",
+      "source": "Les dades del teu compte les facilita la persona administradora que el crea. La resta les aportes tu o es generen en fer servir l'aplicació.",
+      "required": "Les dades del compte són necessàries per fer servir l'aplicació. Sense una signatura registrada no pots signar revisions."
+    },
+    "purposes": {
+      "title": "Per a què les fem servir i amb quina base jurídica",
+      "account": "Gestionar el teu accés i la teva feina a l'aplicació.",
+      "reviews": "Documentar les revisions de les instal·lacions contra incendis i qui les ha fet.",
+      "security": "Protegir l'aplicació d'accessos indeguts i resoldre errors. Base: el nostre interès legítim a mantenir-la segura (article 6.1.f de l'RGPD)."
+    },
+    "accountBasis": {
+      "contract": "Base: l'execució del contracte que tens amb el responsable (article 6.1.b de l'RGPD).",
+      "legitimate-interest": "Base: el nostre interès legítim a organitzar el manteniment i controlar qui hi accedeix (article 6.1.f de l'RGPD)."
+    },
+    "reviewBasis": {
+      "legal-obligation": "Base: el compliment d'una obligació legal, el Reglament d'instal·lacions de protecció contra incendis, RIPCI (article 6.1.c de l'RGPD).",
+      "legitimate-interest": "Base: el nostre interès legítim a acreditar que les revisions s'han fet (article 6.1.f de l'RGPD)."
+    },
+    "retention": {
+      "title": "Quant de temps les conservem",
+      "account": "Compte i signatura registrada: mentre el compte estigui actiu i fins a {{period}} després de desactivar-lo. Desactivar el compte no n'esborra les dades automàticament.",
+      "reviews": "Revisions completades, amb el nom, el correu electrònic i la signatura de qui les ha fet i les seves fotos: {{period}}. La normativa exigeix conservar aquesta documentació almenys cinc anys.",
+      "session": "Sessió: s'acaba després de {{idle}} sense fer servir l'aplicació i, com a màxim, {{max}} després d'iniciar-la.",
+      "passwordReset": "Enllaç per restablir la contrasenya: vàlid durant 30 minuts.",
+      "backups": "Còpies de seguretat: {{period}}.",
+      "logs": "Registres de funcionament: {{period}}."
+    },
+    "recipients": {
+      "title": "Qui les pot veure",
+      "people": "Les persones autoritzades de l'organització, de les comunitats i de les empreses mantenidores, cadascuna segons els seus permisos. Els documents de revisió mostren qui l'ha feta i la seva signatura.",
+      "providers": "També les tracten, per encàrrec nostre, aquests proveïdors:",
+      "hosting": "Allotjament: {{name}}.",
+      "email": "Enviament de correu: {{name}}.",
+      "backup": "Còpies de seguretat: {{name}}."
+    },
+    "transfers": {
+      "none": "No transferim les teves dades fora de la Unió Europea.",
+      "adequacy": "Algun proveïdor pot tractar dades fora de la Unió Europea, en països amb una decisió d'adequació de la Comissió Europea.",
+      "standard-clauses": "Algun proveïdor pot tractar dades fora de la Unió Europea, amb les clàusules contractuals tipus de la Comissió Europea com a garantia. Ens en pots demanar una còpia."
+    },
+    "rights": {
+      "title": "Els teus drets",
+      "text": "Pots demanar l'accés a les teves dades, la seva rectificació o supressió, oposar-te al seu ús, limitar-lo i, quan escaigui, sol·licitar-ne la portabilitat, escrivint a {{email}}. No podrem suprimir les dades que la llei ens obligui a conservar.",
+      "complaint": "Si creus que no hem atès bé els teus drets, pots reclamar davant l'Agència Espanyola de Protecció de Dades:"
+    },
+    "cookies": {
+      "title": "Galetes",
+      "text": "Només fem servir les galetes necessàries per mantenir la teva sessió. L'idioma que tries es desa al teu navegador. No fem servir galetes de publicitat ni d'analítica."
+    },
+    "automated": {
+      "title": "Decisions automatitzades",
+      "text": "No elaborem perfils ni prenem decisions automatitzades que t'afectin legalment o de manera similar."
+    },
+    "updated": "Darrera actualització: {{date}}."
   }
 }

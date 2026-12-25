@@ -794,5 +794,75 @@
     "banner": "Demo: all data is fictitious and is reset every night.",
     "accountsTitle": "Demo accounts",
     "passwordLabel": "Password for every account"
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "loading": "Loading…",
+    "error": "Could not load the privacy notice. Reload the page to try again.",
+    "none": "This installation has not published a privacy notice.",
+    "back": "Back to the app",
+    "controller": {
+      "title": "Who is responsible",
+      "text": "{{name}}, tax ID {{taxId}}, at {{address}}, is the controller of your personal data. Contact: {{email}}.",
+      "dpo": "Data protection officer: {{email}}."
+    },
+    "data": {
+      "title": "What data we process and where it comes from",
+      "account": "Your account: name, email, role, assigned communities or maintenance company, and password, which is stored so that it cannot be read.",
+      "reviews": "Your work: the reviews you perform, their photos and observations, and the image of your signature if you register one.",
+      "technical": "Technical data: your session, password reset links, operating logs and sign-in attempt counters, which are stored under a code instead of your email or IP address.",
+      "source": "The administrator who creates your account provides its data. You provide the rest, or it is generated as you use the app.",
+      "required": "The account data is needed to use the app. Without a registered signature you cannot sign reviews."
+    },
+    "purposes": {
+      "title": "Why we use it and on which legal basis",
+      "account": "To manage your access and your work in the app.",
+      "reviews": "To document the reviews of the fire protection installations and who performed them.",
+      "security": "To protect the app from improper access and fix faults. Basis: our legitimate interest in keeping it secure (GDPR Article 6(1)(f))."
+    },
+    "accountBasis": {
+      "contract": "Basis: performance of the contract you have with the controller (GDPR Article 6(1)(b)).",
+      "legitimate-interest": "Basis: our legitimate interest in organizing maintenance and controlling who has access (GDPR Article 6(1)(f))."
+    },
+    "reviewBasis": {
+      "legal-obligation": "Basis: compliance with a legal obligation, the Spanish fire protection installations regulation, RIPCI (GDPR Article 6(1)(c)).",
+      "legitimate-interest": "Basis: our legitimate interest in proving that the reviews were performed (GDPR Article 6(1)(f))."
+    },
+    "retention": {
+      "title": "How long we keep it",
+      "account": "Account and registered signature: while the account is active and up to {{period}} after it is deactivated. Deactivating the account does not erase its data automatically.",
+      "reviews": "Completed reviews, with the name, email and signature of the person who performed them and their photos: {{period}}. The regulations require keeping these records for at least five years.",
+      "session": "Session: ends after {{idle}} without using the app and, at most, {{max}} after you sign in.",
+      "passwordReset": "Password reset link: valid for 30 minutes.",
+      "backups": "Backups: {{period}}.",
+      "logs": "Operating logs: {{period}}."
+    },
+    "recipients": {
+      "title": "Who can see it",
+      "people": "Authorized people in the organization, the communities and the maintenance companies, each according to their permissions. Review documents show who performed the review and their signature.",
+      "providers": "These providers also process it on our behalf:",
+      "hosting": "Hosting: {{name}}.",
+      "email": "Email delivery: {{name}}.",
+      "backup": "Backups: {{name}}."
+    },
+    "transfers": {
+      "none": "We do not transfer your data outside the European Union.",
+      "adequacy": "Some providers may process data outside the European Union, in countries with an adequacy decision of the European Commission.",
+      "standard-clauses": "Some providers may process data outside the European Union, with the European Commission's standard contractual clauses as a safeguard. You can ask us for a copy."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You can ask for access to your data, its rectification or erasure, object to its use, restrict it and, where applicable, request its portability, by writing to {{email}}. We cannot erase data that the law requires us to keep.",
+      "complaint": "If you believe we have not respected your rights, you can complain to the Spanish Data Protection Agency:"
+    },
+    "cookies": {
+      "title": "Cookies",
+      "text": "We only use the cookies needed to keep you signed in. The language you choose is stored in your browser. We use no advertising or analytics cookies."
+    },
+    "automated": {
+      "title": "Automated decisions",
+      "text": "We do not build profiles or make automated decisions with legal or similar effects on you."
+    },
+    "updated": "Last updated: {{date}}."
   }
 }
