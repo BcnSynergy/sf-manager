@@ -810,7 +810,7 @@
       "title": "Quines dades tractem i d'on provenen",
       "account": "El teu compte: nom, correu electrònic, rol, comunitats o empresa mantenidora assignades i contrasenya, que es desa de manera que no es pot llegir.",
       "reviews": "La teva feina: les revisions que fas, les seves fotos i observacions, i la imatge de la teva signatura si la registres.",
-      "technical": "Dades tècniques: la sessió, els enllaços per restablir la contrasenya, registres de funcionament i comptadors d'intents d'accés, que es desen amb un codi en lloc del teu correu electrònic o la teva adreça IP.",
+      "technical": "Dades tècniques: la sessió, els enllaços per restablir la contrasenya i registres de funcionament. També comptadors d'intents d'accés, que es desen amb un codi en lloc del teu correu electrònic o la teva adreça IP.",
       "source": "Les dades del teu compte les facilita la persona administradora que el crea. La resta les aportes tu o es generen en fer servir l'aplicació.",
       "required": "Les dades del compte són necessàries per fer servir l'aplicació. Sense una signatura registrada no pots signar revisions."
     },
@@ -832,14 +832,16 @@
       "title": "Quant de temps les conservem",
       "account": "Compte i signatura registrada: mentre el compte estigui actiu i fins a {{period}} després de desactivar-lo. Desactivar el compte no n'esborra les dades automàticament.",
       "reviews": "Revisions completades, amb el nom, el correu electrònic i la signatura de qui les ha fet i les seves fotos: {{period}}. La normativa exigeix conservar aquesta documentació almenys cinc anys.",
+      "drafts": "Esborranys de revisió, amb les seves fotos: fins que els completis o els descartis.",
       "session": "Sessió: s'acaba després de {{idle}} sense fer servir l'aplicació i, com a màxim, {{max}} després d'iniciar-la.",
       "passwordReset": "Enllaç per restablir la contrasenya: vàlid durant 30 minuts.",
+      "attempts": "Comptadors d'intents d'accés: deixen de comptar quan acaba el límit i s'esborren amb els accessos posteriors.",
       "backups": "Còpies de seguretat: {{period}}.",
       "logs": "Registres de funcionament: {{period}}."
     },
     "recipients": {
       "title": "Qui les pot veure",
-      "people": "Les persones autoritzades de l'organització, de les comunitats i de les empreses mantenidores, cadascuna segons els seus permisos. Els documents de revisió mostren qui l'ha feta i la seva signatura.",
+      "people": "Les persones autoritzades de l'organització, de les comunitats i de les empreses mantenidores, cadascuna segons els seus permisos. Els documents de revisió mostren el nom o el correu electrònic de qui l'ha feta i la seva signatura.",
       "providers": "També les tracten, per encàrrec nostre, aquests proveïdors:",
       "hosting": "Allotjament: {{name}}.",
       "email": "Enviament de correu: {{name}}.",
@@ -857,7 +859,7 @@
     },
     "cookies": {
       "title": "Galetes",
-      "text": "Només fem servir les galetes necessàries per mantenir la teva sessió. L'idioma que tries es desa al teu navegador. No fem servir galetes de publicitat ni d'analítica."
+      "text": "Només fem servir les galetes necessàries per mantenir la teva sessió. Al teu navegador també es desen l'idioma que tries i, fins que tanques la pestanya, la posició de desplaçament de les pàgines. No fem servir galetes de publicitat ni d'analítica."
     },
     "automated": {
       "title": "Decisions automatitzades",

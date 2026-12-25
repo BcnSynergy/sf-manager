@@ -76,6 +76,7 @@ function Notice({ notice }: { notice: PrivacyNoticeDetails }) {
           <li>
             {t('privacy.retention.reviews', { period: period(retention.reviewYears, 'year') })}
           </li>
+          <li>{t('privacy.retention.drafts')}</li>
           <li>
             {t('privacy.retention.session', {
               idle: formatMinutes(i18n.language, session.idleMinutes),
@@ -83,6 +84,7 @@ function Notice({ notice }: { notice: PrivacyNoticeDetails }) {
             })}
           </li>
           <li>{t('privacy.retention.passwordReset')}</li>
+          <li>{t('privacy.retention.attempts')}</li>
           <li>{t('privacy.retention.backups', { period: period(retention.backupDays, 'day') })}</li>
           <li>{t('privacy.retention.logs', { period: period(retention.logDays, 'day') })}</li>
         </ul>

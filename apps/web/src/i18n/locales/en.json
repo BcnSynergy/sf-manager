@@ -810,7 +810,7 @@
       "title": "What data we process and where it comes from",
       "account": "Your account: name, email, role, assigned communities or maintenance company, and password, which is stored so that it cannot be read.",
       "reviews": "Your work: the reviews you perform, their photos and observations, and the image of your signature if you register one.",
-      "technical": "Technical data: your session, password reset links, operating logs and sign-in attempt counters, which are stored under a code instead of your email or IP address.",
+      "technical": "Technical data: your session, password reset links and operating logs. Also sign-in attempt counters, which are stored under a code instead of your email or IP address.",
       "source": "The administrator who creates your account provides its data. You provide the rest, or it is generated as you use the app.",
       "required": "The account data is needed to use the app. Without a registered signature you cannot sign reviews."
     },
@@ -832,14 +832,16 @@
       "title": "How long we keep it",
       "account": "Account and registered signature: while the account is active and up to {{period}} after it is deactivated. Deactivating the account does not erase its data automatically.",
       "reviews": "Completed reviews, with the name, email and signature of the person who performed them and their photos: {{period}}. The regulations require keeping these records for at least five years.",
+      "drafts": "Draft reviews, with their photos: until you complete or discard them.",
       "session": "Session: ends after {{idle}} without using the app and, at most, {{max}} after you sign in.",
       "passwordReset": "Password reset link: valid for 30 minutes.",
+      "attempts": "Sign-in attempt counters: they stop counting when the limit ends and are deleted as later sign-ins happen.",
       "backups": "Backups: {{period}}.",
       "logs": "Operating logs: {{period}}."
     },
     "recipients": {
       "title": "Who can see it",
-      "people": "Authorized people in the organization, the communities and the maintenance companies, each according to their permissions. Review documents show who performed the review and their signature.",
+      "people": "Authorized people in the organization, the communities and the maintenance companies, each according to their permissions. Review documents show the name or email of the person who performed the review and their signature.",
       "providers": "These providers also process it on our behalf:",
       "hosting": "Hosting: {{name}}.",
       "email": "Email delivery: {{name}}.",
@@ -857,7 +859,7 @@
     },
     "cookies": {
       "title": "Cookies",
-      "text": "We only use the cookies needed to keep you signed in. The language you choose is stored in your browser. We use no advertising or analytics cookies."
+      "text": "We only use the cookies needed to keep you signed in. Your browser also stores the language you choose and, until you close the tab, the scroll position of the pages. We use no advertising or analytics cookies."
     },
     "automated": {
       "title": "Automated decisions",

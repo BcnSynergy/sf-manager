@@ -44,11 +44,13 @@ project's Engram memory on 2026-10-09.
   kept, who processes it, and how to exercise their rights. GDPR Article 13
   requires this, and Article 14 too, because an admin creates the accounts
   rather than the users themselves. Fix: a privacy notice page linked from
-  the login page and the nav, in en/es/ca; its text is a legal decision,
+  the login page and the footer, in en/es/ca; its text is a legal decision,
   not an engineering one. The page, its links and its settings exist since
   `td-62-privacy-notice`, off by default (spec `privacy-notice`). Still open:
   the organization, as controller, must provide and approve its details,
   legal bases and retention periods, and the notice must then be turned on.
+  The published periods also need a way to erase what reaches its end
+  (TD-63, or an agreed manual procedure), or the notice becomes false.
   Origin: data-protection review, 2026-12-05.
 - **TD-63**: a former user's personal data cannot be erased. Deleting a
   user only sets `deletedAt` (ADR-010): the email stays in `User` for good,

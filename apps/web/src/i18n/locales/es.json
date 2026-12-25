@@ -810,7 +810,7 @@
       "title": "Qué datos tratamos y de dónde proceden",
       "account": "Tu cuenta: nombre, email, rol, comunidades o empresa mantenedora asignadas y contraseña, que se guarda de forma que no se puede leer.",
       "reviews": "Tu trabajo: las revisiones que realizas, sus fotos y observaciones, y la imagen de tu firma si la registras.",
-      "technical": "Datos técnicos: la sesión, los enlaces para restablecer la contraseña, registros de funcionamiento y contadores de intentos de acceso, que se guardan con un código en lugar de tu email o tu dirección IP.",
+      "technical": "Datos técnicos: la sesión, los enlaces para restablecer la contraseña y registros de funcionamiento. También contadores de intentos de acceso, que se guardan con un código en lugar de tu email o tu dirección IP.",
       "source": "Los datos de tu cuenta los facilita la persona administradora que la crea. El resto lo aportas tú o se genera al usar la aplicación.",
       "required": "Los datos de la cuenta son necesarios para usar la aplicación. Sin una firma registrada no puedes firmar revisiones."
     },
@@ -832,14 +832,16 @@
       "title": "Cuánto tiempo los conservamos",
       "account": "Cuenta y firma registrada: mientras la cuenta esté activa y hasta {{period}} después de desactivarla. Desactivar la cuenta no borra sus datos automáticamente.",
       "reviews": "Revisiones completadas, con el nombre, el email y la firma de quien las realizó y sus fotos: {{period}}. La normativa exige conservar esta documentación al menos cinco años.",
+      "drafts": "Borradores de revisión, con sus fotos: hasta que los completes o los descartes.",
       "session": "Sesión: termina tras {{idle}} sin usar la aplicación y, como máximo, {{max}} después de iniciarla.",
       "passwordReset": "Enlace para restablecer la contraseña: válido durante 30 minutos.",
+      "attempts": "Contadores de intentos de acceso: dejan de contar cuando termina el límite y se borran con los accesos posteriores.",
       "backups": "Copias de seguridad: {{period}}.",
       "logs": "Registros de funcionamiento: {{period}}."
     },
     "recipients": {
       "title": "Quién puede verlos",
-      "people": "Las personas autorizadas de la organización, de las comunidades y de las empresas mantenedoras, cada una según sus permisos. Los documentos de revisión muestran quién la realizó y su firma.",
+      "people": "Las personas autorizadas de la organización, de las comunidades y de las empresas mantenedoras, cada una según sus permisos. Los documentos de revisión muestran el nombre o el email de quien la realizó y su firma.",
       "providers": "También los tratan, por encargo nuestro, estos proveedores:",
       "hosting": "Alojamiento: {{name}}.",
       "email": "Envío de correo: {{name}}.",
@@ -857,7 +859,7 @@
     },
     "cookies": {
       "title": "Cookies",
-      "text": "Solo usamos las cookies necesarias para mantener tu sesión. El idioma que eliges se guarda en tu navegador. No usamos cookies de publicidad ni de analítica."
+      "text": "Solo usamos las cookies necesarias para mantener tu sesión. En tu navegador también se guardan el idioma que eliges y, hasta que cierras la pestaña, la posición de desplazamiento de las páginas. No usamos cookies de publicidad ni de analítica."
     },
     "automated": {
       "title": "Decisiones automatizadas",

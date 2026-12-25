@@ -33,6 +33,12 @@ Optional: the data protection officer's email and the backup provider.
 - WHEN the API starts
 - THEN it MUST start, with the notice off
 
+#### Scenario: Only empty values
+
+- GIVEN an installation whose `PRIVACY_*` values are all empty or whitespace-only
+- WHEN the API starts
+- THEN it MUST start, with the notice off
+
 #### Scenario: Incomplete settings
 
 - GIVEN an installation that sets only `PRIVACY_CONTROLLER_NAME`

@@ -676,7 +676,9 @@ key expires, renew it before then.
 
 The app can publish a privacy notice at `/privacy`, linked from the login
 page and from the footer of every page (spec `privacy-notice`). It is off
-until you set the `PRIVACY_*` values in `prod.env` and restart the API.
+until you set the `PRIVACY_*` values in `prod.env` and apply them with
+`docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-build`
+(`restart` alone keeps the old values).
 
 The organization that uses the app is the data controller. It decides these
 values and should approve the resulting text, with legal advice, before you
@@ -702,8 +704,15 @@ processing agreement with it (GDPR Article 28).
 **These periods are statements, not settings: the app does not enforce
 them.** It erases neither accounts nor completed reviews (TD-63), and the
 backup and log periods must match what you configured on the server and at
-the bucket. Publish only periods you can keep. The session lifetimes in the
+the bucket. Publish only periods you can keep: agree beforehand how you will erase what
+reaches its end. The session lifetimes in the
 notice are read from the API's own configuration.
+
+For the logs, the stack sets no limit of its own: Docker's default
+`json-file` driver keeps them until the container is replaced, and it can
+limit them by size but not by age. To keep them for a number of days, use
+the `journald` driver on the server and set `MaxRetentionSec` in
+`journald.conf`, for the edge proxy's containers too.
 
 If any value is set, all but the optional ones must be; otherwise the API
 does not start and its log names what is missing. Leave all of them empty to

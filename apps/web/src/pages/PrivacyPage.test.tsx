@@ -47,6 +47,8 @@ describe('PrivacyPage', () => {
       'does not erase its data automatically',
       'and their photos: 6 years.',
       'ends after 8 hours without using the app and, at most, 7 days after',
+      'Draft reviews, with their photos: until you complete or discard them.',
+      'Sign-in attempt counters: they stop counting',
       'Backups: 14 days.',
       'Operating logs: 30 days.',
       'Hosting: Example Hosting.',
@@ -88,14 +90,33 @@ describe('PrivacyPage', () => {
   });
 
   it.each([
-    ['es', 'hasta 12 meses después', 'Última actualización: 25 de diciembre de 2026.'],
-    ['ca', 'fins a 12 mesos després', 'Darrera actualització: 25 de desembre'],
-  ])('follows a language switch to %s, periods and date included', async (lng, period, date) => {
+    [
+      'es',
+      [
+        'hasta 12 meses después',
+        'Desactivar la cuenta no borra sus datos automáticamente.',
+        'al menos cinco años',
+        'termina tras 8 horas',
+        'Agencia Española de Protección de Datos',
+        'Última actualización: 25 de diciembre de 2026.',
+      ],
+    ],
+    [
+      'ca',
+      [
+        'fins a 12 mesos després',
+        "Desactivar el compte no n'esborra les dades automàticament.",
+        'almenys cinc anys',
+        "s'acaba després de 8 hores",
+        'Agència Espanyola de Protecció de Dades',
+        'Darrera actualització: 25 de desembre',
+      ],
+    ],
+  ])('follows a language switch to %s, required statements included', async (lng, details) => {
     renderPage(NOTICE);
     await act(() => i18n.changeLanguage(lng));
 
-    expect(text()).toContain(period);
-    expect(text()).toContain(date);
+    for (const detail of details) expect(text()).toContain(detail);
   });
 
   it('says that no notice is published when it is off', () => {
