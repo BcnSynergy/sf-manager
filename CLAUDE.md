@@ -33,8 +33,8 @@ actively, not just as background context:
 
 Every task follows the global ODD (Organic Driven Development) workflow.
 `openspec/specs/` is the living specification of what the system does, and
-ODD work keeps it current. `openspec/changes/archive/` is a historical
-record; add nothing there.
+ODD work keeps it current. `openspec/changes/archive/` is the historical
+record of the former SDD workflow; add nothing there.
 
 At the start of every task that will change code, after the minimal
 exploration needed to classify it and before the first write, answer the
@@ -104,7 +104,7 @@ Rules:
 
 ## Git & PR Conventions
 
-Use these conventions as written:
+Use these conventions as written; do not improvise others:
 
 - **Branch naming**: `<change-name>/<NN>-<slug>` (e.g.
   `community/07-soft-delete-cascade`), one branch per PR in a change's

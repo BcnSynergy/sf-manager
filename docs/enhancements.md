@@ -1056,6 +1056,13 @@ content type`). Today that is the only 415 it raises, but a future one
   `~6.0.2`. Recheck when those releases accept 7. Origin: Dependabot PR #566
   (`ts-loader` 10, which needs TypeScript 7.1.2+), closed 2026-12-22; the
   unused `ts-loader` was removed in `ts-loader-removal` PR 1/1.
+- **EN-310** (api tests): Name the workspace in two mentions of
+  `npm run test:integration`: the error message in
+  `apps/api/test/test-database/refuse-integration-spec.setup.ts` and the
+  header comment of `apps/api/test/app.integration.spec.ts`. The script
+  exists only in `apps/api`, so from the repository root the command fails
+  without `-w apps/api`. Origin: `claude-instructions` PR 2 fresh review,
+  2026-12-26.
 
 ## Done
 
