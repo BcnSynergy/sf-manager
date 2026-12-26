@@ -794,5 +794,77 @@
     "banner": "Demo: todos los datos son ficticios y se restablecen cada noche.",
     "accountsTitle": "Cuentas de demostración",
     "passwordLabel": "Contraseña de todas las cuentas"
+  },
+  "privacy": {
+    "title": "Aviso de privacidad",
+    "loading": "Cargando…",
+    "error": "No se ha podido cargar el aviso de privacidad. Recarga la página para intentarlo de nuevo.",
+    "none": "Esta instalación no ha publicado un aviso de privacidad.",
+    "back": "Volver a la aplicación",
+    "controller": {
+      "title": "Quién es el responsable",
+      "text": "{{name}}, con NIF {{taxId}} y domicilio en {{address}}, es el responsable del tratamiento de tus datos. Contacto: {{email}}.",
+      "dpo": "Delegado de protección de datos: {{email}}."
+    },
+    "data": {
+      "title": "Qué datos tratamos y de dónde proceden",
+      "account": "Tu cuenta: nombre, email, rol, comunidades o empresa mantenedora asignadas y contraseña, que se guarda de forma que no se puede leer.",
+      "reviews": "Tu trabajo: las revisiones que realizas, sus fotos y observaciones, y la imagen de tu firma si la registras.",
+      "technical": "Datos técnicos: la sesión, los enlaces para restablecer la contraseña y registros de funcionamiento. También contadores que limitan los intentos de acceso, de renovar la sesión y de restablecer la contraseña, que se guardan con un código en lugar de tu email o tu dirección IP.",
+      "source": "Los datos de tu cuenta los facilita la persona administradora que la crea. El resto lo aportas tú o se genera al usar la aplicación.",
+      "required": "Los datos de la cuenta son necesarios para usar la aplicación. Sin una firma registrada no puedes firmar revisiones."
+    },
+    "purposes": {
+      "title": "Para qué los usamos y con qué base jurídica",
+      "account": "Gestionar tu acceso y tu trabajo en la aplicación.",
+      "reviews": "Documentar las revisiones de las instalaciones contra incendios y quién las realizó.",
+      "security": "Proteger la aplicación frente a accesos indebidos y resolver fallos. Base: nuestro interés legítimo en mantenerla segura (artículo 6.1.f del RGPD)."
+    },
+    "accountBasis": {
+      "contract": "Base: la ejecución del contrato que tienes con el responsable (artículo 6.1.b del RGPD).",
+      "legitimate-interest": "Base: nuestro interés legítimo en organizar el mantenimiento y controlar quién accede (artículo 6.1.f del RGPD)."
+    },
+    "reviewBasis": {
+      "legal-obligation": "Base: el cumplimiento de una obligación legal, el Reglamento de instalaciones de protección contra incendios, RIPCI (artículo 6.1.c del RGPD).",
+      "legitimate-interest": "Base: nuestro interés legítimo en acreditar que las revisiones se han realizado (artículo 6.1.f del RGPD)."
+    },
+    "retention": {
+      "title": "Cuánto tiempo los conservamos",
+      "account": "Cuenta y firma registrada: mientras la cuenta esté activa y hasta {{period}} después de desactivarla. Desactivar la cuenta no borra sus datos automáticamente.",
+      "reviews": "Revisiones completadas, con el nombre, el email y la firma de quien las realizó y sus fotos: {{period}}. La normativa exige conservar esta documentación al menos cinco años.",
+      "drafts": "Borradores de revisión, con sus fotos: hasta que los completes o los descartes.",
+      "session": "Sesión: termina tras {{idle}} sin usar la aplicación y, como máximo, {{max}} después de iniciarla.",
+      "passwordReset": "Enlace para restablecer la contraseña: válido durante 30 minutos.",
+      "attempts": "Contadores de intentos: dejan de contar cuando termina el límite y se borran con los intentos posteriores.",
+      "backups": "Copias de seguridad: {{period}}.",
+      "logs": "Registros de funcionamiento: {{period}}."
+    },
+    "recipients": {
+      "title": "Quién puede verlos",
+      "people": "Las personas autorizadas de la organización, de las comunidades y de las empresas mantenedoras, cada una según sus permisos. Los documentos de revisión muestran el nombre o el email de quien la realizó y su firma.",
+      "providers": "También los tratan, por encargo nuestro, estos proveedores:",
+      "hosting": "Alojamiento: {{name}}.",
+      "email": "Envío de correo: {{name}}.",
+      "backup": "Copias de seguridad: {{name}}."
+    },
+    "transfers": {
+      "none": "No transferimos tus datos fuera de la Unión Europea.",
+      "adequacy": "Algún proveedor puede tratar datos fuera de la Unión Europea, en países con una decisión de adecuación de la Comisión Europea.",
+      "standard-clauses": "Algún proveedor puede tratar datos fuera de la Unión Europea, con las cláusulas contractuales tipo de la Comisión Europea como garantía. Puedes pedirnos una copia."
+    },
+    "rights": {
+      "title": "Tus derechos",
+      "text": "Puedes pedir el acceso a tus datos, su rectificación o su supresión, oponerte a su uso, limitarlo y, cuando proceda, solicitar su portabilidad, escribiendo a {{email}}. No podremos suprimir los datos que la ley nos obligue a conservar.",
+      "complaint": "Si crees que no hemos atendido bien tus derechos, puedes reclamar ante la Agencia Española de Protección de Datos:"
+    },
+    "cookies": {
+      "title": "Cookies",
+      "text": "Solo usamos las cookies necesarias para mantener tu sesión. En tu navegador también se guardan el idioma que eliges y, hasta que cierras la pestaña, la posición de desplazamiento de las páginas. No usamos cookies de publicidad ni de analítica."
+    },
+    "automated": {
+      "title": "Decisiones automatizadas",
+      "text": "No elaboramos perfiles ni tomamos decisiones automatizadas que te afecten legalmente o de forma similar."
+    },
+    "updated": "Última actualización: {{date}}."
   }
 }

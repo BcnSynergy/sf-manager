@@ -26,7 +26,9 @@ The navigation is a **grouped sidebar** (since `ui-redesign-foundation`):
 the product wordmark, the role's items grouped into Operations, Setup and
 Administration, and a foot with the signed-in user's email, the single
 language selector defined by `web-locale-selection` and logout. A footer
-under each authenticated page carries the maker credit. Its look comes from
+under each authenticated page carries the maker credit. When the
+installation publishes a privacy notice, that footer also links to it (spec
+`privacy-notice`); the navigation itself does not. Its look comes from
 `web-visual-foundation`. Out of scope: a hamburger/dropdown or any
 collapse/toggle state; breadcrumbs, a "back" affordance, search, a
 dashboard or a user/profile menu; any other language switcher; and any

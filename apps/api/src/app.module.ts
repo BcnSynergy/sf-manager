@@ -5,6 +5,7 @@ import { ClockModule } from './shared/infrastructure/clock/clock.module';
 import { FileStorageModule } from './shared/infrastructure/file-storage/file-storage.module';
 import { EmailModule } from './shared/infrastructure/email/email.module';
 import { DemoModule } from './modules/demo/demo.module';
+import { PrivacyNoticeModule } from './modules/privacy-notice/privacy-notice.module';
 import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -58,6 +59,8 @@ import { ReviewerSignatureModule } from './modules/reviewer-signature/reviewer-s
 // ReviewerSignatureModule (reviewer-signature) registers /me/signature.
 // DemoModule (demo-instance S6) registers the public GET /demo, reading
 // DEMO_MODE at boot.
+// PrivacyNoticeModule (TD-62) registers the public GET /privacy-notice,
+// reading PRIVACY_* at boot.
 @Module({
   imports: [
     PrismaModule,
@@ -78,6 +81,7 @@ import { ReviewerSignatureModule } from './modules/reviewer-signature/reviewer-s
     ReviewerSignatureModule,
     HealthModule,
     DemoModule,
+    PrivacyNoticeModule,
   ],
 })
 export class AppModule {}

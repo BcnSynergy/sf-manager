@@ -477,6 +477,14 @@ describe('App (shipped data router)', () => {
       if (href.endsWith('/demo')) {
         return Promise.resolve({ ok: true, status: 200, json: async () => demo } as Response);
       }
+      // Public too (TD-62): never a 401, which would end the session.
+      if (href.endsWith('/privacy-notice')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ enabled: false }),
+        } as Response);
+      }
       if (href.includes('/auth/me') && signedIn) {
         return Promise.resolve({
           ok: true,

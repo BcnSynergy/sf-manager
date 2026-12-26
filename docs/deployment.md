@@ -13,7 +13,8 @@ Contents: [Production deployment](#production-deployment) ·
 [Database backups](#database-backups) ·
 [Off-site copies](#off-site-copies) ·
 [Uploaded files](#uploaded-files) ·
-[Email](#email)
+[Email](#email) ·
+[Privacy notice](#privacy-notice)
 
 ## Production deployment
 
@@ -670,3 +671,57 @@ through the relay's own redirector.
 To switch relays, change the `SMTP_*` values, authenticate the domain at
 the new relay, and restart the API; no code changes. If the relay's SMTP
 key expires, renew it before then.
+
+## Privacy notice
+
+The app can publish a privacy notice at `/privacy`, linked from the login
+page and from the footer of every page (spec `privacy-notice`). It is off
+until you set the `PRIVACY_*` values in `prod.env` and apply them with
+`docker compose -f docker-compose.prod.yml --env-file prod.env up -d --no-build`
+(`restart` alone keeps the old values).
+
+The organization that uses the app is the data controller. It decides these
+values and should approve the resulting text, with legal advice, before you
+publish it. The common text is a starting point, not legal advice. If you
+host the app for that organization, you probably also need a data
+processing agreement with it (GDPR Article 28).
+
+| Variable                                                   | Value                                                                |
+| ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| `PRIVACY_NOTICE_DATE`                                      | Date of the last change to the notice, `YYYY-MM-DD`                  |
+| `PRIVACY_CONTROLLER_NAME`, `_TAX_ID`, `_ADDRESS`, `_EMAIL` | The controller. Everyone can read them: use a generic mailbox        |
+| `PRIVACY_DPO_EMAIL`                                        | Optional: data protection officer                                    |
+| `PRIVACY_ACCOUNT_BASIS`                                    | `contract` or `legitimate-interest`                                  |
+| `PRIVACY_REVIEW_BASIS`                                     | `legal-obligation` or `legitimate-interest`                          |
+| `PRIVACY_ACCOUNT_RETENTION_MONTHS`                         | Months an account and its signature are kept after it is deactivated |
+| `PRIVACY_REVIEW_RETENTION_YEARS`                           | Years completed reviews are kept, at least 5 (RIPCI)                 |
+| `PRIVACY_BACKUP_RETENTION_DAYS`                            | Days the backups are kept, off-site copies included                  |
+| `PRIVACY_LOG_RETENTION_DAYS`                               | Days the server keeps the containers' logs                           |
+| `PRIVACY_HOSTING_PROVIDER`, `PRIVACY_EMAIL_PROVIDER`       | Company names                                                        |
+| `PRIVACY_BACKUP_PROVIDER`                                  | Optional: who stores the off-site copies                             |
+| `PRIVACY_TRANSFERS`                                        | Transfers outside the EU: `none`, `adequacy` or `standard-clauses`   |
+
+**These periods are statements, not settings: the app does not enforce
+them.** It erases neither accounts nor completed reviews (TD-63), nor the
+drafts of a user who was deactivated or unassigned, which nobody else can
+complete or discard. The backup and log periods must match what you
+configured on the server and at the bucket. Publish only periods you can
+keep: agree beforehand how you will erase what reaches its end. The session
+lifetimes in the notice are read from the API's own configuration.
+
+For the logs, the stack sets no limit of its own: Docker's default
+`json-file` driver keeps them until the container is replaced, and it can
+limit them by size but not by age. To keep them for a number of days, use
+the `journald` driver on the server and set both `MaxRetentionSec` and
+`MaxFileSec` (for example `1day`) in `journald.conf`: whole journal files
+are deleted, so without the second one entries can outlive the period. Those
+limits apply to all of the server's journal. A new default driver only
+applies to containers created afterwards. Restart `systemd-journald` and the
+Docker daemon after changing their settings, then recreate the stack and the
+edge proxy with `up -d --force-recreate`. If the server also copies the
+journal to files (for example `rsyslog` to `/var/log/syslog`), limit those
+copies too.
+
+If any value is set, all but the optional ones must be; otherwise the API
+does not start and its log names what is missing. Leave all of them empty to
+turn the notice off.
