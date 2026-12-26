@@ -1097,15 +1097,24 @@ method is used to reach the session.
 Review records are compliance evidence: the system MUST NOT provide a soft
 delete or a hard delete for a review session, an element's review record,
 or an answer. No `deletedAt` column MUST exist on any of the three new
-review tables (ADR-010's stricter rule for review records). Discarding a
-`draft` session is the only removal path that exists, and it MUST NOT be
-reachable for any other status.
+review tables (ADR-010's stricter rule for review records). Removing a
+`draft` session is the only removal path that exists, either because its
+opener discards it or because a system admin erases the personal data of the
+deactivated user who opened it (`user-management`, _Erase the Personal Data
+of a Deactivated User_). It MUST NOT be reachable for any other status.
 
 #### Scenario: No deletedAt exists on the review tables
 
 - GIVEN the migrated schema
 - WHEN the three review tables are inspected
 - THEN none MUST carry a `deletedAt` column
+
+#### Scenario: Erasing a user removes only their drafts
+
+- GIVEN a deactivated user with a `draft` session that has a photo, and a `completed` session
+- WHEN a system admin erases that user's personal data
+- THEN the draft, its photo and the photo's file MUST be deleted
+- AND the `completed` session, its records, photos and signature copy MUST stay unchanged
 
 #### Scenario: No delete operation is exposed
 

@@ -38,6 +38,11 @@ export interface UserRepository {
   // exactly like findByEmail.
   findAll(): Promise<User[]>;
 
+  // TD-63: soft-deleted users whose personal data has not been erased,
+  // oldest deactivation first. Deliberately the reverse of the default
+  // filter: only the list of deactivated users reads it.
+  findDeactivated(): Promise<User[]>;
+
   // Plain insert (design.md Decision 8) — distinct from save()'s upsert. A
   // unique-email violation (schema.prisma: `email` is a plain @unique index,
   // not scoped to active rows, so it also blocks against a soft-deleted

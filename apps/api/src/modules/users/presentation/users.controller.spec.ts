@@ -11,6 +11,7 @@ import {
 } from '@nestjs/swagger';
 import { CreateUserUseCase } from '../application/use-cases/create-user.use-case';
 import { DeactivateUserUseCase } from '../application/use-cases/deactivate-user.use-case';
+import { ListDeactivatedUsersUseCase } from '../application/use-cases/list-deactivated-users.use-case';
 import { ListUsersUseCase } from '../application/use-cases/list-users.use-case';
 import { UpdateUserUseCase } from '../application/use-cases/update-user.use-case';
 import { EmailAlreadyInUseError } from '../domain/errors/email-already-in-use.error';
@@ -28,6 +29,7 @@ import { UsersController } from './users.controller';
 describe('UsersController', () => {
   const createUserUseCase = { execute: jest.fn() };
   const listUsersUseCase = { execute: jest.fn() };
+  const listDeactivatedUsersUseCase = { execute: jest.fn() };
   const updateUserUseCase = { execute: jest.fn() };
   const deactivateUserUseCase = { execute: jest.fn() };
 
@@ -41,6 +43,10 @@ describe('UsersController', () => {
       providers: [
         { provide: CreateUserUseCase, useValue: createUserUseCase },
         { provide: ListUsersUseCase, useValue: listUsersUseCase },
+        {
+          provide: ListDeactivatedUsersUseCase,
+          useValue: listDeactivatedUsersUseCase,
+        },
         { provide: UpdateUserUseCase, useValue: updateUserUseCase },
         { provide: DeactivateUserUseCase, useValue: deactivateUserUseCase },
       ],

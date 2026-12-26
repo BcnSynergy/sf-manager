@@ -574,6 +574,24 @@ docker compose -f docker-compose.prod.yml --env-file prod.env \
 docker compose -f docker-compose.prod.yml --env-file prod.env start api
 ```
 
+**A restore brings back the personal data that was erased after that dump was
+taken.** Before restoring, save the list of erased users; the ids alone do not
+identify anybody:
+
+```sh
+docker compose -f docker-compose.prod.yml --env-file prod.env exec postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, \"erasedAt\" FROM \"User\" WHERE \"erasedAt\" IS NOT NULL"'
+```
+
+After the restore, run the same query. Every id that is missing from the new
+list has to be erased again: find its email with
+`SELECT email FROM "User" WHERE id = '<id>'`, then use **Users** ›
+**Deactivated users** › **Erase personal data** (if the dump is older than the
+deactivation, deactivate the user first). An id that the dump does not have at
+all needs nothing. If the server may be lost, keep a copy of that list
+elsewhere and update it after each erasure. Until they expire, the backups and
+off-site copies taken before an erasure still hold the erased data.
+
 On a new server, put the dumps and archives in `backups/`, run only the
 restore command (it starts Postgres but not the API or the daily backups),
 then build and start the stack (step 2 of the list above). Skip step 3: the
@@ -702,12 +720,20 @@ processing agreement with it (GDPR Article 28).
 | `PRIVACY_TRANSFERS`                                        | Transfers outside the EU: `none`, `adequacy` or `standard-clauses`   |
 
 **These periods are statements, not settings: the app does not enforce
-them.** It erases neither accounts nor completed reviews (TD-63), nor the
-drafts of a user who was deactivated or unassigned, which nobody else can
-complete or discard. The backup and log periods must match what you
-configured on the server and at the bucket. Publish only periods you can
-keep: agree beforehand how you will erase what reaches its end. The session
-lifetimes in the notice are read from the API's own configuration.
+them.** Nothing is erased on its own:
+
+- **Accounts:** when the period of a deactivated account ends, a system
+  administrator erases it by hand, in **Users** › **Deactivated users** ›
+  **Erase personal data**. That also deletes the registered signature and the
+  drafts. Somebody has to check that list regularly.
+- **Completed reviews** cannot be erased (TD-63).
+- **Drafts of a user who was only unassigned** from a community stay, and
+  nobody else can complete or discard them.
+
+The backup and log periods must match what you configured on the server and
+at the bucket. Publish only periods you can keep: agree beforehand how you
+will erase what reaches its end. The session lifetimes in the notice are read
+from the API's own configuration.
 
 For the logs, the stack sets no limit of its own: Docker's default
 `json-file` driver keeps them until the container is replaced, and it can

@@ -9,9 +9,9 @@ export interface ReviewerSignatureRepository {
   save(userId: string, storageKey: string): Promise<ReviewerSignature>;
 
   // EN-243: the subset of `storageKeys` that some user's signature row
-  // references. Rows are never deleted (a user is soft-deleted, and the FK
-  // refuses a hard delete), so every row keeps its file. Not scoped: the
-  // orphan file sweep is a system task, never reached by a request.
+  // references. A row is only deleted with its file, when the data of its
+  // user is erased (TD-63). Not scoped: the orphan file sweep is a system
+  // task, never reached by a request.
   findReferencedStorageKeys(storageKeys: string[]): Promise<Set<string>>;
 
   // EN-243: whether any signature row exists. The sweep deletes nothing

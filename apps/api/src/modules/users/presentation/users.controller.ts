@@ -34,6 +34,7 @@ import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { uuidParamPipe } from '../../../shared/presentation/http/uuid-param.pipe';
 import { CreateUserUseCase } from '../application/use-cases/create-user.use-case';
 import { DeactivateUserUseCase } from '../application/use-cases/deactivate-user.use-case';
+import { ListDeactivatedUsersUseCase } from '../application/use-cases/list-deactivated-users.use-case';
 import { ListUsersUseCase } from '../application/use-cases/list-users.use-case';
 import { UpdateUserUseCase } from '../application/use-cases/update-user.use-case';
 import { EmailAlreadyInUseError } from '../domain/errors/email-already-in-use.error';
@@ -48,6 +49,7 @@ import { MANAGER_CAPABILITIES } from '../domain/manager-capability';
 import type { UserErrorCode } from './user-error-code';
 import type { CreateUserRequestDto } from './dto/create-user-request.dto';
 import type { UpdateUserRequestDto } from './dto/update-user-request.dto';
+import { DeactivatedUserResponseDto } from './dto/deactivated-user-response.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { UserCodedZodValidationPipe } from './pipes/user-coded-zod-validation.pipe';
 
@@ -72,6 +74,7 @@ export class UsersController {
   constructor(
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly listUsersUseCase: ListUsersUseCase,
+    private readonly listDeactivatedUsersUseCase: ListDeactivatedUsersUseCase,
     private readonly updateUserUseCase: UpdateUserUseCase,
     private readonly deactivateUserUseCase: DeactivateUserUseCase,
   ) {}
@@ -141,6 +144,15 @@ export class UsersController {
   @ApiForbiddenResponse({ description: 'Caller lacks user:read.' })
   async list(): Promise<UserResponseDto[]> {
     return this.listUsersUseCase.execute();
+  }
+
+  @Get('deactivated')
+  @RequirePermission('user:read')
+  @ApiOkResponse({ type: DeactivatedUserResponseDto, isArray: true })
+  @ApiUnauthorizedResponse({ description: 'No valid session.' })
+  @ApiForbiddenResponse({ description: 'Caller lacks user:read.' })
+  async listDeactivated(): Promise<DeactivatedUserResponseDto[]> {
+    return this.listDeactivatedUsersUseCase.execute();
   }
 
   @Patch(':id')

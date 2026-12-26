@@ -44,6 +44,7 @@ describe('LoginUseCase', () => {
       // requires a mock for every member.
       findById: jest.fn(),
       findAll: jest.fn(),
+      findDeactivated: jest.fn(),
       create: jest.fn(),
       updateById: jest.fn(),
       updatePasswordHashById: jest.fn(),

@@ -34,6 +34,44 @@ function toPhoto(row: Row): ReviewPhoto {
   };
 }
 
+// Locks the row and returns its status, or null when it does not exist.
+async function lockSession(
+  tx: Prisma.TransactionClient,
+  reviewSessionId: string,
+): Promise<string | null> {
+  const rows = await tx.$queryRaw<Array<{ status: string }>>(
+    Prisma.sql`SELECT "status"::text AS "status" FROM "ReviewSession" WHERE "id" = ${reviewSessionId}::uuid FOR UPDATE`,
+  );
+  return rows.length === 0 ? null : rows[0].status;
+}
+
+// The body of discardDraftWithPhotoKeys (see the port). Shared with the
+// erasure of a user's data (TD-63), which runs it inside its own transaction.
+export async function discardDraftInTransaction(
+  tx: Prisma.TransactionClient,
+  reviewSessionId: string,
+): Promise<DiscardReviewSessionResult> {
+  const status = await lockSession(tx, reviewSessionId);
+  if (status !== 'draft') {
+    return { outcome: 'not_editable' };
+  }
+  const rows = await tx.reviewPhoto.findMany({
+    where: { reviewSessionId },
+    select: { storageKey: true },
+    orderBy: ORDER_BY,
+  });
+  const deleted = await tx.reviewSession.deleteMany({
+    where: { id: reviewSessionId, status: 'draft' },
+  });
+  if (deleted.count === 0) {
+    return { outcome: 'not_editable' };
+  }
+  return {
+    outcome: 'discarded',
+    storageKeys: rows.map((row) => row.storageKey),
+  };
+}
+
 // EN-164. addToDraft and deleteFromDraft run in one interactive transaction
 // that first locks the session row with `SELECT ... FOR UPDATE`. complete() and
 // discardDraftWithPhotoKeys() write that same row, so they wait for the lock
@@ -61,23 +99,12 @@ export class PrismaReviewPhotoRepository implements ReviewPhotoRepository {
     return row !== null;
   }
 
-  // Locks the row and returns its status, or null when it does not exist.
-  private async lockSession(
-    tx: Prisma.TransactionClient,
-    reviewSessionId: string,
-  ): Promise<string | null> {
-    const rows = await tx.$queryRaw<Array<{ status: string }>>(
-      Prisma.sql`SELECT "status"::text AS "status" FROM "ReviewSession" WHERE "id" = ${reviewSessionId}::uuid FOR UPDATE`,
-    );
-    return rows.length === 0 ? null : rows[0].status;
-  }
-
   async addToDraft(
     photo: ReviewPhoto,
     maxPerElement: number,
   ): Promise<AddReviewPhotoResult> {
     return this.prisma.$transaction(async (tx) => {
-      const status = await this.lockSession(tx, photo.reviewSessionId);
+      const status = await lockSession(tx, photo.reviewSessionId);
       if (status !== 'draft') {
         return 'not_editable';
       }
@@ -129,7 +156,7 @@ export class PrismaReviewPhotoRepository implements ReviewPhotoRepository {
     photoId: string,
   ): Promise<DeleteReviewPhotoResult> {
     return this.prisma.$transaction(async (tx) => {
-      const status = await this.lockSession(tx, reviewSessionId);
+      const status = await lockSession(tx, reviewSessionId);
       if (status === null) {
         return { outcome: 'not_found' };
       }
@@ -150,26 +177,8 @@ export class PrismaReviewPhotoRepository implements ReviewPhotoRepository {
   async discardDraftWithPhotoKeys(
     reviewSessionId: string,
   ): Promise<DiscardReviewSessionResult> {
-    return this.prisma.$transaction(async (tx) => {
-      const status = await this.lockSession(tx, reviewSessionId);
-      if (status !== 'draft') {
-        return { outcome: 'not_editable' };
-      }
-      const rows = await tx.reviewPhoto.findMany({
-        where: { reviewSessionId },
-        select: { storageKey: true },
-        orderBy: ORDER_BY,
-      });
-      const deleted = await tx.reviewSession.deleteMany({
-        where: { id: reviewSessionId, status: 'draft' },
-      });
-      if (deleted.count === 0) {
-        return { outcome: 'not_editable' };
-      }
-      return {
-        outcome: 'discarded',
-        storageKeys: rows.map((row) => row.storageKey),
-      };
-    });
+    return this.prisma.$transaction((tx) =>
+      discardDraftInTransaction(tx, reviewSessionId),
+    );
   }
 }
