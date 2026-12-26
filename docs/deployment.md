@@ -552,6 +552,21 @@ docker compose -f docker-compose.prod.yml --env-file prod.env \
   run --rm backup once
 ```
 
+**Before restoring, save the list of erased users.** A restore brings back the
+personal data that was erased after the dump was taken, and it replaces this
+list too. The ids alone do not identify anybody:
+
+```sh
+docker compose -f docker-compose.prod.yml --env-file prod.env exec -T postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, \"erasedAt\" FROM \"User\" WHERE \"erasedAt\" IS NOT NULL"' \
+  > erased-users.txt
+```
+
+Do not run it again if you repeat a failed restore: it would replace the list
+with an empty one. If the server may be lost, keep a copy of that list elsewhere and update it
+after each erasure. Until they expire, the backups and off-site copies taken
+before an erasure still hold the erased data.
+
 Restore one. This replaces everything in the database with the dump, and
 the uploaded files with the archive of the same timestamp, so stop the API
 first and start it again afterwards; it applies any migrations newer than
@@ -573,6 +588,26 @@ docker compose -f docker-compose.prod.yml --env-file prod.env \
   run --rm backup restore sfmanager-<timestamp>.dump
 docker compose -f docker-compose.prod.yml --env-file prod.env start api
 ```
+
+Then erase again what the restore brought back:
+
+1. Once the API has started (it adds any missing column), run the list command
+   above again, but save it as `erased-users-now.txt`: the same name would
+   overwrite the old list. Every id of the old list that is missing from the
+   new one has to be erased again.
+2. Look up the email of each of those ids, putting the id in place of
+   `<user id>`. No result means that the dump does not have that user: nothing
+   to do.
+
+   ```sh
+   echo "SELECT email, \"deletedAt\" FROM \"User\" WHERE id = '<user id>'" |
+     docker compose -f docker-compose.prod.yml --env-file prod.env exec -T postgres \
+     sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+   ```
+
+3. Use **Users** › **Deactivated users** › **Erase personal data**. If
+   `deletedAt` is empty, the dump is older than the deactivation: deactivate
+   the user first.
 
 On a new server, put the dumps and archives in `backups/`, run only the
 restore command (it starts Postgres but not the API or the daily backups),
@@ -702,12 +737,20 @@ processing agreement with it (GDPR Article 28).
 | `PRIVACY_TRANSFERS`                                        | Transfers outside the EU: `none`, `adequacy` or `standard-clauses`   |
 
 **These periods are statements, not settings: the app does not enforce
-them.** It erases neither accounts nor completed reviews (TD-63), nor the
-drafts of a user who was deactivated or unassigned, which nobody else can
-complete or discard. The backup and log periods must match what you
-configured on the server and at the bucket. Publish only periods you can
-keep: agree beforehand how you will erase what reaches its end. The session
-lifetimes in the notice are read from the API's own configuration.
+them.** Nothing is erased on its own:
+
+- **Accounts:** when the period of a deactivated account ends, a system
+  administrator erases it by hand, in **Users** › **Deactivated users** ›
+  **Erase personal data**. That also deletes the registered signature and the
+  drafts. Somebody has to check that list regularly.
+- **Completed reviews** cannot be erased (TD-63).
+- **Drafts of a user who was only unassigned** from a community stay, and
+  nobody else can complete or discard them.
+
+The backup and log periods must match what you configured on the server and
+at the bucket. Publish only periods you can keep: agree beforehand how you
+will erase what reaches its end. The session lifetimes in the notice are read
+from the API's own configuration.
 
 For the logs, the stack sets no limit of its own: Docker's default
 `json-file` driver keeps them until the container is replaced, and it can

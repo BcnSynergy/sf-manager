@@ -79,6 +79,17 @@ export class InMemoryUserRepository implements UserRepository {
     );
   }
 
+  // TD-63: this fake does not model erasure, so every soft-deleted user is
+  // listed. PrismaUserRepository leaves the erased ones out.
+  findDeactivated(): Promise<User[]> {
+    return Promise.resolve(
+      [...this.usersById.values()]
+        .filter((user) => user.isDeleted)
+        .sort((a, b) => a.deletedAt!.getTime() - b.deletedAt!.getTime())
+        .map((user) => this.cloneUser(user)),
+    );
+  }
+
   // PR 1/4 review fix: findById/findAll/findByEmail used to return the
   // stored User instance directly — `managerCapabilities` was `readonly`,
   // but that only blocked rebinding the property, not mutating the array in

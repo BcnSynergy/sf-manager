@@ -40,6 +40,7 @@ The actions covered are:
 | 15  | ResetPassword                                                                                                                                                             | a failed save, including a rejected link                 | the page heading               |
 | 16  | MySignature                                                                                                                                                               | upload the signature                                     | the page heading               |
 | 17  | OrganizationLogo                                                                                                                                                          | upload the logo                                          | the logo section's heading     |
+| 18  | DeactivatedUsers                                                                                                                                                          | erase the personal data                                  | the page heading               |
 
 A form can also be submitted with Enter from one of its fields. The control that started the action is then that field.
 

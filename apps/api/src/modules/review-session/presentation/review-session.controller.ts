@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Put,
+  UnauthorizedException,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -40,6 +41,7 @@ import { AnswersDoNotMatchTemplateError } from '../domain/errors/answers-do-not-
 import { CommunityNotInScopeError } from '../domain/errors/community-not-in-scope.error';
 import { MissingAnswersError } from '../domain/errors/missing-answers.error';
 import { MissingObservationsError } from '../domain/errors/missing-observations.error';
+import { UserNotActiveError } from '../../users/domain/errors/user-not-active.error';
 import { OpenDraftAlreadyExistsError } from '../domain/errors/open-draft-already-exists.error';
 import { ReviewSessionNotEditableError } from '../domain/errors/review-session-not-editable.error';
 import { ReviewSessionNotFoundError } from '../domain/errors/review-session-not-found.error';
@@ -404,6 +406,9 @@ export class ReviewSessionController {
         error.message,
         'ANNUAL_REVIEW_NOT_ALLOWED',
       );
+    }
+    if (error instanceof UserNotActiveError) {
+      return new UnauthorizedException();
     }
     if (error instanceof OpenDraftAlreadyExistsError) {
       return buildCodedError(

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
+import { lockActiveUser } from '../../../users/infrastructure/persistence/lock-active-user';
 import { ElementReviewEntry } from '../../domain/element-review-entry.entity';
 import { ReviewSession } from '../../domain/review-session.entity';
 import { OpenDraftAlreadyExistsError } from '../../domain/errors/open-draft-already-exists.error';
@@ -107,8 +108,11 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
   // (spec.md "At Most One Open Draft Per Community, Template and User").
   async create(session: ReviewSession): Promise<void> {
     try {
-      await this.prisma.reviewSession.create({
-        data: ReviewSessionMapper.toPersistence(session),
+      await this.prisma.$transaction(async (tx) => {
+        await lockActiveUser(tx, session.performedById);
+        await tx.reviewSession.create({
+          data: ReviewSessionMapper.toPersistence(session),
+        });
       });
     } catch (error) {
       if (isUniqueConstraintViolation(error)) {

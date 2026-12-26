@@ -5,6 +5,7 @@ import { MAINTENANCE_COMPANY_LOOKUP } from './application/ports/maintenance-comp
 import { USER_REPOSITORY } from './application/ports/user.repository.port';
 import { CreateUserUseCase } from './application/use-cases/create-user.use-case';
 import { DeactivateUserUseCase } from './application/use-cases/deactivate-user.use-case';
+import { ListDeactivatedUsersUseCase } from './application/use-cases/list-deactivated-users.use-case';
 import { ListUsersUseCase } from './application/use-cases/list-users.use-case';
 import { UpdateUserUseCase } from './application/use-cases/update-user.use-case';
 import { UserCompanyScopeChecker } from './infrastructure/authorization/user-company-scope.checker';
@@ -49,6 +50,7 @@ import { UsersController } from './presentation/users.controller';
     },
     CreateUserUseCase,
     ListUsersUseCase,
+    ListDeactivatedUsersUseCase,
     UpdateUserUseCase,
     DeactivateUserUseCase,
   ],

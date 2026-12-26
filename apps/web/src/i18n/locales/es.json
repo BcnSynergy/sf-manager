@@ -37,7 +37,8 @@
       "deactivateConfirmTitle": "Desactivar usuario",
       "deactivateConfirmMessage": "Este usuario ya no podrá iniciar sesión. Esta acción no se puede deshacer.",
       "createLink": "Nuevo usuario",
-      "editLink": "Editar"
+      "editLink": "Editar",
+      "deactivatedLink": "Usuarios desactivados"
     },
     "create": {
       "title": "Nuevo usuario",
@@ -84,6 +85,17 @@
       "maintenanceCompanyManager": "Gestor de empresa de mantenimiento",
       "maintenanceTechnician": "Técnico de mantenimiento",
       "communityRepresentative": "Representante de la comunidad"
+    },
+    "deactivated": {
+      "title": "Usuarios desactivados",
+      "loading": "Cargando usuarios desactivados...",
+      "empty": "No hay usuarios desactivados con datos personales por borrar.",
+      "columnName": "Nombre completo",
+      "columnDeactivatedAt": "Fecha de desactivación",
+      "erase": "Borrar datos personales",
+      "eraseConfirmTitle": "Borrar datos personales",
+      "eraseConfirmMessage": "Se borrarán para siempre el nombre, el correo electrónico, la firma y los borradores de revisión de {{email}}. Las revisiones completadas se conservan, con el nombre y la firma con que se firmaron. Esta acción no se puede deshacer.",
+      "notFound": "Los datos personales de este usuario ya se han borrado."
     }
   },
   "community": {
@@ -832,7 +844,7 @@
       "title": "Cuánto tiempo los conservamos",
       "account": "Cuenta y firma registrada: mientras la cuenta esté activa y hasta {{period}} después de desactivarla. Desactivar la cuenta no borra sus datos automáticamente.",
       "reviews": "Revisiones completadas, con el nombre, el email y la firma de quien las realizó y sus fotos: {{period}}. La normativa exige conservar esta documentación al menos cinco años.",
-      "drafts": "Borradores de revisión, con sus fotos: hasta que los completes o los descartes.",
+      "drafts": "Borradores de revisión, con sus fotos: hasta que los completes o los descartes, o se borren los datos de tu cuenta.",
       "session": "Sesión: termina tras {{idle}} sin usar la aplicación y, como máximo, {{max}} después de iniciarla.",
       "passwordReset": "Enlace para restablecer la contraseña: válido durante 30 minutos.",
       "attempts": "Contadores de intentos: dejan de contar cuando termina el límite y se borran con los intentos posteriores.",

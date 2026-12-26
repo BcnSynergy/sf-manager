@@ -478,6 +478,104 @@ Deactivated users MUST NOT be able to authenticate (see
 - WHEN they deactivate that user
 - THEN the response MUST be 2xx and the user's `deletedAt` MUST be set
 
+### Requirement: List Deactivated Users
+
+The system MUST allow an authenticated `SYSTEM_ADMIN` to list the
+deactivated users whose personal data has not been erased, oldest
+deactivation first. Each entry MUST carry the user's id, email, full name,
+role and deactivation date, and MUST NOT carry the password hash. Active
+users and users whose data was erased MUST NOT be listed. (Added by TD-63.)
+
+#### Scenario: Admin lists the deactivated users
+
+- GIVEN an active user, a user deactivated in January and another in February
+- WHEN a `SYSTEM_ADMIN` lists the deactivated users
+- THEN the response MUST be 2xx with the January user first, then the February one, each with its deactivation date, and without the active user
+
+#### Scenario: Non-admin caller rejected from the deactivated list
+
+- GIVEN the caller is authenticated but not `SYSTEM_ADMIN`
+- WHEN they list the deactivated users
+- THEN the response MUST be 403
+
+### Requirement: Erase the Personal Data of a Deactivated User
+
+The system MUST allow an authenticated `SYSTEM_ADMIN` to erase the personal
+data of a deactivated user. The erasure is permanent: the system MUST NOT
+offer a way to undo it. It MUST:
+
+- replace the user's email and full name with placeholders that do not
+  identify them, and void the password;
+- delete the user's sessions and password reset links;
+- delete the user's registered signature (`reviewer-signature`) and their
+  draft reviews with their photos (`review-session-management`), files
+  included;
+- record when it happened.
+
+The user's row MUST stay, with its role, maintenance company and dates,
+because completed reviews refer to it. Completed reviews MUST NOT change:
+their frozen performer name and email, signature copy, photos and document
+stay as they were (ADR-010). The review history's `performedByEmail`, which
+is read from the user's row, becomes the placeholder.
+
+Data of that user that a request still running would store after the erasure
+(a signature, a draft) MUST be refused with 401.
+
+All the database changes MUST happen together or not at all. When the erasure
+collides with a concurrent change, the system MUST change nothing and answer
+409 with code `TRANSACTION_CONFLICT`, so that it can be repeated. A file that
+cannot be deleted MUST be logged and MUST NOT undo the erasure or fail the
+request. The erased email MUST be free for a new account.
+
+The system MUST answer 404 and change nothing when the id belongs to no
+user, to an active user, or to a user whose data was already erased.
+(Added by TD-63.)
+
+#### Scenario: Admin erases a deactivated user
+
+- GIVEN a deactivated technician with a registered signature, a draft review with a photo, a completed review, a session and a pending password reset link
+- WHEN a `SYSTEM_ADMIN` erases their personal data
+- THEN the response MUST be 2xx
+- AND the user's row MUST hold no name, email or usable password
+- AND the signature, the draft, its photo, the session and the link MUST no longer exist
+- AND the completed review and its document MUST be the same as before
+
+#### Scenario: The email can be used again
+
+- GIVEN a user whose personal data was erased
+- WHEN a `SYSTEM_ADMIN` creates a user with the email the erased one had
+- THEN the user MUST be created
+
+#### Scenario: An active user cannot be erased
+
+- GIVEN an active user
+- WHEN a `SYSTEM_ADMIN` tries to erase their personal data
+- THEN the response MUST be 404 and nothing MUST change
+
+#### Scenario: Erasing twice
+
+- GIVEN a user whose personal data was erased
+- WHEN a `SYSTEM_ADMIN` erases it again, or two requests arrive at once
+- THEN only one erasure MUST succeed, the other MUST get 404, and the recorded date MUST be that of the first
+
+#### Scenario: A failure halfway changes nothing
+
+- GIVEN an erasure during which a database write fails
+- WHEN the request ends
+- THEN the user and all their data MUST be as before
+
+#### Scenario: A signature still being uploaded
+
+- GIVEN a technician whose signature upload is still running
+- WHEN a `SYSTEM_ADMIN` deactivates them and erases their personal data before it ends
+- THEN the upload MUST get 401 and its image MUST NOT be stored
+
+#### Scenario: Non-admin caller cannot erase
+
+- GIVEN the caller is authenticated but not `SYSTEM_ADMIN`
+- WHEN they try to erase a deactivated user's personal data
+- THEN the response MUST be 403 and nothing MUST change
+
 ### Requirement: Last-Admin Lockout
 
 The system MUST reject any operation — deactivation or role change

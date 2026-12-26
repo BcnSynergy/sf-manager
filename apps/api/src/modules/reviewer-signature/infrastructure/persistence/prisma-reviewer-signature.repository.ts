@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
+import { lockActiveUser } from '../../../users/infrastructure/persistence/lock-active-user';
 import type { ReviewerSignature } from '../../domain/reviewer-signature';
 import type { ReviewerSignatureRepository } from '../../application/ports/reviewer-signature.repository.port';
 
 // Prisma adapter for the ReviewerSignatureRepository port (ADR-013). The
-// row is keyed by the user id, so `save` is one atomic upsert.
+// row is keyed by the user id, so `save` is one upsert.
 @Injectable()
 export class PrismaReviewerSignatureRepository implements ReviewerSignatureRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -15,10 +16,13 @@ export class PrismaReviewerSignatureRepository implements ReviewerSignatureRepos
 
   save(userId: string, storageKey: string): Promise<ReviewerSignature> {
     const updatedAt = new Date();
-    return this.prisma.reviewerSignature.upsert({
-      where: { userId },
-      create: { userId, storageKey, updatedAt },
-      update: { storageKey, updatedAt },
+    return this.prisma.$transaction(async (tx) => {
+      await lockActiveUser(tx, userId);
+      return tx.reviewerSignature.upsert({
+        where: { userId },
+        create: { userId, storageKey, updatedAt },
+        update: { storageKey, updatedAt },
+      });
     });
   }
 

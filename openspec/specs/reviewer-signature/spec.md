@@ -18,7 +18,11 @@ the session's own, so replacing a signature afterwards never changes the
 copy of a session already signed. Only the current signature is replaced;
 every earlier copy keeps the image it was signed with.
 
-Out of scope: removing a signature, an admin uploading one on someone's
+A registered signature is deleted, row and file, only when a system admin
+erases the personal data of its deactivated user (`user-management`, _Erase
+the Personal Data of a Deactivated User_). The copies on signed sessions stay.
+
+Out of scope: a user removing their own signature, an admin uploading one on someone's
 behalf, the signer's full name.
 
 ## Requirements

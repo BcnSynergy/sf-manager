@@ -37,7 +37,8 @@
       "deactivateConfirmTitle": "Desactivar usuari",
       "deactivateConfirmMessage": "Aquest usuari ja no podrà iniciar sessió. Aquesta acció no es pot desfer.",
       "createLink": "Usuari nou",
-      "editLink": "Edita"
+      "editLink": "Edita",
+      "deactivatedLink": "Usuaris desactivats"
     },
     "create": {
       "title": "Usuari nou",
@@ -84,6 +85,17 @@
       "maintenanceCompanyManager": "Gestor d'empresa de manteniment",
       "maintenanceTechnician": "Tècnic de manteniment",
       "communityRepresentative": "Representant de la comunitat"
+    },
+    "deactivated": {
+      "title": "Usuaris desactivats",
+      "loading": "Carregant usuaris desactivats...",
+      "empty": "No hi ha usuaris desactivats amb dades personals per esborrar.",
+      "columnName": "Nom complet",
+      "columnDeactivatedAt": "Data de desactivació",
+      "erase": "Esborrar dades personals",
+      "eraseConfirmTitle": "Esborrar dades personals",
+      "eraseConfirmMessage": "S'esborraran per sempre el nom, el correu electrònic, la signatura i els esborranys de revisió de {{email}}. Les revisions completades es conserven, amb el nom i la signatura amb què es van signar. Aquesta acció no es pot desfer.",
+      "notFound": "Les dades personals d'aquest usuari ja s'han esborrat."
     }
   },
   "community": {
@@ -832,7 +844,7 @@
       "title": "Quant de temps les conservem",
       "account": "Compte i signatura registrada: mentre el compte estigui actiu i fins a {{period}} després de desactivar-lo. Desactivar el compte no n'esborra les dades automàticament.",
       "reviews": "Revisions completades, amb el nom, el correu electrònic i la signatura de qui les ha fet i les seves fotos: {{period}}. La normativa exigeix conservar aquesta documentació almenys cinc anys.",
-      "drafts": "Esborranys de revisió, amb les seves fotos: fins que els completis o els descartis.",
+      "drafts": "Esborranys de revisió, amb les seves fotos: fins que els completis o els descartis, o s'esborrin les dades del teu compte.",
       "session": "Sessió: s'acaba després de {{idle}} sense fer servir l'aplicació i, com a màxim, {{max}} després d'iniciar-la.",
       "passwordReset": "Enllaç per restablir la contrasenya: vàlid durant 30 minuts.",
       "attempts": "Comptadors d'intents: deixen de comptar quan acaba el límit i s'esborren amb els intents posteriors.",

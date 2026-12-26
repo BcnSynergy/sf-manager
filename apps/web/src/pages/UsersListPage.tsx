@@ -183,13 +183,22 @@ export function UsersListPage() {
   return (
     <main>
       <PageHeader title={t('users.list.title')} headingRef={headingRef}>
-        <Link
-          to="/users/new"
-          className="sf-btn sf-btn-primary"
-          data-testid="users-list-create-link"
-        >
-          {t('users.list.createLink')}
-        </Link>
+        <div className="sf-actions">
+          <Link
+            to="/users/deactivated"
+            className="sf-btn"
+            data-testid="users-list-deactivated-link"
+          >
+            {t('users.list.deactivatedLink')}
+          </Link>
+          <Link
+            to="/users/new"
+            className="sf-btn sf-btn-primary"
+            data-testid="users-list-create-link"
+          >
+            {t('users.list.createLink')}
+          </Link>
+        </div>
       </PageHeader>
       {actionErrorKey && (
         <Alert

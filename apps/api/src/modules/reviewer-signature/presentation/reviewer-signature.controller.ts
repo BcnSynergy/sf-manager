@@ -5,6 +5,7 @@ import {
   HttpStatus,
   Put,
   StreamableFile,
+  UnauthorizedException,
   UploadedFile,
   UseFilters,
   UseInterceptors,
@@ -25,6 +26,7 @@ import type { VerifiedAccessToken } from '../../auth/application/ports/token-iss
 import { CurrentUser } from '../../auth/presentation/decorators/current-user.decorator';
 import { RequirePermission } from '../../../shared/presentation/decorators/require-permission.decorator';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
+import { UserNotActiveError } from '../../users/domain/errors/user-not-active.error';
 import {
   GetOwnSignatureStatusUseCase,
   type OwnSignatureStatus,
@@ -146,6 +148,9 @@ export class ReviewerSignatureController {
           error.message,
           'SIGNATURE_TOO_LARGE',
         );
+      }
+      if (error instanceof UserNotActiveError) {
+        throw new UnauthorizedException();
       }
       throw error;
     }

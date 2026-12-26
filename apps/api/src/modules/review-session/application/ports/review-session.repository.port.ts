@@ -61,7 +61,8 @@ export interface ReviewSessionRepository {
   // P2002 on the hand-written partial unique index
   // `ReviewSession_open_draft_key` -> OpenDraftAlreadyExistsError (adapter's
   // responsibility, task 4.10) — spec.md "At Most One Open Draft Per
-  // Community, Template and User".
+  // Community, Template and User". Rejects with UserNotActiveError when the
+  // performer was deactivated meanwhile (TD-63).
   create(session: ReviewSession): Promise<void>;
 
   // Scope in the signature (design.md Decision 4, Layer 3): an unknown id

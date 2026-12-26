@@ -52,23 +52,30 @@ project's Engram memory on 2026-10-09.
   The published periods also need a way to erase what reaches its end
   (TD-63, or an agreed manual procedure), or the notice becomes false.
   Origin: data-protection review, 2026-12-05.
-- **TD-63**: a former user's personal data cannot be erased. Deleting a
-  user only sets `deletedAt` (ADR-010): the email stays in `User` for good,
-  and the user's registered signature image (`ReviewerSignature`) stays in
-  storage, since deactivation does not touch it. Completed review sessions,
-  with their signature copy, photos and the performer's email, can never be
-  deleted (ADR-010; drafts can, but only by the user who opened them while
-  still assigned, so the draft of a deactivated or unassigned user stays,
-  with its photos). That rule has a recorded basis: RIPCI
-  obliges the maintenance company to keep the supporting documentation for
-  at least five years (ADR-010, `docs/compliance/ripci.txt`). What is
-  missing is a maximum period, its GDPR basis, and a way to erase or
-  anonymize what no rule requires keeping any longer (GDPR Article 17), for
-  example a former user's account and registered signature. Fix: decide,
-  with legal advice, the maximum periods, then add an erase or anonymize
-  path. Evidence: `apps/api/prisma/schema.prisma` (`User.deletedAt`,
-  `ReviewerSignature`, `ReviewSession` without `deletedAt`),
-  `docs/adr/ADR-010-soft-delete-strategy.md`. Origin: data-protection
+- **TD-68** (web UI, mobile): on a phone, every page with a table and an
+  actions column is wider than the screen, so a confirmation dialog opens
+  partly outside it and its buttons can be out of reach. Measured on the
+  users list at 390 px in Chrome's phone emulation: the page is 578 px wide.
+  Cause: the visually hidden "Actions" header is absolutely positioned, and
+  `.sf-table-wrap` is not its containing block, so `overflow-x` does not
+  clip it. Fix: `position: relative` on `.sf-table-wrap`; with it the same
+  page measures 390 px. Found while checking TD-63; not checked on a real
+  phone. Evidence: `apps/web/src/index.css` (`.sf-table-wrap`).
+- **TD-63**: the personal data in completed reviews can never be erased.
+  Part 1 is done (`td-63-erase-user-data`): a system admin can erase a
+  deactivated user's account data, registered signature and drafts. Still
+  open: completed review sessions, with their signature copy, photos and the
+  performer's name and email, can never be deleted (ADR-010). That rule has a
+  recorded basis: RIPCI obliges the maintenance company to keep the
+  supporting documentation for at least five years (ADR-010,
+  `docs/compliance/ripci.txt`). What is missing is a maximum period, its GDPR
+  basis, and a way to erase or anonymize what no rule requires keeping any
+  longer (GDPR Article 17). Also open: erasing accounts when their period
+  ends without somebody doing it by hand, and the drafts of a user who was
+  unassigned but is still active, which nobody else can discard. Fix: decide,
+  with legal advice, the maximum periods, then change ADR-010 rule 2 and add
+  the path. Evidence: `apps/api/prisma/schema.prisma` (`ReviewSession`
+  without `deletedAt`), `docs/adr/ADR-010-soft-delete-strategy.md`. Origin: data-protection
   review, 2026-12-05.
 - **TD-64**: no policy covers signatures and review photos. A user's
   handwritten signature (registered once in `ReviewerSignature`, copied per

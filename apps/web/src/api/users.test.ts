@@ -1,6 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { ApiError } from './client';
-import { listUsers, createUser, updateUser, deactivateUser } from './users';
+import {
+  listUsers,
+  createUser,
+  updateUser,
+  deactivateUser,
+  eraseUserData,
+  listDeactivatedUsers,
+} from './users';
 
 function mockResponse(init: {
   ok: boolean;
@@ -129,6 +136,29 @@ describe('api/users', () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toContain('/users/1');
+    expect(init.method).toBe('DELETE');
+  });
+
+  it('listDeactivatedUsers() GETs /users/deactivated', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(mockResponse({ ok: true, status: 200, json: async () => [] }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(listDeactivatedUsers()).resolves.toEqual([]);
+
+    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/users\/deactivated$/);
+  });
+
+  it('eraseUserData() DELETEs /users/:id/personal-data and resolves to undefined on 204', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(mockResponse({ ok: true, status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(eraseUserData('1')).resolves.toBeUndefined();
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/users\/1\/personal-data$/);
     expect(init.method).toBe('DELETE');
   });
 

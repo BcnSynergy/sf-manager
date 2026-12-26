@@ -8,6 +8,7 @@ import { DemoModule } from './modules/demo/demo.module';
 import { PrivacyNoticeModule } from './modules/privacy-notice/privacy-notice.module';
 import { HealthModule } from './modules/health/health.module';
 import { UsersModule } from './modules/users/users.module';
+import { UserErasureModule } from './modules/user-erasure/user-erasure.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CommunityModule } from './modules/community/community.module';
 import { MaintenanceCompanyModule } from './modules/maintenance-company/maintenance-company.module';
@@ -59,6 +60,7 @@ import { ReviewerSignatureModule } from './modules/reviewer-signature/reviewer-s
 // ReviewerSignatureModule (reviewer-signature) registers /me/signature.
 // DemoModule (demo-instance S6) registers the public GET /demo, reading
 // DEMO_MODE at boot.
+// UserErasureModule (TD-63) registers DELETE /users/:id/personal-data.
 // PrivacyNoticeModule (TD-62) registers the public GET /privacy-notice,
 // reading PRIVACY_* at boot.
 @Module({
@@ -69,6 +71,7 @@ import { ReviewerSignatureModule } from './modules/reviewer-signature/reviewer-s
     FileStorageModule,
     EmailModule,
     UsersModule,
+    UserErasureModule,
     AuthModule,
     CommunityModule,
     MaintenanceCompanyModule,

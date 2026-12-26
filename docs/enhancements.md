@@ -1063,6 +1063,12 @@ content type`). Today that is the only 415 it raises, but a future one
   exists only in `apps/api`, so from the repository root the command fails
   without `-w apps/api`. Origin: `claude-instructions` PR 2 fresh review,
   2026-12-26.
+- **EN-311** (api, auth): Call `lockActiveUser` before inserting a refresh or
+  password reset token too. A login or reset request that read the user just
+  before they were deactivated and erased can still insert a token row. The
+  row holds only the user id, a hash and dates, no one can use it, and the
+  expiry sweeps delete it, so this is tidiness. Origin:
+  `td-63-erase-user-data` second fresh review, 2026-12-26.
 
 ## Done
 

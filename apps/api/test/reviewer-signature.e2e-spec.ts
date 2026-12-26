@@ -28,6 +28,7 @@ import {
 import { REVIEWER_SIGNATURE_REPOSITORY } from '../src/modules/reviewer-signature/application/ports/reviewer-signature.repository.port';
 import { InMemoryReviewerSignatureRepository } from '../src/modules/reviewer-signature/application/use-cases/testing/in-memory-reviewer-signature.repository';
 import { User } from '../src/modules/users/domain/user.entity';
+import { UserNotActiveError } from '../src/modules/users/domain/errors/user-not-active.error';
 import type { Role } from '../src/modules/users/domain/role';
 
 // reviewer-signature: hermetic, no real DB, like organization-profile's e2e
@@ -257,6 +258,15 @@ describe('Reviewer signature (e2e, reviewer-signature)', () => {
     const image = await agent.get('/me/signature/image').expect(200);
     expect(image.headers['content-type']).toBe('image/jpeg');
     expect(fileStorage.keys()).toHaveLength(1);
+  });
+
+  it('answers 401 and keeps no file when the user was deactivated during the upload', async () => {
+    const agent = await loginAgent(app, TECHNICIAN.email);
+    signatures.failNextSave = new UserNotActiveError();
+
+    await agent.put('/me/signature').attach('file', PNG, 'a.png').expect(401);
+
+    expect(fileStorage.keys()).toEqual([]);
   });
 
   it("one technician's upload does not touch another's signature", async () => {

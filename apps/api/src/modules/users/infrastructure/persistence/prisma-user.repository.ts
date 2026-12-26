@@ -105,6 +105,16 @@ export class PrismaUserRepository
     return records.map((record) => UserMapper.toDomain(record));
   }
 
+  // TD-63: no default filter, see the port.
+  async findDeactivated(): Promise<User[]> {
+    const records = await this.prisma.user.findMany({
+      where: { deletedAt: { not: null }, erasedAt: null },
+      orderBy: [{ deletedAt: 'asc' }, { id: 'asc' }],
+    });
+
+    return records.map((record) => UserMapper.toDomain(record));
+  }
+
   // Plain insert (design.md Decision 8) — distinct from save()'s upsert. A
   // unique-email violation surfaces as EmailAlreadyInUseError, never a
   // silent overwrite of an existing user's role or password hash.

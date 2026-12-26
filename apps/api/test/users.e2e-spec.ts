@@ -27,6 +27,11 @@ import {
   type MaintenanceCompanyLookup,
 } from '../src/modules/users/application/ports/maintenance-company-lookup.port';
 import type { ManagerCapability } from '../src/modules/users/domain/manager-capability';
+import { TransactionConflictError } from '../src/modules/users/domain/errors/transaction-conflict.error';
+import {
+  USER_DATA_ERASER,
+  type UserDataEraser,
+} from '../src/modules/user-erasure/application/ports/user-data-eraser.port';
 // design.md Testing Strategy (E2E row) + tasks.md 8.1: reuse the SAME
 // in-memory fake the four use-case unit specs already exercise (PR 5),
 // rather than hand-rolling a second one for this suite. tasks.md 8.2 pins
@@ -68,6 +73,31 @@ class InMemoryMaintenanceCompanyLookup implements MaintenanceCompanyLookup {
 
   existsActive(id: string): Promise<boolean> {
     return Promise.resolve(this.liveCompanyIds.has(id));
+  }
+}
+
+// TD-63: which users can be erased; what an erasure writes is covered by
+// prisma-user-data-eraser.adapter.integration.spec.ts against a real Postgres.
+class FakeUserDataEraser implements UserDataEraser {
+  readonly erasedIds: string[] = [];
+  failNext: Error | null = null;
+
+  constructor(private readonly users: InMemoryUserRepository) {}
+
+  erase(userId: string): Promise<string[] | null> {
+    if (this.failNext) {
+      const error = this.failNext;
+      this.failNext = null;
+      return Promise.reject(error);
+    }
+    if (
+      !this.users.storedUser(userId)?.isDeleted ||
+      this.erasedIds.includes(userId)
+    ) {
+      return Promise.resolve(null);
+    }
+    this.erasedIds.push(userId);
+    return Promise.resolve([]);
   }
 }
 
@@ -119,11 +149,13 @@ async function buildApp(
 ): Promise<{
   app: INestApplication<App>;
   userRepository: UserRepository;
+  eraser: FakeUserDataEraser;
 }> {
   const userRepository = new InMemoryUserRepository();
   for (const user of seedUsers) {
     userRepository.seed(user);
   }
+  const eraser = new FakeUserDataEraser(userRepository);
   const tokenDenylist = new InMemoryTokenDenylist();
   const companyLookup = new InMemoryMaintenanceCompanyLookup(
     new Set(liveCompanyIds),
@@ -134,6 +166,8 @@ async function buildApp(
   })
     .overrideProvider(USER_REPOSITORY)
     .useValue(userRepository)
+    .overrideProvider(USER_DATA_ERASER)
+    .useValue(eraser)
     .overrideProvider(TOKEN_DENYLIST)
     .useValue(tokenDenylist)
     .overrideProvider(REFRESH_TOKEN_STORE)
@@ -158,7 +192,7 @@ async function buildApp(
   app.enableCors({ origin: 'http://localhost:5173', credentials: true });
   await app.init();
 
-  return { app, userRepository };
+  return { app, userRepository, eraser };
 }
 
 async function loginAgent(
@@ -1511,6 +1545,106 @@ describe('Users (e2e)', () => {
       await agentA.delete(`/users/${adminBId}`).expect(204);
 
       await agentB.get('/auth/me').expect(401);
+    });
+  });
+
+  describe('Deactivated users and personal data erasure (TD-63)', () => {
+    let app: INestApplication<App>;
+    let eraser: FakeUserDataEraser;
+    const adminEmail = 'erase-admin@example.com';
+    const managerEmail = 'erase-manager@example.com';
+    const activeId = '00000000-0000-7000-8000-000000000062';
+    const deactivatedId = '00000000-0000-7000-8000-000000000063';
+    const deactivatedAt = new Date('2026-01-01T00:00:00.000Z');
+
+    beforeEach(async () => {
+      ({ app, eraser } = await buildApp([
+        await buildSeedUser({
+          id: '00000000-0000-7000-8000-000000000061',
+          email: adminEmail,
+          role: 'SYSTEM_ADMIN',
+        }),
+        await buildSeedUser({
+          id: activeId,
+          email: managerEmail,
+          role: 'MANAGER',
+        }),
+        await buildSeedUser({
+          id: deactivatedId,
+          email: 'gone@example.com',
+          role: 'MAINTENANCE_TECHNICIAN',
+          deletedAt: deactivatedAt,
+        }),
+      ]));
+    });
+
+    afterEach(async () => {
+      await app.close();
+    });
+
+    it('lists only the deactivated users, with the date and nothing secret', async () => {
+      const agent = await loginAgent(app, adminEmail);
+
+      const response = await agent.get('/users/deactivated').expect(200);
+
+      expect(response.body).toEqual([
+        {
+          id: deactivatedId,
+          email: 'gone@example.com',
+          fullName: 'Test User',
+          role: 'MAINTENANCE_TECHNICIAN',
+          deactivatedAt: deactivatedAt.toISOString(),
+        },
+      ]);
+    });
+
+    it('erases a deactivated user once, then answers 404', async () => {
+      const agent = await loginAgent(app, adminEmail);
+
+      await agent.delete(`/users/${deactivatedId}/personal-data`).expect(204);
+      expect(eraser.erasedIds).toEqual([deactivatedId]);
+
+      await agent.delete(`/users/${deactivatedId}/personal-data`).expect(404);
+    });
+
+    it('answers 409 TRANSACTION_CONFLICT when the erasure collides with another change', async () => {
+      const agent = await loginAgent(app, adminEmail);
+      eraser.failNext = new TransactionConflictError();
+
+      const response = await agent
+        .delete(`/users/${deactivatedId}/personal-data`)
+        .expect(409);
+
+      expect(response.body).toMatchObject({ code: 'TRANSACTION_CONFLICT' });
+    });
+
+    it('answers 404 for an active or unknown user and 400 for a malformed id', async () => {
+      const agent = await loginAgent(app, adminEmail);
+
+      await agent.delete(`/users/${activeId}/personal-data`).expect(404);
+      await agent
+        .delete('/users/00000000-0000-7000-8000-000000000999/personal-data')
+        .expect(404);
+      const malformed = await agent
+        .delete('/users/not-a-uuid/personal-data')
+        .expect(400);
+
+      expect(malformed.body).toMatchObject({ code: 'INVALID_USER_ID' });
+      expect(eraser.erasedIds).toEqual([]);
+    });
+
+    it('refuses a non-admin (403) and an anonymous caller (401) on both endpoints', async () => {
+      const manager = await loginAgent(app, managerEmail);
+      const anonymous = request(app.getHttpServer());
+
+      await manager.get('/users/deactivated').expect(403);
+      await manager.delete(`/users/${deactivatedId}/personal-data`).expect(403);
+      await anonymous.get('/users/deactivated').expect(401);
+      await anonymous
+        .delete(`/users/${deactivatedId}/personal-data`)
+        .expect(401);
+
+      expect(eraser.erasedIds).toEqual([]);
     });
   });
 
