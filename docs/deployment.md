@@ -716,8 +716,11 @@ the `journald` driver on the server and set both `MaxRetentionSec` and
 `MaxFileSec` (for example `1day`) in `journald.conf`: whole journal files
 are deleted, so without the second one entries can outlive the period. Those
 limits apply to all of the server's journal. A new default driver only
-applies to containers created afterwards, so recreate the stack and the edge
-proxy.
+applies to containers created afterwards. Restart `systemd-journald` and the
+Docker daemon after changing their settings, then recreate the stack and the
+edge proxy with `up -d --force-recreate`. If the server also copies the
+journal to files (for example `rsyslog` to `/var/log/syslog`), limit those
+copies too.
 
 If any value is set, all but the optional ones must be; otherwise the API
 does not start and its log names what is missing. Leave all of them empty to
