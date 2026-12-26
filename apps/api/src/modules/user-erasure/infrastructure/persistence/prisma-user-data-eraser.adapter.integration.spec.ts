@@ -372,26 +372,37 @@ describe('PrismaUserDataEraser (integration)', () => {
 
   it('reports a conflict, with nothing changed, when it deadlocks with a token refresh', async () => {
     const target = await createUserWithData(NOW);
-    const before = await snapshot(target.id);
-    const failing = prisma.$extends({
-      query: {
-        refreshToken: {
-          deleteMany: () =>
-            Promise.reject(
-              new Prisma.PrismaClientKnownRequestError('deadlock', {
-                code: 'P2034',
-                clientVersion: 'test',
-              }),
-            ),
+    let erasure: Promise<string[] | null> | undefined;
+
+    // The refresh locks its token, the erasure locks the user and waits for
+    // the token, then the successor token waits for the user. The erasure has
+    // waited longest, so Postgres aborts it.
+    await otherPrisma.$transaction(async (tx) => {
+      await tx.refreshToken.updateMany({
+        where: { userId: target.id },
+        data: { rotatedAt: NOW },
+      });
+      erasure = eraser.erase(target.id, NOW);
+      erasure.catch(() => undefined);
+      await waitForBlockedQuery();
+      await tx.refreshToken.create({
+        data: {
+          id: ids.generate(),
+          tokenHash: randomUUID(),
+          familyId: ids.generate(),
+          userId: target.id,
+          createdAt: NOW,
+          expiresAt: FUTURE,
+          familyExpiresAt: FUTURE,
         },
-      },
-    }) as unknown as PrismaService;
+      });
+    });
 
-    await expect(
-      new PrismaUserDataEraser(failing).erase(target.id, NOW),
-    ).rejects.toBeInstanceOf(TransactionConflictError);
-
-    await expect(snapshot(target.id)).resolves.toEqual(before);
+    await expect(erasure).rejects.toBeInstanceOf(TransactionConflictError);
+    const after = await snapshot(target.id);
+    expect(after.user?.email).toBe(target.email);
+    expect(after.signature?.storageKey).toBe(target.signatureKey);
+    expect(after.sessions).toHaveLength(2);
   });
 
   it('changes nothing when a step fails', async () => {

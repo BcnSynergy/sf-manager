@@ -562,7 +562,8 @@ docker compose -f docker-compose.prod.yml --env-file prod.env exec -T postgres \
   > erased-users.txt
 ```
 
-If the server may be lost, keep a copy of that list elsewhere and update it
+Do not run it again if you repeat a failed restore: it would replace the list
+with an empty one. If the server may be lost, keep a copy of that list elsewhere and update it
 after each erasure. Until they expire, the backups and off-site copies taken
 before an erasure still hold the erased data.
 
@@ -594,12 +595,12 @@ Then erase again what the restore brought back:
    above again, but save it as `erased-users-now.txt`: the same name would
    overwrite the old list. Every id of the old list that is missing from the
    new one has to be erased again.
-2. Look up the email of each of those ids; the command asks for the id. No
-   result means that the dump does not have that user: nothing to do.
+2. Look up the email of each of those ids, putting the id in place of
+   `<user id>`. No result means that the dump does not have that user: nothing
+   to do.
 
    ```sh
-   read -r -p 'User id: ' ERASED_ID
-   echo "SELECT email, \"deletedAt\" FROM \"User\" WHERE id = '$ERASED_ID'" |
+   echo "SELECT email, \"deletedAt\" FROM \"User\" WHERE id = '<user id>'" |
      docker compose -f docker-compose.prod.yml --env-file prod.env exec -T postgres \
      sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
    ```
