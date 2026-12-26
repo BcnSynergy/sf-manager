@@ -5,7 +5,9 @@ export interface UserDataEraser {
   // and the password reset links. Completed reviews are not touched (ADR-010).
   // Resolves the FILE_STORAGE keys of the deleted signature and photos, whose
   // files the caller deletes, or null, with nothing changed, when no
-  // deactivated user that is still to be erased has this id.
+  // deactivated user that is still to be erased has this id. Rejects with
+  // TransactionConflictError, with nothing changed, when it collides with a
+  // concurrent change; it can then be repeated.
   erase(userId: string, at: Date): Promise<string[] | null>;
 }
 

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -15,8 +16,11 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { RequirePermission } from '../../../shared/presentation/decorators/require-permission.decorator';
+import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { uuidParamPipe } from '../../../shared/presentation/http/uuid-param.pipe';
+import { TransactionConflictError } from '../../users/domain/errors/transaction-conflict.error';
 import { UserNotFoundError } from '../../users/domain/errors/user-not-found.error';
+import type { UserErrorCode } from '../../users/presentation/user-error-code';
 import { EraseUserDataUseCase } from '../application/use-cases/erase-user-data.use-case';
 
 @ApiTags('users')
@@ -40,6 +44,10 @@ export class UserErasureController {
     description:
       'No deactivated user with this id: unknown, still active or already erased.',
   })
+  @ApiConflictResponse({
+    description:
+      'Collided with a concurrent change; nothing was erased (code: TRANSACTION_CONFLICT).',
+  })
   async erase(
     @Param('id', uuidParamPipe('INVALID_USER_ID', 'Malformed user id.'))
     id: string,
@@ -49,6 +57,13 @@ export class UserErasureController {
     } catch (error) {
       if (error instanceof UserNotFoundError) {
         throw new NotFoundException(error.message);
+      }
+      if (error instanceof TransactionConflictError) {
+        throw buildCodedError<UserErrorCode>(
+          HttpStatus.CONFLICT,
+          error.message,
+          'TRANSACTION_CONFLICT',
+        );
       }
       throw error;
     }

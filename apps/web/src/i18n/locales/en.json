@@ -844,7 +844,7 @@
       "title": "How long we keep it",
       "account": "Account and registered signature: while the account is active and up to {{period}} after it is deactivated. Deactivating the account does not erase its data automatically.",
       "reviews": "Completed reviews, with the name, email and signature of the person who performed them and their photos: {{period}}. The regulations require keeping these records for at least five years.",
-      "drafts": "Draft reviews, with their photos: until you complete or discard them.",
+      "drafts": "Draft reviews, with their photos: until you complete or discard them, or your account data is erased.",
       "session": "Session: ends after {{idle}} without using the app and, at most, {{max}} after you sign in.",
       "passwordReset": "Password reset link: valid for 30 minutes.",
       "attempts": "Attempt counters: they stop counting when the limit ends and are deleted as later attempts happen.",

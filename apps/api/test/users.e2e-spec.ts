@@ -27,6 +27,7 @@ import {
   type MaintenanceCompanyLookup,
 } from '../src/modules/users/application/ports/maintenance-company-lookup.port';
 import type { ManagerCapability } from '../src/modules/users/domain/manager-capability';
+import { TransactionConflictError } from '../src/modules/users/domain/errors/transaction-conflict.error';
 import {
   USER_DATA_ERASER,
   type UserDataEraser,
@@ -79,10 +80,16 @@ class InMemoryMaintenanceCompanyLookup implements MaintenanceCompanyLookup {
 // prisma-user-data-eraser.adapter.integration.spec.ts against a real Postgres.
 class FakeUserDataEraser implements UserDataEraser {
   readonly erasedIds: string[] = [];
+  failNext: Error | null = null;
 
   constructor(private readonly users: InMemoryUserRepository) {}
 
   erase(userId: string): Promise<string[] | null> {
+    if (this.failNext) {
+      const error = this.failNext;
+      this.failNext = null;
+      return Promise.reject(error);
+    }
     if (
       !this.users.storedUser(userId)?.isDeleted ||
       this.erasedIds.includes(userId)
@@ -1598,6 +1605,17 @@ describe('Users (e2e)', () => {
       expect(eraser.erasedIds).toEqual([deactivatedId]);
 
       await agent.delete(`/users/${deactivatedId}/personal-data`).expect(404);
+    });
+
+    it('answers 409 TRANSACTION_CONFLICT when the erasure collides with another change', async () => {
+      const agent = await loginAgent(app, adminEmail);
+      eraser.failNext = new TransactionConflictError();
+
+      const response = await agent
+        .delete(`/users/${deactivatedId}/personal-data`)
+        .expect(409);
+
+      expect(response.body).toMatchObject({ code: 'TRANSACTION_CONFLICT' });
     });
 
     it('answers 404 for an active or unknown user and 400 for a malformed id', async () => {

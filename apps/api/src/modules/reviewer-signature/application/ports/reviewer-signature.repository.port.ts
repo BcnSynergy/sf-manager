@@ -5,7 +5,8 @@ export interface ReviewerSignatureRepository {
   findByUserId(userId: string): Promise<ReviewerSignature | null>;
 
   // Records `storageKey` as the user's signature, creating or replacing the
-  // row, and resolves it with the time of this write as `updatedAt`.
+  // row, and resolves it with the time of this write as `updatedAt`. Rejects
+  // with UserNotActiveError when the user was deactivated meanwhile.
   save(userId: string, storageKey: string): Promise<ReviewerSignature>;
 
   // EN-243: the subset of `storageKeys` that some user's signature row

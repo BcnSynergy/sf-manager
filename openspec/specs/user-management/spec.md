@@ -518,7 +518,12 @@ their frozen performer name and email, signature copy, photos and document
 stay as they were (ADR-010). The review history's `performedByEmail`, which
 is read from the user's row, becomes the placeholder.
 
-All the database changes MUST happen together or not at all. A file that
+Data of that user that a request still running would store after the erasure
+(a signature, a draft) MUST be refused with 401.
+
+All the database changes MUST happen together or not at all. When the erasure
+collides with a concurrent change, the system MUST change nothing and answer
+409 with code `TRANSACTION_CONFLICT`, so that it can be repeated. A file that
 cannot be deleted MUST be logged and MUST NOT undo the erasure or fail the
 request. The erased email MUST be free for a new account.
 
@@ -558,6 +563,12 @@ user, to an active user, or to a user whose data was already erased.
 - GIVEN an erasure during which a database write fails
 - WHEN the request ends
 - THEN the user and all their data MUST be as before
+
+#### Scenario: A signature still being uploaded
+
+- GIVEN a technician whose signature upload is still running
+- WHEN a `SYSTEM_ADMIN` deactivates them and erases their personal data before it ends
+- THEN the upload MUST get 401 and its image MUST NOT be stored
 
 #### Scenario: Non-admin caller cannot erase
 

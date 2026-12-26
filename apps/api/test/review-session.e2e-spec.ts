@@ -51,6 +51,7 @@ import {
   USER_DIRECTORY,
   type UserDirectory,
 } from '../src/modules/review-session/application/ports/user-directory.port';
+import { UserNotActiveError } from '../src/modules/users/domain/errors/user-not-active.error';
 import { User } from '../src/modules/users/domain/user.entity';
 import { InMemoryUserRepository } from '../src/modules/users/application/use-cases/testing/in-memory-user.repository';
 import type { Role } from '../src/modules/users/domain/role';
@@ -477,7 +478,15 @@ describe('Review Sessions (e2e)', () => {
 
       const technicianAgent = await loginAgent(built.app, technicianEmail);
 
-      // OPEN
+      // OPEN — refused when the user was deactivated meanwhile (TD-63)
+      jest
+        .spyOn(built.sessionRepository, 'create')
+        .mockRejectedValueOnce(new UserNotActiveError());
+      await technicianAgent
+        .post('/review-sessions')
+        .send({ communityId: community.id, templateId: template.id })
+        .expect(401);
+
       const session = await openSession(
         technicianAgent,
         community.id,

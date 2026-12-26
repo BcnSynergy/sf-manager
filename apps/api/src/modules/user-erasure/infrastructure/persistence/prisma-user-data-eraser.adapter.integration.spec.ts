@@ -1,7 +1,13 @@
 import 'dotenv/config';
 import { randomInt, randomUUID } from 'node:crypto';
+import { Prisma } from '@prisma/client';
 import { UuidV7IdGenerator } from '../../../../shared/infrastructure/id/uuid-v7.id-generator';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
+import { ReviewSession } from '../../../review-session/domain/review-session.entity';
+import { PrismaReviewSessionRepository } from '../../../review-session/infrastructure/persistence/prisma-review-session.repository';
+import { PrismaReviewerSignatureRepository } from '../../../reviewer-signature/infrastructure/persistence/prisma-reviewer-signature.repository';
+import { TransactionConflictError } from '../../../users/domain/errors/transaction-conflict.error';
+import { UserNotActiveError } from '../../../users/domain/errors/user-not-active.error';
 import { PrismaUserRepository } from '../../../users/infrastructure/persistence/prisma-user.repository';
 import { PrismaUserDataEraser } from './prisma-user-data-eraser.adapter';
 
@@ -250,6 +256,142 @@ describe('PrismaUserDataEraser (integration)', () => {
 
     expect(results.filter((files) => files === null)).toHaveLength(1);
     expect(results.find((files) => files !== null)).toHaveLength(2);
+  });
+
+  // A request that passed authentication before the deactivation.
+  const lateDraftOf = (userId: string) =>
+    new PrismaReviewSessionRepository(otherPrisma).create(
+      new ReviewSession({
+        id: ids.generate(),
+        communityId,
+        templateId,
+        performedById: userId,
+        status: 'draft',
+        startedAt: NOW,
+        completedAt: null,
+        performedByCompanyId: null,
+      }),
+    );
+  const lateSignatureOf = (userId: string) =>
+    new PrismaReviewerSignatureRepository(otherPrisma).save(
+      userId,
+      'signatures/late.png',
+    );
+
+  // Runs `during` while a transaction that has locked rows with `lock` is
+  // still open, and commits it once `during` waits for it.
+  const whileLocked = async <T>(
+    lock: (tx: Prisma.TransactionClient) => Promise<unknown>,
+    during: () => Promise<T>,
+  ): Promise<T> => {
+    let started: Promise<T> | undefined;
+    await otherPrisma.$transaction(async (tx) => {
+      await lock(tx);
+      started = during();
+      started.catch(() => undefined);
+      await waitForBlockedQuery();
+    });
+    return started as Promise<T>;
+  };
+  const waitForBlockedQuery = async () => {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const [{ blocked }] = await prisma.$queryRaw<
+        Array<{ blocked: boolean }>
+      >`SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0) AS "blocked"`;
+      if (blocked) return;
+      await new Promise((done) => setTimeout(done, 20));
+    }
+    throw new Error('No query waited for the lock');
+  };
+
+  it('refuses a signature and a draft from a request still running after the erasure', async () => {
+    const target = await createUserWithData(NOW);
+    await eraser.erase(target.id, NOW);
+
+    await expect(lateSignatureOf(target.id)).rejects.toBeInstanceOf(
+      UserNotActiveError,
+    );
+    await expect(lateDraftOf(target.id)).rejects.toBeInstanceOf(
+      UserNotActiveError,
+    );
+
+    const after = await snapshot(target.id);
+    expect(after.signature).toBeNull();
+    expect(after.sessions.map(({ id }) => id)).toEqual([target.completed.id]);
+  });
+
+  it('refuses a signature that was waiting while the user was deactivated', async () => {
+    const target = await createUserWithData(null);
+
+    await expect(
+      whileLocked(
+        (tx) =>
+          tx.user.update({
+            where: { id: target.id },
+            data: { deletedAt: NOW },
+          }),
+        () =>
+          new PrismaReviewerSignatureRepository(prisma).save(
+            target.id,
+            'signatures/late.png',
+          ),
+      ),
+    ).rejects.toBeInstanceOf(UserNotActiveError);
+  });
+
+  it('keeps a draft whose completion commits first', async () => {
+    const target = await createUserWithData(NOW);
+
+    const files = await whileLocked(
+      (tx) =>
+        tx.reviewSession.update({
+          where: { id: target.draft.id },
+          data: {
+            status: 'completed',
+            completedAt: NOW,
+            signatureStorageKey: `review-signatures/${target.draft.id}.png`,
+            performerName: 'Ana Garcia',
+            performerEmail: 'ana@example.com',
+          },
+        }),
+      () => eraser.erase(target.id, NOW),
+    );
+
+    expect(files).toEqual([target.signatureKey]);
+    const after = await snapshot(target.id);
+    expect(after.sessions.map(({ status }) => status)).toEqual([
+      'completed',
+      'completed',
+    ]);
+    await expect(
+      prisma.reviewPhoto.count({
+        where: { storageKey: target.draft.photoKey },
+      }),
+    ).resolves.toBe(1);
+  });
+
+  it('reports a conflict, with nothing changed, when it deadlocks with a token refresh', async () => {
+    const target = await createUserWithData(NOW);
+    const before = await snapshot(target.id);
+    const failing = prisma.$extends({
+      query: {
+        refreshToken: {
+          deleteMany: () =>
+            Promise.reject(
+              new Prisma.PrismaClientKnownRequestError('deadlock', {
+                code: 'P2034',
+                clientVersion: 'test',
+              }),
+            ),
+        },
+      },
+    }) as unknown as PrismaService;
+
+    await expect(
+      new PrismaUserDataEraser(failing).erase(target.id, NOW),
+    ).rejects.toBeInstanceOf(TransactionConflictError);
+
+    await expect(snapshot(target.id)).resolves.toEqual(before);
   });
 
   it('changes nothing when a step fails', async () => {

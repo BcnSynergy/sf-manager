@@ -844,7 +844,7 @@
       "title": "Quant de temps les conservem",
       "account": "Compte i signatura registrada: mentre el compte estigui actiu i fins a {{period}} després de desactivar-lo. Desactivar el compte no n'esborra les dades automàticament.",
       "reviews": "Revisions completades, amb el nom, el correu electrònic i la signatura de qui les ha fet i les seves fotos: {{period}}. La normativa exigeix conservar aquesta documentació almenys cinc anys.",
-      "drafts": "Esborranys de revisió, amb les seves fotos: fins que els completis o els descartis.",
+      "drafts": "Esborranys de revisió, amb les seves fotos: fins que els completis o els descartis, o s'esborrin les dades del teu compte.",
       "session": "Sessió: s'acaba després de {{idle}} sense fer servir l'aplicació i, com a màxim, {{max}} després d'iniciar-la.",
       "passwordReset": "Enllaç per restablir la contrasenya: vàlid durant 30 minuts.",
       "attempts": "Comptadors d'intents: deixen de comptar quan acaba el límit i s'esborren amb els intents posteriors.",

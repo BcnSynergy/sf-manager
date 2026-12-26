@@ -1,19 +1,44 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { discardDraftInTransaction } from '../../../review-session/infrastructure/persistence/prisma-review-photo.repository';
+import { TransactionConflictError } from '../../../users/domain/errors/transaction-conflict.error';
 import type { UserDataEraser } from '../../application/ports/user-data-eraser.port';
 
 const ERASED_FULL_NAME = 'Erased user';
+// Prisma's code for a transaction Postgres aborted, a deadlock included.
+const TRANSACTION_ABORTED = 'P2034';
 
 // One transaction across the tables of several modules, so an erasure never
 // stops halfway. The conditional UPDATE runs first: it locks the user's row,
-// so a concurrent erasure waits and then matches no row, and it is the same
-// lock order as PrismaPasswordResetTokenStore (user row, then token rows).
+// so a concurrent erasure waits and then matches no row, and a signature or
+// draft still being stored (lockActiveUser) either commits before and is
+// deleted here, or is refused. PrismaPasswordResetTokenStore locks in the same
+// order (user row, then token rows). A token refresh locks its token first, so
+// the two can deadlock: Postgres aborts one, and an aborted erasure changes
+// nothing and can be repeated.
 @Injectable()
 export class PrismaUserDataEraser implements UserDataEraser {
   constructor(private readonly prisma: PrismaService) {}
 
   async erase(userId: string, at: Date): Promise<string[] | null> {
+    try {
+      return await this.eraseInTransaction(userId, at);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === TRANSACTION_ABORTED
+      ) {
+        throw new TransactionConflictError();
+      }
+      throw error;
+    }
+  }
+
+  private eraseInTransaction(
+    userId: string,
+    at: Date,
+  ): Promise<string[] | null> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.user.updateMany({
         where: { id: userId, deletedAt: { not: null }, erasedAt: null },

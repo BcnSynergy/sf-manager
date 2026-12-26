@@ -552,6 +552,20 @@ docker compose -f docker-compose.prod.yml --env-file prod.env \
   run --rm backup once
 ```
 
+**Before restoring, save the list of erased users.** A restore brings back the
+personal data that was erased after the dump was taken, and it replaces this
+list too. The ids alone do not identify anybody:
+
+```sh
+docker compose -f docker-compose.prod.yml --env-file prod.env exec -T postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, \"erasedAt\" FROM \"User\" WHERE \"erasedAt\" IS NOT NULL"' \
+  > erased-users.txt
+```
+
+If the server may be lost, keep a copy of that list elsewhere and update it
+after each erasure. Until they expire, the backups and off-site copies taken
+before an erasure still hold the erased data.
+
 Restore one. This replaces everything in the database with the dump, and
 the uploaded files with the archive of the same timestamp, so stop the API
 first and start it again afterwards; it applies any migrations newer than
@@ -574,23 +588,25 @@ docker compose -f docker-compose.prod.yml --env-file prod.env \
 docker compose -f docker-compose.prod.yml --env-file prod.env start api
 ```
 
-**A restore brings back the personal data that was erased after that dump was
-taken.** Before restoring, save the list of erased users; the ids alone do not
-identify anybody:
+Then erase again what the restore brought back:
 
-```sh
-docker compose -f docker-compose.prod.yml --env-file prod.env exec postgres \
-  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT id, \"erasedAt\" FROM \"User\" WHERE \"erasedAt\" IS NOT NULL"'
-```
+1. Once the API has started (it adds any missing column), run the list command
+   above again, but save it as `erased-users-now.txt`: the same name would
+   overwrite the old list. Every id of the old list that is missing from the
+   new one has to be erased again.
+2. Look up the email of each of those ids; the command asks for the id. No
+   result means that the dump does not have that user: nothing to do.
 
-After the restore, run the same query. Every id that is missing from the new
-list has to be erased again: find its email with
-`SELECT email FROM "User" WHERE id = '<id>'`, then use **Users** ›
-**Deactivated users** › **Erase personal data** (if the dump is older than the
-deactivation, deactivate the user first). An id that the dump does not have at
-all needs nothing. If the server may be lost, keep a copy of that list
-elsewhere and update it after each erasure. Until they expire, the backups and
-off-site copies taken before an erasure still hold the erased data.
+   ```sh
+   read -r -p 'User id: ' ERASED_ID
+   echo "SELECT email, \"deletedAt\" FROM \"User\" WHERE id = '$ERASED_ID'" |
+     docker compose -f docker-compose.prod.yml --env-file prod.env exec -T postgres \
+     sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+   ```
+
+3. Use **Users** › **Deactivated users** › **Erase personal data**. If
+   `deletedAt` is empty, the dump is older than the deactivation: deactivate
+   the user first.
 
 On a new server, put the dumps and archives in `backups/`, run only the
 restore command (it starts Postgres but not the API or the daily backups),

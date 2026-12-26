@@ -47,7 +47,7 @@ describe('PrivacyPage', () => {
       'does not erase its data automatically',
       'and their photos: 6 years.',
       'ends after 8 hours without using the app and, at most, 7 days after',
-      'Draft reviews, with their photos: until you complete or discard them.',
+      'Draft reviews, with their photos: until you complete or discard them, or your account data is erased.',
       'Attempt counters: they stop counting when the limit ends and are deleted as later attempts happen.',
       'operating logs. Also counters that limit attempts to sign in, renew the session and reset the password, which are stored under a code instead of your email or IP address.',
       'show the name or email of the person who performed the review',
