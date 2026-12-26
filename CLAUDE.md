@@ -31,11 +31,10 @@ actively, not just as background context:
 
 ## Keeping `openspec/specs/` Current
 
-Every task follows the global ODD (Organic Driven Development) workflow;
-the older SDD tooling is gone. `openspec/specs/` is the living
-specification of what the system does, and ODD work keeps it current.
-`openspec/changes/archive/` is the record of the SDD changes; add nothing
-there.
+Every task follows the global ODD (Organic Driven Development) workflow.
+`openspec/specs/` is the living specification of what the system does, and
+ODD work keeps it current. `openspec/changes/archive/` is a historical
+record; add nothing there.
 
 At the start of every task that will change code, after the minimal
 exploration needed to classify it and before the first write, answer the
@@ -105,8 +104,7 @@ Rules:
 
 ## Git & PR Conventions
 
-Established across the `auth-minimal-skeleton`, `user-management-roles`,
-and `community` PR chains — do not re-derive or improvise these:
+Use these conventions as written:
 
 - **Branch naming**: `<change-name>/<NN>-<slug>` (e.g.
   `community/07-soft-delete-cascade`), one branch per PR in a change's
@@ -181,7 +179,7 @@ test-verified, say so explicitly.
 - Change rows in the dev database (`sfmanager`) directly only with the
   user's OK, and restore them afterwards. Get their explicit OK before
   attempting `prisma migrate reset`; the `verify` skill has the procedure.
-- **Dev-DB pollution**: each `npm run test:integration` run gets its own
-  freshly created, uniquely named database and never touches `sfmanager`.
-  Running the full integration suite, including concurrently in several
-  terminals, is safe and routine.
+- **Dev-DB pollution**: each `npm run test:integration -w apps/api` run
+  gets its own freshly created, uniquely named database and never touches
+  `sfmanager`. Running the full integration suite, including concurrently in
+  several terminals, is safe and routine.
