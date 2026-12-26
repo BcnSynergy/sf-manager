@@ -37,7 +37,8 @@
       "deactivateConfirmTitle": "Desactivar usuario",
       "deactivateConfirmMessage": "Este usuario ya no podrá iniciar sesión. Esta acción no se puede deshacer.",
       "createLink": "Nuevo usuario",
-      "editLink": "Editar"
+      "editLink": "Editar",
+      "deactivatedLink": "Usuarios desactivados"
     },
     "create": {
       "title": "Nuevo usuario",
@@ -84,6 +85,17 @@
       "maintenanceCompanyManager": "Gestor de empresa de mantenimiento",
       "maintenanceTechnician": "Técnico de mantenimiento",
       "communityRepresentative": "Representante de la comunidad"
+    },
+    "deactivated": {
+      "title": "Usuarios desactivados",
+      "loading": "Cargando usuarios desactivados...",
+      "empty": "No hay usuarios desactivados con datos personales por borrar.",
+      "columnName": "Nombre completo",
+      "columnDeactivatedAt": "Fecha de desactivación",
+      "erase": "Borrar datos personales",
+      "eraseConfirmTitle": "Borrar datos personales",
+      "eraseConfirmMessage": "Se borrarán para siempre el nombre, el correo electrónico, la firma y los borradores de revisión de {{email}}. Las revisiones completadas se conservan, con el nombre y la firma con que se firmaron. Esta acción no se puede deshacer.",
+      "notFound": "Los datos personales de este usuario ya se han borrado."
     }
   },
   "community": {

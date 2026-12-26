@@ -24,6 +24,11 @@ vi.mock('./pages/HomePage', () => ({
 vi.mock('./pages/UsersListPage', () => ({
   UsersListPage: () => <div data-testid="page-stub-UsersListPage">UsersListPage</div>,
 }));
+vi.mock('./pages/DeactivatedUsersPage', () => ({
+  DeactivatedUsersPage: () => (
+    <div data-testid="page-stub-DeactivatedUsersPage">DeactivatedUsersPage</div>
+  ),
+}));
 vi.mock('./pages/UserCreatePage', () => ({
   UserCreatePage: () => <div data-testid="page-stub-UserCreatePage">UserCreatePage</div>,
 }));

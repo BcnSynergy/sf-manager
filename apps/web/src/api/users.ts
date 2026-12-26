@@ -75,6 +75,24 @@ export function updateUser(id: string, payload: UpdateUserPayload): Promise<User
   });
 }
 
+// Mirrors apps/api's DeactivatedUserResponseDto (TD-63).
+export type DeactivatedUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: Role;
+  deactivatedAt: string;
+};
+
+export function listDeactivatedUsers(): Promise<DeactivatedUser[]> {
+  return apiFetch<DeactivatedUser[]>('/users/deactivated');
+}
+
+// 204 No Content on success. Cannot be undone.
+export function eraseUserData(id: string): Promise<undefined> {
+  return apiFetch<undefined>(`/users/${id}/personal-data`, { method: 'DELETE' });
+}
+
 // 204 No Content on success (design.md Data Flow — deactivate).
 export function deactivateUser(id: string): Promise<undefined> {
   return apiFetch<undefined>(`/users/${id}`, { method: 'DELETE' });

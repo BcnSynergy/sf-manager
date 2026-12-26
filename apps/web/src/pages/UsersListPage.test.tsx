@@ -104,6 +104,17 @@ describe('UsersListPage', () => {
     expect(await screen.findByTestId('users-list-empty')).toBeInTheDocument();
   });
 
+  it('links to the deactivated users page', async () => {
+    mockedListUsers.mockResolvedValue([admin]);
+
+    renderPage();
+
+    expect(await screen.findByTestId('users-list-deactivated-link')).toHaveAttribute(
+      'href',
+      '/users/deactivated',
+    );
+  });
+
   it('shows an error state (not blank or loading) when the list request fails', async () => {
     mockedListUsers.mockRejectedValue(new ApiError(0));
 

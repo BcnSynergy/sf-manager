@@ -23,7 +23,7 @@ function lazyPage(load: () => Promise<ComponentType>) {
   return { element: <Page />, load };
 }
 
-// nav-menu/design.md Decision 1: the 32 authenticated routes are declared
+// nav-menu/design.md Decision 1: the authenticated routes are declared
 // once, here, and App.tsx's <Routes> tree is generated FROM this table by
 // .map() — not hand-copied into a parallel array. Each entry keeps the
 // ordering comment that used to sit above its <Route> in App.tsx, verbatim,
@@ -42,6 +42,11 @@ export const AUTHENTICATED_ROUTES: readonly AuthenticatedRoute[] = [
   {
     path: '/users/new',
     ...lazyPage(() => import('../pages/UserCreatePage').then((m) => m.UserCreatePage)),
+    allowedRoles: ['SYSTEM_ADMIN'],
+  },
+  {
+    path: '/users/deactivated',
+    ...lazyPage(() => import('../pages/DeactivatedUsersPage').then((m) => m.DeactivatedUsersPage)),
     allowedRoles: ['SYSTEM_ADMIN'],
   },
   {

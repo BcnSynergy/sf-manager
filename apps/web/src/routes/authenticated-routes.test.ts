@@ -32,6 +32,7 @@ import { ReviewSessionsPage } from '../pages/ReviewSessionsPage';
 import { ReviewTemplateCreatePage } from '../pages/ReviewTemplateCreatePage';
 import { ReviewTemplateDetailPage } from '../pages/ReviewTemplateDetailPage';
 import { ReviewTemplatesListPage } from '../pages/ReviewTemplatesListPage';
+import { DeactivatedUsersPage } from '../pages/DeactivatedUsersPage';
 import { UserCreatePage } from '../pages/UserCreatePage';
 import { UserEditPage } from '../pages/UserEditPage';
 import { UsersListPage } from '../pages/UsersListPage';
@@ -52,6 +53,11 @@ const EXPECTED_ROUTES: {
   { path: '/', allowedRoles: undefined, elementType: HomePage },
   { path: '/users', allowedRoles: ['SYSTEM_ADMIN'], elementType: UsersListPage },
   { path: '/users/new', allowedRoles: ['SYSTEM_ADMIN'], elementType: UserCreatePage },
+  {
+    path: '/users/deactivated',
+    allowedRoles: ['SYSTEM_ADMIN'],
+    elementType: DeactivatedUsersPage,
+  },
   { path: '/users/:id/edit', allowedRoles: ['SYSTEM_ADMIN'], elementType: UserEditPage },
   { path: '/communities', allowedRoles: ['SYSTEM_ADMIN'], elementType: CommunitiesListPage },
   {
@@ -223,8 +229,8 @@ const EXPECTED_ROUTES: {
 ];
 
 describe('AUTHENTICATED_ROUTES', () => {
-  it('has exactly 33 entries', () => {
-    expect(AUTHENTICATED_ROUTES).toHaveLength(33);
+  it('has exactly 34 entries', () => {
+    expect(AUTHENTICATED_ROUTES).toHaveLength(34);
   });
 
   it('matches path, allowedRoles and paired page component exactly, in order', async () => {
@@ -250,7 +256,7 @@ describe('AUTHENTICATED_ROUTES', () => {
     );
 
     expect(source).not.toMatch(/^import[^;]*from '\.\.\/pages\//m);
-    expect(source.match(/import\('\.\.\/pages\//g)).toHaveLength(33);
+    expect(source.match(/import\('\.\.\/pages\//g)).toHaveLength(34);
   });
 
   // TD-8: the same holds for /login, declared in App.tsx outside this table.

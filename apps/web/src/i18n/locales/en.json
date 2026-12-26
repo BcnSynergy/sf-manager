@@ -37,7 +37,8 @@
       "deactivateConfirmTitle": "Deactivate user",
       "deactivateConfirmMessage": "This user will no longer be able to sign in. This cannot be undone.",
       "createLink": "New user",
-      "editLink": "Edit"
+      "editLink": "Edit",
+      "deactivatedLink": "Deactivated users"
     },
     "create": {
       "title": "New user",
@@ -84,6 +85,17 @@
       "maintenanceCompanyManager": "Maintenance company manager",
       "maintenanceTechnician": "Maintenance technician",
       "communityRepresentative": "Community representative"
+    },
+    "deactivated": {
+      "title": "Deactivated users",
+      "loading": "Loading deactivated users...",
+      "empty": "No deactivated users with personal data to erase.",
+      "columnName": "Full name",
+      "columnDeactivatedAt": "Deactivated on",
+      "erase": "Erase personal data",
+      "eraseConfirmTitle": "Erase personal data",
+      "eraseConfirmMessage": "The name, email, signature and draft reviews of {{email}} will be erased for good. Completed reviews are kept, with the name and signature they were signed with. This cannot be undone.",
+      "notFound": "The personal data of this user has already been erased."
     }
   },
   "community": {

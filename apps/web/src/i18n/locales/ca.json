@@ -37,7 +37,8 @@
       "deactivateConfirmTitle": "Desactivar usuari",
       "deactivateConfirmMessage": "Aquest usuari ja no podrà iniciar sessió. Aquesta acció no es pot desfer.",
       "createLink": "Usuari nou",
-      "editLink": "Edita"
+      "editLink": "Edita",
+      "deactivatedLink": "Usuaris desactivats"
     },
     "create": {
       "title": "Usuari nou",
@@ -84,6 +85,17 @@
       "maintenanceCompanyManager": "Gestor d'empresa de manteniment",
       "maintenanceTechnician": "Tècnic de manteniment",
       "communityRepresentative": "Representant de la comunitat"
+    },
+    "deactivated": {
+      "title": "Usuaris desactivats",
+      "loading": "Carregant usuaris desactivats...",
+      "empty": "No hi ha usuaris desactivats amb dades personals per esborrar.",
+      "columnName": "Nom complet",
+      "columnDeactivatedAt": "Data de desactivació",
+      "erase": "Esborrar dades personals",
+      "eraseConfirmTitle": "Esborrar dades personals",
+      "eraseConfirmMessage": "S'esborraran per sempre el nom, el correu electrònic, la signatura i els esborranys de revisió de {{email}}. Les revisions completades es conserven, amb el nom i la signatura amb què es van signar. Aquesta acció no es pot desfer.",
+      "notFound": "Les dades personals d'aquest usuari ja s'han esborrat."
     }
   },
   "community": {

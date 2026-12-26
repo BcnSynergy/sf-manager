@@ -4,8 +4,8 @@
 
 The `SYSTEM_ADMIN`-gated web surface for managing users: route
 gating, active-user list, create form, edit form, confirmed
-deactivation, self-action guards, and the API-error →
-localized-message contract. Validates the existing `users` API
+deactivation, the erasure of a deactivated user's personal data,
+self-action guards, and the API-error → localized-message contract. Validates the existing `users` API
 against a real consumer (ADR-006 course-correction slice). No
 pagination/filtering/search, bulk actions, avatars, self-service
 password flows, restore of deactivated users, or audit-log UI
@@ -411,6 +411,41 @@ Keyboard focus follows `web-focus-management`.
 - GIVEN the `SYSTEM_ADMIN` is viewing their own row in the list
 - WHEN they look for the deactivate action
 - THEN it MUST be unavailable (hidden or disabled) on that row
+
+### Requirement: Erase a Deactivated User's Personal Data
+
+The users list MUST link to a deactivated users page, restricted like the
+rest of the `/users` section. The page MUST show each deactivated user whose
+data has not been erased, with their full name, email, role and deactivation
+date, and MUST have distinct loading, empty and error states.
+
+The page MUST let a `SYSTEM_ADMIN` erase a user's personal data only after an
+explicit confirmation that names the user's email, says what is erased and
+what is kept, and says that it cannot be undone. On success that user's row
+MUST disappear. When the API answers 404, the page MUST say that the data was
+already erased, and the row MUST disappear too. After any other failure the
+mapped error MUST be shown and the row MUST stay. While an erasure is
+running, that row's button MUST be disabled; other rows are not affected.
+Keyboard focus follows `web-focus-management`. (Added by TD-63.)
+
+#### Scenario: Confirmed erasure removes the row
+
+- GIVEN two deactivated users are listed
+- WHEN the `SYSTEM_ADMIN` starts the erasure of one and confirms it
+- THEN that user's row MUST disappear and the other MUST stay
+- AND keyboard focus MUST be on the page heading, unless the user has moved to another control
+
+#### Scenario: Cancelling erases nothing
+
+- GIVEN the confirmation for a user is open
+- WHEN the `SYSTEM_ADMIN` cancels it
+- THEN no request MUST be sent and the row MUST stay
+
+#### Scenario: The data was already erased
+
+- GIVEN the page still lists a user whose data another admin has erased
+- WHEN the `SYSTEM_ADMIN` confirms the erasure and the API answers 404
+- THEN the page MUST say that the data was already erased and the row MUST disappear
 
 ### Requirement: Cause-Specific Error Messaging
 
