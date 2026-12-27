@@ -530,6 +530,7 @@
       "loadError": "The photos could not be loaded.",
       "empty": "No photos yet.",
       "addLabel": "Add photo",
+      "guidance": "Photograph only the element and its immediate surroundings. Keep people, number plates and the inside of homes out of the picture.",
       "uploading": "Uploading photo...",
       "alt": "Photo {{number}}",
       "removeLabel": "Remove photo",

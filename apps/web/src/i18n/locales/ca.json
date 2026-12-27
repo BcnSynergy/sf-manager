@@ -530,6 +530,7 @@
       "loadError": "No s'han pogut carregar les fotos.",
       "empty": "Encara no hi ha fotos.",
       "addLabel": "Afegeix una foto",
+      "guidance": "Fotografia només l'element i el seu entorn immediat. Evita que hi surtin persones, matrícules o l'interior d'habitatges.",
       "uploading": "Pujant la foto...",
       "alt": "Foto {{number}}",
       "removeLabel": "Elimina la foto",
