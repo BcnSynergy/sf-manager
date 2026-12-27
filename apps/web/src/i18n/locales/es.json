@@ -530,6 +530,7 @@
       "loadError": "No se han podido cargar las fotos.",
       "empty": "Todavía no hay fotos.",
       "addLabel": "Añadir foto",
+      "guidance": "Fotografía solo el elemento y su entorno inmediato. Evita que salgan personas, matrículas o el interior de viviendas.",
       "uploading": "Subiendo foto...",
       "alt": "Foto {{number}}",
       "removeLabel": "Eliminar foto",

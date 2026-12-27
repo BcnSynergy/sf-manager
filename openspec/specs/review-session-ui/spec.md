@@ -338,8 +338,12 @@ as JPEG at quality 0.8, which also drops its metadata (GPS included). A
 photo is uploaded as soon as it is chosen, separately from saving the
 answers. The element's photos MUST be shown as thumbnails, each linking to
 the full photo, and each MUST be removable while the session is a draft,
-after a confirmation. At 3 photos the add control MUST give way to a note
-that the maximum is reached. On the element view of a `completed` session
+after a confirmation. While the add control is offered, a short text beside
+it MUST tell the performer to photograph only the element and its immediate
+surroundings, and to keep people, number plates and the inside of homes out
+of the picture; assistive technology MUST read it as the control's
+description. At 3 photos the add control MUST give way to a note that the
+maximum is reached. On the element view of a `completed` session
 the photos MUST be shown read-only, with no add or remove control. Loading,
 empty and error states MUST be distinct, and errors MUST branch on status
 and code only.
@@ -357,11 +361,18 @@ and code only.
 - WHEN its file input is inspected
 - THEN it MUST accept images and carry `capture="environment"`
 
+#### Scenario: The performer is told what not to photograph
+
+- GIVEN the performer can add a photo to an element of a draft session
+- WHEN the photo section is rendered
+- THEN the text on what to photograph and what to keep out MUST be shown in the user's language, before any photo is taken
+- AND it MUST be the add control's accessible description
+
 #### Scenario: The limit replaces the add control
 
 - GIVEN the element has 3 photos in the session
 - WHEN the photo section is rendered
-- THEN no add control MUST be offered, and a note MUST say the maximum is reached
+- THEN no add control and no text on what to photograph MUST be shown, and a note MUST say the maximum is reached
 
 #### Scenario: A photo is removed after confirmation
 

@@ -23,6 +23,8 @@ export const MAX_PHOTOS_PER_ELEMENT = 3;
 
 const HTTP_PAYLOAD_TOO_LARGE = 413;
 
+const GUIDANCE_ID = 'review-photos-guidance';
+
 type Props = {
   sessionId: string;
   elementId: string;
@@ -206,6 +208,11 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
       {error && (
         <Alert key={errorAlertKey} tone="danger" testId="review-photos-error" message={t(error)} />
       )}
+      {canAdd && (
+        <p id={GUIDANCE_ID} className="sf-field-hint" data-testid="review-photos-guidance">
+          {t('reviewSession.photos.guidance')}
+        </p>
+      )}
       {!readOnly && loadState === 'loaded' && (
         <div className="sf-actions">
           {canAdd ? (
@@ -224,6 +231,7 @@ export function ReviewPhotosSection({ sessionId, elementId, readOnly }: Props) {
                 className="sf-btn"
                 onClick={() => inputRef.current?.click()}
                 disabled={busy}
+                aria-describedby={GUIDANCE_ID}
                 data-testid="review-photos-add"
               >
                 {t('reviewSession.photos.addLabel')}

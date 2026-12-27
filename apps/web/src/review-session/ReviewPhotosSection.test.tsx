@@ -101,6 +101,43 @@ describe('ReviewPhotosSection', () => {
     expect(screen.queryByTestId('review-photos-empty')).not.toBeInTheDocument();
   });
 
+  // TD-64, spec review-session-ui "Element Photos".
+  it.each([
+    [
+      'en',
+      'Photograph only the element and its immediate surroundings. Keep people, number plates and the inside of homes out of the picture.',
+    ],
+    [
+      'es',
+      'Fotografía solo el elemento y su entorno inmediato. Evita que salgan personas, matrículas o el interior de viviendas.',
+    ],
+    [
+      'ca',
+      "Fotografia només l'element i el seu entorn immediat. Evita que hi surtin persones, matrícules o l'interior d'habitatges.",
+    ],
+  ])('tells the performer what not to photograph (%s)', async (locale, text) => {
+    await i18n.changeLanguage(locale);
+    mockedList.mockResolvedValue([]);
+    renderSection();
+
+    expect(await screen.findByTestId('review-photos-guidance')).toHaveTextContent(text);
+    // Read out with the button, before a photo is taken.
+    expect(screen.getByTestId('review-photos-add')).toHaveAccessibleDescription(text);
+  });
+
+  it('shows no photo guidance where no photo can be added', async () => {
+    mockedList.mockResolvedValue([photo('p1'), photo('p2'), photo('p3')]);
+    const { unmount } = renderSection();
+    await screen.findByTestId('review-photos-limit');
+    expect(screen.queryByTestId('review-photos-guidance')).not.toBeInTheDocument();
+    unmount();
+
+    mockedList.mockResolvedValue([photo('p1')]);
+    renderSection(true);
+    await screen.findByTestId('review-photo-p1');
+    expect(screen.queryByTestId('review-photos-guidance')).not.toBeInTheDocument();
+  });
+
   it('replaces Add photo with the limit hint once the element has 3 photos', async () => {
     mockedList.mockResolvedValue([photo('p1'), photo('p2')]);
     mockedCompress.mockResolvedValue(new Blob(['jpeg']));
