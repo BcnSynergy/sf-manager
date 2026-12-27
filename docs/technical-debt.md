@@ -52,15 +52,6 @@ project's Engram memory on 2026-10-09.
   The published periods also need a way to erase what reaches its end
   (TD-63, or an agreed manual procedure), or the notice becomes false.
   Origin: data-protection review, 2026-12-05.
-- **TD-68** (web UI, mobile): on a phone, every page with a table and an
-  actions column is wider than the screen, so a confirmation dialog opens
-  partly outside it and its buttons can be out of reach. Measured on the
-  users list at 390 px in Chrome's phone emulation: the page is 578 px wide.
-  Cause: the visually hidden "Actions" header is absolutely positioned, and
-  `.sf-table-wrap` is not its containing block, so `overflow-x` does not
-  clip it. Fix: `position: relative` on `.sf-table-wrap`; with it the same
-  page measures 390 px. Found while checking TD-63; not checked on a real
-  phone. Evidence: `apps/web/src/index.css` (`.sf-table-wrap`).
 - **TD-63**: the personal data in completed reviews can never be erased.
   Part 1 is done (`td-63-erase-user-data`): a system admin can erase a
   deactivated user's account data, registered signature and drafts. Still
@@ -176,6 +167,14 @@ project's Engram memory on 2026-10-09.
   `security-dev-alerts` triage, 2026-11-09.
 
 ## Resolved
+
+- **TD-68** (web UI, mobile): on a phone, a page with a wide table and an
+  actions column could be wider than the screen, so a confirmation dialog
+  opened partly outside it. The visually hidden "Actions" header is
+  absolutely positioned and `.sf-table-wrap` was not its containing block,
+  so `overflow-x` did not clip it. Resolved by `td-68-table-overflow`
+  (#583): `position: relative` on `.sf-table-wrap`. Found while checking
+  TD-63. Checked at 390 px in Chrome's phone emulation, not on a real phone.
 
 - **TD-53** — Security item, tracked privately.
 

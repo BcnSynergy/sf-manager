@@ -38,4 +38,10 @@ describe('index.css table date rules', () => {
     // The shorthand would also set `overflow-x`.
     expect(declaredValues('.sf-table-wrap', 'overflow')).toEqual([]);
   });
+
+  // TD-68: without it, `overflow-x` does not clip the absolutely positioned
+  // hidden "Actions" header, and the page grows wider than a phone screen.
+  it('makes the table wrap the containing block of its hidden headers', () => {
+    expect(declaredValues('.sf-table-wrap', 'position')).toEqual(['relative']);
+  });
 });
