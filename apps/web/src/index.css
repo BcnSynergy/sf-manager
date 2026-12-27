@@ -501,8 +501,11 @@ code {
 }
 
 /* DataTable: a bordered wrapper that scrolls its table sideways on narrow
-   screens, so the page body never does. */
+   screens, so the page body never does. `position` makes the wrapper the
+   containing block of the absolutely positioned hidden headers, so it clips
+   them too. */
 .sf-table-wrap {
+  position: relative;
   align-self: stretch;
   overflow-x: auto;
   background: var(--surface);
