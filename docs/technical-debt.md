@@ -84,9 +84,9 @@ project's Engram memory on 2026-10-09.
   deployment"), which runs the images CI publishes (EN-91); the `Deploy`
   workflow deploys from CI by hand (EN-185, done in `en-185-ci-deploy`).
 
-- **TD-52**: Ten open Dependabot alerts have no fix inside the ranges
+- **TD-52**: Fifteen open Dependabot alerts have no fix inside the ranges
   their parents allow (rechecked 2026-11-20, 2026-12-05, 2026-12-14,
-  2026-12-22 and, for #86 only, 2026-12-24).
+  2026-12-22 and, for `domutils` only, 2026-12-24 and 2026-12-27).
   Alert #71 (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
   expansion) hits `minimatch`; the fix is in 11.0.1. The latest `eslint`,
   `@eslint/config-array` and `@typescript-eslint/typescript-estree` now ask
@@ -143,7 +143,15 @@ project's Engram memory on 2026-10-09.
   on deeply nested documents) hits `domutils` 3.2.2 in the same lockfile,
   fixed in 4.1.0. It comes from the same `svgo` through `css-select` 6.0.0,
   which asks for `^3.2.2`, so the risk is the same. Dependabot's security
-  update for it failed that day.
+  update for it failed that day. Five more alerts opened the same day hit the
+  same copy, with the same fix and the same blocker (`svgo` 4.1.0 is still
+  the latest): #87 (GHSA-pvqx-4ghw-x6gp, medium) and #90
+  (GHSA-42h4-gpjh-8xhf, high), excessive CPU use on deeply nested or wide
+  documents; #88 (GHSA-5pwf-qwq7-cwxj, medium) and #89 (GHSA-f3vc-4w2g-4762,
+  medium), call stack overflow on deeply nested documents; and #91
+  (GHSA-67qx-9g9r-35qr, high), nested feed items that multiply media objects.
+  The two high ones do not change the risk: nothing in the manual parses
+  untrusted documents with it.
   Until those parents move, Dependabot's security updates for `glob`,
   `minimatch`, `css-what` and `domutils` keep failing; that is expected, not
   a CI fault.
