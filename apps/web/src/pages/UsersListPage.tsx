@@ -218,7 +218,6 @@ export function UsersListPage() {
             <caption className="visually-hidden">{t('users.list.title')}</caption>
             <thead>
               <tr>
-                <th scope="col">{t('users.list.columnId')}</th>
                 <th scope="col">{t('users.list.columnEmail')}</th>
                 <th scope="col">{t('users.list.columnRole')}</th>
                 <th scope="col">{t('users.list.columnCompany')}</th>
@@ -230,7 +229,6 @@ export function UsersListPage() {
             <tbody>
               {users.map((row) => (
                 <tr key={row.id} data-testid={`users-list-row-${row.id}`}>
-                  <td className="sf-data">{row.id}</td>
                   <td>{row.email}</td>
                   <td>{t(mapRoleToLabelKey(row.role))}</td>
                   <td>{resolveCompanyName(row)}</td>

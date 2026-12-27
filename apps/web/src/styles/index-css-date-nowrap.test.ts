@@ -39,6 +39,16 @@ describe('index.css table date rules', () => {
     expect(declaredValues('.sf-table-wrap', 'overflow')).toEqual([]);
   });
 
+  // A solid red button in every row would outweigh the page's primary action;
+  // the solid one stays in the confirmation dialog.
+  it('outlines a danger button inside a table instead of filling it', () => {
+    expect(declaredValues('.sf-table-wrap .sf-btn-danger', 'background')).toEqual([
+      'var(--surface)',
+    ]);
+    expect(declaredValues('.sf-table-wrap .sf-btn-danger', 'color')).toEqual(['var(--danger)']);
+    expect(declaredValues('.sf-btn-danger', 'background')).toEqual(['var(--danger)']);
+  });
+
   // TD-68: without it, `overflow-x` does not clip the absolutely positioned
   // hidden "Actions" header, and the page grows wider than a phone screen.
   it('makes the table wrap the containing block of its hidden headers', () => {

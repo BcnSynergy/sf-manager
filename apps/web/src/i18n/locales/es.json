@@ -29,7 +29,6 @@
       "title": "Usuarios",
       "loading": "Cargando usuarios...",
       "empty": "No hay usuarios activos.",
-      "columnId": "ID",
       "columnEmail": "Correo electrónico",
       "columnRole": "Rol",
       "columnCompany": "Empresa de mantenimiento",

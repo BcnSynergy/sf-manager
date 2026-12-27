@@ -29,7 +29,6 @@
       "title": "Usuaris",
       "loading": "Carregant usuaris...",
       "empty": "No hi ha usuaris actius.",
-      "columnId": "ID",
       "columnEmail": "Correu electrònic",
       "columnRole": "Rol",
       "columnCompany": "Empresa de manteniment",
