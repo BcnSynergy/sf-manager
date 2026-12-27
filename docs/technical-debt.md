@@ -160,8 +160,8 @@ project's Engram memory on 2026-10-09.
 
 - **TD-64**: no policy covered signatures and review photos, which can show
   people, homes or number plates. Nothing told technicians what not to
-  photograph or who may see these files. Resolved by `td-64-photo-guidance`:
-  a text beside "Add photo" says what to photograph and what to keep out
+  photograph or who may see these files. Resolved by `td-64-photo-guidance`
+  (#584): a text beside "Add photo" says what to photograph and what to keep out
   (spec `review-session-ui`, "Element Photos"), and the manual explains it
   together with who sees photos and signatures. How long completed reviews
   keep them is still undecided: TD-63. Origin: data-protection review,
