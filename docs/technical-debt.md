@@ -172,9 +172,9 @@ project's Engram memory on 2026-10-09.
   actions column could be wider than the screen, so a confirmation dialog
   opened partly outside it. The visually hidden "Actions" header is
   absolutely positioned and `.sf-table-wrap` was not its containing block,
-  so `overflow-x` did not clip it. Resolved by `td-68-table-overflow`:
-  `position: relative` on `.sf-table-wrap`. Checked at 390 px in Chrome's
-  phone emulation, not on a real phone.
+  so `overflow-x` did not clip it. Resolved by `td-68-table-overflow`
+  (#583): `position: relative` on `.sf-table-wrap`. Found while checking
+  TD-63. Checked at 390 px in Chrome's phone emulation, not on a real phone.
 
 - **TD-53** — Security item, tracked privately.
 
