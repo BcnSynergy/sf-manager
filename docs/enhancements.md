@@ -1069,6 +1069,14 @@ content type`). Today that is the only 415 it raises, but a future one
   row holds only the user id, a hash and dates, no one can use it, and the
   expiry sweeps delete it, so this is tidiness. Origin:
   `td-63-erase-user-data` second fresh review, 2026-12-26.
+- **EN-312** (web UI): In a community's detail, an assigned user who no longer
+  has the section's role (for example a representative whose role changed) shows
+  as a raw user id, and since `ui-list-cleanup` no list shows ids to match it
+  against. Resolve the email of any known user, not only of the eligible ones,
+  or link the id to the user's edit page. Evidence:
+  `apps/web/src/community/AssignmentSection.tsx` (`emailById`), spec
+  `community-admin-ui`. Origin: `ui-list-cleanup` PR 1/1 fresh review (W-1),
+  2026-12-27.
 
 ## Done
 

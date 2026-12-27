@@ -28,7 +28,7 @@ function declaredValues(selector: string, property: string): string[] {
     .map(([, value]) => value ?? '');
 }
 
-describe('index.css table date rules', () => {
+describe('index.css table rules', () => {
   it('keeps a table date on one line', () => {
     expect(declaredValues('.sf-table-wrap td.sf-date', 'white-space')).toEqual(['nowrap']);
   });
@@ -47,6 +47,10 @@ describe('index.css table date rules', () => {
     ]);
     expect(declaredValues('.sf-table-wrap .sf-btn-danger', 'color')).toEqual(['var(--danger)']);
     expect(declaredValues('.sf-btn-danger', 'background')).toEqual(['var(--danger)']);
+    // Without its own hover rule, the solid button's hover would win here.
+    const hover = '.sf-table-wrap .sf-btn-danger:hover:not(:disabled)';
+    expect(declaredValues(hover, 'background')).toEqual(['var(--danger-soft)']);
+    expect(declaredValues(hover, 'color')).toEqual(['var(--danger)']);
   });
 
   // TD-68: without it, `overflow-x` does not clip the absolutely positioned
