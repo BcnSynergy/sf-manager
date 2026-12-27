@@ -124,13 +124,20 @@ describe('UsersListPage', () => {
     expect(screen.queryByTestId('users-list-loading')).not.toBeInTheDocument();
   });
 
-  it('renders each active user row with id, email, and role', async () => {
+  it('identifies each active user by email and role, without the internal id', async () => {
     mockedListUsers.mockResolvedValue([admin, otherUser]);
 
     renderPage();
 
     const row = await screen.findByTestId(`users-list-row-${otherUser.id}`);
-    expect(row).toHaveTextContent(otherUser.id);
+    expect(row).not.toHaveTextContent(otherUser.id);
+    expect(within(row).getAllByRole('cell')[0]).toHaveTextContent(otherUser.email);
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Email',
+      'Role',
+      'Maintenance company',
+      'Actions',
+    ]);
     expect(row).toHaveTextContent(otherUser.email);
     // otherUser.role is 'MANAGER' — asserts the translated label renders,
     // not the raw enum value (spec "Internationalization Coverage").
@@ -482,7 +489,7 @@ describe('UsersListPage', () => {
     const table = await screen.findByRole('table', { name: i18n.t('users.list.title') });
     expect(table.querySelector('caption')).toHaveClass('visually-hidden');
     const headers = within(table).getAllByRole('columnheader');
-    expect(headers).toHaveLength(5);
+    expect(headers).toHaveLength(4);
     for (const header of headers) {
       expect(header).toHaveAttribute('scope', 'col');
     }

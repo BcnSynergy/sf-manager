@@ -257,7 +257,9 @@ export function AssignmentSection({
             <tbody>
               {rows.map((row) => (
                 <tr key={row.userId} data-testid={`${testIdPrefix}-row-${row.userId}`}>
-                  <td className="sf-data">{emailById.get(row.userId) ?? row.userId}</td>
+                  <td className={emailById.has(row.userId) ? undefined : 'sf-data'}>
+                    {emailById.get(row.userId) ?? row.userId}
+                  </td>
                   <td>
                     <span
                       className={
@@ -323,7 +325,7 @@ export function AssignmentSection({
             </select>
             <button
               type="submit"
-              className="sf-btn sf-btn-primary"
+              className="sf-btn"
               data-testid={`${testIdPrefix}-assign-submit`}
               disabled={mutationPending}
             >

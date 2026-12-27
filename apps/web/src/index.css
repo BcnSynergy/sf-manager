@@ -528,6 +528,17 @@ code {
 .sf-table-wrap .sf-actions {
   flex-wrap: nowrap;
 }
+/* A danger button repeated in every row is outlined, so it does not outweigh
+   the page's primary action; the confirmation dialog keeps the solid one. */
+.sf-table-wrap .sf-btn-danger {
+  background: var(--surface);
+  color: var(--danger);
+}
+.sf-table-wrap .sf-btn-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+  opacity: 1;
+}
 /* Dates, codes and ids: monospace with tabular figures. */
 .sf-data {
   font-family: var(--font-mono);

@@ -624,7 +624,20 @@ describe('AssignmentSection', () => {
       expect(within(table).getAllByRole('row').slice(1)).toHaveLength(2);
     });
 
-    it('shows the user id as data and the status as a badge', async () => {
+    it('shows a known email as ordinary text, not as data', async () => {
+      const ops = makeOps({
+        list: vi.fn().mockResolvedValue([{ userId: 'user-new', deactivatedAt: null }]),
+      });
+
+      renderSection(ops);
+
+      const row = await screen.findByTestId('representatives-row-user-new');
+      const cell = within(row).getAllByRole('cell')[0];
+      expect(cell).toHaveTextContent('user-new@example.com');
+      expect(cell).not.toHaveClass('sf-data');
+    });
+
+    it('shows a fallback user id as data and the status as a badge', async () => {
       const ops = makeOps({ list: vi.fn().mockResolvedValue(twoRows) });
 
       renderSection(ops);
@@ -661,14 +674,13 @@ describe('AssignmentSection', () => {
       expect(reactivate).not.toHaveClass('sf-btn-primary');
     });
 
-    it('renders the assign submit as the primary button', async () => {
+    it('renders the assign submit as a secondary button, since the page has its own primary one', async () => {
       renderSection(makeOps());
 
       await screen.findByTestId('representatives-empty');
-      expect(screen.getByTestId('representatives-assign-submit')).toHaveClass(
-        'sf-btn',
-        'sf-btn-primary',
-      );
+      const submit = screen.getByTestId('representatives-assign-submit');
+      expect(submit).toHaveClass('sf-btn');
+      expect(submit).not.toHaveClass('sf-btn-primary');
     });
 
     it('shows an assign error as a danger alert', async () => {

@@ -42,17 +42,19 @@ visitor who reaches `/users` MUST be redirected to `/login`.
 
 ### Requirement: List Active Users
 
-The system MUST display active users (`id`, `email`, `role`, and —
+The system MUST display active users (`email`, `role`, and —
 when applicable — the associated maintenance company's `name`) to a
-`SYSTEM_ADMIN`, with distinct loading, empty, and error states.
+`SYSTEM_ADMIN`, with distinct loading, empty, and error states. The list
+MUST NOT show the user's internal `id`.
 Deactivated users MUST NOT appear in the list.
-(Previously: displayed only `id`, `email`, and `role`.)
+(Previously: also displayed the `id`.)
 
 #### Scenario: Admin views a populated list
 
 - GIVEN one or more active users exist
 - WHEN the `SYSTEM_ADMIN` opens the users list
-- THEN each active user's `id`, `email`, and `role` MUST be shown
+- THEN each active user's `email` and `role` MUST be shown
+- AND the internal `id` MUST NOT be shown
 
 #### Scenario: Empty state
 
