@@ -37,6 +37,15 @@ export type AssignmentCandidates =
   | { state: 'loaded'; users: AssignmentCandidate[] }
   | { state: 'error'; errorKey: string };
 
+// EN-312: every user the page could load, whatever their role, so a row still
+// names a user the section may no longer assign. `complete` is true once both
+// the active and the deactivated users loaded: only then does a missing user
+// mean that their personal data was erased (TD-63).
+export type KnownUsers = {
+  byId: ReadonlyMap<string, { email: string; accountDeactivated: boolean }>;
+  complete: boolean;
+};
+
 export type AssignmentOps = {
   list: () => Promise<Assignment[]>;
   assign: (userId: string) => Promise<unknown>;
@@ -58,9 +67,33 @@ export type AssignmentSectionKeys = {
 export type AssignmentSectionProps = {
   ops: AssignmentOps;
   candidates: AssignmentCandidates;
+  knownUsers: KnownUsers;
   testIdPrefix: string;
   keys: AssignmentSectionKeys;
 };
+
+function AssignedUserCell({ userId, knownUsers }: { userId: string; knownUsers: KnownUsers }) {
+  const { t } = useTranslation();
+  const user = knownUsers.byId.get(userId);
+  if (!user) {
+    return knownUsers.complete ? (
+      <td>{t('community.assignment.deletedUser')}</td>
+    ) : (
+      <td className="sf-data">{userId}</td>
+    );
+  }
+  return (
+    <td>
+      {user.email}
+      {user.accountDeactivated && (
+        <>
+          {' '}
+          <span className="sf-badge">{t('community.assignment.accountDeactivated')}</span>
+        </>
+      )}
+    </td>
+  );
+}
 
 // Hard rule (design.md Decision 3): AssignmentSectionProps takes no
 // boolean/mode prop that changes behaviour (e.g. isExclusive, mode,
@@ -69,6 +102,7 @@ export type AssignmentSectionProps = {
 export function AssignmentSection({
   ops,
   candidates: candidateList,
+  knownUsers,
   testIdPrefix,
   keys,
 }: AssignmentSectionProps) {
@@ -132,7 +166,6 @@ export function AssignmentSection({
   // offers nobody until they load.
   const candidates =
     candidateList.state === 'loaded' && loadState === 'loaded' ? candidateList.users : [];
-  const emailById = new Map(candidates.map((candidate) => [candidate.id, candidate.email]));
   const assignedUserIds = new Set(rows.map((row) => row.userId));
   // A user with a deactivated row is reactivated from that row, not assigned
   // again, so every user with a row is left out.
@@ -257,9 +290,7 @@ export function AssignmentSection({
             <tbody>
               {rows.map((row) => (
                 <tr key={row.userId} data-testid={`${testIdPrefix}-row-${row.userId}`}>
-                  <td className={emailById.has(row.userId) ? undefined : 'sf-data'}>
-                    {emailById.get(row.userId) ?? row.userId}
-                  </td>
+                  <AssignedUserCell userId={row.userId} knownUsers={knownUsers} />
                   <td>
                     <span
                       className={

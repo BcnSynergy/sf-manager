@@ -122,6 +122,8 @@
       "columnStatus": "Estat",
       "columnActions": "Accions",
       "selectPlaceholder": "Selecciona un usuari",
+      "accountDeactivated": "Compte desactivat",
+      "deletedUser": "Usuari eliminat",
       "status": {
         "active": "Actiu",
         "deactivated": "Desactivat"

@@ -122,6 +122,8 @@
       "columnStatus": "Estado",
       "columnActions": "Acciones",
       "selectPlaceholder": "Selecciona un usuario",
+      "accountDeactivated": "Cuenta desactivada",
+      "deletedUser": "Usuario eliminado",
       "status": {
         "active": "Activo",
         "deactivated": "Desactivado"
