@@ -164,6 +164,16 @@ project's Engram memory on 2026-10-09.
   `mysql2` 3.26.1), and do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
+- **TD-69** (web tests, flaky): The full web suite can fail now and then on a busy
+  machine. Two tests of `apps/web/src/App.scroll.test.tsx` ("opens the next
+  page at the top" and "returns to the previous position once the page has
+  loaded its content") failed once while types and lint ran at the same time,
+  and passed alone and in the next full run. A later full run had one failure
+  whose test was not recorded. Find the cause (probably a wait that is too
+  short) and make those tests independent of the load. Origin:
+  `en-312-assigned-user-email` and `en-313-reactivate-only-when-possible`,
+  2026-12-28.
+
 ## Resolved
 
 - **TD-64**: no policy covered signatures and review photos, which can show

@@ -1076,15 +1076,6 @@ content type`). Today that is the only 415 it raises, but a future one
   `apps/web/src/community/AssignmentSection.tsx` (`canReactivate`). Origin:
   `en-313-reactivate-only-when-possible` PR 1/1 fresh review (S-1),
   2026-12-28.
-- **EN-315** (web tests): The full web suite can fail now and then on a busy
-  machine. Two tests of `apps/web/src/App.scroll.test.tsx` ("opens the next
-  page at the top" and "returns to the previous position once the page has
-  loaded its content") failed once while types and lint ran at the same time,
-  and passed alone and in the next full run. A later full run had one failure
-  whose test was not recorded. Find the cause (probably a wait that is too
-  short) and make those tests independent of the load. Origin:
-  `en-312-assigned-user-email` and `en-313-reactivate-only-when-possible`,
-  2026-12-28.
 
 ## Done
 
