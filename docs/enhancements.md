@@ -1073,7 +1073,9 @@ content type`). Today that is the only 415 it raises, but a future one
   Reactivate even when the user's account is deactivated or erased, and the
   API always refuses it with 404, so the admin only gets "This community or
   user could not be found." Since EN-312 the section knows the account's state:
-  hide the button for those rows, or explain why it is not possible. Evidence:
+  hide the button for those rows, or explain why it is not possible. The same
+  goes for an active user who lost the section's role, refused with
+  `INELIGIBLE_ROLE`, although that message does say why. Evidence:
   `apps/web/src/community/AssignmentSection.tsx` (`handleReactivate`). Origin:
   `en-312-assigned-user-email` PR 1/1 browser check, 2026-12-28.
 

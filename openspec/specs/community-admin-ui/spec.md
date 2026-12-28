@@ -234,11 +234,14 @@ with a visible status, identifying the assigned person by email. The
 email comes from `GET /users`, whatever the user's current role, or from
 `GET /users/deactivated`; a deactivated user MUST also be marked as such,
 apart from the assignment's own status. When both lists loaded and neither
-has the user, whose personal data was then erased (`user-management`), the
-row MUST show a "deleted user" text. A row whose user is unknown because a
-list is still loading or failed falls back to its `userId`. The page MUST
-request `GET /users/deactivated` once per visit, and its failure MUST NOT
-affect the pickers. (Modified by EN-312.)
+has the user of a row that was in the section's first load, the user's
+personal data is taken as erased (`user-management`) and the row MUST show
+a "deleted user" text. Any other row whose user is unknown falls back to its
+`userId`: a list is still loading or failed, or the row first appeared after
+an action, so its user may be newer than the lists. The page MUST request
+`GET /users/deactivated` once per visit, after `GET /users` has answered or
+failed, so that a user deactivated meanwhile is not missing from both. Its
+failure MUST NOT affect the pickers. (Modified by EN-312.)
 
 #### Scenario: Detail page shows both assignment sections
 
@@ -284,6 +287,13 @@ affect the pickers. (Modified by EN-312.)
 - GIVEN an assignment row whose user's personal data was erased
 - WHEN the `SYSTEM_ADMIN` views that section
 - THEN the row MUST display a "deleted user" text, not the raw `userId`
+
+#### Scenario: A user created during the visit is not shown as deleted
+
+- GIVEN the `SYSTEM_ADMIN` has a community detail page open
+- AND another admin creates a user and assigns them to that community
+- WHEN an action in that section brings the new user's row
+- THEN that row MUST display the raw `userId`, not the "deleted user" text
 
 #### Scenario: The deactivated users cannot be loaded
 

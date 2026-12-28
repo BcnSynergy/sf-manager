@@ -39,7 +39,7 @@ export type AssignmentCandidates =
 
 // EN-312: every user the page could load, whatever their role, so a row still
 // names a user the section may no longer assign. `complete` is true once both
-// the active and the deactivated users loaded: only then does a missing user
+// the active and the deactivated users loaded: only then can a missing user
 // mean that their personal data was erased (TD-63).
 export type KnownUsers = {
   byId: ReadonlyMap<string, { email: string; accountDeactivated: boolean }>;
@@ -72,11 +72,19 @@ export type AssignmentSectionProps = {
   keys: AssignmentSectionKeys;
 };
 
-function AssignedUserCell({ userId, knownUsers }: { userId: string; knownUsers: KnownUsers }) {
+function AssignedUserCell({
+  userId,
+  knownUsers,
+  inFirstLoad,
+}: {
+  userId: string;
+  knownUsers: KnownUsers;
+  inFirstLoad: boolean;
+}) {
   const { t } = useTranslation();
   const user = knownUsers.byId.get(userId);
   if (!user) {
-    return knownUsers.complete ? (
+    return knownUsers.complete && inFirstLoad ? (
       <td>{t('community.assignment.deletedUser')}</td>
     ) : (
       <td className="sf-data">{userId}</td>
@@ -109,6 +117,10 @@ export function AssignmentSection({
   const { t } = useTranslation();
   const { headingRef, actionStarted, actionFinished } = useActionFocus();
   const [rows, setRows] = useState<Assignment[]>([]);
+  // The user lists load once per visit but the rows load again after every
+  // action, so an unknown user whose row was not there at first may be new
+  // (created and assigned by another admin), not deleted.
+  const [firstLoadUserIds, setFirstLoadUserIds] = useState<ReadonlySet<string> | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorKey, setLoadErrorKey] = useState<string | null>(null);
   const [userIdInput, setUserIdInput] = useState('');
@@ -132,6 +144,7 @@ export function AssignmentSection({
       .list()
       .then((result) => {
         setRows(result);
+        setFirstLoadUserIds((ids) => ids ?? new Set(result.map((row) => row.userId)));
         setLoadState('loaded');
         setLoadErrorKey(null);
       })
@@ -290,7 +303,11 @@ export function AssignmentSection({
             <tbody>
               {rows.map((row) => (
                 <tr key={row.userId} data-testid={`${testIdPrefix}-row-${row.userId}`}>
-                  <AssignedUserCell userId={row.userId} knownUsers={knownUsers} />
+                  <AssignedUserCell
+                    userId={row.userId}
+                    knownUsers={knownUsers}
+                    inFirstLoad={firstLoadUserIds?.has(row.userId) ?? false}
+                  />
                   <td>
                     <span
                       className={

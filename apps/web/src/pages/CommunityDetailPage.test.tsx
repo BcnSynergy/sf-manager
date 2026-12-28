@@ -205,6 +205,43 @@ describe('CommunityDetailPage', () => {
       expect((await rowText('user-1')).textContent).toBe('user-1');
     });
 
+    it('keeps the user id while the user list is loading, and only then asks for the deactivated users', async () => {
+      let answerUsers: (users: usersApi.User[]) => void = () => {};
+      mockedListUsers.mockReturnValue(new Promise((resolve) => (answerUsers = resolve)));
+
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      expect(cell.textContent).toBe('user-1');
+      // In this order, a user deactivated meanwhile is in at least one list.
+      expect(mockedListDeactivatedUsers).not.toHaveBeenCalled();
+
+      answerUsers([]);
+      await waitFor(() => expect(cell.textContent).toBe('Deleted user'));
+      expect(mockedListDeactivatedUsers).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the user id while the deactivated users are loading', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('rep-2', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockReturnValue(new Promise(() => {}));
+
+      renderPage(communityA.id);
+
+      const select = await screen.findByTestId('representatives-assign-input');
+      await within(select).findByRole('option', { name: 'rep-2@example.com' });
+      expect((await rowText('user-1')).textContent).toBe('user-1');
+    });
+
+    it('marks a user deactivated between the two requests, who is in both lists', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      expect(await within(cell).findByText('Account deactivated')).toBeInTheDocument();
+    });
+
     it('still names a deactivated user when the user list cannot be loaded', async () => {
       mockedListUsers.mockRejectedValue(new ApiError(0));
       mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);

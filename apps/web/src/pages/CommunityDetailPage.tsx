@@ -47,16 +47,20 @@ const TECHNICIAN_KEYS: AssignmentSectionKeys = {
 // EN-207: one GET /users per page visit, shared by both sections. An
 // assignment action changes no user, so the list is not requested again;
 // the section filters out users with a row after each refetch. EN-312: the
-// deactivated users load the same way, once and on their own, so a failure
-// there never takes the pickers away.
+// deactivated users load the same way, once and in their own request, so a
+// failure there never takes the pickers away.
 type UserList<T> =
   { state: 'loading' } | { state: 'loaded'; users: T[] } | { state: 'error'; errorKey: string };
 
-// `load` must be a stable reference: a new one requests the list again.
-function useUserList<T>(load: () => Promise<T[]>): UserList<T> {
+// `load` must be a stable reference: a new one requests the list again. The
+// request waits until `ready`.
+function useUserList<T>(load: () => Promise<T[]>, ready = true): UserList<T> {
   const [userList, setUserList] = useState<UserList<T>>({ state: 'loading' });
 
   useEffect(() => {
+    if (!ready) {
+      return;
+    }
     let cancelled = false;
     load()
       .then((users) => {
@@ -75,7 +79,7 @@ function useUserList<T>(load: () => Promise<T[]>): UserList<T> {
     return () => {
       cancelled = true;
     };
-  }, [load]);
+  }, [load, ready]);
 
   return userList;
 }
@@ -100,7 +104,8 @@ function toKnownUsers(active: UserList<User>, deactivated: UserList<DeactivatedU
   if (active.state === 'loaded') {
     active.users.forEach(({ id, email }) => byId.set(id, { email, accountDeactivated: false }));
   }
-  // Second on purpose: a user deactivated between the two requests is in both.
+  // Second on purpose: a user deactivated between the two requests is in both
+  // lists, and the deactivated one is the newer.
   if (deactivated.state === 'loaded') {
     deactivated.users.forEach(({ id, email }) => byId.set(id, { email, accountDeactivated: true }));
   }
@@ -149,7 +154,10 @@ export function CommunityDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { community, loadState } = useCommunity(id);
   const userList = useUserList(listUsers);
-  const deactivatedUserList = useUserList(listDeactivatedUsers);
+  // After the active users have answered (or failed), never at the same time:
+  // a user deactivated in between is then in at least one of the lists, not
+  // in neither, which would read as deleted.
+  const deactivatedUserList = useUserList(listDeactivatedUsers, userList.state !== 'loading');
   const knownUsers = toKnownUsers(userList, deactivatedUserList);
 
   return (
