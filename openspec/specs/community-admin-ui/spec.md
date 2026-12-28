@@ -231,9 +231,17 @@ The system MUST show a community's fields plus two clearly separated
 sections — Representatives and Technicians — on `CommunityDetailPage`.
 Each section MUST list both active and deactivated assignment rows
 with a visible status, identifying the assigned person by email. The
-email comes from the users `GET /users` returns with the section's
-eligible role; a row whose user is not among them falls back to its
-`userId`.
+email comes from `GET /users`, whatever the user's current role, or from
+`GET /users/deactivated`; a deactivated user MUST also be marked as such,
+apart from the assignment's own status. When both lists loaded and neither
+has the user of a row that was in the section's first load, the user's
+personal data is taken as erased (`user-management`) and the row MUST show
+a "deleted user" text. Any other row whose user is unknown falls back to its
+`userId`: a list is still loading or failed, or the row first appeared after
+an action, so its user may be newer than the lists. The page MUST request
+`GET /users/deactivated` once per visit, after `GET /users` has answered or
+failed, so that a user deactivated meanwhile is not missing from both. Its
+failure MUST NOT affect the pickers. (Modified by EN-312.)
 
 #### Scenario: Detail page shows both assignment sections
 
@@ -256,15 +264,44 @@ eligible role; a row whose user is not among them falls back to its
 - GIVEN a community has one or more assignment rows
 - WHEN the `SYSTEM_ADMIN` views a Representatives or Technicians
   section
-- THEN each row whose user `GET /users` returns with the section's
-  eligible role MUST display that user's email, not the raw `userId`
+- THEN each row whose user `GET /users` returns MUST display that user's
+  email, not the raw `userId`
 
-#### Scenario: A row whose user is not in the user list falls back to the userId
+#### Scenario: A user who no longer has the section's role is still named
 
-- GIVEN an assignment row whose `userId` is not returned by `GET /users`
-  with the section's eligible role
+- GIVEN a Representatives row whose user is active but is now a `MANAGER`
+- WHEN the `SYSTEM_ADMIN` views that section
+- THEN the row MUST display that user's email
+- AND the picker MUST NOT offer them
+
+#### Scenario: A deactivated user is named and marked
+
+- GIVEN an assignment row whose user was deactivated and not erased
+- WHEN the `SYSTEM_ADMIN` views that section
+- THEN the row MUST display that user's email with a mark that the account
+  is deactivated
+- AND the picker MUST NOT offer them
+
+#### Scenario: A user whose personal data was erased
+
+- GIVEN an assignment row whose user's personal data was erased
+- WHEN the `SYSTEM_ADMIN` views that section
+- THEN the row MUST display a "deleted user" text, not the raw `userId`
+
+#### Scenario: A user created during the visit is not shown as deleted
+
+- GIVEN the `SYSTEM_ADMIN` has a community detail page open
+- AND another admin creates a user and assigns them to that community
+- WHEN an action in that section brings the new user's row
+- THEN that row MUST display the raw `userId`, not the "deleted user" text
+
+#### Scenario: The deactivated users cannot be loaded
+
+- GIVEN `GET /users/deactivated` fails and a row's user is not returned by
+  `GET /users`
 - WHEN the `SYSTEM_ADMIN` views that section
 - THEN that row MUST display the raw `userId`
+- AND the pickers MUST still work
 
 ### Requirement: Eligible-User Picker
 
@@ -323,8 +360,9 @@ still applies.
 
 - GIVEN `GET /users` fails
 - WHEN the `SYSTEM_ADMIN` opens a community detail page
-- THEN each assignment section MUST still show its rows, each by its
-  raw `userId`, with their deactivate and reactivate actions
+- THEN each assignment section MUST still show its rows, with their
+  deactivate and reactivate actions, each by its raw `userId` unless
+  `GET /users/deactivated` returned the user
 - AND each section MUST show an error in place of its picker and offer
   no assignment
 

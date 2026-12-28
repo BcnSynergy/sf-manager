@@ -96,6 +96,8 @@ describe('locale key-set parity (en/es/ca)', () => {
     'community.assignment.columnStatus',
     'community.assignment.columnActions',
     'community.assignment.selectPlaceholder',
+    'community.assignment.accountDeactivated',
+    'community.assignment.deletedUser',
     'community.assignment.status.active',
     'community.assignment.status.deactivated',
     // create (Phase 5)

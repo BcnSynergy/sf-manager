@@ -16,6 +16,7 @@ const mockedListTechnicians = vi.mocked(communityApi.listTechnicians);
 const mockedAddRepresentative = vi.mocked(communityApi.addRepresentative);
 const mockedDeactivateRepresentative = vi.mocked(communityApi.deactivateRepresentative);
 const mockedListUsers = vi.mocked(usersApi.listUsers);
+const mockedListDeactivatedUsers = vi.mocked(usersApi.listDeactivatedUsers);
 
 function makeUser(id: string, role: usersApi.User['role']): usersApi.User {
   return {
@@ -27,6 +28,14 @@ function makeUser(id: string, role: usersApi.User['role']): usersApi.User {
     managerCapabilities: [],
   };
 }
+
+const deactivatedUser: usersApi.DeactivatedUser = {
+  id: 'user-1',
+  email: 'gone@example.com',
+  fullName: 'Gone User',
+  role: 'COMMUNITY_REPRESENTATIVE',
+  deactivatedAt: '2026-08-01T00:00:00.000Z',
+};
 
 const communityA = {
   id: 'community-1',
@@ -63,6 +72,7 @@ describe('CommunityDetailPage', () => {
     mockedListRepresentatives.mockResolvedValue([]);
     mockedListTechnicians.mockResolvedValue([]);
     mockedListUsers.mockResolvedValue([]);
+    mockedListDeactivatedUsers.mockResolvedValue([]);
   });
 
   it('offers each section only the users with its eligible role', async () => {
@@ -133,6 +143,119 @@ describe('CommunityDetailPage', () => {
     expect(screen.queryByTestId('representatives-assign-input')).not.toBeInTheDocument();
     expect(screen.queryByTestId('representatives-assign-submit')).not.toBeInTheDocument();
     expect(screen.queryByTestId('technicians-assign-input')).not.toBeInTheDocument();
+  });
+
+  describe('naming the user of a row the section cannot assign (EN-312)', () => {
+    const rowText = async (userId: string) => {
+      const row = await screen.findByTestId(`representatives-row-${userId}`);
+      return within(row).getAllByRole('cell')[0];
+    };
+
+    beforeEach(() => {
+      mockedListCommunities.mockResolvedValue([communityA]);
+      mockedListRepresentatives.mockResolvedValue([
+        { communityId: communityA.id, userId: 'user-1', deactivatedAt: null },
+      ]);
+    });
+
+    it('shows the email of an active user whose role changed, without offering them', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'MANAGER')]);
+
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      await waitFor(() => expect(cell.textContent).toBe('user-1@example.com'));
+      expect(
+        within(screen.getByTestId('representatives-assign-input')).getAllByRole('option'),
+      ).toHaveLength(1);
+    });
+
+    it('shows the email of a deactivated user, marked as such, without offering them', async () => {
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      await waitFor(() => expect(cell).toHaveTextContent('gone@example.com'));
+      expect(within(cell).getByText('Account deactivated')).toHaveClass('sf-badge');
+      expect(cell).not.toHaveTextContent('user-1');
+      expect(
+        within(screen.getByTestId('representatives-assign-input')).getAllByRole('option'),
+      ).toHaveLength(1);
+      expect(mockedListDeactivatedUsers).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows "Deleted user" when neither list has the user, keeping the row action', async () => {
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      await waitFor(() => expect(cell.textContent).toBe('Deleted user'));
+      expect(screen.getByTestId('representatives-deactivate-user-1')).toBeInTheDocument();
+    });
+
+    it('keeps the user id, not "Deleted user", when the deactivated users cannot be loaded', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('rep-2', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockRejectedValue(new ApiError(0));
+
+      renderPage(communityA.id);
+
+      const select = await screen.findByTestId('representatives-assign-input');
+      // The picker does not depend on the deactivated users.
+      await within(select).findByRole('option', { name: 'rep-2@example.com' });
+      expect((await rowText('user-1')).textContent).toBe('user-1');
+    });
+
+    it('keeps the user id while the user list is loading, and only then asks for the deactivated users', async () => {
+      let answerUsers: (users: usersApi.User[]) => void = () => {};
+      mockedListUsers.mockReturnValue(new Promise((resolve) => (answerUsers = resolve)));
+
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      expect(cell.textContent).toBe('user-1');
+      // In this order, a user deactivated meanwhile is in at least one list.
+      expect(mockedListDeactivatedUsers).not.toHaveBeenCalled();
+
+      answerUsers([]);
+      await waitFor(() => expect(cell.textContent).toBe('Deleted user'));
+      expect(mockedListDeactivatedUsers).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the user id while the deactivated users are loading', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('rep-2', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockReturnValue(new Promise(() => {}));
+
+      renderPage(communityA.id);
+
+      const select = await screen.findByTestId('representatives-assign-input');
+      await within(select).findByRole('option', { name: 'rep-2@example.com' });
+      expect((await rowText('user-1')).textContent).toBe('user-1');
+    });
+
+    it('marks a user deactivated between the two requests, who is in both lists', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      expect(await within(cell).findByText('Account deactivated')).toBeInTheDocument();
+    });
+
+    it('still names a deactivated user when the user list cannot be loaded', async () => {
+      mockedListUsers.mockRejectedValue(new ApiError(0));
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+      mockedListTechnicians.mockResolvedValue([
+        { communityId: communityA.id, userId: 'tech-1', deactivatedAt: null },
+      ]);
+
+      renderPage(communityA.id);
+
+      const cell = await rowText('user-1');
+      await waitFor(() => expect(cell).toHaveTextContent('gone@example.com'));
+      const unknown = within(await screen.findByTestId('technicians-row-tech-1'));
+      expect(unknown.getAllByRole('cell')[0].textContent).toBe('tech-1');
+    });
   });
 
   it('shows a loading state while the community fetch is in flight', () => {

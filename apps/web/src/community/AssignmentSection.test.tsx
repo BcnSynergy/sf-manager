@@ -10,6 +10,7 @@ import {
   type AssignmentCandidate,
   type AssignmentCandidates,
   type AssignmentSectionKeys,
+  type KnownUsers,
 } from './AssignmentSection';
 
 const keys: AssignmentSectionKeys = {
@@ -56,13 +57,30 @@ function loaded(users: AssignmentCandidate[]): AssignmentCandidates {
   return { state: 'loaded', users };
 }
 
+// The candidates as active users, from lists that did not all load, so an
+// unknown user keeps showing its id.
+function knownFrom(candidates: AssignmentCandidates): KnownUsers {
+  const users = candidates.state === 'loaded' ? candidates.users : [];
+  return {
+    byId: new Map(users.map(({ id, email }) => [id, { email, accountDeactivated: false }])),
+    complete: false,
+  };
+}
+
 function renderSection(
   ops: ReturnType<typeof makeOps>,
   testIdPrefix = 'representatives',
   candidates: AssignmentCandidates = loaded(defaultCandidates),
+  knownUsers: KnownUsers = knownFrom(candidates),
 ) {
   return render(
-    <AssignmentSection ops={ops} candidates={candidates} testIdPrefix={testIdPrefix} keys={keys} />,
+    <AssignmentSection
+      ops={ops}
+      candidates={candidates}
+      knownUsers={knownUsers}
+      testIdPrefix={testIdPrefix}
+      keys={keys}
+    />,
   );
 }
 
@@ -554,6 +572,7 @@ describe('AssignmentSection', () => {
         <AssignmentSection
           ops={ops}
           candidates={loaded(users)}
+          knownUsers={knownFrom(loaded(users))}
           testIdPrefix="representatives"
           keys={keys}
         />,
@@ -635,6 +654,39 @@ describe('AssignmentSection', () => {
       const cell = within(row).getAllByRole('cell')[0];
       expect(cell).toHaveTextContent('user-new@example.com');
       expect(cell).not.toHaveClass('sf-data');
+    });
+
+    it('shows a deleted user as ordinary text, not as data', async () => {
+      const ops = makeOps({ list: vi.fn().mockResolvedValue(twoRows) });
+
+      renderSection(ops, 'representatives', loaded([]), { byId: new Map(), complete: true });
+
+      const row = await screen.findByTestId('representatives-row-user-active');
+      const cell = within(row).getAllByRole('cell')[0];
+      expect(cell).toHaveTextContent('Deleted user');
+      expect(cell).not.toHaveClass('sf-data');
+    });
+
+    it('keeps the id of an unknown user whose row appears after a refetch: they may be new, not deleted', async () => {
+      const deactivated = { ...twoRows[0], deactivatedAt: '2026-08-02T00:00:00.000Z' };
+      const ops = makeOps({
+        list: vi
+          .fn()
+          .mockResolvedValueOnce([twoRows[0]])
+          .mockResolvedValue([deactivated, { ...twoRows[0], userId: 'user-created-later' }]),
+      });
+
+      renderSection(ops, 'representatives', loaded([]), { byId: new Map(), complete: true });
+      fireEvent.click(await screen.findByTestId('representatives-deactivate-user-active'));
+      fireEvent.click(await screen.findByTestId('confirm-dialog-confirm'));
+
+      const newRow = await screen.findByTestId('representatives-row-user-created-later');
+      const newCell = within(newRow).getAllByRole('cell')[0];
+      expect(newCell.textContent).toBe('user-created-later');
+      expect(newCell).toHaveClass('sf-data');
+      expect(screen.getByTestId('representatives-row-user-active')).toHaveTextContent(
+        'Deleted user',
+      );
     });
 
     it('shows a fallback user id as data and the status as a badge', async () => {

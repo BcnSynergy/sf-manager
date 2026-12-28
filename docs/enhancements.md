@@ -1069,16 +1069,23 @@ content type`). Today that is the only 415 it raises, but a future one
   row holds only the user id, a hash and dates, no one can use it, and the
   expiry sweeps delete it, so this is tidiness. Origin:
   `td-63-erase-user-data` second fresh review, 2026-12-26.
-- **EN-312** (web UI): In a community's detail, an assigned user who no longer
-  has the section's role (for example a representative whose role changed) shows
-  as a raw user id, and since `ui-list-cleanup` no list shows ids to match it
-  against. Resolve the email of any known user, not only of the eligible ones,
-  or link the id to the user's edit page. Evidence:
-  `apps/web/src/community/AssignmentSection.tsx` (`emailById`), spec
-  `community-admin-ui`. Origin: `ui-list-cleanup` PR 1/1 fresh review (W-1),
-  2026-12-27.
+- **EN-313** (web UI): In a community's detail, a deactivated assignment offers
+  Reactivate even when the user's account is deactivated or erased, and the
+  API always refuses it with 404, so the admin only gets "This community or
+  user could not be found." Since EN-312 the section knows the account's state:
+  hide the button for those rows, or explain why it is not possible. The same
+  goes for an active user who lost the section's role, refused with
+  `INELIGIBLE_ROLE`, although that message does say why. Evidence:
+  `apps/web/src/community/AssignmentSection.tsx` (`handleReactivate`). Origin:
+  `en-312-assigned-user-email` PR 1/1 browser check, 2026-12-28.
 
 ## Done
+
+- **EN-312** (web): done (`en-312-assigned-user-email` PR 1/1). In a
+  community's detail, an assigned user who no longer has the section's role
+  shows by email instead of as a raw id, a deactivated one by email with an
+  "Account deactivated" mark, and one whose personal data was erased as
+  "Deleted user". Spec `community-admin-ui`.
 
 - **EN-309** (web): done (`en-309-stale-user-row` PR 1/1, #579). When deactivating
   a user fails with 404 because another admin already did it, the row now
