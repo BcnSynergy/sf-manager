@@ -5,6 +5,7 @@ import '../i18n';
 import { ApiError } from '../api/client';
 import * as communityApi from '../api/community';
 import * as usersApi from '../api/users';
+import { pressControl } from '../test/press-control';
 import { CommunityDetailPage } from './CommunityDetailPage';
 
 vi.mock('../api/community');
@@ -255,6 +256,103 @@ describe('CommunityDetailPage', () => {
       await waitFor(() => expect(cell).toHaveTextContent('gone@example.com'));
       const unknown = within(await screen.findByTestId('technicians-row-tech-1'));
       expect(unknown.getAllByRole('cell')[0].textContent).toBe('tech-1');
+    });
+  });
+
+  describe('offering Reactivate only when the API can accept it (EN-313)', () => {
+    const reactivateButton = () => screen.queryByTestId('representatives-reactivate-user-1');
+    const firstCell = async () => {
+      const row = await screen.findByTestId('representatives-row-user-1');
+      return within(row).getAllByRole('cell')[0];
+    };
+
+    beforeEach(() => {
+      mockedListCommunities.mockResolvedValue([communityA]);
+      mockedListRepresentatives.mockResolvedValue([
+        { communityId: communityA.id, userId: 'user-1', deactivatedAt: '2026-08-01T00:00:00.000Z' },
+      ]);
+    });
+
+    it('offers it for an active user with the role of the section', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'COMMUNITY_REPRESENTATIVE')]);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell();
+      await waitFor(() => expect(cell).toHaveTextContent('user-1@example.com'));
+      expect(reactivateButton()).toBeInTheDocument();
+    });
+
+    it('does not offer it for an active user who lost the role of the section', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'MAINTENANCE_TECHNICIAN')]);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell();
+      await waitFor(() => expect(cell).toHaveTextContent('user-1@example.com'));
+      expect(reactivateButton()).not.toBeInTheDocument();
+    });
+
+    it('does not offer it for a deactivated account', async () => {
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+
+      renderPage(communityA.id);
+
+      expect(await within(await firstCell()).findByText('Account deactivated')).toBeInTheDocument();
+      expect(reactivateButton()).not.toBeInTheDocument();
+    });
+
+    it('does not offer it for a deleted user', async () => {
+      renderPage(communityA.id);
+
+      const cell = await firstCell();
+      await waitFor(() => expect(cell).toHaveTextContent('Deleted user'));
+      expect(reactivateButton()).not.toBeInTheDocument();
+    });
+
+    it('still offers it when the user is unknown because a list failed', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('rep-2', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockRejectedValue(new ApiError(0));
+
+      renderPage(communityA.id);
+
+      const select = await screen.findByTestId('representatives-assign-input');
+      await within(select).findByRole('option', { name: 'rep-2@example.com' });
+      expect((await firstCell()).textContent).toBe('user-1');
+      expect(reactivateButton()).toBeInTheDocument();
+    });
+
+    it('leaves the focus on the section heading after deactivating a row it cannot reactivate', async () => {
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+      mockedListRepresentatives
+        .mockReset()
+        .mockResolvedValueOnce([
+          { communityId: communityA.id, userId: 'user-1', deactivatedAt: null },
+        ])
+        .mockResolvedValue([
+          {
+            communityId: communityA.id,
+            userId: 'user-1',
+            deactivatedAt: '2026-08-01T00:00:00.000Z',
+          },
+        ]);
+      mockedDeactivateRepresentative.mockResolvedValue(undefined);
+
+      renderPage(communityA.id);
+
+      await within(await firstCell()).findByText('Account deactivated');
+      pressControl(screen.getByTestId('representatives-deactivate-user-1'));
+      pressControl(
+        within(getSectionContainer('representatives')).getByTestId('confirm-dialog-confirm'),
+      );
+
+      await waitFor(() =>
+        expect(
+          within(getSectionContainer('representatives')).getByRole('heading', { level: 2 }),
+        ).toHaveFocus(),
+      );
+      expect(mockedDeactivateRepresentative).toHaveBeenCalledTimes(1);
+      expect(reactivateButton()).not.toBeInTheDocument();
     });
   });
 
