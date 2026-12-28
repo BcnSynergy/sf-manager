@@ -75,16 +75,16 @@ export type AssignmentSectionProps = {
 function AssignedUserCell({
   userId,
   knownUsers,
-  inFirstLoad,
+  deleted,
 }: {
   userId: string;
   knownUsers: KnownUsers;
-  inFirstLoad: boolean;
+  deleted: boolean;
 }) {
   const { t } = useTranslation();
   const user = knownUsers.byId.get(userId);
   if (!user) {
-    return knownUsers.complete && inFirstLoad ? (
+    return deleted ? (
       <td>{t('community.assignment.deletedUser')}</td>
     ) : (
       <td className="sf-data">{userId}</td>
@@ -180,6 +180,28 @@ export function AssignmentSection({
   const candidates =
     candidateList.state === 'loaded' && loadState === 'loaded' ? candidateList.users : [];
   const assignedUserIds = new Set(rows.map((row) => row.userId));
+
+  function isDeleted(userId: string): boolean {
+    return (
+      knownUsers.complete &&
+      !knownUsers.byId.has(userId) &&
+      (firstLoadUserIds?.has(userId) ?? false)
+    );
+  }
+
+  // EN-313: the API refuses to reactivate the row of a user whose account is
+  // deactivated or erased, or who lost the section's role (they are then
+  // known but not a candidate). An unknown user may still be eligible, so the
+  // API decides.
+  function canReactivate(userId: string): boolean {
+    const user = knownUsers.byId.get(userId);
+    if (!user) {
+      return !isDeleted(userId);
+    }
+    // A user deactivated while the lists loaded can still be a candidate.
+    return !user.accountDeactivated && candidates.some((candidate) => candidate.id === userId);
+  }
+
   // A user with a deactivated row is reactivated from that row, not assigned
   // again, so every user with a row is left out.
   const assignableCandidates = candidates.filter((candidate) => !assignedUserIds.has(candidate.id));
@@ -306,7 +328,7 @@ export function AssignmentSection({
                   <AssignedUserCell
                     userId={row.userId}
                     knownUsers={knownUsers}
-                    inFirstLoad={firstLoadUserIds?.has(row.userId) ?? false}
+                    deleted={isDeleted(row.userId)}
                   />
                   <td>
                     <span
@@ -329,7 +351,7 @@ export function AssignmentSection({
                         >
                           {t('common.deactivate')}
                         </button>
-                      ) : (
+                      ) : canReactivate(row.userId) ? (
                         <button
                           type="button"
                           className="sf-btn"
@@ -339,7 +361,7 @@ export function AssignmentSection({
                         >
                           {t('common.reactivate')}
                         </button>
-                      )}
+                      ) : null}
                     </div>
                   </td>
                 </tr>

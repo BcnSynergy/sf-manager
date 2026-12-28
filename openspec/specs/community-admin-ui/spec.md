@@ -303,6 +303,37 @@ failure MUST NOT affect the pickers. (Modified by EN-312.)
 - THEN that row MUST display the raw `userId`
 - AND the pickers MUST still work
 
+### Requirement: Reactivate Is Offered Only When It Can Succeed
+
+A deactivated assignment row MUST offer Reactivate only when, as far as the
+loaded user lists tell, the API can accept it: the user's account is active
+and has the section's eligible role. The row MUST NOT offer it for a user
+who lost that role, a deactivated account or a deleted user. When the user
+is unknown (shown by raw `userId`), the row MUST still offer it, and the
+API decides. Deactivate MUST stay available on every active row. (Added by
+EN-313.)
+
+#### Scenario: A user who lost the role cannot be reactivated from the row
+
+- GIVEN a deactivated Representatives row whose user is active but is now a
+  `MANAGER`
+- WHEN the `SYSTEM_ADMIN` views that section
+- THEN the row MUST NOT offer Reactivate
+
+#### Scenario: A deactivated or deleted user cannot be reactivated from the row
+
+- GIVEN a deactivated assignment row whose user's account is deactivated, or
+  whose personal data was erased
+- WHEN the `SYSTEM_ADMIN` views that section
+- THEN the row MUST NOT offer Reactivate
+
+#### Scenario: Reactivate stays when the user is unknown
+
+- GIVEN a deactivated assignment row whose user is unknown because a user
+  list failed
+- WHEN the `SYSTEM_ADMIN` views that section
+- THEN the row MUST offer Reactivate
+
 ### Requirement: Eligible-User Picker
 
 Each assignment section MUST assign by selecting a user from a list,
@@ -311,7 +342,8 @@ MUST offer only users whose global role is eligible for that section
 (`COMMUNITY_REPRESENTATIVE` for Representatives,
 `MAINTENANCE_TECHNICIAN` for Technicians). It MUST leave out every
 user who already has an assignment row, active or deactivated, in that
-section; a deactivated row is reactivated from the row itself. The
+section; a deactivated row is reactivated from the row itself, when that
+row offers it. The
 community detail page MUST request `GET /users` once per visit and
 share that list between both sections; an assignment action MUST NOT
 request it again. The picker MUST refresh together with the section's
@@ -360,9 +392,10 @@ still applies.
 
 - GIVEN `GET /users` fails
 - WHEN the `SYSTEM_ADMIN` opens a community detail page
-- THEN each assignment section MUST still show its rows, with their
-  deactivate and reactivate actions, each by its raw `userId` unless
-  `GET /users/deactivated` returned the user
+- THEN each assignment section MUST still show its rows, each by its raw
+  `userId` and with its deactivate or reactivate action, unless
+  `GET /users/deactivated` returned the user: that row shows their email
+  and offers no Reactivate
 - AND each section MUST show an error in place of its picker and offer
   no assignment
 

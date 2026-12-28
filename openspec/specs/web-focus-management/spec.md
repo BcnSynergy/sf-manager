@@ -67,7 +67,7 @@ Removing the organization logo has its own rule (`organization-profile-admin-ui`
 
 #### Scenario: One button replaces another
 
-- GIVEN a keyboard user confirms the deactivation of a community's representative
+- GIVEN a keyboard user confirms the deactivation of a community's representative, whose assignment can be reactivated
 - WHEN the deactivation succeeds
 - THEN focus MUST be on the Reactivate button of the same row
 
