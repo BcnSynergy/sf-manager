@@ -302,6 +302,16 @@ describe('CommunityDetailPage', () => {
       expect(reactivateButton()).not.toBeInTheDocument();
     });
 
+    it('does not offer it for an account deactivated between the two requests, in both lists', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+
+      renderPage(communityA.id);
+
+      expect(await within(await firstCell()).findByText('Account deactivated')).toBeInTheDocument();
+      expect(reactivateButton()).not.toBeInTheDocument();
+    });
+
     it('does not offer it for a deleted user', async () => {
       renderPage(communityA.id);
 

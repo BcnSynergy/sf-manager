@@ -194,9 +194,12 @@ export function AssignmentSection({
   // known but not a candidate). An unknown user may still be eligible, so the
   // API decides.
   function canReactivate(userId: string): boolean {
-    return knownUsers.byId.has(userId)
-      ? candidates.some((candidate) => candidate.id === userId)
-      : !isDeleted(userId);
+    const user = knownUsers.byId.get(userId);
+    if (!user) {
+      return !isDeleted(userId);
+    }
+    // A user deactivated while the lists loaded can still be a candidate.
+    return !user.accountDeactivated && candidates.some((candidate) => candidate.id === userId);
   }
 
   // A user with a deactivated row is reactivated from that row, not assigned

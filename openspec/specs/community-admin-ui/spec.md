@@ -342,7 +342,8 @@ MUST offer only users whose global role is eligible for that section
 (`COMMUNITY_REPRESENTATIVE` for Representatives,
 `MAINTENANCE_TECHNICIAN` for Technicians). It MUST leave out every
 user who already has an assignment row, active or deactivated, in that
-section; a deactivated row is reactivated from the row itself, when it can be. The
+section; a deactivated row is reactivated from the row itself, when that
+row offers it. The
 community detail page MUST request `GET /users` once per visit and
 share that list between both sections; an assignment action MUST NOT
 request it again. The picker MUST refresh together with the section's
