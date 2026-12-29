@@ -1096,8 +1096,10 @@ content type`). Today that is the only 415 it raises, but a future one
   quoted one, such as `"SF-Manager <no-reply@example.com>"` with the quotes
   kept, passes. nodemailer 10 still tries to send it; nodemailer 11 refuses it
   with `EENVELOPE`, so every email would fail and only the API log would show
-  it. Do it before or together with the nodemailer 11 update (Dependabot PR
-  #591), and extend the `SMTP_FROM` scenario in
+  it. Single quotes kept around the value are a second case: version 10
+  repairs it to the right address, so it works until the update. Do this
+  before or together with the nodemailer 11 update (Dependabot PR #591,
+  superseded by #596), and extend the "Invalid SMTP setting" scenario in
   `openspec/specs/deployment/spec.md`. Origin: analysis of PR #591,
   2026-12-29.
 
