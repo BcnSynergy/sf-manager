@@ -1099,7 +1099,7 @@ content type`). Today that is the only 415 it raises, but a future one
   nodemailer 11 refuses that value, and around a bare address every version
   keeps the single quotes as part of it. The tests also send each accepted
   form through the real nodemailer, so they cover the update to version 11
-  (Dependabot PR #596). Done in `en-317-smtp-from-check`.
+  (Dependabot PR #596). Done in `en-317-smtp-from-check`, PR #598.
 
 - **EN-313** (web): done (`en-313-reactivate-only-when-possible` PR 1/1). In a
   community's detail, a deactivated assignment no longer offers Reactivate
