@@ -78,7 +78,8 @@ updates:
         exclude-patterns: ['@nestjs/throttler', 'prisma', '@prisma/*']
         update-types: [minor, patch]
     # Prisma 8 is a migration of its own, not an update (EN-316). Remove these
-    # two rules when it is done.
+    # two rules when it is done. They cover version updates only: a security
+    # update can still propose Prisma 8; close it and see EN-316.
     ignore:
       - dependency-name: 'prisma'
         update-types: ['version-update:semver-major']

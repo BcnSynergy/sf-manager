@@ -1080,13 +1080,15 @@ content type`). Today that is the only 415 it raises, but a future one
   (first stable release, 2026-12-22) is a new ORM, not an update: other
   client packages and query syntax, no `prisma generate` or seed command,
   and a new baseline in place of `prisma/migrations`, in production too. It
-  touches the repositories, their tests, the API image, the seeds and
-  `deploy/demo-reset.sh`, so it needs its own design, starting with ADR-013
-  and with what the guides do not cover (interactive transactions). There is
-  no hurry: Prisma 7 receives fixes for 18 months after 8.0.1, until about
-  June 2028. Start before then, or earlier if a Prisma 7 vulnerability that
-  affects SF-Manager gets no fix. Dependabot ignores Prisma majors until
-  then. Guides: <https://www.prisma.io/docs/guides/upgrade-prisma-orm>.
+  touches at least the repositories, their tests, the API image, the seeds,
+  CI, the smoke test and `deploy/demo-reset.sh`, so it needs its own design,
+  starting with ADR-013 and with what the upgrade guides do not cover
+  (interactive transactions). There is no hurry: Prisma 7 receives fixes
+  until 22 June 2028 (<https://www.prisma.io/docs/versioning-and-support>).
+  Start before then, or earlier if a Prisma 7 vulnerability that affects
+  SF-Manager gets no fix. Until the migration is done, Dependabot ignores
+  Prisma majors in version updates; a security update can still propose one.
+  Guides: <https://www.prisma.io/docs/guides/upgrade-prisma-orm>.
   Origin: Dependabot PR #590, closed 2026-12-29.
 
 ## Done
