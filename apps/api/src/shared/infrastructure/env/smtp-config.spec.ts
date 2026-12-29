@@ -76,6 +76,14 @@ describe('getSmtpConfig', () => {
     'a@example.com, b@example.com',
     'SF-Manager (demo <no-reply@example.com>',
     'no..reply@example.com',
+    '"SF-Manager <no-reply@example.com>',
+    'SF-Manager" <no-reply@example.com>',
+    "'no-reply@example.com",
+    'SF-Manager <no-\u200Breply@example.com>',
+    'SF-Manager <\u200Bno-reply@example.com>',
+    'SF-Manager <no-\u0001reply@example.com>',
+    'SF-\nManager <no-reply@example.com>',
+    '"SF-\nManager" <no-reply@example.com>',
     'no-reply@example..com',
   ])('rejects SMTP_FROM %j', (from) => {
     const expected =

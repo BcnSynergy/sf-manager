@@ -39,7 +39,9 @@ const IMPLICIT_TLS_PORT = 465;
 // (EN-317): nodemailer 11 refuses a value with its surrounding quotes kept,
 // and every version takes the quotes of `'no-reply@example.com'` as part of
 // the address.
-const ATOM = String.raw`[^\s<>@"(),:;\\[\].]+`;
+// No invisible characters (\p{Cf}): a pasted zero-width space would stay in
+// the address.
+const ATOM = String.raw`[^\s<>@"(),:;\\[\].\p{Cc}\p{Cf}]+`;
 const LABEL = String.raw`[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?`;
 const ADDRESS = String.raw`(?!')${ATOM}(?:\.${ATOM})*@${LABEL}(?:\.${LABEL})*`;
 const QUOTED_NAME = String.raw`"[^"\\\p{Cc}]*"`;
