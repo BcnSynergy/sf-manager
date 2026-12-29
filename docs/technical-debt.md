@@ -84,9 +84,10 @@ project's Engram memory on 2026-10-09.
   deployment"), which runs the images CI publishes (EN-91); the `Deploy`
   workflow deploys from CI by hand (EN-185, done in `en-185-ci-deploy`).
 
-- **TD-52**: Fifteen open Dependabot alerts have no fix inside the ranges
+- **TD-52**: Fourteen open Dependabot alerts have no fix inside the ranges
   their parents allow (rechecked 2026-11-20, 2026-12-05, 2026-12-14,
-  2026-12-22 and, for `domutils` only, 2026-12-24 and 2026-12-27).
+  2026-12-22, 2026-12-29 and, for `domutils` only, 2026-12-24 and
+  2026-12-27).
   Alert #71 (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
   expansion) hits `minimatch`; the fix is in 11.0.1. The latest `eslint`,
   `@eslint/config-array` and `@typescript-eslint/typescript-estree` now ask
@@ -109,7 +110,10 @@ project's Engram memory on 2026-10-09.
   user input, which is why this entry stays Low despite the high advisory.
   Alert #85 (GHSA-f763-mv98-7rv9, high, opened 2026-12-22: SQL injection
   under the server's `NO_BACKSLASH_ESCAPES` SQL mode) hits `mysql2` 3.24.4,
-  which `prisma` 7.10.1 (latest stable) pins exactly; the fix is in 3.25.0.
+  which `prisma` 7.10.1 pins exactly; the fix is in 3.25.0. `prisma` 8.0.1,
+  the first stable 8, pins `mysql2` 3.26.1 and no longer uses
+  `@prisma/config` (Dependabot PR #590 resolves `effect` to 4.2.0), so it
+  would close both #72 and #85. It is a major update, reviewed on its own.
   It ships in the API image for the same reason as `effect`, but SF-Manager
   runs on PostgreSQL and never opens a MySQL connection, so it stays Low too.
   Dependabot's security update for it failed on 2026-12-22 with
@@ -119,16 +123,19 @@ project's Engram memory on 2026-10-09.
   Three more dev-only alerts share the same blockers (rechecked
   2026-12-05, when Dependabot's security updates for `glob` and
   `minimatch` failed with `security_update_not_possible`): #73
-  (GHSA-qxr8-q827-836c, medium) hits `glob` 13.0.6, fixed only in 14.0.6,
+  (GHSA-qxr8-q827-836c, medium) hits `glob` 13.0.7, fixed only in 14.0.6,
   while `@jest/reporters`, `jest-config` and `jest-runtime` (30.5.2,
   latest) ask for `^13.0.6`. (#78, GHSA-c6wh-w8c3-cv3g, hit the same
-  `glob` copies; GitHub withdrew that advisory by 2026-12-22.)
+  `glob` copies; GitHub withdrew the alert by 2026-12-22, and the advisory
+  now covers only `glob` 14.0.0 to 14.0.5.)
   #76 (GHSA-c859-jr93-m5j4, medium) hits `minimatch` 10.2.6 and 9.0.9,
-  fixed in 11.0.8, held by the same `glob` and `test-exclude` ranges. #79
-  (GHSA-3924-r96c-gp9w, low) hits two copies of `minimatch` 11.0.9, fixed
-  in 11.0.10: the one under `@nestjs/cli` (12.0.15, latest), which pins it
-  exactly, and the one under `eslint`, whose range (`^11.0.5`) already
-  allows 11.0.10.
+  fixed in 11.0.8, held by the same `glob` and `test-exclude` ranges. (#79,
+  GHSA-3924-r96c-gp9w, low, hit two copies of `minimatch` 11.0.9 and was
+  fixed on 2026-12-29: `@nestjs/cli` 12.1.0 pins 11.0.10, and the copy under
+  `eslint` was updated inside its range.) `npm audit` also reports
+  GHSA-3g3m-2fjr-6pw4 (medium, no Dependabot alert: a cancelled `glob` search
+  keeps reading the disk), fixed in `glob` 13.0.7. The main copy has the fix;
+  `glob` 10.5.0 under `test-exclude` does not, and it is dev-only too.
   Three more alerts, opened 2026-12-14, hit `css-what` 7.0.0 in the user
   manual (`manual/package-lock.json`), all fixed in 8.1.0: #80
   (GHSA-9j36-46c5-8qff) and #81 (GHSA-2xp8-p559-r942), where deeply nested
@@ -157,11 +164,10 @@ project's Engram memory on 2026-10-09.
   a CI fault.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
   `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
-  and `minimatch` 11.0.10+, `@nestjs/cli` unpins `minimatch`, `svgo` moves to
-  `css-what` 8.1.0+ and `domutils` 4.1.0+, Prisma moves to `effect`
-  3.22.1+ or to `mysql2` 3.25.0+, or Prisma releases a stable 8 (8.0.0-rc.43 no longer lists
-  `@prisma/config` as a direct dependency, and 8.0.0-rc.45 asks for
-  `mysql2` 3.26.1), and do not force any of them with `overrides`. Origin:
+  and `minimatch` 11.0.10+, `svgo` moves to `css-what` 8.1.0+ and
+  `domutils` 4.1.0+, a Prisma 7 release moves to `effect`
+  3.22.1+ or to `mysql2` 3.25.0+, or PR #590 (Prisma 8) is decided, and
+  do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
 - **TD-69** (web tests, flaky): The full web suite can fail now and then on a busy
