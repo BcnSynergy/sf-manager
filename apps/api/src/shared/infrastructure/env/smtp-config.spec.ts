@@ -1,3 +1,4 @@
+import { createTransport } from 'nodemailer';
 import { getSmtpConfig } from './smtp-config';
 
 const production = {
@@ -55,11 +56,81 @@ describe('getSmtpConfig', () => {
     expect(message).toBe('SMTP_PASSWORD must not start or end with whitespace');
   });
 
-  it('rejects an SMTP_FROM without an email address', () => {
+  // EN-317: a value that nodemailer refuses, or sends from another address,
+  // stops the API at start instead of failing every email.
+  it.each([
+    'SF-Manager',
+    '"SF-Manager <no-reply@example.com>"',
+    "'SF-Manager <no-reply@example.com>'",
+    '"no-reply@example.com"',
+    "'no-reply@example.com'",
+    'SF-Manager <"no-reply@example.com">',
+    "SF-Manager <'no-reply@example.com'>",
+    'no-reply@example.com SF-Manager',
+    'SF-Manager no-reply@example.com',
+    'SF-Manager <no-reply@example.com> extra',
+    'SF-Manager <no-reply@example.com',
+    'SF-Manager <no-reply@exam ple.com>',
+    'SF-Manager <no-reply@example.com@example.net>',
+    'a@example.com <no-reply@example.com>',
+    'a@example.com, b@example.com',
+    'SF-Manager (demo <no-reply@example.com>',
+    'no..reply@example.com',
+    '"SF-Manager <no-reply@example.com>',
+    'SF-Manager" <no-reply@example.com>',
+    "'no-reply@example.com",
+    'SF-Manager <no-\u200Breply@example.com>',
+    'SF-Manager <\u200Bno-reply@example.com>',
+    'SF-Manager <no-\u0001reply@example.com>',
+    'SF-\nManager <no-reply@example.com>',
+    '"SF-\nManager" <no-reply@example.com>',
+    'no-reply@example..com',
+  ])('rejects SMTP_FROM %j', (from) => {
+    const expected =
+      'SMTP_FROM must be an email address or Name <address>, with no quotes around the whole value';
+    expect(() => getSmtpConfig({ ...production, SMTP_FROM: from })).toThrow(
+      expected,
+    );
     expect(() =>
-      getSmtpConfig({ ...production, SMTP_FROM: 'SF-Manager' }),
-    ).toThrow('SMTP_FROM must contain an email address');
+      getSmtpConfig({
+        NODE_ENV: 'development',
+        SMTP_HOST: 'mailpit',
+        SMTP_FROM: from,
+      }),
+    ).toThrow(expected);
   });
+
+  it.each([
+    ['no-reply@example.com', 'no-reply@example.com'],
+    ['<no-reply@example.com>', 'no-reply@example.com'],
+    ['SF-Manager <no-reply@example.com>', 'no-reply@example.com'],
+    ['  SF-Manager <no-reply@example.com>  ', 'no-reply@example.com'],
+    ['Gestió SF <no-reply@example.com>', 'no-reply@example.com'],
+    ['"SF, Manager" <no-reply@example.com>', 'no-reply@example.com'],
+    ['SF, Manager <no-reply@example.com>', 'no-reply@example.com'],
+    ["L'Hospitalet SF <o'brien+sf@example.com>", "o'brien+sf@example.com"],
+    ['SF-Manager (demo) <no-reply@example.com>', 'no-reply@example.com'],
+    ['SF-Manager: demo; test <no-reply@example.com>', 'no-reply@example.com'],
+    ['SF-Manager <no-reply@localhost>', 'no-reply@localhost'],
+    ['SF-Manager <no-reply@exämple.com>', 'no-reply@xn--exmple-cua.com'],
+  ])(
+    'accepts SMTP_FROM %j, which nodemailer sends from %s',
+    async (from, address) => {
+      const config = getSmtpConfig({ ...production, SMTP_FROM: from });
+      expect(config.from).toBe(from);
+
+      const sent = await createTransport({
+        streamTransport: true,
+        buffer: true,
+      }).sendMail({
+        from: config.from,
+        to: 'user@example.com',
+        subject: 'S',
+        text: 'T',
+      });
+      expect(sent.envelope.from).toBe(address);
+    },
+  );
 
   it('defaults to a local catcher (Mailpit) outside production when SMTP_HOST is unset', () => {
     expect(getSmtpConfig({ NODE_ENV: 'development' })).toEqual({

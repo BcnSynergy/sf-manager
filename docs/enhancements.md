@@ -1090,22 +1090,16 @@ content type`). Today that is the only 415 it raises, but a future one
   Prisma majors in version updates; a security update can still propose one.
   Guides: <https://www.prisma.io/docs/guides/upgrade-prisma-orm>.
   Origin: Dependabot PR #590, closed 2026-12-29.
-- **EN-317** (api, email): Check at boot that `SMTP_FROM` is a sender
-  nodemailer accepts. `apps/api/src/shared/infrastructure/env/smtp-config.ts`
-  only looks for something like an address inside the value, so a wrongly
-  quoted one, such as `"SF-Manager <no-reply@example.com>"` with the quotes
-  kept, passes. nodemailer 10 still tries to send it; nodemailer 11 refuses it
-  with `EENVELOPE`, so every email would fail and only the API log would show
-  it. Single quotes kept around `Name <address>` are a second case: version 10
-  repairs it to the right address, so it works until version 11 refuses it.
-  Around a bare address, both versions accept it with the quotes as part of
-  the address, so the check must reject that itself. Do this before or
-  together with the nodemailer 11 update (Dependabot PR #591, superseded by
-  #596), and extend the "Invalid SMTP setting" scenario in
-  `openspec/specs/deployment/spec.md`. Origin: analysis of PR #591,
-  2026-12-29.
 
 ## Done
+
+- **EN-317** (api, email): The API now refuses to start unless `SMTP_FROM` is
+  an email address or `Name <address>`. Before, any value with something like
+  an address inside passed, such as one with its surrounding quotes kept:
+  nodemailer 11 refuses that value, and around a bare address every version
+  keeps the single quotes as part of it. The tests also send each accepted
+  form through the real nodemailer, so they cover the update to version 11
+  (Dependabot PR #596). Done in `en-317-smtp-from-check`, PR #598.
 
 - **EN-313** (web): done (`en-313-reactivate-only-when-possible` PR 1/1). In a
   community's detail, a deactivated assignment no longer offers Reactivate

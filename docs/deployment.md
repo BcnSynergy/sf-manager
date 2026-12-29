@@ -693,9 +693,10 @@ The API sends email (password reset links) through any SMTP relay,
 configured with the `SMTP_*` values in `prod.env` (ADR-018): the relay's
 host and port, and the SMTP login and key the relay gives you. The API
 refuses to start until `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and
-`SMTP_FROM` are set; it opens no connection until it sends something, so a
-wrong key or an unreachable relay shows up as a failed send in
-`docker compose ... logs api`, not at start.
+`SMTP_FROM` are set, and unless `SMTP_FROM` is an email address or
+`Name <address>`, with no quotes around the whole value. It opens no
+connection until it sends something, so a wrong key or an unreachable relay
+shows up as a failed send in `docker compose ... logs api`, not at start.
 
 The sender's domain must be authenticated at the relay (its verification
 record and DKIM records in the domain's DNS), or recipients reject the

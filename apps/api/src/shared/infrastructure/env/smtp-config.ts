@@ -34,6 +34,24 @@ const SUBMISSION_PORT = 587;
 // The one port that speaks TLS from the first byte.
 const IMPLICIT_TLS_PORT = 465;
 
+// The two sender forms the docs describe: `address` and `Name <address>`, the
+// name optionally in double quotes. Stricter than nodemailer on purpose
+// (EN-317): nodemailer 11 refuses a value with its surrounding quotes kept,
+// and every version takes the quotes of `'no-reply@example.com'` as part of
+// the address.
+// No invisible characters (\p{Cf}): a pasted zero-width space would stay in
+// the address.
+const ATOM = String.raw`[^\s<>@"(),:;\\[\].\p{Cc}\p{Cf}]+`;
+const LABEL = String.raw`[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?`;
+const ADDRESS = String.raw`(?!')${ATOM}(?:\.${ATOM})*@${LABEL}(?:\.${LABEL})*`;
+const QUOTED_NAME = String.raw`"[^"\\\p{Cc}]*"`;
+// Parentheses must be closed: they are comments in an email header.
+const PLAIN_NAME = String.raw`(?:[^<>@"()\\\p{Cc}]|\([^<>@"()\\\p{Cc}]*\))*`;
+const SENDER = new RegExp(
+  `^(?:${ADDRESS}|(?:${QUOTED_NAME}\\s*|${PLAIN_NAME})<${ADDRESS}>)$`,
+  'u',
+);
+
 // Unset, empty and whitespace-only all count as missing, so `SMTP_HOST=" "`
 // stops production at start instead of failing every send.
 function present(value: string | undefined): string | undefined {
@@ -74,8 +92,10 @@ export function getSmtpConfig(env: NodeJS.ProcessEnv): SmtpConfig {
     throw new Error('SMTP_PASSWORD must not start or end with whitespace');
   }
   const from = present(env.SMTP_FROM) ?? DEV_DEFAULT.from;
-  if (!/[^\s<>@]+@[^\s<>@]+/.test(from)) {
-    throw new Error('SMTP_FROM must contain an email address');
+  if (!SENDER.test(from.trim())) {
+    throw new Error(
+      'SMTP_FROM must be an email address or Name <address>, with no quotes around the whole value',
+    );
   }
 
   const secure = port === IMPLICIT_TLS_PORT;
