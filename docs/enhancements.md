@@ -1090,6 +1090,16 @@ content type`). Today that is the only 415 it raises, but a future one
   Prisma majors in version updates; a security update can still propose one.
   Guides: <https://www.prisma.io/docs/guides/upgrade-prisma-orm>.
   Origin: Dependabot PR #590, closed 2026-12-29.
+- **EN-317** (api, email): Check at boot that `SMTP_FROM` is a sender
+  nodemailer accepts. `apps/api/src/shared/infrastructure/env/smtp-config.ts`
+  only looks for something like an address inside the value, so a wrongly
+  quoted one, such as `"SF-Manager <no-reply@example.com>"` with the quotes
+  kept, passes. nodemailer 10 still tries to send it; nodemailer 11 refuses it
+  with `EENVELOPE`, so every email would fail and only the API log would show
+  it. Do it before or together with the nodemailer 11 update (Dependabot PR
+  #591), and extend the `SMTP_FROM` scenario in
+  `openspec/specs/deployment/spec.md`. Origin: analysis of PR #591,
+  2026-12-29.
 
 ## Done
 
