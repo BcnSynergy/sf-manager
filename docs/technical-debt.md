@@ -112,8 +112,8 @@ project's Engram memory on 2026-10-09.
   under the server's `NO_BACKSLASH_ESCAPES` SQL mode) hits `mysql2` 3.24.4,
   which `prisma` 7.10.1 pins exactly; the fix is in 3.25.0. `prisma` 8.0.1,
   the first stable 8, pins `mysql2` 3.26.1 and no longer uses
-  `@prisma/config` (Dependabot PR #590 resolves `effect` to 4.2.0), so it
-  would close both #72 and #85. It is a major update, reviewed on its own.
+  `@prisma/config`, but it is a new ORM: only the full migration (EN-316)
+  would close #72 and #85 that way.
   It ships in the API image for the same reason as `effect`, but SF-Manager
   runs on PostgreSQL and never opens a MySQL connection, so it stays Low too.
   Dependabot's security update for it failed on 2026-12-22 with
@@ -166,7 +166,7 @@ project's Engram memory on 2026-10-09.
   `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
   and `minimatch` 11.0.10+, `svgo` moves to `css-what` 8.1.0+ and
   `domutils` 4.1.0+, a Prisma 7 release moves to `effect`
-  3.22.1+ or to `mysql2` 3.25.0+, or PR #590 (Prisma 8) is decided, and
+  3.22.1+ or to `mysql2` 3.25.0+, or Prisma 8 is adopted (EN-316), and
   do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
