@@ -170,7 +170,8 @@
       "assignLabel": "Assigna un representant",
       "confirmTitle": "Desactiva el representant",
       "confirmMessage": "Aquest representant es desactivarà. Aquesta acció es pot revertir reactivant-lo.",
-      "ineligible": "El rol actual d'aquest usuari no permet assignacions de representant."
+      "ineligible": "El rol actual d'aquest usuari no permet assignacions de representant.",
+      "lostRole": "Ja no té el rol de representant"
     },
     "technicians": {
       "title": "Tècnics",
@@ -178,7 +179,8 @@
       "assignLabel": "Assigna un tècnic",
       "confirmTitle": "Desactiva el tècnic",
       "confirmMessage": "Aquest tècnic es desactivarà. Aquesta acció es pot revertir reactivant-lo.",
-      "ineligible": "El rol actual d'aquest usuari no permet assignacions de tècnic."
+      "ineligible": "El rol actual d'aquest usuari no permet assignacions de tècnic.",
+      "lostRole": "Ja no té el rol de tècnic"
     }
   },
   "maintenanceCompany": {

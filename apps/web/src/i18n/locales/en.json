@@ -170,7 +170,8 @@
       "assignLabel": "Assign representative",
       "confirmTitle": "Deactivate representative",
       "confirmMessage": "This representative will be deactivated. This can be reversed by reactivating them.",
-      "ineligible": "This user's current role does not allow representative assignments."
+      "ineligible": "This user's current role does not allow representative assignments.",
+      "lostRole": "No longer has the representative role"
     },
     "technicians": {
       "title": "Technicians",
@@ -178,7 +179,8 @@
       "assignLabel": "Assign technician",
       "confirmTitle": "Deactivate technician",
       "confirmMessage": "This technician will be deactivated. This can be reversed by reactivating them.",
-      "ineligible": "This user's current role does not allow technician assignments."
+      "ineligible": "This user's current role does not allow technician assignments.",
+      "lostRole": "No longer has the technician role"
     }
   },
   "maintenanceCompany": {

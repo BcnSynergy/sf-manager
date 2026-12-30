@@ -62,6 +62,7 @@ export type AssignmentSectionKeys = {
   confirmTitle: string;
   confirmMessage: string;
   ineligible: MessageKey;
+  lostRole: string;
 };
 
 export type AssignmentSectionProps = {
@@ -76,10 +77,13 @@ function AssignedUserCell({
   userId,
   knownUsers,
   deleted,
+  lostRoleKey,
 }: {
   userId: string;
   knownUsers: KnownUsers;
   deleted: boolean;
+  // Set only when the row must say that the user lost the section's role.
+  lostRoleKey: string | null;
 }) {
   const { t } = useTranslation();
   const user = knownUsers.byId.get(userId);
@@ -90,13 +94,14 @@ function AssignedUserCell({
       <td className="sf-data">{userId}</td>
     );
   }
+  const markKey = user.accountDeactivated ? 'community.assignment.accountDeactivated' : lostRoleKey;
   return (
     <td>
       {user.email}
-      {user.accountDeactivated && (
+      {markKey && (
         <>
           {' '}
-          <span className="sf-badge">{t('community.assignment.accountDeactivated')}</span>
+          <span className="sf-badge">{t(markKey)}</span>
         </>
       )}
     </td>
@@ -189,17 +194,25 @@ export function AssignmentSection({
     );
   }
 
-  // EN-313: the API refuses to reactivate the row of a user whose account is
-  // deactivated or erased, or who lost the section's role (they are then
-  // known but not a candidate). An unknown user may still be eligible, so the
-  // API decides.
-  function canReactivate(userId: string): boolean {
+  // An active user of a loaded list who is not a candidate: they lost the
+  // section's role. A user deactivated while the lists loaded can still be a
+  // candidate, so the account goes first.
+  function hasLostRole(userId: string): boolean {
     const user = knownUsers.byId.get(userId);
-    if (!user) {
-      return !isDeleted(userId);
-    }
-    // A user deactivated while the lists loaded can still be a candidate.
-    return !user.accountDeactivated && candidates.some((candidate) => candidate.id === userId);
+    return (
+      user !== undefined &&
+      !user.accountDeactivated &&
+      !candidates.some((candidate) => candidate.id === userId)
+    );
+  }
+
+  // EN-313: the API refuses to reactivate the row of a user whose account is
+  // deactivated or erased, or who lost the section's role. An unknown user may
+  // still be eligible, so the API decides. Every refusal shows its reason in
+  // the row (EN-314).
+  function canReactivate(userId: string): boolean {
+    const accountDeactivated = knownUsers.byId.get(userId)?.accountDeactivated ?? false;
+    return !accountDeactivated && !isDeleted(userId) && !hasLostRole(userId);
   }
 
   // A user with a deactivated row is reactivated from that row, not assigned
@@ -329,6 +342,9 @@ export function AssignmentSection({
                     userId={row.userId}
                     knownUsers={knownUsers}
                     deleted={isDeleted(row.userId)}
+                    lostRoleKey={
+                      row.deactivatedAt !== null && hasLostRole(row.userId) ? keys.lostRole : null
+                    }
                   />
                   <td>
                     <span

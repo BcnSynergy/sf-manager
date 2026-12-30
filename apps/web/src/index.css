@@ -877,7 +877,7 @@ code {
   content: none;
 }
 
-/* StatusBadge: one to three words of state with a leading dot. The word
+/* StatusBadge: a few words of state, on one line, with a leading dot. The word
    carries the meaning; the tone (critical, warning, notice, success) only
    speeds up scanning. `sf-badge-draft` is the outlined in-progress marker. */
 .sf-badge {

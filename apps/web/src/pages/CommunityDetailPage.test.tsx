@@ -366,6 +366,95 @@ describe('CommunityDetailPage', () => {
     });
   });
 
+  describe('saying in the row that the user lost the role (EN-314)', () => {
+    const LOST_REPRESENTATIVE = 'No longer has the representative role';
+    const LOST_TECHNICIAN = 'No longer has the technician role';
+    const firstCell = async (section: 'representatives' | 'technicians') => {
+      const row = await screen.findByTestId(`${section}-row-user-1`);
+      return within(row).getAllByRole('cell')[0];
+    };
+
+    beforeEach(() => {
+      const row = {
+        communityId: communityA.id,
+        userId: 'user-1',
+        deactivatedAt: '2026-08-01T00:00:00.000Z',
+      };
+      mockedListCommunities.mockResolvedValue([communityA]);
+      mockedListRepresentatives.mockResolvedValue([row]);
+      mockedListTechnicians.mockResolvedValue([row]);
+    });
+
+    it('marks a deactivated representative who is no longer one, and not their technician row', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'MAINTENANCE_TECHNICIAN')]);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell('representatives');
+      expect(await within(cell).findByText(LOST_REPRESENTATIVE)).toHaveClass('sf-badge');
+      expect(cell).toHaveTextContent('user-1@example.com');
+      expect((await firstCell('technicians')).textContent).toBe('user-1@example.com');
+    });
+
+    it('marks a deactivated technician who is no longer one, and not their representative row', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'COMMUNITY_REPRESENTATIVE')]);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell('technicians');
+      expect(await within(cell).findByText(LOST_TECHNICIAN)).toHaveClass('sf-badge');
+      expect((await firstCell('representatives')).textContent).toBe('user-1@example.com');
+    });
+
+    it('does not mark an active row, which keeps Deactivate', async () => {
+      mockedListRepresentatives.mockResolvedValue([
+        { communityId: communityA.id, userId: 'user-1', deactivatedAt: null },
+      ]);
+      mockedListUsers.mockResolvedValue([makeUser('user-1', 'MAINTENANCE_TECHNICIAN')]);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell('representatives');
+      await waitFor(() => expect(cell.textContent).toBe('user-1@example.com'));
+      expect(screen.getByTestId('representatives-deactivate-user-1')).toBeInTheDocument();
+    });
+
+    it('shows only the account mark for a deactivated account', async () => {
+      mockedListDeactivatedUsers.mockResolvedValue([deactivatedUser]);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell('representatives');
+      expect(await within(cell).findByText('Account deactivated')).toBeInTheDocument();
+      expect(within(cell).queryByText(LOST_REPRESENTATIVE)).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['is loading', () => new Promise<usersApi.User[]>(() => {}), 'assign-input'],
+      ['failed', () => Promise.reject(new ApiError(0)), 'candidates-error'],
+    ])('does not mark anyone while the user list %s', async (_state, load, shownPicker) => {
+      mockedListUsers.mockImplementation(load);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell('representatives');
+      await screen.findByTestId(`representatives-${shownPicker}`);
+      expect(cell.textContent).toBe('user-1');
+      expect(screen.getByTestId('representatives-reactivate-user-1')).toBeInTheDocument();
+    });
+
+    it('does not mark an unknown user', async () => {
+      mockedListUsers.mockResolvedValue([makeUser('rep-2', 'COMMUNITY_REPRESENTATIVE')]);
+      mockedListDeactivatedUsers.mockRejectedValue(new ApiError(0));
+
+      renderPage(communityA.id);
+
+      const select = await screen.findByTestId('representatives-assign-input');
+      await within(select).findByRole('option', { name: 'rep-2@example.com' });
+      expect((await firstCell('representatives')).textContent).toBe('user-1');
+    });
+  });
+
   it('shows a loading state while the community fetch is in flight', () => {
     mockedListCommunities.mockReturnValue(new Promise(() => {}));
 

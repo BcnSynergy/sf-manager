@@ -23,6 +23,7 @@ const keys: AssignmentSectionKeys = {
   // rendered as representatives: a section that ignored keys.ineligible and
   // used the representatives' copy would fail the ineligible-role test.
   ineligible: 'community.technicians.ineligible',
+  lostRole: 'test.section.lostRole',
 };
 
 // Every user id the assign tests pick from the select must be a candidate:
