@@ -1069,13 +1069,6 @@ content type`). Today that is the only 415 it raises, but a future one
   row holds only the user id, a hash and dates, no one can use it, and the
   expiry sweeps delete it, so this is tidiness. Origin:
   `td-63-erase-user-data` second fresh review, 2026-12-26.
-- **EN-314** (web UI): In a community's detail, a deactivated assignment whose
-  user lost the section's role offers no Reactivate (EN-313) and does not say
-  why; only the manual does. A mark beside the email, like "Account
-  deactivated", would explain it. Evidence:
-  `apps/web/src/community/AssignmentSection.tsx` (`canReactivate`). Origin:
-  `en-313-reactivate-only-when-possible` PR 1/1 fresh review (S-1),
-  2026-12-28.
 - **EN-316** (api, persistence): Migrate from Prisma 7 to Prisma 8. 8.0.1
   (first stable release, 2026-12-22) is a new ORM, not an update: other
   client packages and query syntax, no `prisma generate` or seed command,
@@ -1092,6 +1085,11 @@ content type`). Today that is the only 415 it raises, but a future one
   Origin: Dependabot PR #590, closed 2026-12-29.
 
 ## Done
+
+- **EN-314** (web): done (`en-314-lost-role-mark` PR 1/1). In a community's
+  detail, a deactivated assignment whose user lost the section's role now says
+  so beside the email, which explains why it offers no Reactivate. Spec
+  `community-admin-ui`.
 
 - **EN-317** (api, email): The API now refuses to start unless `SMTP_FROM` is
   an email address or `Name <address>`. Before, any value with something like

@@ -313,12 +313,28 @@ is unknown (shown by raw `userId`), the row MUST still offer it, and the
 API decides. Deactivate MUST stay available on every active row. (Added by
 EN-313.)
 
+A deactivated row that does not offer Reactivate MUST say why beside the
+user. For an active user who lost the section's role, the row MUST show a
+mark saying that they no longer have that role, in the active language; a
+deactivated account or a deleted user keeps its mark or text from "Community
+Detail View". An active row MUST NOT show the lost-role mark.
+(Added by EN-314.)
+
 #### Scenario: A user who lost the role cannot be reactivated from the row
 
 - GIVEN a deactivated Representatives row whose user is active but is now a
   `MANAGER`
 - WHEN the `SYSTEM_ADMIN` views that section
 - THEN the row MUST NOT offer Reactivate
+- AND the row MUST say that the user no longer has the representative role
+
+#### Scenario: An active row does not mention the lost role
+
+- GIVEN an active Representatives row whose user is active but is now a
+  `MANAGER`
+- WHEN the `SYSTEM_ADMIN` views that section
+- THEN the row MUST NOT show the lost-role mark
+- AND the row MUST offer Deactivate
 
 #### Scenario: A deactivated or deleted user cannot be reactivated from the row
 
@@ -333,6 +349,7 @@ EN-313.)
   list failed
 - WHEN the `SYSTEM_ADMIN` views that section
 - THEN the row MUST offer Reactivate
+- AND the row MUST NOT show the lost-role mark
 
 ### Requirement: Eligible-User Picker
 

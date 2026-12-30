@@ -33,6 +33,7 @@ const REPRESENTATIVE_KEYS: AssignmentSectionKeys = {
   confirmTitle: 'community.representatives.confirmTitle',
   confirmMessage: 'community.representatives.confirmMessage',
   ineligible: 'community.representatives.ineligible',
+  lostRole: 'community.representatives.lostRole',
 };
 
 const TECHNICIAN_KEYS: AssignmentSectionKeys = {
@@ -42,6 +43,7 @@ const TECHNICIAN_KEYS: AssignmentSectionKeys = {
   confirmTitle: 'community.technicians.confirmTitle',
   confirmMessage: 'community.technicians.confirmMessage',
   ineligible: 'community.technicians.ineligible',
+  lostRole: 'community.technicians.lostRole',
 };
 
 // EN-207: one GET /users per page visit, shared by both sections. An
