@@ -418,8 +418,7 @@ describe('RecordEntryUseCase', () => {
   // Fresh-context review CRITICAL finding (PR5): a nonexistent elementId
   // previously reached the repository's upsertEntry() unchecked and only
   // failed there via a raw Prisma P2003 FK violation that the adapter does
-  // not map — surfacing as an
-  // unhandled 500 instead of this domain 404.
+  // not map — surfacing as an unhandled 500 instead of this domain 404.
   it('rejects a nonexistent elementId with InspectableElementNotFoundError instead of an unhandled error', async () => {
     sessionRepository.seed(draftSession());
     templateRepository.seed(frozenTemplate(), [

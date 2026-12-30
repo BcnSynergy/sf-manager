@@ -136,7 +136,7 @@ export class InMemoryReviewSessionRepository implements ReviewSessionRepository 
   // `sessionId` parameter either). `session.recordEntry(entry)` stores the
   // entry as-is. Rejects with ReviewSessionNotFoundError for an unknown
   // sessionId instead of silently no-op-ing, matching
-  // PrismaReviewSessionRepository's mapped FK-violation behaviour.
+  // PrismaReviewSessionRepository's own not-found behaviour.
   //
   // Fresh-context review finding M1: explicit `status !== 'draft'` guard
   // mirroring complete() below — `false` is the concurrency backstop's
