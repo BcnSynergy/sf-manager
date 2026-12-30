@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Role } from '@sf-manager/validation';
 import '../src/i18n';
 import { AuthProvider } from './auth/AuthProvider';
@@ -241,6 +241,17 @@ async function expectedMarkerOf(route: AuthenticatedRoute): Promise<string> {
   }
   return marker;
 }
+
+// TD-69: these public pages are the real lazy ones, and on a busy machine their
+// first import can outlast the waits below. Once imported, the app gets them at
+// once.
+beforeAll(async () => {
+  await Promise.all([
+    import('./pages/LoginPage'),
+    import('./pages/ForgotPasswordPage'),
+    import('./pages/ResetPasswordPage'),
+  ]);
+}, 60_000);
 
 describe('AppRoutes structural wiring (exhaustive)', () => {
   // nav-menu/design.md Decision 1, step 2: iterates the real, imported

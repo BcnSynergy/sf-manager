@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import './i18n';
 import App from './App';
 
@@ -13,6 +13,11 @@ describe('App scroll position', () => {
   function growPage() {
     resizeCallbacks.forEach((callback) => callback());
   }
+  // TD-69: the pages are lazy, and on a busy machine their first import can
+  // outlast the waits below. Once imported, the app gets them at once.
+  beforeAll(async () => {
+    await Promise.all([import('./pages/LoginPage'), import('./pages/ForgotPasswordPage')]);
+  }, 60_000);
   beforeEach(() => {
     resizeCallbacks = new Set();
     vi.stubGlobal(
@@ -64,6 +69,8 @@ describe('App scroll position', () => {
     vi.stubGlobal('scrollY', 745);
     fireEvent.click(link);
     await waitFor(() => expect(window.location.pathname).toBe('/forgot-password'));
+    // The address changes before the page does; go back only from the new page.
+    await screen.findByTestId('forgot-email');
 
     act(() => window.history.back());
     await waitFor(() => expect(window.scrollTo).toHaveBeenLastCalledWith(0, 745));

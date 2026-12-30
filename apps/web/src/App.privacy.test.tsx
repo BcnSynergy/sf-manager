@@ -1,5 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import './i18n';
 import App from './App';
 import { NOTICE } from './privacy/test-support/notice';
@@ -39,6 +39,11 @@ function openApp(path: string) {
 
 // TD-62 (spec `privacy-notice`): the route and the links, through the app root.
 describe('privacy notice in the app', () => {
+  // TD-69: the pages are lazy, and on a busy machine their first import can
+  // outlast the waits below. Once imported, the app gets them at once.
+  beforeAll(async () => {
+    await Promise.all([import('./pages/LoginPage'), import('./pages/PrivacyPage')]);
+  }, 60_000);
   afterEach(() => {
     vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
