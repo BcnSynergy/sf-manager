@@ -194,7 +194,7 @@ project's Engram memory on 2026-10-09.
 - **TD-69** (web tests, flaky): two tests of `apps/web/src/App.scroll.test.tsx`
   failed once while types and lint ran at the same time. The pages are lazy, and
   the first import of the "forgot password" page could outlast the one-second
-  wait. Resolved by `td-69-scroll-tests` (#PR): the test imports the pages before
+  wait. Resolved by `td-69-scroll-tests` (#602): the test imports the pages before
   it starts, and goes back only once the new page is on screen.
   `App.privacy.test.tsx` and `App.test.tsx` had the same weakness and get the
   same import. Delaying those imports made the old tests fail every time; the new
