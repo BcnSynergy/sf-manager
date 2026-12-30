@@ -20,7 +20,6 @@ import { ReviewSessionMapper } from './review-session.mapper';
 // Contracts — invisible to Prisma's schema, but still enforced by Postgres
 // on every INSERT) surfaces the same way any other unique violation does.
 const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
-const FOREIGN_KEY_VIOLATION = 'P2003';
 
 // review-history design.md Decision 3: shared ordering constant used by
 // BOTH `findCompleted…InCommunities` list methods so the two scopes return
@@ -44,55 +43,6 @@ function isUniqueConstraintViolation(
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === UNIQUE_CONSTRAINT_VIOLATION
   );
-}
-
-// review finding #C (PR4 follow-up): `upsertEntry`'s `elementReviewEntry`
-// row FKs to BOTH `reviewSessionId` and `inspectableElementId` — only the
-// former means "no such session" (ReviewSessionNotFoundError, mirroring
-// SessionAccess's own 404 mapping); an invalid `inspectableElementId`
-// FK is a genuinely different, unmapped caller error and must not be
-// swallowed as if the session were missing.
-//
-// PrismaService's driver-adapter setup (@prisma/adapter-pg) surfaces the
-// violated constraint name at `error.meta.driverAdapterError.cause
-// .constraint.index`, NOT at the plain `error.meta.field_name` the
-// non-adapter Prisma client documents — confirmed by inspecting the
-// actual error shape this project's PrismaService produces, not assumed
-// from Prisma's generic docs.
-function violatesReviewSessionForeignKey(
-  error: Prisma.PrismaClientKnownRequestError,
-): boolean {
-  const constraintName = extractConstraintName(error.meta);
-  return constraintName.includes('reviewSessionId');
-}
-
-function extractConstraintName(meta: unknown): string {
-  if (!meta || typeof meta !== 'object') {
-    return '';
-  }
-  const record = meta as Record<string, unknown>;
-
-  // Non-adapter Prisma client shape.
-  if (typeof record.field_name === 'string') {
-    return record.field_name;
-  }
-
-  // @prisma/adapter-pg shape (this project's PrismaService).
-  const driverError = record.driverAdapterError;
-  if (driverError && typeof driverError === 'object') {
-    const cause = (driverError as Record<string, unknown>).cause;
-    if (cause && typeof cause === 'object') {
-      const constraint = (cause as Record<string, unknown>).constraint;
-      if (constraint && typeof constraint === 'object') {
-        const index = (constraint as Record<string, unknown>).index;
-        if (typeof index === 'string') {
-          return index;
-        }
-      }
-    }
-  }
-
-  return '';
 }
 
 // Prisma adapter for the ReviewSessionRepository port (ADR-013). design.md
@@ -168,79 +118,67 @@ export class PrismaReviewSessionRepository implements ReviewSessionRepository {
   // `guard.count` 0 and the entry write below never runs. 0 affected rows for
   // an id that still exists maps to `false` (mirrors
   // complete()/discardDraftWithPhotoKeys()'s own mapping); 0 affected rows for
-  // an id that never existed at all still maps to ReviewSessionNotFoundError
-  // (mirrors this method's own pre-existing FK-violation mapping below —
-  // SessionAccess's callers already validated existence moments earlier, so
+  // an id that never existed at all maps to ReviewSessionNotFoundError
+  // (SessionAccess's callers already validated existence moments earlier, so
   // this is a defensive backstop for the port's direct-caller contract, not the
-  // expected path for record-entry.use-case.ts).
+  // expected path for record-entry.use-case.ts). `guard` also locks the session
+  // row until commit, so the session cannot be deleted under the entry write
+  // and its foreign key cannot fail; an invalid `inspectableElementId` still
+  // surfaces as the raw Prisma error.
   async upsertEntry(entry: ElementReviewEntry): Promise<boolean> {
-    try {
-      return await this.prisma.$transaction(async (tx) => {
-        const guard = await tx.reviewSession.updateMany({
-          where: { id: entry.reviewSessionId, status: 'draft' },
-          data: { status: 'draft' },
+    return this.prisma.$transaction(async (tx) => {
+      const guard = await tx.reviewSession.updateMany({
+        where: { id: entry.reviewSessionId, status: 'draft' },
+        data: { status: 'draft' },
+      });
+      if (guard.count === 0) {
+        const exists = await tx.reviewSession.findUnique({
+          where: { id: entry.reviewSessionId },
+          select: { id: true },
         });
-        if (guard.count === 0) {
-          const exists = await tx.reviewSession.findUnique({
-            where: { id: entry.reviewSessionId },
-            select: { id: true },
-          });
-          if (!exists) {
-            throw new ReviewSessionNotFoundError();
-          }
-          return false;
+        if (!exists) {
+          throw new ReviewSessionNotFoundError();
         }
+        return false;
+      }
 
-        const stored = await tx.elementReviewEntry.upsert({
-          where: {
-            reviewSessionId_inspectableElementId: {
-              reviewSessionId: entry.reviewSessionId,
-              inspectableElementId: entry.inspectableElementId,
-            },
-          },
-          create: {
-            id: entry.id,
+      const stored = await tx.elementReviewEntry.upsert({
+        where: {
+          reviewSessionId_inspectableElementId: {
             reviewSessionId: entry.reviewSessionId,
             inspectableElementId: entry.inspectableElementId,
-            observations: entry.observations,
-            recordedAt: entry.recordedAt,
           },
-          update: {
-            observations: entry.observations,
-            recordedAt: entry.recordedAt,
-          },
-        });
-
-        await tx.questionAnswer.deleteMany({
-          where: { elementReviewEntryId: stored.id },
-        });
-
-        if (entry.answers.length > 0) {
-          await tx.questionAnswer.createMany({
-            data: entry.answers.map((answer) => ({
-              id: answer.id,
-              elementReviewEntryId: stored.id,
-              questionId: answer.questionId,
-              answer: answer.answer,
-            })),
-          });
-        }
-
-        return true;
+        },
+        create: {
+          id: entry.id,
+          reviewSessionId: entry.reviewSessionId,
+          inspectableElementId: entry.inspectableElementId,
+          observations: entry.observations,
+          recordedAt: entry.recordedAt,
+        },
+        update: {
+          observations: entry.observations,
+          recordedAt: entry.recordedAt,
+        },
       });
-    } catch (error) {
-      if (error instanceof ReviewSessionNotFoundError) {
-        throw error;
+
+      await tx.questionAnswer.deleteMany({
+        where: { elementReviewEntryId: stored.id },
+      });
+
+      if (entry.answers.length > 0) {
+        await tx.questionAnswer.createMany({
+          data: entry.answers.map((answer) => ({
+            id: answer.id,
+            elementReviewEntryId: stored.id,
+            questionId: answer.questionId,
+            answer: answer.answer,
+          })),
+        });
       }
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === FOREIGN_KEY_VIOLATION &&
-        violatesReviewSessionForeignKey(error)
-      ) {
-        throw new ReviewSessionNotFoundError();
-      }
-      throw error;
-    }
+
+      return true;
+    });
   }
 
   // `WHERE status='draft'`; 0 rows => false, mapped to 409 upstream
