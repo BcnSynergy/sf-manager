@@ -1086,7 +1086,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-314** (web): done (`en-314-lost-role-mark` PR 1/1). In a community's
+- **EN-314** (web): done (`en-314-lost-role-mark` PR 1/1, #600). In a community's
   detail, a deactivated assignment whose user lost the section's role now says
   so beside the email, which explains why it offers no Reactivate. Spec
   `community-admin-ui`.
