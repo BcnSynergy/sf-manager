@@ -196,8 +196,9 @@ project's Engram memory on 2026-10-09.
   the first import of the "forgot password" page could outlast the one-second
   wait. Resolved by `td-69-scroll-tests` (#PR): the test imports the pages before
   it starts, and goes back only once the new page is on screen.
-  `App.privacy.test.tsx` had the same weakness and gets the same import. Delaying
-  those imports made the old tests fail every time; the new ones pass. A later
+  `App.privacy.test.tsx` and `App.test.tsx` had the same weakness and get the
+  same import. Delaying those imports made the old tests fail every time; the new
+  ones pass. A later
   full run had one failure whose test was not recorded, so its cause is
   unknown: if a web test fails now and then again, record its name and add a new
   item. Origin: `en-312-assigned-user-email` and
