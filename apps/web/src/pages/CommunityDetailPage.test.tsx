@@ -429,6 +429,20 @@ describe('CommunityDetailPage', () => {
       expect(within(cell).queryByText(LOST_REPRESENTATIVE)).not.toBeInTheDocument();
     });
 
+    it.each([
+      ['is loading', () => new Promise<usersApi.User[]>(() => {}), 'assign-input'],
+      ['failed', () => Promise.reject(new ApiError(0)), 'candidates-error'],
+    ])('does not mark anyone while the user list %s', async (_state, load, shownPicker) => {
+      mockedListUsers.mockImplementation(load);
+
+      renderPage(communityA.id);
+
+      const cell = await firstCell('representatives');
+      await screen.findByTestId(`representatives-${shownPicker}`);
+      expect(cell.textContent).toBe('user-1');
+      expect(screen.getByTestId('representatives-reactivate-user-1')).toBeInTheDocument();
+    });
+
     it('does not mark an unknown user', async () => {
       mockedListUsers.mockResolvedValue([makeUser('rep-2', 'COMMUNITY_REPRESENTATIVE')]);
       mockedListDeactivatedUsers.mockRejectedValue(new ApiError(0));
