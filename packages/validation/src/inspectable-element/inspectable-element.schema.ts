@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 // design.md Decision 2: the single declaration of the element-code
 // alphabet, length, and format. `domain/element-code.ts` (apps/api)
-// re-exports the alphabet/length and derives `isElementCode()` from this
-// same schema — no second declaration exists anywhere else. Alphabet is
-// `0-9A-Z` minus the visually-ambiguous `0`, `O`, `1`, `I`, `L` (31 chars).
+// re-exports the alphabet/length — no second declaration exists anywhere
+// else. Alphabet is `0-9A-Z` minus the visually-ambiguous `0`, `O`, `1`,
+// `I`, `L` (31 chars).
 export const ELEMENT_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const ELEMENT_CODE_LENGTH = 10;
 

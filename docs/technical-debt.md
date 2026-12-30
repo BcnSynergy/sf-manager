@@ -179,6 +179,24 @@ project's Engram memory on 2026-10-09.
   short) and make those tests independent of the load. Origin:
   `en-312-assigned-user-email` and `en-313-reactivate-only-when-possible`,
   2026-12-28.
+- **TD-70** (web): Several page components are too large. At `4758a51b`, 52
+  web functions have more than 60 lines of code (blank lines and comments not
+  counted) and 12 have more than 200. The largest are
+  `apps/web/src/pages/ReviewTemplateDetailPage.tsx` (464),
+  `ReviewSessionDetailPage.tsx` (415, cyclomatic complexity 32) and
+  `InspectableElementEditPage.tsx` (369). Split a page (data hook plus
+  presentational sections) when a change touches it, not all at once. Origin:
+  `code-quality-audit`, 2026-12-30.
+- **TD-71** (api, web): The web copies the API's error codes by hand, and
+  nothing checks that the copies match. `ChecklistQuestionErrorCode`,
+  `CommunityErrorCode`, `InspectableElementErrorCode`,
+  `MaintenanceCompanyErrorCode`, `ReviewSessionErrorCode`,
+  `ReviewTemplateErrorCode` and
+  `UserErrorCode` lack the API's malformed-id codes in
+  `apps/web/src/api/`, and the review photo codes are a separate type there.
+  No user-visible fault is known. `packages/api-contracts`, meant for shared
+  types (ADR-014), is still an empty stub. Share the codes from one place, or
+  add a test that compares them. Origin: `code-quality-audit`, 2026-12-30.
 
 ## Resolved
 

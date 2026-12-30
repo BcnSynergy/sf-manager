@@ -50,9 +50,7 @@ describe('EraseUserDataUseCase', () => {
 
   it('logs a file it cannot delete, still deletes the others and does not fail', async () => {
     const error = jest.spyOn(Logger.prototype, 'error').mockImplementation();
-    const realDelete = storage.delete.bind(storage) as (
-      key: string,
-    ) => Promise<void>;
+    const realDelete = storage.delete.bind(storage);
     jest
       .spyOn(storage, 'delete')
       .mockImplementation((key) =>
