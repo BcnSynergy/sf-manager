@@ -170,15 +170,6 @@ project's Engram memory on 2026-10-09.
   do not force any of them with `overrides`. Origin:
   `security-dev-alerts` triage, 2026-11-09.
 
-- **TD-69** (web tests, flaky): The full web suite can fail now and then on a busy
-  machine. Two tests of `apps/web/src/App.scroll.test.tsx` ("opens the next
-  page at the top" and "returns to the previous position once the page has
-  loaded its content") failed once while types and lint ran at the same time,
-  and passed alone and in the next full run. A later full run had one failure
-  whose test was not recorded. Find the cause (probably a wait that is too
-  short) and make those tests independent of the load. Origin:
-  `en-312-assigned-user-email` and `en-313-reactivate-only-when-possible`,
-  2026-12-28.
 - **TD-70** (web): Several page components are too large. At `4758a51b`, 52
   web functions have more than 60 lines of code (blank lines and comments not
   counted) and 12 have more than 200. The largest are
@@ -199,6 +190,18 @@ project's Engram memory on 2026-10-09.
   add a test that compares them. Origin: `code-quality-audit`, 2026-12-30.
 
 ## Resolved
+
+- **TD-69** (web tests, flaky): two tests of `apps/web/src/App.scroll.test.tsx`
+  failed once while types and lint ran at the same time. The pages are lazy, and
+  the first import of the "forgot password" page could outlast the one-second
+  wait. Resolved by `td-69-scroll-tests` (#PR): the test imports the pages before
+  it starts, and goes back only once the new page is on screen.
+  `App.privacy.test.tsx` had the same weakness and gets the same import. Delaying
+  those imports made the old tests fail every time; the new ones pass. A later
+  full run had one failure whose test was not recorded, so its cause is
+  unknown: if a web test fails now and then again, record its name and add a new
+  item. Origin: `en-312-assigned-user-email` and
+  `en-313-reactivate-only-when-possible`, 2026-12-28.
 
 - **TD-64**: no policy covered signatures and review photos, which can show
   people, homes or number plates. Nothing told technicians what not to
