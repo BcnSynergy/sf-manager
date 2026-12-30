@@ -39,9 +39,7 @@ describe('GetOrganizationLogoUseCase (organization-logo S3)', () => {
     // Runs each key's change the first time that key is read from storage,
     // as if it completed between the key read and the file read.
     function changeWhenReading(changes: Record<string, () => Promise<void>>) {
-      const get = storage.get.bind(storage) as (
-        key: string,
-      ) => Promise<Buffer | null>;
+      const get = storage.get.bind(storage);
       const pending = new Map(Object.entries(changes));
       return jest
         .spyOn(storage, 'get')

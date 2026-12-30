@@ -4123,13 +4123,25 @@ describe('Review History (e2e)', () => {
     // already reaches (review-history spec.md's five-scope matrix), so no
     // new session fixtures are needed here.
     it.each([
-      ['representative', () => representativeEmail, () => sessionByUForC.id],
-      ['company manager', () => companyManagerEmail, () => sessionByUForC.id],
-      ['SYSTEM_ADMIN', () => adminEmail, () => sessionByWForD.id],
+      [
+        'representative',
+        (): string => representativeEmail,
+        (): string => sessionByUForC.id,
+      ],
+      [
+        'company manager',
+        (): string => companyManagerEmail,
+        (): string => sessionByUForC.id,
+      ],
+      [
+        'SYSTEM_ADMIN',
+        (): string => adminEmail,
+        (): string => sessionByWForD.id,
+      ],
       [
         'MANAGER holding VIEW_ALL_REVIEWS',
-        () => grantedManagerEmail,
-        () => sessionByUForC.id,
+        (): string => grantedManagerEmail,
+        (): string => sessionByUForC.id,
       ],
     ] as const)(
       'a %s reads the document of a session in their history scope',
@@ -4185,50 +4197,50 @@ describe('Review History (e2e)', () => {
     it.each([
       [
         'technician, own session',
-        () => technicianUEmail,
-        () => sessionByUForC.id,
+        (): string => technicianUEmail,
+        (): string => sessionByUForC.id,
         200,
       ],
       [
         'representative, in-scope session',
-        () => representativeEmail,
-        () => sessionByUForC.id,
+        (): string => representativeEmail,
+        (): string => sessionByUForC.id,
         200,
       ],
       [
         'representative, out-of-scope session',
-        () => representativeEmail,
-        () => sessionByWForD.id,
+        (): string => representativeEmail,
+        (): string => sessionByWForD.id,
         404,
       ],
       [
         'company manager, in-scope session',
-        () => companyManagerEmail,
-        () => sessionByUForC.id,
+        (): string => companyManagerEmail,
+        (): string => sessionByUForC.id,
         200,
       ],
       [
         'company manager, out-of-scope session',
-        () => companyManagerEmail,
-        () => sessionByWForD.id,
+        (): string => companyManagerEmail,
+        (): string => sessionByWForD.id,
         404,
       ],
       [
         'granted MANAGER, any session',
-        () => grantedManagerEmail,
-        () => sessionByWForD.id,
+        (): string => grantedManagerEmail,
+        (): string => sessionByWForD.id,
         200,
       ],
       [
         'ungranted MANAGER, any session',
-        () => ungrantedManagerEmail,
-        () => sessionByUForC.id,
+        (): string => ungrantedManagerEmail,
+        (): string => sessionByUForC.id,
         404,
       ],
       [
         'technician, nonexistent session',
-        () => technicianUEmail,
-        () => '00000000-0000-7000-8000-000000000000',
+        (): string => technicianUEmail,
+        (): string => '00000000-0000-7000-8000-000000000000',
         404,
       ],
     ] as const)(
