@@ -1,4 +1,5 @@
 import type { MalformedIdErrorCode } from './malformed-id';
+import type { Reuse } from './reuse';
 
 // /communities: 409s of the assignment routes, plus
 // COMMUNITY_HAS_ACTIVE_ELEMENTS when the delete guard refuses.
@@ -7,4 +8,4 @@ export type CommunityErrorCode =
   | 'INELIGIBLE_ROLE'
   | 'TRANSACTION_CONFLICT'
   | 'COMMUNITY_HAS_ACTIVE_ELEMENTS'
-  | Extract<MalformedIdErrorCode, 'INVALID_COMMUNITY_ID' | 'INVALID_USER_ID'>;
+  | Reuse<MalformedIdErrorCode, 'INVALID_COMMUNITY_ID' | 'INVALID_USER_ID'>;

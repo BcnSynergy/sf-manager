@@ -2,9 +2,8 @@ import { API_BASE_URL, apiFetch } from './client';
 
 // EN-164: the photos of an element reviewed in a draft session. Mirrors
 // apps/api/src/modules/review-session/presentation/review-photo.controller.ts
-// (ReviewPhotoResponseDto). The storage key never
-// appears in a response; a photo is read from reviewPhotoUrl().
-
+// (ReviewPhotoResponseDto). The storage key never appears in a response; a
+// photo is read from reviewPhotoUrl().
 export type ReviewPhoto = { id: string; createdAt: string };
 
 export function listReviewPhotos(sessionId: string, elementId: string): Promise<ReviewPhoto[]> {

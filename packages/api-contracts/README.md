@@ -11,6 +11,8 @@ hand on each side.
 - Only the wire format belongs here. Entities, business rules and validation
   do not.
 - It imports nothing outside this package.
+- Import it by its name only: `exports` hides the files inside, so the ESLint
+  rule below cannot be skipped with a longer path.
 - In the API, only `presentation` may import it (enforced by ESLint). `domain`
   and `application` throw their own errors, and the controllers translate them.
 - Types only, in `.d.ts` files, imported with `import type`. Nothing reaches

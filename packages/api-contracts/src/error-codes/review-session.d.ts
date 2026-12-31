@@ -1,4 +1,5 @@
 import type { MalformedIdErrorCode } from './malformed-id';
+import type { Reuse } from './reuse';
 
 // /review-sessions and the review history: 400, 403, 404 and 409 causes.
 export type ReviewSessionErrorCode =
@@ -14,7 +15,7 @@ export type ReviewSessionErrorCode =
   | 'MISSING_ANSWERS'
   | 'UNREVIEWED_ELEMENTS_WITHOUT_REASON'
   | 'SIGNATURE_REQUIRED'
-  | Extract<
+  | Reuse<
       MalformedIdErrorCode,
       'INVALID_SESSION_ID' | 'INVALID_ELEMENT_ID' | 'INVALID_COMMUNITY_ID'
     >;
@@ -28,4 +29,4 @@ export type ReviewPhotoErrorCode =
   | 'REVIEW_PHOTO_TOO_LARGE'
   | 'REVIEW_PHOTO_LIMIT_REACHED'
   | 'REVIEW_PHOTO_NOT_FOUND'
-  | Extract<MalformedIdErrorCode, 'INVALID_PHOTO_ID'>;
+  | Reuse<MalformedIdErrorCode, 'INVALID_PHOTO_ID'>;

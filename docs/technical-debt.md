@@ -179,12 +179,14 @@ project's Engram memory on 2026-10-09.
   presentational sections) when a change touches it, not all at once. Origin:
   `code-quality-audit`, 2026-12-30.
 - **TD-72** (api, validation): `domain` and `application` depend on
-  `packages/validation`, the package that checks request bodies. Nine domain
-  files take types from it (`ElementType`, `ReviewFrequency`,
-  `ReviewTemplateStatus` and others) or, in `password.ts`,
-  `maintenance-company-assignment.policy.ts` and `element-code.ts`, code that
-  runs. So some domain concepts are defined by the input format, when the
-  dependency should point the other way. The package also tags three user
+  `packages/validation`, the package that checks request bodies. Ten domain
+  files import it, in three ways. Five declare their own values and only check
+  them against the package's type (such as `review-template-status.ts`). Two
+  entities, `checklist-question.entity.ts` and `review-template.entity.ts`,
+  take `ElementType` or `ReviewFrequency` from it. Three use code that runs:
+  `password.ts`, `maintenance-company-assignment.policy.ts` and
+  `element-code.ts`. In the last two groups the input format defines a domain
+  concept, when the dependency should point the other way. The package also tags three user
   errors with API codes as plain strings (`userErrorCode`), which
   `user-coded-zod-validation.pipe.ts` casts to `UserErrorCode` without a check
   against `packages/api-contracts`. No fault is known. Decide first whether the
