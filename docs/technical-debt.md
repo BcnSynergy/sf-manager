@@ -183,7 +183,7 @@ project's Engram memory on 2026-10-09.
 
 - **TD-72** (api, validation): `domain` and `application` import
   `packages/validation`, the package that checks request bodies, and no ADR said
-  whether they may. Resolved by `td-72-shared-kernel` (#PR): ADR-019 makes its
+  whether they may. Resolved by `td-72-shared-kernel` (#605): ADR-019 makes its
   business vocabulary and rules a shared kernel, and ESLint lets the two layers
   import only a closed list of names. No request schema had reached them. The
   three user error codes that the package writes as plain strings are now checked
