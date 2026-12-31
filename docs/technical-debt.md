@@ -137,15 +137,17 @@ project's Engram memory on 2026-10-09.
   keeps reading the disk), fixed in `glob` 13.0.7. The main copy has the fix;
   `glob` 10.5.0 under `test-exclude` does not, and it is dev-only too.
   Five more dev-only alerts opened on 2026-12-30 and 2026-12-31. Three hit
-  `minimatch` 11.0.10, which `@nestjs/cli` 12.1.0 (latest) pins exactly:
-  #92 (GHSA-p9q2-3w37-w9wr, medium: excessive CPU use when it compiles some
+  `minimatch` 11.0.10, which `@nestjs/cli` 12.1.0 (latest) pins exactly: #92
+  (GHSA-p9q2-3w37-w9wr, medium: excessive CPU use when it compiles some
   patterns), fixed in 11.0.25, and #94 (GHSA-2mvf-44v5-7m6v) and #95
   (GHSA-49wm-jrhm-7jr8), both low: cache poisoning through crafted options,
   fixed in 11.0.11 and 11.0.12. Dependabot's security update for `minimatch`
-  failed on 2026-12-31. Two hit `glob` 13.0.7 and 10.5.0, held by the ranges
-  above: #96 (GHSA-ph72-6qx5-m2gq, medium), fixed in 15.0.5, and #99
-  (GHSA-w4g8-mp59-hhc3, low), fixed in 15.0.14; in both, some ignore rules
-  are not applied correctly. These tools process only our own files.
+  failed on 2026-12-31. Two hit `glob` 13.0.7 and 10.5.0, held by the
+  `^13.0.6` range above and by `test-exclude` (7.0.2 asks for `^10.4.1`; the
+  latest, 8.0.0, for `^13.0.6`): #96 (GHSA-ph72-6qx5-m2gq, medium), fixed in
+  15.0.5, and #99 (GHSA-w4g8-mp59-hhc3, low), fixed in 15.0.14; in both, some
+  ignore rules are not applied correctly. These tools process only our own
+  files.
   Three more alerts, opened 2026-12-14, hit `css-what` 7.0.0 in the user
   manual (`manual/package-lock.json`), all fixed in 8.1.0: #80
   (GHSA-9j36-46c5-8qff) and #81 (GHSA-2xp8-p559-r942), where deeply nested
@@ -173,12 +175,12 @@ project's Engram memory on 2026-10-09.
   `minimatch`, `css-what` and `domutils` keep failing; that is expected, not
   a CI fault.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
-  `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 15.0.14+
-  and `minimatch` 11.0.25+, `@nestjs/cli` reaches `minimatch` 11.0.25+, `svgo` moves to `css-what` 8.1.0+ and
-  `domutils` 4.1.0+, a Prisma 7 release moves to `effect`
-  3.22.1+ or to `mysql2` 3.25.0+, or Prisma 8 is adopted (EN-316), and
-  do not force any of them with `overrides`. Origin:
-  `security-dev-alerts` triage, 2026-11-09.
+  `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 15.0.14+ and
+  `minimatch` 11.0.25+, `@nestjs/cli` reaches `minimatch` 11.0.25+, `svgo`
+  moves to `css-what` 8.1.0+ and `domutils` 4.1.0+, a Prisma 7 release moves
+  to `effect` 3.22.1+ or to `mysql2` 3.25.0+, or Prisma 8 is adopted (EN-316),
+  and do not force any of them with `overrides`. Origin: `security-dev-alerts`
+  triage, 2026-11-09.
 
 - **TD-70** (web): Several page components are too large. At `4758a51b`, 52
   web functions have more than 60 lines of code (blank lines and comments not
