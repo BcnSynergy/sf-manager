@@ -2925,8 +2925,8 @@ describe('Review History (e2e)', () => {
       // DELIBERATELY excluded here: neither declares/references
       // `ManagerCapability`, a `managerCapabilities` field, or the
       // `VIEW_ALL_REVIEWS` literal — the error carries only a `Role`, and
-      // the pipe is capability-agnostic by design (it reads any tagged
-      // `userErrorCode`, generically).
+      // the pipe only knows the error code
+      // `MANAGER_CAPABILITIES_NOT_ALLOWED`, not the capability itself.
       'modules/users/domain/manager-capability.policy.ts',
       'modules/users/application/use-cases/update-user.use-case.ts',
       'modules/users/application/use-cases/create-user.use-case.ts',
@@ -2961,6 +2961,8 @@ describe('Review History (e2e)', () => {
       'modules/users/application/use-cases/create-user.use-case.spec.ts',
       'modules/users/application/use-cases/list-users.use-case.spec.ts',
       'modules/users/presentation/users.controller.spec.ts',
+      // TD-72: the pipe's spec sends a real capability to updateUserSchema.
+      'modules/users/presentation/pipes/user-coded-zod-validation.pipe.spec.ts',
       // The dev seed's specs (see the production list above).
       'shared/seeding/dev-dataset.spec.ts',
       'shared/seeding/seed-dev-dataset.spec.ts',
