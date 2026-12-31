@@ -29,15 +29,19 @@ a request schema from following the same path (TD-72).
   `application` never import them. `presentation` and the web may.
 - ESLint enforces it with a closed list of names in
   `apps/api/eslint.config.mjs`. A name joins the list only if it is a business
-  concept or rule that the web needs too. If the web does not need it, it
-  belongs in the module's own `domain`.
+  concept or rule that the web needs too, or that a schema in this package
+  must match, such as the element code format. Otherwise it belongs in the
+  module's own `domain`.
 - The kernel knows nothing about HTTP. `packages/validation` does not import
   `packages/api-contracts`. Where a schema has to name an error cause, it uses a
   plain string, and `presentation` checks it against the contract.
 
 ## Consequences
 
-- The web and the API keep one source for each shared rule.
+- The web and the API can take each shared rule from one source.
+- The lint rule covers normal imports by package name. It does not see a
+  relative path into the package, `import('…')` or `require`, so reviews must
+  reject those.
 - The domain depends on a package that uses Zod, and `PlainPassword` runs a Zod
   schema. This is accepted: Zod is a pure library, with no framework or I/O.
 - Changing the kernel changes the domain, so review it as a domain change.

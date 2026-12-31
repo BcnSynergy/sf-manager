@@ -156,8 +156,36 @@ describe('UserCodedZodValidationPipe', () => {
     },
   );
 
-  // The tests above use a local schema. This one fails if the real schemas and
-  // the codes the pipe knows drift apart.
+  it('uses a known tag that comes after an unknown one', () => {
+    const pipe = new UserCodedZodValidationPipe(
+      z.string().superRefine((_value, ctx) => {
+        for (const userErrorCode of [
+          'NOT_A_CONTRACT_CODE',
+          'MAINTENANCE_COMPANY_REQUIRED',
+        ]) {
+          ctx.addIssue({
+            code: 'custom',
+            message: userErrorCode,
+            params: { userErrorCode },
+          });
+        }
+      }),
+    );
+
+    let thrown: unknown;
+    try {
+      pipe.transform('any');
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect((thrown as HttpException).getResponse()).toMatchObject({
+      code: 'MAINTENANCE_COMPANY_REQUIRED',
+    });
+  });
+
+  // The tests above use a local schema. This one fails if a real schema renames
+  // or drops one of these tags. It does not notice a new tag.
   it.each([
     [
       'MAINTENANCE_COMPANY_REQUIRED',

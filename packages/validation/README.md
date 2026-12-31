@@ -13,3 +13,7 @@ It holds two kinds of things (see
   of names in `apps/api/eslint.config.mjs`.
 - **Request schemas** and their types: for the API's `presentation` layer and
   the web.
+
+A schema that tags an issue with a new `userErrorCode` also needs the code in
+`TAGGED_USER_CODES` (`user-coded-zod-validation.pipe.ts` in `apps/api`). If not,
+the client gets the generic 400, without the code.
