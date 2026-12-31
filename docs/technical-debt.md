@@ -197,8 +197,9 @@ project's Engram memory on 2026-10-09.
 - **TD-71** (api, web): the web copied the API's error codes by hand, and
   nothing checked that the copies matched. Resolved by
   `td-71-shared-error-codes` (#PR): the codes live in `packages/api-contracts`
-  as types only, and both apps import them. The API cannot send a code that is
-  not there, and a new code does not compile in the web until its
+  as types only, and both apps import them. The API does not compile
+  if it sends a code that is not there (three user codes tagged in
+  `packages/validation` escape this, TD-72), and a new code does not compile in the web until its
   `error-messages.ts` has a message for it; malformed-id codes keep the generic
   400 message on purpose. The logo, signature, photo and password reset codes
   are handled in their own screens, without that second check. ESLint lets only

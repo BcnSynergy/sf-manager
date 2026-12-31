@@ -20,7 +20,9 @@ hand on each side.
 
 ## Adding an error code
 
-Add it to its module's file. The API cannot send a code that is not here. If
+Add it to its module's file. The API does not compile if it sends a
+code that is not here, except for the three user codes that
+`packages/validation` tags as plain strings (TD-72): change those by hand. If
 the module has an `error-messages.ts` in the web, the web does not compile
 until the code has a message there, except for `MalformedIdErrorCode` values,
 which use the generic 400 message. The logo, signature, photo and password
