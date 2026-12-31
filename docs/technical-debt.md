@@ -84,10 +84,10 @@ project's Engram memory on 2026-10-09.
   deployment"), which runs the images CI publishes (EN-91); the `Deploy`
   workflow deploys from CI by hand (EN-185, done in `en-185-ci-deploy`).
 
-- **TD-52**: Fourteen open Dependabot alerts have no fix inside the ranges
+- **TD-52**: Nineteen open Dependabot alerts have no fix inside the ranges
   their parents allow (rechecked 2026-11-20, 2026-12-05, 2026-12-14,
   2026-12-22, 2026-12-29 and, for `domutils` only, 2026-12-24 and
-  2026-12-27).
+  2026-12-27; for `glob` and `minimatch` only, 2026-12-31).
   Alert #71 (GHSA-g3hv-75wg-m249, medium: denial of service via glob pattern
   expansion) hits `minimatch`; the fix is in 11.0.1. The latest `eslint`,
   `@eslint/config-array` and `@typescript-eslint/typescript-estree` now ask
@@ -136,6 +136,18 @@ project's Engram memory on 2026-10-09.
   GHSA-3g3m-2fjr-6pw4 (medium, no Dependabot alert: a cancelled `glob` search
   keeps reading the disk), fixed in `glob` 13.0.7. The main copy has the fix;
   `glob` 10.5.0 under `test-exclude` does not, and it is dev-only too.
+  Five more dev-only alerts opened on 2026-12-30 and 2026-12-31. Three hit
+  `minimatch` 11.0.10, which `@nestjs/cli` 12.1.0 (latest) pins exactly: #92
+  (GHSA-p9q2-3w37-w9wr, medium: excessive CPU use when it compiles some
+  patterns), fixed in 11.0.25, and #94 (GHSA-2mvf-44v5-7m6v) and #95
+  (GHSA-49wm-jrhm-7jr8), both low: cache poisoning through crafted options,
+  fixed in 11.0.11 and 11.0.12. Dependabot's security update for `minimatch`
+  failed on 2026-12-31. Two hit `glob` 13.0.7 and 10.5.0, held by the
+  `^13.0.6` range above and by `test-exclude` (7.0.2 asks for `^10.4.1`; the
+  latest, 8.0.0, for `^13.0.6`): #96 (GHSA-ph72-6qx5-m2gq, medium), fixed in
+  15.0.5, and #99 (GHSA-w4g8-mp59-hhc3, low), fixed in 15.0.14; in both, some
+  ignore rules are not applied correctly. These tools process only our own
+  files.
   Three more alerts, opened 2026-12-14, hit `css-what` 7.0.0 in the user
   manual (`manual/package-lock.json`), all fixed in 8.1.0: #80
   (GHSA-9j36-46c5-8qff) and #81 (GHSA-2xp8-p559-r942), where deeply nested
@@ -163,12 +175,12 @@ project's Engram memory on 2026-10-09.
   `minimatch`, `css-what` and `domutils` keep failing; that is expected, not
   a CI fault.
   Recheck when `@jest/reporters`, `jest-config`, `jest-runtime` and
-  `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 14.0.6+
-  and `minimatch` 11.0.10+, `svgo` moves to `css-what` 8.1.0+ and
-  `domutils` 4.1.0+, a Prisma 7 release moves to `effect`
-  3.22.1+ or to `mysql2` 3.25.0+, or Prisma 8 is adopted (EN-316), and
-  do not force any of them with `overrides`. Origin:
-  `security-dev-alerts` triage, 2026-11-09.
+  `babel-plugin-istanbul` (through `test-exclude`) reach `glob` 15.0.14+ and
+  `minimatch` 11.0.25+, `@nestjs/cli` reaches `minimatch` 11.0.25+, `svgo`
+  moves to `css-what` 8.1.0+ and `domutils` 4.1.0+, a Prisma 7 release moves
+  to `effect` 3.22.1+ or to `mysql2` 3.25.0+, or Prisma 8 is adopted (EN-316),
+  and do not force any of them with `overrides`. Origin: `security-dev-alerts`
+  triage, 2026-11-09.
 
 - **TD-70** (web): Several page components are too large. At `4758a51b`, 52
   web functions have more than 60 lines of code (blank lines and comments not
