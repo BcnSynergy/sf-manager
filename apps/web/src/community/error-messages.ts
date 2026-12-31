@@ -1,6 +1,10 @@
+import type { CommunityErrorCode, MalformedIdErrorCode } from '@sf-manager/api-contracts';
 import type { ApiError } from '../api/client';
-import type { CommunityErrorCode } from '../api/community';
 import type { MessageKey } from '../i18n/message-key';
+
+// A malformed id gets no message of its own: it falls back to the generic 400
+// message below. Any other new API code fails to compile until it has one.
+type MappedErrorCode = Exclude<CommunityErrorCode, MalformedIdErrorCode>;
 
 // Maps a caught ApiError{status,code} to an i18n key — mirrors
 // users/error-messages.ts's contract exactly (spec "No Server-Message
@@ -14,7 +18,7 @@ import type { MessageKey } from '../i18n/message-key';
 // copy (representative vs technician) for that one cause — this map's
 // `INELIGIBLE_ROLE` entry is the fallback, not necessarily the final
 // rendered copy.
-const CODE_MESSAGE_KEYS: Record<CommunityErrorCode, MessageKey> = {
+const CODE_MESSAGE_KEYS: Record<MappedErrorCode, MessageKey> = {
   ASSIGNMENT_ALREADY_EXISTS: 'community.error.assignmentExists',
   INELIGIBLE_ROLE: 'community.error.ineligibleRole',
   TRANSACTION_CONFLICT: 'community.error.tryAgain',
@@ -28,7 +32,7 @@ const NETWORK_ERROR_KEY = 'common.error.network';
 
 export function mapApiErrorToMessageKey(error: ApiError): MessageKey {
   if (error.code !== undefined && error.code in CODE_MESSAGE_KEYS) {
-    return CODE_MESSAGE_KEYS[error.code as CommunityErrorCode];
+    return CODE_MESSAGE_KEYS[error.code as MappedErrorCode];
   }
 
   switch (error.status) {

@@ -80,17 +80,17 @@ describe('buildCodedError', () => {
     });
   });
 
-  it('narrows the code parameter type per call site without a shared union', () => {
-    type LocalErrorCode = 'SOME_LOCAL_CODE';
-    const error = buildCodedError<LocalErrorCode>(
+  // TD-71: checked by `npm run typecheck`, not by Jest, which does not check
+  // types. An unused @ts-expect-error fails the type check.
+  it('accepts only codes of the API contract', () => {
+    const error = buildCodedError(
       HttpStatus.CONFLICT,
-      'Some local conflict.',
-      'SOME_LOCAL_CODE',
+      'Some conflict.',
+      // @ts-expect-error -- not a code in @sf-manager/api-contracts
+      'NOT_A_CONTRACT_CODE',
     );
 
-    expect((error.getResponse() as { code: LocalErrorCode }).code).toBe(
-      'SOME_LOCAL_CODE',
-    );
+    expect(error.getStatus()).toBe(HttpStatus.CONFLICT);
   });
 
   it('builds a 413 Payload Too Large body carrying the given message and code', () => {

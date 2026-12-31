@@ -1,14 +1,5 @@
 import { apiFetch } from './client';
 
-// Mirrors apps/api/src/modules/maintenance-company/presentation/
-// maintenance-company-error-code.ts verbatim (design.md Decision 1, "Coded-
-// error convention"). Kept as honest duplication, same rationale as
-// api/community.ts's CommunityErrorCode — an e2e assertion on `body.code` in
-// apps/api/test/maintenance-company.e2e-spec.ts (Phase 12) is the anti-drift
-// guard on the API side.
-export type MaintenanceCompanyErrorCode =
-  'TAX_ID_ALREADY_IN_USE' | 'MAINTENANCE_COMPANY_HAS_ACTIVE_USERS';
-
 // Mirrors apps/api's MaintenanceCompanyResponseDto — deletedAt is never
 // returned (design.md "Data Flow — POST /maintenance-companies").
 export type MaintenanceCompany = {

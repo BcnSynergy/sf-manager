@@ -178,18 +178,32 @@ project's Engram memory on 2026-10-09.
   `InspectableElementEditPage.tsx` (369). Split a page (data hook plus
   presentational sections) when a change touches it, not all at once. Origin:
   `code-quality-audit`, 2026-12-30.
-- **TD-71** (api, web): The web copies the API's error codes by hand, and
-  nothing checks that the copies match. `ChecklistQuestionErrorCode`,
-  `CommunityErrorCode`, `InspectableElementErrorCode`,
-  `MaintenanceCompanyErrorCode`, `ReviewSessionErrorCode`,
-  `ReviewTemplateErrorCode` and
-  `UserErrorCode` lack the API's malformed-id codes in
-  `apps/web/src/api/`, and the review photo codes are a separate type there.
-  No user-visible fault is known. `packages/api-contracts`, meant for shared
-  types (ADR-014), is still an empty stub. Share the codes from one place, or
-  add a test that compares them. Origin: `code-quality-audit`, 2026-12-30.
+- **TD-72** (api, validation): `domain` and `application` depend on
+  `packages/validation`, the package that checks request bodies. Nine domain
+  files take types from it (`ElementType`, `ReviewFrequency`,
+  `ReviewTemplateStatus` and others) or, in `password.ts`,
+  `maintenance-company-assignment.policy.ts` and `element-code.ts`, code that
+  runs. So some domain concepts are defined by the input format, when the
+  dependency should point the other way. The package also tags three user
+  errors with API codes as plain strings (`userErrorCode`), which
+  `user-coded-zod-validation.pipe.ts` casts to `UserErrorCode` without a check
+  against `packages/api-contracts`. No fault is known. Decide first whether the
+  package is a shared kernel, which would need an ADR, or an edge concern, and
+  then add a lint rule to match. Origin: `td-71-shared-error-codes`,
+  2026-12-31.
 
 ## Resolved
+
+- **TD-71** (api, web): the web copied the API's error codes by hand, and
+  nothing checked that the copies matched. Resolved by
+  `td-71-shared-error-codes` (#PR): the codes live in `packages/api-contracts`
+  as types only, and both apps import them. The API cannot send a code that is
+  not there, and a new code does not compile in the web until its
+  `error-messages.ts` has a message for it; malformed-id codes keep the generic
+  400 message on purpose. The logo, signature, photo and password reset codes
+  are handled in their own screens, without that second check. ESLint lets only
+  `presentation` import the package in the API. Origin: `code-quality-audit`,
+  2026-12-30.
 
 - **TD-69** (web tests, flaky): two tests of `apps/web/src/App.scroll.test.tsx`
   failed once while types and lint ran at the same time. The pages are lazy, and

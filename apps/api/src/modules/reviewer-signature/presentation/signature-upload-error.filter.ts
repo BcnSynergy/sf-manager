@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
-import type { ReviewerSignatureErrorCode } from './reviewer-signature-error-code';
+import type { ReviewerSignatureErrorCode } from '@sf-manager/api-contracts';
 
 // Mirrors ReviewPhotoUploadErrorFilter: multer rejects a malformed upload
 // form with a bare BadRequestException from inside the interceptor, before

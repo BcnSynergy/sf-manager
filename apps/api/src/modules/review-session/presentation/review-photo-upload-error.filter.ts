@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
-import type { ReviewSessionErrorCode } from './review-session-error-code';
+import type { ReviewPhotoErrorCode } from '@sf-manager/api-contracts';
 
 // Mirrors LogoUploadErrorFilter (EN-111, TD-44): multer rejects a malformed
 // upload form with a bare BadRequestException from inside the interceptor,
@@ -23,12 +23,12 @@ export class ReviewPhotoUploadErrorFilter implements ExceptionFilter {
   catch(exception: HttpException, host: ArgumentsHost): void {
     const coded =
       exception instanceof PayloadTooLargeException
-        ? buildCodedError<ReviewSessionErrorCode>(
+        ? buildCodedError<ReviewPhotoErrorCode>(
             HttpStatus.PAYLOAD_TOO_LARGE,
             'The photo is too large.',
             'REVIEW_PHOTO_TOO_LARGE',
           )
-        : buildCodedError<ReviewSessionErrorCode>(
+        : buildCodedError<ReviewPhotoErrorCode>(
             HttpStatus.BAD_REQUEST,
             'The upload must be a multipart form with one file in the "file" field and nothing else.',
             'REVIEW_PHOTO_UPLOAD_INVALID',

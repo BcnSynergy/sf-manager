@@ -54,4 +54,10 @@ describe('uuidParamPipe', () => {
       });
     }
   });
+
+  // TD-71: checked by `npm run typecheck`, not by Jest.
+  it('accepts only the malformed-id codes of the API contract', () => {
+    // @ts-expect-error -- a contract code, but not a malformed-id one
+    expect(uuidParamPipe('EMAIL_ALREADY_IN_USE', 'Malformed.')).toBeDefined();
+  });
 });

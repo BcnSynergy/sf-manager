@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
+import type { PasswordResetErrorCode } from '@sf-manager/api-contracts';
 import { passwordSchema } from '@sf-manager/validation';
 import { ApiError } from '../api/client';
 import { confirmPasswordReset } from '../api/password-reset';
@@ -10,7 +11,7 @@ import { useActionFocus } from '../components/use-action-focus';
 import { useAlertMessage } from '../components/use-alert-message';
 import { passwordResetErrorKey } from './password-reset-error-key';
 
-const INVALID_RESET_TOKEN = 'INVALID_RESET_TOKEN';
+const INVALID_RESET_TOKEN: PasswordResetErrorCode = 'INVALID_RESET_TOKEN';
 const HTTP_BAD_REQUEST = 400;
 
 // The link carries the token in the fragment (`#token=...`), never in the

@@ -1,10 +1,12 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
+import type { ApiErrorCode } from '@sf-manager/api-contracts';
 
 // design.md Decision 1 (Open Question 5 resolution): the n=3 rule-of-three
 // trigger — pre-designed by community-minimal-ui design.md Decision 1 so it
 // would not be re-litigated at this consumer — fires on the ENVELOPE
-// BUILDER only. Each module keeps its own `{Module}ErrorCode` literal union
-// local; only the `{statusCode, error, message, code}` shape moves here.
+// BUILDER only: the `{statusCode, error, message, code}` shape. The codes
+// themselves live in @sf-manager/api-contracts, shared with the web (TD-71),
+// and no other value compiles here.
 //
 // `buildCodedError` constructs a plain `HttpException` directly (not a
 // status-specific subclass like ConflictException/BadRequestException), so
@@ -49,7 +51,7 @@ const STATUS_TEXT: Record<CodedErrorStatus, string> = {
 // than {message, code} — the offending element codes — without widening every
 // other coded error's shape. Omitted entirely by every existing caller, so
 // the base {statusCode, error, message, code} shape stays byte-identical.
-export function buildCodedError<TCode extends string>(
+export function buildCodedError<TCode extends ApiErrorCode>(
   status: CodedErrorStatus,
   message: string,
   code: TCode,

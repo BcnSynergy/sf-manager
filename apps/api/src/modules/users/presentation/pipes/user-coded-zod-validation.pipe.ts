@@ -2,7 +2,7 @@ import { HttpStatus, type PipeTransform } from '@nestjs/common';
 import type { ZodIssue, ZodType } from 'zod';
 import { buildCodedError } from '../../../../shared/presentation/http/coded-error';
 import { ZodValidationPipe } from '../../../../shared/presentation/pipes/zod-validation.pipe';
-import type { UserErrorCode } from '../user-error-code';
+import type { UserErrorCode } from '@sf-manager/api-contracts';
 
 type TaggedUserIssue = Extract<ZodIssue, { code: 'custom' }> & {
   params: { userErrorCode: string };

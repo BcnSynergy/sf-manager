@@ -1,4 +1,5 @@
 import { HttpStatus, ParseUUIDPipe } from '@nestjs/common';
+import type { MalformedIdErrorCode } from '@sf-manager/api-contracts';
 import { buildCodedError } from './coded-error';
 
 // uuid-path-validation branch: the general form of
@@ -7,10 +8,9 @@ import { buildCodedError } from './coded-error';
 // in the codebase (`:id`, `:communityId`, `:userId`, `:elementId`, …) to
 // fall through to its use case and, on the real Prisma adapter, hit an
 // unmapped 500 against a `@db.Uuid` column. One shared factory now backs
-// every resource's own coded 400 — each module keeps its own
-// machine-readable code (INVALID_COMMUNITY_ID, INVALID_USER_ID, etc.) and
-// message, declared in that module's own `{Module}ErrorCode` union, without
-// re-implementing the `ParseUUIDPipe` wiring.
+// every resource's own coded 400 — each kind of id has its own
+// machine-readable code (MalformedIdErrorCode in @sf-manager/api-contracts)
+// and message, without re-implementing the `ParseUUIDPipe` wiring.
 //
 // Same `ParseUUIDPipe` behavior as `sessionIdPipe()`: no `version` given
 // defaults to 'all', which — in the installed @nestjs/common version —
@@ -22,7 +22,10 @@ import { buildCodedError } from './coded-error';
 // `{statusCode, error, message, code}` coded-error convention, so a
 // malformed id is reported the same shape as every other 400 in this
 // codebase.
-export function uuidParamPipe(code: string, message: string): ParseUUIDPipe {
+export function uuidParamPipe(
+  code: MalformedIdErrorCode,
+  message: string,
+): ParseUUIDPipe {
   return new ParseUUIDPipe({
     exceptionFactory: () =>
       buildCodedError(HttpStatus.BAD_REQUEST, message, code),

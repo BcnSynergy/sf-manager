@@ -4,6 +4,19 @@ import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const prismaImport = {
+  name: '@prisma/client',
+  message:
+    'ADR-013: @prisma/client may only be imported inside infrastructure/persistence/** repository implementations, never in domain/application/presentation layers.',
+};
+
+// The API contract is the HTTP format, so only presentation may know it.
+const apiContractsImport = {
+  name: '@sf-manager/api-contracts',
+  message:
+    'Only presentation may import the HTTP contract. In other layers, throw a domain or application error and let the controller translate it.',
+};
+
 export default tseslint.config(
   {
     ignores: ['eslint.config.mjs'],
@@ -41,13 +54,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          paths: [
-            {
-              name: '@prisma/client',
-              message:
-                'ADR-013: @prisma/client may only be imported inside infrastructure/persistence/** repository implementations, never in domain/application/presentation layers.',
-            },
-          ],
+          paths: [prismaImport, apiContractsImport],
         },
       ],
     },
@@ -55,7 +62,13 @@ export default tseslint.config(
   {
     files: ['src/**/infrastructure/persistence/**/*.ts'],
     rules: {
-      'no-restricted-imports': 'off',
+      'no-restricted-imports': ['error', { paths: [apiContractsImport] }],
+    },
+  },
+  {
+    files: ['src/**/presentation/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [prismaImport] }],
     },
   },
   // Jest mock objects (`{ method: jest.fn() }`) typed against a port

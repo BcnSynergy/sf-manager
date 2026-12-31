@@ -27,17 +27,13 @@ import {
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { Public } from '../../../shared/presentation/decorators/public.decorator';
 import { ZodValidationPipe } from '../../../shared/presentation/pipes/zod-validation.pipe';
+import type { PasswordResetErrorCode } from '@sf-manager/api-contracts';
 import { WeakPasswordError } from '../../users/domain/errors/weak-password.error';
 import { ConfirmPasswordResetUseCase } from '../application/use-cases/confirm-password-reset.use-case';
 import { RequestPasswordResetUseCase } from '../application/use-cases/request-password-reset.use-case';
 import { InvalidResetTokenError } from '../domain/invalid-reset-token.error';
 import { PasswordResetUnavailableError } from '../domain/password-reset-unavailable.error';
 import { PasswordResetThrottlerGuard } from './guards/password-reset-throttler.guard';
-
-// Machine-readable cause of the one 400 the confirm endpoint adds to the
-// standard validation errors. Unknown, expired, used, replaced and
-// soft-deleted-user tokens all carry it, so it reveals nothing about which.
-export type PasswordResetErrorCode = 'INVALID_RESET_TOKEN';
 
 // password-reset S1, S3-S6: both endpoints are public (the user has no
 // session) and rate-limited per client key only: a per-email limit would let

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { OrganizationProfileErrorCode } from '@sf-manager/api-contracts';
 import { ApiError } from '../api/client';
 import {
   organizationLogoUrl,
   removeOrganizationLogo,
   uploadOrganizationLogo,
-  type OrganizationProfileErrorCode,
 } from '../api/organization-profile';
 import { Alert, StatusRegion } from '../components/Alert';
 import { ConfirmDialog } from '../components/ConfirmDialog';

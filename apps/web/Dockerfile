@@ -15,6 +15,7 @@ COPY packages/api-contracts/package.json packages/api-contracts/
 RUN npm ci --workspace=@sf-manager/web --workspace=@sf-manager/validation
 
 COPY packages/validation packages/validation
+COPY packages/api-contracts packages/api-contracts
 COPY apps/web apps/web
 # The browser calls the API on the same origin, under the prefix Caddy
 # strips; the production auth cookie is SameSite=Strict, so a separate API

@@ -1,14 +1,6 @@
 import type { ElementType, ReviewFrequency } from '@sf-manager/validation';
 import { apiFetch } from './client';
 
-// Mirrors apps/api/src/modules/checklist-question/presentation/
-// checklist-question-error-code.ts verbatim (design.md Decision 8,
-// "Coded-error convention"). Kept as honest duplication, same rationale as
-// api/inspectable-element.ts's InspectableElementErrorCode — an e2e
-// assertion on `body.code` in apps/api/test/checklist-question.e2e-spec.ts
-// (task 5.8) is the anti-drift guard on the API side.
-export type ChecklistQuestionErrorCode = 'CHECKLIST_QUESTION_NOT_FOUND';
-
 // Mirrors apps/api's ChecklistQuestionResponseDto — deletedAt is never
 // returned (design.md Data Flow).
 export type ChecklistQuestion = {

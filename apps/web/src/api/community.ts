@@ -1,17 +1,6 @@
 import type { Locale } from '@sf-manager/validation';
 import { apiFetch } from './client';
 
-// Mirrors apps/api/src/modules/community/presentation/community-error-code.ts
-// verbatim (design.md Decision 1, "Coded-conflict convention"). Kept as
-// honest duplication, same rationale as api/users.ts's UserErrorCode — an
-// e2e assertion on `body.code` in apps/api/test/community.e2e-spec.ts is
-// the anti-drift guard on the API side.
-export type CommunityErrorCode =
-  | 'ASSIGNMENT_ALREADY_EXISTS'
-  | 'INELIGIBLE_ROLE'
-  | 'TRANSACTION_CONFLICT'
-  | 'COMMUNITY_HAS_ACTIVE_ELEMENTS';
-
 // Mirrors apps/api's CommunityResponseDto.
 export type Community = {
   id: string;

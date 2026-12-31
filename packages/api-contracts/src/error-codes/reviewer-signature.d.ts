@@ -1,0 +1,7 @@
+// /me/signature.
+export type ReviewerSignatureErrorCode =
+  | 'SIGNATURE_FILE_MISSING'
+  | 'SIGNATURE_UNSUPPORTED_FORMAT'
+  | 'SIGNATURE_UPLOAD_INVALID'
+  | 'SIGNATURE_TOO_LARGE'
+  | 'SIGNATURE_NOT_FOUND';

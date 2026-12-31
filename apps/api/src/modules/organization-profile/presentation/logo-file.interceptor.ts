@@ -11,7 +11,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Observable } from 'rxjs';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { LOGO_MAX_BYTES } from '../domain/organization-logo';
-import type { OrganizationProfileErrorCode } from './organization-profile-error-code';
+import type { OrganizationProfileErrorCode } from '@sf-manager/api-contracts';
 
 export function logoFileMissingError(): HttpException {
   return buildCodedError<OrganizationProfileErrorCode>(

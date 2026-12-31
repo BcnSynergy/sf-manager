@@ -52,7 +52,10 @@ import {
   reviewPhotoFileMissingError,
 } from './review-photo-file.interceptor';
 import { ReviewPhotoUploadErrorFilter } from './review-photo-upload-error.filter';
-import type { ReviewSessionErrorCode } from './review-session-error-code';
+import type {
+  ReviewPhotoErrorCode,
+  ReviewSessionErrorCode,
+} from '@sf-manager/api-contracts';
 import { sessionIdPipe } from './session-id.pipe';
 
 const elementIdPipe = () =>
@@ -232,7 +235,7 @@ export class ReviewPhotoController {
         | HttpStatus.NOT_FOUND
         | HttpStatus.CONFLICT
         | HttpStatus.PAYLOAD_TOO_LARGE,
-      code: ReviewSessionErrorCode,
+      code: ReviewPhotoErrorCode | ReviewSessionErrorCode,
     ) => buildCodedError(status, (error as Error).message, code);
 
     if (error instanceof ReviewSessionNotFoundError) {
