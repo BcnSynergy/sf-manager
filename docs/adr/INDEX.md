@@ -20,6 +20,7 @@
 | [ADR-016](ADR-016-strict-tdd-in-sdd-apply-verify.md)                        | Strict TDD Mode for sdd-apply / sdd-verify                                     | Superseded by ODD     |
 | [ADR-017](ADR-017-ci-merge-barrier.md)                                      | CI as a merge barrier on main                                                  | Accepted              |
 | [ADR-018](ADR-018-email-over-smtp.md)                                       | Outgoing email over SMTP (Lettermint in production)                            | Accepted              |
+| [ADR-019](ADR-019-validation-package-shared-kernel.md)                      | `packages/validation` as a shared kernel, with a limit enforced by ESLint      | Accepted              |
 
 See also: [domain model — inspections](../architecture/domain-model-inspections.md)
 (entities implementing ADR-011 and ADR-008), and the

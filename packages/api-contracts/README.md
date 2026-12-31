@@ -24,8 +24,8 @@ hand on each side.
 ## Adding an error code
 
 Add it to its module's file. The API does not compile if it sends a
-code that is not here, except for the three user codes that
-`packages/validation` tags as plain strings (TD-72): change those by hand. If
+code that is not here. `packages/validation` tags three user errors with plain
+strings (ADR-019); `user-coded-zod-validation.pipe.ts` checks them. If
 the module has an `error-messages.ts` in the web, the web does not compile
 until the code has a message there, except for `MalformedIdErrorCode` values,
 which use the generic 400 message. The logo, signature, photo and password
