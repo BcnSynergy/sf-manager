@@ -1084,6 +1084,11 @@ content type`). Today that is the only 415 it raises, but a future one
   Guides: <https://www.prisma.io/docs/guides/upgrade-prisma-orm>.
   Origin: Dependabot PR #590, closed 2026-12-29.
 
+- **EN-318** (web): Take `ReviewTemplateStatus` from `packages/validation` in
+  `apps/web/src/api/review-template.ts`, which declares its own copy of the
+  three values. The web already imports the other shared types. Origin:
+  `td-72-shared-kernel` fresh review, 2026-12-31.
+
 ## Done
 
 - **EN-314** (web): done (`en-314-lost-role-mark` PR 1/1, #600). In a community's

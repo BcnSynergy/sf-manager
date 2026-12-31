@@ -4,14 +4,26 @@ import { buildCodedError } from '../../../../shared/presentation/http/coded-erro
 import { ZodValidationPipe } from '../../../../shared/presentation/pipes/zod-validation.pipe';
 import type { UserErrorCode } from '@sf-manager/api-contracts';
 
+// The codes packages/validation may tag an issue with. It writes them as plain
+// strings, because it must not import the HTTP contract (ADR-019), so they are
+// checked here: a name outside the contract does not compile, and an unknown
+// tag gets the generic 400.
+const TAGGED_USER_CODES = {
+  MAINTENANCE_COMPANY_REQUIRED: true,
+  MAINTENANCE_COMPANY_NOT_ALLOWED: true,
+  MANAGER_CAPABILITIES_NOT_ALLOWED: true,
+} as const satisfies Partial<Record<UserErrorCode, true>>;
+
 type TaggedUserIssue = Extract<ZodIssue, { code: 'custom' }> & {
-  params: { userErrorCode: string };
+  params: { userErrorCode: keyof typeof TAGGED_USER_CODES };
 };
 
 function isTaggedUserIssue(issue: ZodIssue): issue is TaggedUserIssue {
-  return (
-    issue.code === 'custom' && typeof issue.params?.userErrorCode === 'string'
-  );
+  if (issue.code !== 'custom') {
+    return false;
+  }
+  const tag: unknown = issue.params?.userErrorCode;
+  return typeof tag === 'string' && Object.hasOwn(TAGGED_USER_CODES, tag);
 }
 
 // users-module-local (not shared-pipe knowledge, per this repo's Clean
@@ -57,7 +69,7 @@ export class UserCodedZodValidationPipe
         throw buildCodedError(
           HttpStatus.BAD_REQUEST,
           taggedIssue.message,
-          taggedIssue.params.userErrorCode as UserErrorCode,
+          taggedIssue.params.userErrorCode,
         );
       }
     }

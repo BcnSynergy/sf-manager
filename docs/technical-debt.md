@@ -178,32 +178,25 @@ project's Engram memory on 2026-10-09.
   `InspectableElementEditPage.tsx` (369). Split a page (data hook plus
   presentational sections) when a change touches it, not all at once. Origin:
   `code-quality-audit`, 2026-12-30.
-- **TD-72** (api, validation): `domain` and `application` depend on
-  `packages/validation`, the package that checks request bodies. Ten domain
-  files import it, in three ways. Five declare their own values and only check
-  them against the package's type (such as `review-template-status.ts`). Two
-  entities, `checklist-question.entity.ts` and `review-template.entity.ts`,
-  take `ElementType` or `ReviewFrequency` from it. Three use code that runs:
-  `password.ts`, `maintenance-company-assignment.policy.ts` and
-  `element-code.ts`. In the last two groups the input format defines a domain
-  concept, when the dependency should point the other way. The package also tags three user
-  errors with API codes as plain strings (`userErrorCode`), which
-  `user-coded-zod-validation.pipe.ts` casts to `UserErrorCode` without a check
-  against `packages/api-contracts`. No fault is known. Decide first whether the
-  package is a shared kernel, which would need an ADR, or an edge concern, and
-  then add a lint rule to match. Origin: `td-71-shared-error-codes`,
-  2026-12-31.
 
 ## Resolved
+
+- **TD-72** (api, validation): `domain` and `application` import
+  `packages/validation`, the package that checks request bodies, and no ADR said
+  whether they may. Resolved by `td-72-shared-kernel` (#605): ADR-019 makes its
+  business vocabulary and rules a shared kernel, and ESLint lets the two layers
+  import only a closed list of names. No request schema had reached them. The
+  three user error codes that the package writes as plain strings are now checked
+  against `packages/api-contracts` in `user-coded-zod-validation.pipe.ts`.
+  Origin: `td-71-shared-error-codes`, 2026-12-31.
 
 - **TD-71** (api, web): the web copied the API's error codes by hand, and
   nothing checked that the copies matched. Resolved by
   `td-71-shared-error-codes` (#603): the codes live in `packages/api-contracts`
-  as types only, and both apps import them. The API does not compile
-  if it sends a code that is not there (three user codes tagged in
-  `packages/validation` escape this, TD-72), and a new code does not compile in the web until its
-  `error-messages.ts` has a message for it; malformed-id codes keep the generic
-  400 message on purpose. The logo, signature, photo and password reset codes
+  as types only, and both apps import them. The API does not compile if it
+  sends a code that is not there, and a new code does not compile in the web
+  until its `error-messages.ts` has a message for it; malformed-id codes keep
+  the generic 400 message on purpose. The logo, signature, photo and password reset codes
   are handled in their own screens, without that second check. ESLint lets only
   `presentation` import the package in the API. Origin: `code-quality-audit`,
   2026-12-30.

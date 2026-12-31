@@ -1,4 +1,5 @@
 import { BadRequestException, HttpException } from '@nestjs/common';
+import { createUserSchema, updateUserSchema } from '@sf-manager/validation';
 import { z } from 'zod';
 import { UserCodedZodValidationPipe } from './user-coded-zod-validation.pipe';
 
@@ -124,6 +125,102 @@ describe('UserCodedZodValidationPipe', () => {
       const response = (error as BadRequestException).getResponse();
       expect(response).not.toHaveProperty('code');
     }
+  });
+
+  // TD-72: packages/validation tags its issues with plain strings, so a tag
+  // that is not a code of the API contract must never reach a client.
+  it.each(['NOT_A_CONTRACT_CODE', 'toString'])(
+    'ignores the unknown tag %s and answers with the generic BadRequestException',
+    (userErrorCode) => {
+      const pipe = new UserCodedZodValidationPipe(
+        z.string().superRefine((_value, ctx) => {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'Unknown tag',
+            params: { userErrorCode },
+          });
+        }),
+      );
+
+      let thrown: unknown;
+      try {
+        pipe.transform('any');
+      } catch (error) {
+        thrown = error;
+      }
+
+      expect(thrown).toBeInstanceOf(BadRequestException);
+      expect((thrown as BadRequestException).getResponse()).not.toHaveProperty(
+        'code',
+      );
+    },
+  );
+
+  it('uses a known tag that comes after an unknown one', () => {
+    const pipe = new UserCodedZodValidationPipe(
+      z.string().superRefine((_value, ctx) => {
+        for (const userErrorCode of [
+          'NOT_A_CONTRACT_CODE',
+          'MAINTENANCE_COMPANY_REQUIRED',
+        ]) {
+          ctx.addIssue({
+            code: 'custom',
+            message: userErrorCode,
+            params: { userErrorCode },
+          });
+        }
+      }),
+    );
+
+    let thrown: unknown;
+    try {
+      pipe.transform('any');
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect((thrown as HttpException).getResponse()).toMatchObject({
+      code: 'MAINTENANCE_COMPANY_REQUIRED',
+    });
+  });
+
+  // The tests above use a local schema. This one fails if a real schema renames
+  // or drops one of these tags. It does not notice a new tag.
+  it.each([
+    [
+      'MAINTENANCE_COMPANY_REQUIRED',
+      createUserSchema,
+      { role: 'MAINTENANCE_TECHNICIAN' },
+    ],
+    [
+      'MAINTENANCE_COMPANY_NOT_ALLOWED',
+      createUserSchema,
+      {
+        role: 'MANAGER',
+        maintenanceCompanyId: '018f2c9e-6b2b-7c3e-8b0a-1234567890ab',
+      },
+    ],
+    [
+      'MANAGER_CAPABILITIES_NOT_ALLOWED',
+      updateUserSchema,
+      { role: 'SYSTEM_ADMIN', managerCapabilities: ['VIEW_ALL_REVIEWS'] },
+    ],
+  ])('recognizes the %s tag of the real schema', (code, realSchema, fields) => {
+    const pipe = new UserCodedZodValidationPipe(realSchema);
+
+    let thrown: unknown;
+    try {
+      pipe.transform({
+        email: 'a@example.com',
+        fullName: 'Test User',
+        password: 'Probe-only-value-123',
+        ...fields,
+      });
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect((thrown as HttpException).getResponse()).toMatchObject({ code });
   });
 
   it('passes a valid payload through unchanged', () => {
