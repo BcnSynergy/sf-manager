@@ -12,7 +12,8 @@ hand on each side.
   do not.
 - It imports nothing outside this package.
 - Import it by its name only: `exports` hides the files inside, so the ESLint
-  rule below cannot be skipped with a longer path.
+  rule below cannot be skipped with a longer package path. A relative path
+  into this folder would skip it, so never use one.
 - In the API, only `presentation` may import it (enforced by ESLint). `domain`
   and `application` throw their own errors, and the controllers translate them.
 - Types only, in `.d.ts` files, imported with `import type`. Nothing reaches
