@@ -1,6 +1,10 @@
+import type { InspectableElementErrorCode, MalformedIdErrorCode } from '@sf-manager/api-contracts';
 import type { ApiError } from '../api/client';
-import type { InspectableElementErrorCode } from '../api/inspectable-element';
 import type { MessageKey } from '../i18n/message-key';
+
+// A malformed id gets no message of its own: it falls back to the generic 400
+// message below. Any other new API code fails to compile until it has one.
+type MappedErrorCode = Exclude<InspectableElementErrorCode, MalformedIdErrorCode>;
 
 // Maps a caught ApiError{status,code} to an i18n key — mirrors
 // community/error-messages.ts's and maintenance-company/error-messages.ts's
@@ -13,7 +17,7 @@ import type { MessageKey } from '../i18n/message-key';
 // Handling"): the admin UI shows one honest "not found" message for a
 // create/update/delete action against a community or element that no
 // longer exists, without attempting to distinguish the two causes.
-const CODE_MESSAGE_KEYS: Record<InspectableElementErrorCode, MessageKey> = {
+const CODE_MESSAGE_KEYS: Record<MappedErrorCode, MessageKey> = {
   COMMUNITY_NOT_FOUND: 'inspectableElement.error.notFound',
   INSPECTABLE_ELEMENT_NOT_FOUND: 'inspectableElement.error.notFound',
 };
@@ -25,7 +29,7 @@ const NETWORK_ERROR_KEY = 'common.error.network';
 
 export function mapApiErrorToMessageKey(error: ApiError): MessageKey {
   if (error.code !== undefined && error.code in CODE_MESSAGE_KEYS) {
-    return CODE_MESSAGE_KEYS[error.code as InspectableElementErrorCode];
+    return CODE_MESSAGE_KEYS[error.code as MappedErrorCode];
   }
 
   switch (error.status) {

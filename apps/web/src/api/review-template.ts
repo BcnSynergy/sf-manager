@@ -1,22 +1,6 @@
 import type { ElementType, ReviewFrequency } from '@sf-manager/validation';
 import { apiFetch } from './client';
 
-// Mirrors apps/api/src/modules/review-template/presentation/
-// review-template.controller.ts::mapError verbatim (design.md Decision 8,
-// "Coded-error convention"). CHECKLIST_QUESTION_NOT_FOUND is reused from
-// checklist-question's own error code (not re-declared there) — the same
-// code the pool's api client already carries, kept honestly duplicated
-// here rather than importing across modules, same rationale as
-// api/checklist-question.ts's own comment. An e2e assertion on `body.code`
-// (Phase 11) is the anti-drift guard on the API side.
-export type ReviewTemplateErrorCode =
-  | 'REVIEW_TEMPLATE_NOT_FOUND'
-  | 'REVIEW_TEMPLATE_NOT_EDITABLE'
-  | 'REVIEW_TEMPLATE_EMPTY'
-  | 'REVIEW_TEMPLATE_DRAFT_EXISTS'
-  | 'REVIEW_TEMPLATE_ACTIVATION_CONFLICT'
-  | 'CHECKLIST_QUESTION_NOT_FOUND';
-
 // design.md Decision 1: the Zod projection lives in @sf-manager/validation
 // (reviewTemplateStatusSchema); this type mirrors it for the wire shape.
 export type ReviewTemplateStatus = 'draft' | 'active' | 'retired';

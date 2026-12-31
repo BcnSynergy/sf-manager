@@ -2,16 +2,8 @@ import { API_BASE_URL, apiFetch } from './client';
 
 // EN-164: the photos of an element reviewed in a draft session. Mirrors
 // apps/api/src/modules/review-session/presentation/review-photo.controller.ts
-// (its `mapError` codes and ReviewPhotoResponseDto). The storage key never
-// appears in a response; a photo is read from reviewPhotoUrl().
-export type ReviewPhotoErrorCode =
-  | 'REVIEW_PHOTO_FILE_MISSING'
-  | 'REVIEW_PHOTO_UNSUPPORTED_FORMAT'
-  | 'REVIEW_PHOTO_UPLOAD_INVALID'
-  | 'REVIEW_PHOTO_TOO_LARGE'
-  | 'REVIEW_PHOTO_LIMIT_REACHED'
-  | 'REVIEW_PHOTO_NOT_FOUND';
-
+// (ReviewPhotoResponseDto). The storage key never appears in a response; a
+// photo is read from reviewPhotoUrl().
 export type ReviewPhoto = { id: string; createdAt: string };
 
 export function listReviewPhotos(sessionId: string, elementId: string): Promise<ReviewPhoto[]> {

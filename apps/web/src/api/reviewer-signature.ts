@@ -5,14 +5,6 @@ import { API_BASE_URL, apiFetch } from './client';
 export type OwnSignatureStatus =
   { hasSignature: true; updatedAt: string } | { hasSignature: false; updatedAt: null };
 
-// Mirrors apps/api's ReviewerSignatureErrorCode.
-export type ReviewerSignatureErrorCode =
-  | 'SIGNATURE_FILE_MISSING'
-  | 'SIGNATURE_UNSUPPORTED_FORMAT'
-  | 'SIGNATURE_UPLOAD_INVALID'
-  | 'SIGNATURE_TOO_LARGE'
-  | 'SIGNATURE_NOT_FOUND';
-
 export function getOwnSignature(): Promise<OwnSignatureStatus> {
   return apiFetch<OwnSignatureStatus>('/me/signature');
 }

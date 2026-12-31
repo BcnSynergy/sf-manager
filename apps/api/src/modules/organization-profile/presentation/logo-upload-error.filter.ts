@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
-import type { OrganizationProfileErrorCode } from './organization-profile-error-code';
+import type { OrganizationProfileErrorCode } from '@sf-manager/api-contracts';
 
 // EN-111: multer rejects a malformed upload form (the file in another
 // field, a second file, a text field, a broken multipart body) with a bare

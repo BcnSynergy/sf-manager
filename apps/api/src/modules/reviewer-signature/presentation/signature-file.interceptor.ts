@@ -11,7 +11,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Observable } from 'rxjs';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { SIGNATURE_MAX_BYTES } from '../domain/reviewer-signature';
-import type { ReviewerSignatureErrorCode } from './reviewer-signature-error-code';
+import type { ReviewerSignatureErrorCode } from '@sf-manager/api-contracts';
 
 export function signatureFileMissingError(): HttpException {
   return buildCodedError<ReviewerSignatureErrorCode>(

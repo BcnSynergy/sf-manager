@@ -1,14 +1,6 @@
 import type { ElementType } from '@sf-manager/validation';
 import { apiFetch } from './client';
 
-// Mirrors apps/api/src/modules/inspectable-element/presentation/
-// inspectable-element-error-code.ts verbatim (design.md Decision 7,
-// "Coded-error convention"). Kept as honest duplication, same rationale as
-// api/community.ts's CommunityErrorCode — an e2e assertion on `body.code` in
-// apps/api/test/inspectable-element.e2e-spec.ts (Phase 10) is the anti-drift
-// guard on the API side.
-export type InspectableElementErrorCode = 'COMMUNITY_NOT_FOUND' | 'INSPECTABLE_ELEMENT_NOT_FOUND';
-
 // Mirrors apps/api's InspectableElementResponseDto — deletedAt is never
 // returned (design.md "Data Flow — POST /communities/:communityId/
 // inspectable-elements"). `installedAt` is the formatted 'YYYY-MM-DD' string

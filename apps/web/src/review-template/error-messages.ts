@@ -1,12 +1,16 @@
+import type { ReviewTemplateErrorCode, MalformedIdErrorCode } from '@sf-manager/api-contracts';
 import type { ApiError } from '../api/client';
-import type { ReviewTemplateErrorCode } from '../api/review-template';
 import type { MessageKey } from '../i18n/message-key';
+
+// A malformed id gets no message of its own: it falls back to the generic 400
+// message below. Any other new API code fails to compile until it has one.
+type MappedErrorCode = Exclude<ReviewTemplateErrorCode, MalformedIdErrorCode>;
 
 // Maps a caught ApiError{status,code} to an i18n key — mirrors
 // checklist-question/error-messages.ts's contract exactly (spec "Coded
 // Error Handling Without Server-Message Coupling"). This function reads
 // only `status` and `code`; it MUST NEVER read `.message`.
-const CODE_MESSAGE_KEYS: Record<ReviewTemplateErrorCode, MessageKey> = {
+const CODE_MESSAGE_KEYS: Record<MappedErrorCode, MessageKey> = {
   REVIEW_TEMPLATE_NOT_FOUND: 'reviewTemplate.error.notFound',
   REVIEW_TEMPLATE_NOT_EDITABLE: 'reviewTemplate.error.notEditable',
   REVIEW_TEMPLATE_EMPTY: 'reviewTemplate.error.empty',
@@ -22,7 +26,7 @@ const NETWORK_ERROR_KEY = 'common.error.network';
 
 export function mapApiErrorToMessageKey(error: ApiError): MessageKey {
   if (error.code !== undefined && error.code in CODE_MESSAGE_KEYS) {
-    return CODE_MESSAGE_KEYS[error.code as ReviewTemplateErrorCode];
+    return CODE_MESSAGE_KEYS[error.code as MappedErrorCode];
   }
 
   switch (error.status) {

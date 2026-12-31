@@ -1,6 +1,10 @@
+import type { ReviewSessionErrorCode, MalformedIdErrorCode } from '@sf-manager/api-contracts';
 import type { ApiError } from '../api/client';
-import type { ReviewSessionErrorCode } from '../api/review-session';
 import type { MessageKey } from '../i18n/message-key';
+
+// A malformed id gets no message of its own: it falls back to the generic 400
+// message below. Any other new API code fails to compile until it has one.
+type MappedErrorCode = Exclude<ReviewSessionErrorCode, MalformedIdErrorCode>;
 
 // Maps a caught ApiError{status,code} to an i18n key — same "read only
 // status/code, never .message" contract as every other error-messages.ts in
@@ -15,7 +19,7 @@ import type { MessageKey } from '../i18n/message-key';
 // Decision 6), so mapping that one code to one message key already IS the
 // uniform-message guarantee; this mapper adds no further branching that
 // could reintroduce a per-cause message.
-const CODE_MESSAGE_KEYS: Record<ReviewSessionErrorCode, MessageKey> = {
+const CODE_MESSAGE_KEYS: Record<MappedErrorCode, MessageKey> = {
   COMMUNITY_NOT_IN_SCOPE: 'reviewSession.error.communityNotInScope',
   ACTIVE_TEMPLATE_NOT_FOUND: 'reviewSession.error.activeTemplateNotFound',
   ANNUAL_REVIEW_NOT_ALLOWED: 'reviewSession.error.annualReviewNotAllowed',
@@ -36,7 +40,7 @@ const NETWORK_ERROR_KEY = 'common.error.network';
 
 export function mapApiErrorToMessageKey(error: ApiError): MessageKey {
   if (error.code !== undefined && error.code in CODE_MESSAGE_KEYS) {
-    return CODE_MESSAGE_KEYS[error.code as ReviewSessionErrorCode];
+    return CODE_MESSAGE_KEYS[error.code as MappedErrorCode];
   }
 
   switch (error.status) {

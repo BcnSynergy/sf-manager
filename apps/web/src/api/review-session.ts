@@ -6,26 +6,6 @@ import type {
 } from '@sf-manager/validation';
 import { apiFetch } from './client';
 
-// Mirrors apps/api/src/modules/review-session/presentation/
-// review-session.controller.ts's `mapError` verbatim (design.md Decision 4's
-// rejection matrix) — same honest-duplication rationale as every other
-// api/*.ts ErrorCode union in this app (an e2e assertion on `body.code` in
-// apps/api/test/review-session.e2e-spec.ts is the anti-drift guard on the
-// API side).
-export type ReviewSessionErrorCode =
-  | 'COMMUNITY_NOT_IN_SCOPE'
-  | 'ACTIVE_TEMPLATE_NOT_FOUND'
-  | 'ANNUAL_REVIEW_NOT_ALLOWED'
-  | 'OPEN_DRAFT_ALREADY_EXISTS'
-  | 'REVIEW_SESSION_NOT_FOUND'
-  | 'REVIEW_SESSION_NOT_EDITABLE'
-  | 'ELEMENT_NOT_FOUND'
-  | 'ANSWERS_DO_NOT_MATCH_TEMPLATE'
-  | 'MISSING_OBSERVATIONS'
-  | 'MISSING_ANSWERS'
-  | 'UNREVIEWED_ELEMENTS_WITHOUT_REASON'
-  | 'SIGNATURE_REQUIRED';
-
 // Mirrors ReviewScopeResponseDto (GET /review-scope).
 export type ReviewScopeCommunity = { id: string; name: string };
 export type ReviewScopeTemplate = {

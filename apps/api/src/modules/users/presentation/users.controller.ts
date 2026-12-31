@@ -46,7 +46,7 @@ import { TransactionConflictError } from '../domain/errors/transaction-conflict.
 import { UserNotFoundError } from '../domain/errors/user-not-found.error';
 import { WeakPasswordError } from '../domain/errors/weak-password.error';
 import { MANAGER_CAPABILITIES } from '../domain/manager-capability';
-import type { UserErrorCode } from './user-error-code';
+import type { UserErrorCode } from '@sf-manager/api-contracts';
 import type { CreateUserRequestDto } from './dto/create-user-request.dto';
 import type { UpdateUserRequestDto } from './dto/update-user-request.dto';
 import { DeactivatedUserResponseDto } from './dto/deactivated-user-response.dto';

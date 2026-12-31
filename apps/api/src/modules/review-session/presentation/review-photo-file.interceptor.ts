@@ -11,10 +11,10 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Observable } from 'rxjs';
 import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { REVIEW_PHOTO_MAX_BYTES } from '../domain/review-photo';
-import type { ReviewSessionErrorCode } from './review-session-error-code';
+import type { ReviewPhotoErrorCode } from '@sf-manager/api-contracts';
 
 export function reviewPhotoFileMissingError(): HttpException {
-  return buildCodedError<ReviewSessionErrorCode>(
+  return buildCodedError<ReviewPhotoErrorCode>(
     HttpStatus.BAD_REQUEST,
     'A photo file is required in the "file" field.',
     'REVIEW_PHOTO_FILE_MISSING',

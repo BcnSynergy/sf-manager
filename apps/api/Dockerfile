@@ -29,6 +29,7 @@ FROM base AS build
 RUN npm ci --workspace=@sf-manager/api --workspace=@sf-manager/validation
 
 COPY packages/validation packages/validation
+COPY packages/api-contracts packages/api-contracts
 COPY apps/api apps/api
 # prisma.config.ts reads DATABASE_URL even for `prisma generate`; the build
 # connects to no database, so a placeholder satisfies it. The seed compiles

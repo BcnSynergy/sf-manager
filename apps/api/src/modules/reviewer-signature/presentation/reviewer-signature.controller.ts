@@ -38,7 +38,7 @@ import {
   UnsupportedSignatureFormatError,
 } from '../domain/errors/reviewer-signature.errors';
 import { OwnSignatureStatusDto } from './dto/own-signature-status.dto';
-import type { ReviewerSignatureErrorCode } from './reviewer-signature-error-code';
+import type { ReviewerSignatureErrorCode } from '@sf-manager/api-contracts';
 import {
   SignatureFileInterceptor,
   signatureFileMissingError,

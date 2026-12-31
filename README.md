@@ -106,7 +106,7 @@ apps/
                    supporting code grouped by feature
 packages/
   validation/      Zod schemas and types the API and the web app share
-  api-contracts/   Shared API types (empty for now, ADR-014)
+  api-contracts/   Error codes the API sends and the web app reads
 deploy/            Deployment, backup and monitoring scripts, and the edge proxy
 manual/            User manual website (Starlight, with its own dependencies)
 docs/              ADRs, domain model, requirements, regulations, the development

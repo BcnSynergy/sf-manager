@@ -20,7 +20,7 @@ import { buildCodedError } from '../../../shared/presentation/http/coded-error';
 import { uuidParamPipe } from '../../../shared/presentation/http/uuid-param.pipe';
 import { TransactionConflictError } from '../../users/domain/errors/transaction-conflict.error';
 import { UserNotFoundError } from '../../users/domain/errors/user-not-found.error';
-import type { UserErrorCode } from '../../users/presentation/user-error-code';
+import type { UserErrorCode } from '@sf-manager/api-contracts';
 import { EraseUserDataUseCase } from '../application/use-cases/erase-user-data.use-case';
 
 @ApiTags('users')

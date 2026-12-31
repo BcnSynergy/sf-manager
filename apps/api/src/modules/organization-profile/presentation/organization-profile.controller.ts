@@ -40,7 +40,7 @@ import {
   UnsupportedLogoFormatError,
 } from '../domain/errors/organization-logo.errors';
 import { OrganizationProfile } from '../domain/organization-profile.entity';
-import type { OrganizationProfileErrorCode } from './organization-profile-error-code';
+import type { OrganizationProfileErrorCode } from '@sf-manager/api-contracts';
 import {
   LogoFileInterceptor,
   logoFileMissingError,

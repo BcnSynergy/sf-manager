@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ReviewerSignatureErrorCode } from '@sf-manager/api-contracts';
 import { ApiError } from '../api/client';
 import {
   getOwnSignature,
   ownSignatureImageUrl,
   uploadOwnSignature,
-  type ReviewerSignatureErrorCode,
 } from '../api/reviewer-signature';
 import { Alert, StatusRegion } from '../components/Alert';
 import { PageHeader } from '../components/PageHeader';
