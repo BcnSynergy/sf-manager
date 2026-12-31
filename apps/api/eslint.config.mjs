@@ -18,8 +18,9 @@ const apiContractsImport = {
 };
 
 // ADR-019: packages/validation is a shared kernel plus the request schemas.
-// domain and application may use the kernel only. Add a name here when it is a
-// business concept or rule, never a request schema or its type.
+// domain and application may use the kernel only. Add a name here only if it
+// meets the ADR's rule: a business concept or rule that the web needs too, or
+// that a schema in the package must match. Never a request schema or its type.
 const validationKernelImport = {
   name: '@sf-manager/validation',
   allowImportNames: [
