@@ -1086,7 +1086,7 @@ content type`). Today that is the only 415 it raises, but a future one
 
 ## Done
 
-- **EN-318** (web): done (`en-318-shared-template-status` PR 1/1, #PR). The web
+- **EN-318** (web): done (`en-318-shared-template-status` PR 1/1, #607). The web
   takes `ReviewTemplateStatus` from `packages/validation` instead of declaring
   its own copy, so a new status fails to compile until the web gives it a
   label and a badge. Types only.
