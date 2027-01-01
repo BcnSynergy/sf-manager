@@ -1,9 +1,7 @@
-import type { ElementType, ReviewFrequency } from '@sf-manager/validation';
+import type { ElementType, ReviewFrequency, ReviewTemplateStatus } from '@sf-manager/validation';
 import { apiFetch } from './client';
 
-// design.md Decision 1: the Zod projection lives in @sf-manager/validation
-// (reviewTemplateStatusSchema); this type mirrors it for the wire shape.
-export type ReviewTemplateStatus = 'draft' | 'active' | 'retired';
+export type { ReviewTemplateStatus };
 
 // Mirrors ReviewTemplateListItemResponseDto — GET /review-templates never
 // joins questions (design.md Decision 5's two read paths are only
