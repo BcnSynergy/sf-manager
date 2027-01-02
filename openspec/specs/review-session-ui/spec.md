@@ -141,7 +141,10 @@ chosen element type, a distinct, actionable message MUST be shown and no
 session MUST be started. When opening is rejected with
 `ANNUAL_REVIEW_NOT_ALLOWED`, the form's error alert MUST say that only a
 maintenance technician can perform an annual review, in English, Spanish
-and Catalan, and the message MUST be chosen by the error code.
+and Catalan, and the message MUST be chosen by the error code. When opening
+is rejected with `NO_ACTIVE_ELEMENTS` (`review-session-management`, _A Review
+Needs an Active Element of Its Type_), the same alert MUST say, under the same
+rules, that the community has no active elements of that type.
 (Previously: every `active` template was offered to both roles. Changed by
 TD-57.)
 
@@ -168,6 +171,12 @@ TD-57.)
 - GIVEN the chosen element type has no `active` template available to the user
 - WHEN the user attempts to start the session
 - THEN a distinct message MUST be shown and no session MUST be started
+
+#### Scenario: A type the community does not have is explained
+
+- GIVEN the chosen community has no active element of the chosen template's type
+- WHEN the user attempts to start the session
+- THEN the form's alert MUST say that there is nothing of that type to review, and the user MUST stay on the form
 
 #### Scenario: Distinct loading, empty and error states
 
@@ -579,6 +588,18 @@ technician can perform an annual review, in English, Spanish and Catalan,
 chosen by the error code, and discarding the draft MUST still be offered.
 (Previously: the API never rejected a completion for this reason. Changed
 by TD-57.)
+
+When the completion is rejected with `NO_ACTIVE_ELEMENTS`
+(`review-session-management`, _A Review Needs an Active Element of Its
+Type_), the same danger alert MUST say that the community has no active
+elements of that type, in English, Spanish and Catalan, chosen by the error
+code, and discarding the draft MUST still be offered.
+
+#### Scenario: Completion is refused when no active element is left
+
+- GIVEN an open session whose only element was decommissioned after it was opened
+- WHEN the user confirms the signature
+- THEN a danger alert MUST say that the community has no active elements of that type, and the draft MUST still be discardable
 
 #### Scenario: Completion collects a reason for each unreviewed element
 

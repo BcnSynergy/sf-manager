@@ -549,6 +549,20 @@ describe('ReviewSessionDetailPage', () => {
     },
   );
 
+  it('explains NO_ACTIVE_ELEMENTS when signing and still offers discarding', async () => {
+    mockedReadReviewSession.mockResolvedValue(draftSession);
+    mockedCompleteReviewSession.mockRejectedValue(new ApiError(409, 'NO_ACTIVE_ELEMENTS'));
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('review-session-detail-complete'));
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
+
+    expect(await screen.findByTestId('review-session-detail-complete-error')).toHaveTextContent(
+      'This community has no active elements of this type, so there is nothing to review.',
+    );
+    expect(screen.getByTestId('review-session-detail-discard')).toBeEnabled();
+  });
+
   // review-session-ui "Signing an annual draft as a representative is
   // explained" (TD-57).
   it.each([

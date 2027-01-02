@@ -344,6 +344,18 @@ async function createElement(
   return response.body as ElementBody;
 }
 
+// Records the element as not reviewed, so the session can be completed.
+async function explainElement(
+  agent: Agent,
+  sessionId: string,
+  elementId: string,
+): Promise<void> {
+  await agent
+    .put(`/review-sessions/${sessionId}/entries/${elementId}`)
+    .send({ observations: 'Locked room' })
+    .expect(200);
+}
+
 interface QuestionBody {
   id: string;
   text: string;
@@ -958,6 +970,9 @@ describe('Review Sessions (e2e)', () => {
         'BIE',
       );
       otherTypeCode = otherType.code;
+
+      // A session needs one active element of its type.
+      await createElement(adminAgent, community.id, 'Active extinguisher');
 
       const question = await createQuestion(adminAgent, 'Is the gauge green?');
       const template = await createActiveTemplate(
@@ -1749,14 +1764,15 @@ describe('Review Sessions (e2e)', () => {
       ]);
     });
 
-    // An element-free community and a template, so a session completes with
-    // no entries (spec "Complete a Session With Explained Gaps Only").
+    // A community whose only element is already explained, so the session
+    // can be completed.
     async function openOwnSession(
       who: 'technician' | 'representative',
       label: string,
     ) {
       const adminAgent = await loginAgent(built.app, adminEmail);
       const community = await createCommunity(adminAgent, label);
+      const element = await createElement(adminAgent, community.id, label);
       if (who === 'technician') {
         await assignTechnician(adminAgent, community.id, technicianId);
       } else {
@@ -1776,6 +1792,7 @@ describe('Review Sessions (e2e)', () => {
         who === 'technician' ? technicianEmail : representativeEmail,
       );
       const session = await openSession(agent, community.id, template.id);
+      await explainElement(agent, session.id, element.id);
       return { agent, session };
     }
 
@@ -1928,6 +1945,7 @@ describe('Review Sessions (e2e)', () => {
       });
       const adminAgent = await loginAgent(built.app, adminEmail);
       communityId = (await createCommunity(adminAgent, 'Named community')).id;
+      await createElement(adminAgent, communityId, 'Named element');
       const question = await createQuestion(adminAgent, 'Is it charged?');
       templateId = (
         await createActiveTemplate(adminAgent, 'Named template', [question.id])
@@ -1980,6 +1998,7 @@ describe('Review Sessions (e2e)', () => {
   // Technicians" (TD-57).
   describe('Annual reviews are reserved for technicians (TD-57)', () => {
     let built: BuiltApp;
+    let elementId: string;
     let communityId: string;
     let annualId: string;
     let quarterlyId: string;
@@ -2016,6 +2035,9 @@ describe('Review Sessions (e2e)', () => {
 
       const adminAgent = await loginAgent(built.app, adminEmail);
       communityId = (await createCommunity(adminAgent, 'Annual community')).id;
+      elementId = (
+        await createElement(adminAgent, communityId, 'Annual element')
+      ).id;
       await assignTechnician(adminAgent, communityId, technicianId);
       await adminAgent
         .post(`/communities/${communityId}/representatives`)
@@ -2113,7 +2135,87 @@ describe('Review Sessions (e2e)', () => {
       );
 
       const session = await openSession(agent, communityId, annualId);
+      await explainElement(agent, session.id, elementId);
       await agent.post(`/review-sessions/${session.id}/complete`).expect(200);
+    });
+  });
+
+  // spec "A Review Needs an Active Element of Its Type" (TD-73).
+  describe('A review needs an active element of its type (TD-73)', () => {
+    let built: BuiltApp;
+    const adminEmail = 'rs-empty-admin@example.com';
+    const technicianEmail = 'rs-empty-technician@example.com';
+    const technicianId = 'rs-empty-technician-id';
+    let communityId: string;
+    let templateId: string;
+
+    beforeAll(async () => {
+      built = await buildApp({
+        users: [
+          await buildSeedUser({
+            id: 'rs-empty-admin-id',
+            email: adminEmail,
+            role: 'SYSTEM_ADMIN',
+          }),
+          await buildSeedUser({
+            id: technicianId,
+            email: technicianEmail,
+            role: 'MAINTENANCE_TECHNICIAN',
+          }),
+        ],
+      });
+      await seedSignatures(built.fileStorage, built.signatures, [technicianId]);
+      const adminAgent = await loginAgent(built.app, adminEmail);
+      communityId = (await createCommunity(adminAgent, 'Empty community')).id;
+      await assignTechnician(adminAgent, communityId, technicianId);
+      const question = await createQuestion(adminAgent, 'Is it there?');
+      templateId = (
+        await createActiveTemplate(adminAgent, 'Empty template', [question.id])
+      ).id;
+      await createElement(adminAgent, communityId, 'Hose reel', 'BIE');
+    });
+
+    afterAll(async () => {
+      await built.app.close();
+    });
+
+    it('answers 409 NO_ACTIVE_ELEMENTS when the community only has another type, and creates no session', async () => {
+      const agent = await loginAgent(built.app, technicianEmail);
+
+      const response = await agent
+        .post('/review-sessions')
+        .send({ communityId, templateId })
+        .expect(409);
+
+      expect((response.body as ErrorBody).code).toBe('NO_ACTIVE_ELEMENTS');
+      const own = await agent.get('/review-sessions').expect(200);
+      expect(own.body).toEqual([]);
+    });
+
+    it('answers 409 NO_ACTIVE_ELEMENTS when the last element is decommissioned before signing, and the draft can be discarded', async () => {
+      const adminAgent = await loginAgent(built.app, adminEmail);
+      const element = await createElement(adminAgent, communityId, 'Only one');
+      const agent = await loginAgent(built.app, technicianEmail);
+      const session = await openSession(agent, communityId, templateId);
+      await explainElement(agent, session.id, element.id);
+      await adminAgent
+        .patch(`/communities/${communityId}/inspectable-elements/${element.id}`)
+        .send({ deactivated: true })
+        .expect(200);
+
+      const response = await agent
+        .post(`/review-sessions/${session.id}/complete`)
+        .expect(409);
+
+      expect((response.body as ErrorBody).code).toBe('NO_ACTIVE_ELEMENTS');
+      expect(built.sessionRepository.signatureStorageKeyOf(session.id)).toBe(
+        null,
+      );
+      const stored = await agent
+        .get(`/review-sessions/${session.id}`)
+        .expect(200);
+      expect((stored.body as SessionBody).status).toBe('draft');
+      await agent.delete(`/review-sessions/${session.id}`).expect(204);
     });
   });
 });

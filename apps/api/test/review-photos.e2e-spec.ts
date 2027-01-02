@@ -784,6 +784,7 @@ describe('Review photos (e2e)', () => {
         'Second session community',
       );
       await assignTechnician(admin, secondCommunity.id, 'rp-tech-id');
+      await createElement(admin, secondCommunity.id, 'Second element');
       const second = await openSession(tech, secondCommunity.id, templateId);
       try {
         const keys = built.fileStorage.keys();

@@ -33,6 +33,7 @@ import {
 } from '../ports/user-directory.port';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
 import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
+import { NoActiveElementsError } from '../../domain/errors/no-active-elements.error';
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
 import { PerformerNotFoundError } from '../../domain/errors/performer-not-found.error';
 import { SignatureRequiredError } from '../../domain/errors/signature-required.error';
@@ -154,6 +155,12 @@ export class CompleteReviewSessionUseCase {
         session.communityId,
         template.elementType,
       );
+
+    // TD-73: opening refuses this too, but the elements may have been
+    // decommissioned or deleted since.
+    if (activeElements.length === 0) {
+      throw new NoActiveElementsError();
+    }
 
     const uncovered = computeUncoveredElements(activeElements, session.entries);
     if (uncovered.length > 0) {

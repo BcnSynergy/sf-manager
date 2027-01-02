@@ -308,6 +308,39 @@ persisted.
 - WHEN a user opens a session for T
 - THEN the system MUST NOT choose one arbitrarily; the requester MUST identify which template applies, or the request MUST be rejected
 
+### Requirement: A Review Needs an Active Element of Its Type
+
+A session MUST NOT be opened or completed when its community has no active
+element of the template's element type. An element is active when it is
+neither decommissioned nor soft-deleted. The request MUST be rejected with 409
+and `{ code: NO_ACTIVE_ELEMENTS }`. Otherwise a signed review of nothing would
+cover the quarter for elements added later (`review-schedule`).
+
+When opening, the check MUST run after the community scope, `active` template
+and annual review checks, and no session MUST be persisted. When completing,
+it MUST run after the annual review check and before the signature check; the
+session MUST remain a `draft`, nothing MUST be stored, and discarding it MUST
+stay allowed.
+
+#### Scenario: A type the community does not have cannot be reviewed
+
+- GIVEN community C whose only active elements are extinguishers, and an `active` `BIE` template
+- WHEN an assigned technician attempts to open a session for C and that template
+- THEN the response MUST be 409 with `{ code: NO_ACTIVE_ELEMENTS }` and no session MUST be persisted
+
+#### Scenario: Decommissioned and soft-deleted elements do not count
+
+- GIVEN community C whose only elements of type T are decommissioned or soft-deleted
+- WHEN an assigned technician attempts to open a session for C and a template of type T
+- THEN the response MUST be 409 with `{ code: NO_ACTIVE_ELEMENTS }`
+
+#### Scenario: The last element is decommissioned during the review
+
+- GIVEN a `draft` session for community C and type T, whose only active element is then decommissioned
+- WHEN the performer attempts to complete it, even with that element reviewed
+- THEN the response MUST be 409 with `{ code: NO_ACTIVE_ELEMENTS }`, the session MUST remain a `draft` and no file MUST be stored under `review-signatures/`
+- AND they MUST still be able to discard it
+
 ### Requirement: Annual Reviews Are Reserved for Maintenance Technicians
 
 Only a `MAINTENANCE_TECHNICIAN` MUST be able to open or complete a session
@@ -1024,7 +1057,8 @@ unreviewed reason. Completion MUST transition the session to `completed`.
 Decommissioned and soft-deleted elements MUST NOT be required for
 completion. Before the coverage rule, completion checks that the
 performer's role may perform the review (_Annual Reviews Are Reserved for
-Maintenance Technicians_). It also requires the performer's registered
+Maintenance Technicians_) and that the community still has an active element
+of the type (_A Review Needs an Active Element of Its Type_). It also requires the performer's registered
 signature, checked after the coverage rule (_Completion Is the Signing
 Act_).
 (Previously: completion had no signature precondition.)
