@@ -193,7 +193,7 @@ project's Engram memory on 2026-10-09.
 
 ## Resolved
 
-- **TD-73** (reviews): resolved (`td-73-type-without-elements` PR 1/1). A
+- **TD-73** (reviews): resolved (`td-73-type-without-elements` PR 1/1, #609). A
   review can no longer be opened or signed when the community has no active
   element of the template's type: the API answers 409 `NO_ACTIVE_ELEMENTS` and
   the web explains it. Specs `review-session-management`, `review-session-ui`.
