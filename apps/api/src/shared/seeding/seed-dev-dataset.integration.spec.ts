@@ -292,7 +292,7 @@ describe('seedDevDataset (integration)', () => {
     );
   }
 
-  // Every frequency of the only element type is already used by another spec
+  // Every frequency of the EXTINGUISHER type is already used by another spec
   // file (they leave active templates without questions behind), so no
   // lineage is free. A scenario that must not depend on leftovers takes one
   // over instead: drafts deleted and the active version retired. Safe

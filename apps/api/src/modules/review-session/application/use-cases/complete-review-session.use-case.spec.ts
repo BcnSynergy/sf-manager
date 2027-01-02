@@ -810,9 +810,6 @@ describe('CompleteReviewSessionUseCase', () => {
     });
   });
 
-  // spec.md "A representative cannot sign an existing annual draft". The
-  // element has no entry, so this also pins the check before the coverage
-  // rule.
   // spec.md "The last element is decommissioned during the review" (TD-73).
   it.each([
     ['decommissioned', { deactivatedAt: new Date() }],
@@ -849,6 +846,35 @@ describe('CompleteReviewSessionUseCase', () => {
     },
   );
 
+  it('checks the annual rule before the elements', async () => {
+    sessionRepository.seed(draftSession());
+    scopeChecker.assign('user-1', 'community-1');
+    templateRepository.seed(frozenTemplate({ frequency: 'ANNUAL' }));
+    elementRepository.seed(element({ deactivatedAt: new Date() }));
+
+    await expect(
+      useCase.execute('session-1', {
+        userId: 'user-1',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(AnnualReviewNotAllowedError);
+  });
+
+  it('checks the elements before the signature', async () => {
+    sessionRepository.seed(draftSession());
+    scopeChecker.assign('user-1', 'community-1');
+    templateRepository.seed(frozenTemplate());
+    elementRepository.seed(element({ deactivatedAt: new Date() }));
+    await storage.delete('signatures/user-1.png');
+
+    await expect(useCase.execute('session-1', actor)).rejects.toThrow(
+      NoActiveElementsError,
+    );
+  });
+
+  // spec.md "A representative cannot sign an existing annual draft". The
+  // element has no entry, so this also pins the check before the coverage
+  // rule.
   it('rejects an ANNUAL draft for a representative before the coverage rule, keeping it a draft and storing nothing', async () => {
     sessionRepository.seed(draftSession());
     scopeChecker.assign('user-1', 'community-1');

@@ -1091,8 +1091,9 @@ content type`). Today that is the only 415 it raises, but a future one
 - **EN-321** (manual): The user manual speaks only of extinguishers. Name the
   other equipment types and say that each review covers one type, for example
   in `setup/elements.mdx` and `daily/review.mdx`, with the demo data of
-  `element-types` PR 2. Origin: `element-types` PR 1/2 fresh review,
-  2027-01-02.
+  `element-types` PR 2. Also add the "no active elements of this type" error
+  (TD-73) to the common errors of `daily/review.mdx`. Origin: `element-types`
+  PR 1/2 fresh review, 2027-01-02.
 
 ## Done
 

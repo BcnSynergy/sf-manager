@@ -402,6 +402,27 @@ describe('OpenReviewSessionUseCase', () => {
     },
   );
 
+  it("looks for the template's own type: a BIE template needs an active BIE", async () => {
+    communityRepository.seed(community());
+    templateRepository.seed(activeTemplate({ elementType: 'BIE' }));
+    scopeChecker.assign('user-1', 'community-1');
+    idGenerator.generate.mockReturnValue('session-1');
+    const input = {
+      communityId: 'community-1',
+      templateId: 'template-1',
+      performedById: 'user-1',
+      role: 'MAINTENANCE_TECHNICIAN' as const,
+    };
+
+    // Only the EXTINGUISHER seeded in beforeEach.
+    await expect(useCase.execute(input)).rejects.toThrow(NoActiveElementsError);
+
+    elementRepository.seed(
+      element({ id: 'element-2', elementType: 'BIE', code: 'X2' }),
+    );
+    expect((await useCase.execute(input)).status).toBe('draft');
+  });
+
   it('checks the annual rule before the elements', async () => {
     communityRepository.seed(community());
     templateRepository.seed(activeTemplate({ frequency: 'ANNUAL' }));

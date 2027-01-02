@@ -586,10 +586,20 @@ When the completion is rejected with `ANNUAL_REVIEW_NOT_ALLOWED`
 Technicians_), the same danger alert MUST say that only a maintenance
 technician can perform an annual review, in English, Spanish and Catalan,
 chosen by the error code, and discarding the draft MUST still be offered.
-A completion rejected with `NO_ACTIVE_ELEMENTS` MUST be explained in the same
-way, saying that the community has no active elements of that type.
 (Previously: the API never rejected a completion for this reason. Changed
 by TD-57.)
+
+When the completion is rejected with `NO_ACTIVE_ELEMENTS`
+(`review-session-management`, _A Review Needs an Active Element of Its
+Type_), the same danger alert MUST say that the community has no active
+elements of that type, in English, Spanish and Catalan, chosen by the error
+code, and discarding the draft MUST still be offered.
+
+#### Scenario: Completion is refused when no active element is left
+
+- GIVEN an open session whose only element was decommissioned after it was opened
+- WHEN the user confirms the signature
+- THEN a danger alert MUST say that the community has no active elements of that type, and the draft MUST still be discardable
 
 #### Scenario: Completion collects a reason for each unreviewed element
 
