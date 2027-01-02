@@ -180,9 +180,11 @@ userId)` assignment — **correction**: not via `CommunityMaintenanceAssignment`
 
 ### ElementType (code-level enum, ADR-008)
 
-`EXTINGUISHER` today; `BIE`, `EMERGENCY_LIGHTING`, `FIRE_DOOR`, ... added by
-development as needed. Not a database table — a TypeScript discriminated
-union, so each type's detail attributes stay strongly typed.
+`EXTINGUISHER`, `BIE`, `CONTROL_PANEL`, `MANUAL_CALL_POINT`, `SIREN` and
+`DETECTOR` today; `EMERGENCY_LIGHTING`, `FIRE_DOOR`, ... added by development
+as needed. Not a database table: a TypeScript union. No type has detail
+attributes of its own yet (ADR-006); they are added, strongly typed, when a
+slice needs them.
 
 ### InspectableElement
 

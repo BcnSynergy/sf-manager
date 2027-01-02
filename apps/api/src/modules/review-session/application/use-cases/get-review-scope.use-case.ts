@@ -44,9 +44,9 @@ export interface ReviewScopeResult {
 // each name via the existing communityRepository.findById — accepted at
 // this cardinality (design.md Decision 5: "a technician holds a handful of
 // communities"). Templates are resolved across every declared ElementType
-// (currently one: EXTINGUISHER) via findActiveByElementType, independent of
-// the caller's assigned communities — the open-form re-validates the
-// chosen (community, template) pair itself (OpenReviewSessionUseCase).
+// via findActiveByElementType, independent of the caller's assigned
+// communities — the open-form re-validates the chosen (community,
+// template) pair itself (OpenReviewSessionUseCase).
 // Only templates the caller's role may perform are offered
 // (canPerformReview, TD-57).
 @Injectable()

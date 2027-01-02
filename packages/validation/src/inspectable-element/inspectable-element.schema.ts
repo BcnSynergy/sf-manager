@@ -13,9 +13,16 @@ export const elementCodeSchema = z.string().regex(/^[2-9A-HJKMNP-Z]{10}$/);
 // design.md Decision 1: the Zod projection of the ElementType three-way
 // seam. Authoritative order is domain (apps/api) -> this schema; the domain
 // union (`ELEMENT_TYPES`, apps/api/src/modules/inspectable-element/domain/
-// element-type.ts) gates against this type via `satisfies`. Only one value
-// in v1 (proposal, Out of Scope).
-export const elementTypeSchema = z.enum(['EXTINGUISHER']);
+// element-type.ts) gates against this type via `satisfies`. The first
+// value is the default selection of the web forms.
+export const elementTypeSchema = z.enum([
+  'EXTINGUISHER',
+  'BIE',
+  'CONTROL_PANEL',
+  'MANUAL_CALL_POINT',
+  'SIREN',
+  'DETECTOR',
+]);
 
 export type ElementType = z.infer<typeof elementTypeSchema>;
 

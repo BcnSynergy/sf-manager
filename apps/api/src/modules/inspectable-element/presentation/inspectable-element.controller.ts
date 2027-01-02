@@ -40,6 +40,7 @@ import type { CreateInspectableElementRequestDto } from './dto/create-inspectabl
 import { CreateInspectableElementResponseDto } from './dto/create-inspectable-element-response.dto';
 import type { UpdateInspectableElementRequestDto } from './dto/update-inspectable-element-request.dto';
 import { InspectableElementResponseDto } from './dto/inspectable-element-response.dto';
+import { ELEMENT_TYPES } from '../domain/element-type';
 
 // design.md Decision 8: nested under `communities/:communityId/...`, same
 // segment on the API and the web (Open Question 3 — no fork). Every route
@@ -77,7 +78,7 @@ export class InspectableElementController {
       type: 'object',
       required: ['elementType', 'name', 'location', 'installedAt'],
       properties: {
-        elementType: { type: 'string', enum: ['EXTINGUISHER'] },
+        elementType: { type: 'string', enum: [...ELEMENT_TYPES] },
         name: { type: 'string' },
         description: { type: 'string' },
         location: { type: 'string' },

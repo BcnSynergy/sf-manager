@@ -1,3 +1,4 @@
+import type { ElementType } from '@sf-manager/validation';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
@@ -27,8 +28,8 @@ const SINCE = new Date('2026-06-30T00:00:00.000Z');
 // Strategy, Test isolation). Every template it inserts is `retired` with a
 // run-unique high `version`, so neither the (elementType, frequency, version)
 // unique index nor the one-active-per-lineage partial index can be hit. The one
-// exception is `withActiveTemplate`: EXTINGUISHER is the only element type, so
-// every covering lineage is shared, and the test that needs an ACTIVE version
+// exception is `withActiveTemplate`: the covering EXTINGUISHER
+// lineages are shared with other specs, so the test that needs an ACTIVE version
 // swaps it in for the duration of one test and restores the previous active
 // row in a `finally` (the suite runs in band). Reads are scoped to the
 // communities the test itself created. Everything inserted is deleted in
@@ -81,13 +82,17 @@ describe('PrismaReviewScheduleReader (integration)', () => {
 
   const createElement = async (
     communityId: string,
-    overrides: { deletedAt?: Date; deactivatedAt?: Date } = {},
+    overrides: {
+      deletedAt?: Date;
+      deactivatedAt?: Date;
+      elementType?: ElementType;
+    } = {},
   ): Promise<void> => {
     await prisma.inspectableElement.create({
       data: {
         id: idGenerator.generate(),
         communityId,
-        elementType: 'EXTINGUISHER',
+        elementType: overrides.elementType ?? 'EXTINGUISHER',
         name: `Extinguisher ${randomUUID()}`,
         location: 'Lobby',
         installedAt: new Date('2024-01-01'),
@@ -113,12 +118,15 @@ describe('PrismaReviewScheduleReader (integration)', () => {
     return id;
   };
 
-  const createTemplate = async (frequency: Frequency): Promise<string> => {
+  const createTemplate = async (
+    frequency: Frequency,
+    elementType: ElementType = 'EXTINGUISHER',
+  ): Promise<string> => {
     const id = idGenerator.generate();
     await prisma.reviewTemplate.create({
       data: {
         id,
-        elementType: 'EXTINGUISHER',
+        elementType,
         frequency,
         name: `Schedule Reader ${frequency} ${randomUUID()}`,
         version: 1_000_000_000 + Math.floor(Math.random() * 1_000_000_000),
@@ -242,6 +250,45 @@ describe('PrismaReviewScheduleReader (integration)', () => {
         communityId: community.id,
         communityName: community.name,
         elementType: 'EXTINGUISHER',
+      });
+    });
+
+    it('returns one pair per element type, each with its own coverage and draft', async () => {
+      const community = await createCommunity();
+      await createElement(community.id);
+      await createElement(community.id, { elementType: 'BIE' });
+      const user = await createUser();
+      await createSession(
+        community.id,
+        await createTemplate('QUARTERLY'),
+        user,
+        '2026-10-10T10:00:00.000Z',
+      );
+      await createSession(
+        community.id,
+        await createTemplate('QUARTERLY', 'BIE'),
+        user,
+        null,
+      );
+
+      const pairs = await reader.listPairs(scopeOf(community.id), SINCE);
+
+      const byType = Object.fromEntries(
+        pairs.map((pair) => [
+          pair.elementType,
+          {
+            recent: times(pair.coverage).recentCoveringAt,
+            inProgress: pair.inProgress,
+          },
+        ]),
+      );
+      expect(pairs).toHaveLength(2);
+      expect(byType).toEqual({
+        EXTINGUISHER: {
+          recent: ['2026-10-10T10:00:00.000Z'],
+          inProgress: false,
+        },
+        BIE: { recent: [], inProgress: true },
       });
     });
 

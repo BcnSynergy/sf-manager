@@ -3,6 +3,7 @@ import type { ElementType } from '../../../inspectable-element/domain/element-ty
 import type { ReviewFrequency } from '../../../checklist-question/domain/review-frequency';
 import { ReviewSessionEntryAnswerDto } from './review-session-detail-response.dto';
 import { ReviewHistoryQuestionDto } from './review-history-detail-response.dto';
+import { ELEMENT_TYPES } from '../../../inspectable-element/domain/element-type';
 
 // design.md Interfaces/Contracts: the document's OWN entry, template and
 // letterhead DTOs — never `ReviewHistoryDetailEntryDto` (Decision 2). It
@@ -43,7 +44,7 @@ export class ReviewDocumentTemplateDto {
   @ApiProperty()
   name!: string;
 
-  @ApiProperty({ enum: ['EXTINGUISHER'] })
+  @ApiProperty({ enum: ELEMENT_TYPES })
   elementType!: ElementType;
 
   @ApiProperty({ enum: ['MONTHLY', 'QUARTERLY', 'SEMIANNUAL', 'ANNUAL'] })

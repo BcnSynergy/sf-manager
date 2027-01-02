@@ -16,5 +16,10 @@ import type { ElementType as ValidatedElementType } from '@sf-manager/validation
 // input) land in Phase 6 as designed.
 export const ELEMENT_TYPES = [
   'EXTINGUISHER',
+  'BIE',
+  'CONTROL_PANEL',
+  'MANUAL_CALL_POINT',
+  'SIREN',
+  'DETECTOR',
 ] as const satisfies readonly ValidatedElementType[];
 export type ElementType = (typeof ELEMENT_TYPES)[number];

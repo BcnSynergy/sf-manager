@@ -202,23 +202,21 @@ describe('ReviewSchedulePage', () => {
   });
 
   it('gives each element type of one community its own row ids', async () => {
-    // TD-13: only EXTINGUISHER exists today, so a second type is simulated to
-    // prove the ids are unique per (community, element type) pair.
-    const secondType = 'SECOND_TYPE' as ReviewScheduleRow['elementType'];
+    // TD-13: the ids are unique per (community, element type) pair.
     mockedListReviewSchedule.mockResolvedValue([
       baseRow,
-      { ...overdueQuarterly, communityId: 'c1', elementType: secondType },
+      { ...overdueQuarterly, communityId: 'c1', elementType: 'BIE' },
     ]);
 
     renderPage();
 
     const first = await screen.findByTestId('review-schedule-row-c1-EXTINGUISHER');
-    const second = screen.getByTestId('review-schedule-row-c1-SECOND_TYPE');
+    const second = screen.getByTestId('review-schedule-row-c1-BIE');
     expect(within(first).getByText('Up to date')).toBeInTheDocument();
     expect(
       within(first).queryByTestId('review-schedule-reason-c1-EXTINGUISHER'),
     ).not.toBeInTheDocument();
-    expect(within(second).getByTestId('review-schedule-reason-c1-SECOND_TYPE')).toHaveTextContent(
+    expect(within(second).getByTestId('review-schedule-reason-c1-BIE')).toHaveTextContent(
       'Q3 2026 is not covered by a completed review (was due by September 30, 2026).',
     );
   });

@@ -319,7 +319,12 @@
       "notFound": "This community or inspectable element could not be found."
     },
     "type": {
-      "extinguisher": "Fire extinguisher"
+      "extinguisher": "Fire extinguisher",
+      "bie": "Fire hose reel",
+      "controlPanel": "Fire alarm control panel",
+      "manualCallPoint": "Manual call point",
+      "siren": "Siren",
+      "detector": "Fire detector"
     },
     "label": {
       "title": "Element label",

@@ -319,7 +319,12 @@
       "notFound": "No se ha podido encontrar esta comunidad o este elemento inspeccionable."
     },
     "type": {
-      "extinguisher": "Extintor"
+      "extinguisher": "Extintor",
+      "bie": "BIE",
+      "controlPanel": "Central de detección",
+      "manualCallPoint": "Pulsador de alarma",
+      "siren": "Sirena",
+      "detector": "Detector de incendios"
     },
     "label": {
       "title": "Etiqueta del elemento",

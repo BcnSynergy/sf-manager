@@ -25,10 +25,12 @@ function draftSession(): ReviewSession {
   });
 }
 
-function frozenTemplate(): ReviewTemplate {
+function frozenTemplate(
+  elementType: ReviewTemplate['elementType'] = 'EXTINGUISHER',
+): ReviewTemplate {
   return new ReviewTemplate({
     id: 'template-1',
-    elementType: 'EXTINGUISHER',
+    elementType,
     frequency: 'QUARTERLY',
     name: 'Quarterly checks',
     version: 1,
@@ -126,13 +128,22 @@ describe('ResolveElementByCodeUseCase', () => {
     );
   });
 
-  // "Wrong element type" (spec.md scenario) is not unit-constructible in
-  // this slice — `ElementType` currently declares only `EXTINGUISHER`
-  // (inspectable-element/design.md Decision 1: "only one value in v1"), so
-  // no second value exists to build a cross-type fixture with. The query
-  // predicate collapsing this case is identical to the community/status
-  // predicates covered above; Phase 6's E2E suite is the right place to
-  // revisit this once/if a second element type ships.
+  it.each([
+    ['EXTINGUISHER', 'BIE'],
+    ['BIE', 'EXTINGUISHER'],
+  ] as const)(
+    'in a %s session, rejects the code of a %s element with the SAME error',
+    async (sessionType, otherType) => {
+      sessionRepository.seed(draftSession());
+      scopeChecker.assign('user-1', 'community-1');
+      templateRepository.seed(frozenTemplate(sessionType));
+      elementRepository.seed(element({ elementType: otherType }));
+
+      await expect(useCase.execute('session-1', 'X1', actor)).rejects.toThrow(
+        InspectableElementNotFoundError,
+      );
+    },
+  );
 
   it('rejects a decommissioned element code with the SAME error', async () => {
     sessionRepository.seed(draftSession());

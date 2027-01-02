@@ -311,7 +311,7 @@ describe('ReviewSession/ElementReviewEntry/QuestionAnswer schema (migration inte
       // .templateId FK target, not a real activation flow, and 'retired' is
       // unconstrained by either partial-unique "one active/draft per
       // lineage" index. Avoids racing other integration spec files that
-      // share this suite's single ElementType and already own the other
+      // also use EXTINGUISHER templates and already own the other
       // frequency lineages (their own "no per-test isolation" comments).
       const templateId = idGenerator.generate();
       await prisma.reviewTemplate.create({

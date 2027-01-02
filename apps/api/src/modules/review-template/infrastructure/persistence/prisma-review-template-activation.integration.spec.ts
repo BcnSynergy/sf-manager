@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
+import type { ElementType } from '@sf-manager/validation';
 import { UuidV7IdGenerator } from '../../../../shared/infrastructure/id/uuid-v7.id-generator';
 import { PrismaService } from '../../../../shared/infrastructure/persistence/prisma.service';
 import { TransactionConflictError } from '../../domain/errors/transaction-conflict.error';
@@ -50,12 +51,15 @@ describe('PrismaReviewTemplateRepository.activate() (integration, concurrency)',
 
   const uniqueName = (label: string) => `${label}-${randomUUID()}`;
 
-  const createLiveQuestion = async (label: string): Promise<string> => {
+  const createLiveQuestion = async (
+    label: string,
+    elementType: ElementType = 'EXTINGUISHER',
+  ): Promise<string> => {
     const id = idGenerator.generate();
     await prisma1.checklistQuestion.create({
       data: {
         id,
-        elementType: 'EXTINGUISHER',
+        elementType,
         frequencies: ['QUARTERLY'],
         text: uniqueName(label),
         deletedAt: null,
@@ -67,12 +71,13 @@ describe('PrismaReviewTemplateRepository.activate() (integration, concurrency)',
   const createDraftTemplate = async (
     label: string,
     draftQuestionIds: string[],
+    elementType: ElementType = 'EXTINGUISHER',
   ): Promise<string> => {
     const id = idGenerator.generate();
     await repository1.create(
       new ReviewTemplate({
         id,
-        elementType: 'EXTINGUISHER',
+        elementType,
         frequency: 'QUARTERLY',
         name: uniqueName(label),
         version: null,
@@ -146,5 +151,38 @@ describe('PrismaReviewTemplateRepository.activate() (integration, concurrency)',
       where: { templateId },
     });
     expect(snapshotRows).toHaveLength(1);
+  });
+
+  it('activating a template of one type keeps the active template of another type and its own version count', async () => {
+    const activate = async (elementType: ElementType) => {
+      const questionId = await createLiveQuestion('per-type', elementType);
+      const id = await createDraftTemplate(
+        'per-type',
+        [questionId],
+        elementType,
+      );
+      return repository1.activate(id, [idGenerator.generate()]);
+    };
+    const highestVersion = async (elementType: ElementType) =>
+      (
+        await prisma1.reviewTemplate.aggregate({
+          where: { elementType, frequency: 'QUARTERLY' },
+          _max: { version: true },
+        })
+      )._max.version ?? 0;
+
+    // Two activations, so this lineage's count is ahead of the BIE one.
+    await activate('EXTINGUISHER');
+    const extinguisher = await activate('EXTINGUISHER');
+    const bieVersionBefore = await highestVersion('BIE');
+    const bie = await activate('BIE');
+
+    expect(bie.version).toBe(bieVersionBefore + 1);
+    const activeIds = async (elementType: ElementType) =>
+      (await repository1.findActiveByElementType(elementType))
+        .filter((template) => template.frequency === 'QUARTERLY')
+        .map((template) => template.id);
+    expect(await activeIds('EXTINGUISHER')).toEqual([extinguisher.id]);
+    expect(await activeIds('BIE')).toEqual([bie.id]);
   });
 });

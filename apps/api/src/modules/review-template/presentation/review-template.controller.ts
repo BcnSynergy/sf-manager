@@ -46,6 +46,7 @@ import type { SetReviewTemplateQuestionsRequestDto } from './dto/set-review-temp
 import { ActivateReviewTemplateResponseDto } from './dto/activate-review-template-response.dto';
 import { ReviewTemplateListItemResponseDto } from './dto/review-template-list-item-response.dto';
 import { ReviewTemplateResponseDto } from './dto/review-template-response.dto';
+import { ELEMENT_TYPES } from '../../inspectable-element/domain/element-type';
 
 // uuid-path-validation branch: local wrapper over the shared
 // uuidParamPipe() factory, reused by all four `:id` routes below — mirrors
@@ -84,7 +85,7 @@ export class ReviewTemplateController {
       type: 'object',
       required: ['elementType', 'frequency', 'name'],
       properties: {
-        elementType: { type: 'string', enum: ['EXTINGUISHER'] },
+        elementType: { type: 'string', enum: [...ELEMENT_TYPES] },
         frequency: {
           type: 'string',
           enum: ['MONTHLY', 'QUARTERLY', 'SEMIANNUAL', 'ANNUAL'],

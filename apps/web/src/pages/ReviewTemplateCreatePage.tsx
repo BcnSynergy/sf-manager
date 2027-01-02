@@ -18,16 +18,6 @@ import { mapApiErrorToMessageKey } from '../review-template/error-messages';
 import { mapReviewFrequencyToLabelKey } from '../checklist-question/review-frequency-labels';
 import { mapElementTypeToLabelKey } from '../inspectable-element/element-type-labels';
 
-// `elementTypeSchema.options` currently resolves to a single value
-// (`EXTINGUISHER` — the only ElementType in the system today). This is
-// still rendered as a <select> rather than a fixed/pre-selected value:
-// ChecklistQuestionCreatePage.tsx (PR5, this change's own sibling module)
-// already established the <select>-over-N-options pattern for the exact
-// same closed catalog, and a second, divergent rendering here (e.g. a
-// hidden fixed value) would be an unrequested inconsistency, not a
-// simplification — ADR-006 governs SCOPE (build only what's needed), not
-// stylistic divergence from an already-shipped, already-reviewed sibling
-// page rendering the identical type.
 const ELEMENT_TYPE_OPTIONS = elementTypeSchema.options;
 const DEFAULT_ELEMENT_TYPE: ElementType = ELEMENT_TYPE_OPTIONS[0];
 const REVIEW_FREQUENCY_OPTIONS = reviewFrequencySchema.options;

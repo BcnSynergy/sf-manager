@@ -1,3 +1,4 @@
+import { ELEMENT_TYPES } from '../../../inspectable-element/domain/element-type';
 import { InMemoryCommunityRepository } from '../../../community/application/use-cases/testing/in-memory-community.repository';
 import { InMemoryCommunityTechnicianRepository } from '../../../community/application/use-cases/testing/in-memory-community-technician.repository';
 import { InMemoryCommunityRepresentativeRepository } from '../../../community/application/use-cases/testing/in-memory-community-representative.repository';
@@ -80,6 +81,35 @@ describe('GetReviewScopeUseCase', () => {
         frequency: 'QUARTERLY',
         name: 'Quarterly checks',
       },
+    ]);
+  });
+
+  it('offers the active templates of every element type', async () => {
+    for (const elementType of ELEMENT_TYPES) {
+      templateRepository.seed(
+        new ReviewTemplate({
+          id: `template-${elementType}`,
+          elementType,
+          frequency: 'QUARTERLY',
+          name: `Quarterly ${elementType}`,
+          version: 1,
+          status: 'active',
+          draftQuestionIds: [],
+          createdAt: new Date(),
+          deletedAt: null,
+        }),
+      );
+    }
+
+    const result = await useCase.execute('user-1', 'MAINTENANCE_TECHNICIAN');
+
+    expect(result.templates.map((template) => template.elementType)).toEqual([
+      'EXTINGUISHER',
+      'BIE',
+      'CONTROL_PANEL',
+      'MANUAL_CALL_POINT',
+      'SIREN',
+      'DETECTOR',
     ]);
   });
 

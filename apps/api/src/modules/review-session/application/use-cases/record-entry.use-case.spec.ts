@@ -415,6 +415,32 @@ describe('RecordEntryUseCase', () => {
     ).rejects.toThrow(InspectableElementNotFoundError);
   });
 
+  it.each([
+    ['EXTINGUISHER', 'BIE'],
+    ['BIE', 'EXTINGUISHER'],
+  ] as const)(
+    'in a %s session, rejects a %s element with InspectableElementNotFoundError',
+    async (sessionType, otherType) => {
+      sessionRepository.seed(draftSession());
+      templateRepository.seed(frozenTemplate({ elementType: sessionType }), [
+        { questionId: 'question-1', order: 1, text: 'Is the seal intact?' },
+      ]);
+      elementRepository.seed(element({ elementType: otherType }));
+
+      await expect(
+        useCase.execute(
+          'session-1',
+          'element-1',
+          {
+            kind: 'reviewed',
+            answers: [{ questionId: 'question-1', value: 'YES' }],
+          },
+          actor,
+        ),
+      ).rejects.toThrow(InspectableElementNotFoundError);
+    },
+  );
+
   // Fresh-context review CRITICAL finding (PR5): a nonexistent elementId
   // previously reached the repository's upsertEntry() unchecked and only
   // failed there via a raw Prisma P2003 FK violation that the adapter does

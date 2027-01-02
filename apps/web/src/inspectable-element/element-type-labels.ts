@@ -13,6 +13,11 @@ import type { ElementType } from '@sf-manager/validation';
 // `<option value>` attributes and API payloads.
 const ELEMENT_TYPE_LABEL_KEYS: Record<ElementType, string> = {
   EXTINGUISHER: 'inspectableElement.type.extinguisher',
+  BIE: 'inspectableElement.type.bie',
+  CONTROL_PANEL: 'inspectableElement.type.controlPanel',
+  MANUAL_CALL_POINT: 'inspectableElement.type.manualCallPoint',
+  SIREN: 'inspectableElement.type.siren',
+  DETECTOR: 'inspectableElement.type.detector',
 };
 
 export function mapElementTypeToLabelKey(elementType: ElementType): string {
