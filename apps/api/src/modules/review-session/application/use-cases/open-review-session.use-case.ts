@@ -13,12 +13,17 @@ import {
   type CommunityRepository,
 } from '../../../community/application/ports/community.repository.port';
 import {
+  INSPECTABLE_ELEMENT_REPOSITORY,
+  type InspectableElementRepository,
+} from '../../../inspectable-element/application/ports/inspectable-element.repository.port';
+import {
   REVIEW_TEMPLATE_REPOSITORY,
   type ReviewTemplateRepository,
 } from '../../../review-template/application/ports/review-template.repository.port';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
 import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { CommunityNotInScopeError } from '../../domain/errors/community-not-in-scope.error';
+import { NoActiveElementsError } from '../../domain/errors/no-active-elements.error';
 import { canPerformReview } from '../../domain/review-performer.policy';
 import { ReviewSession } from '../../domain/review-session.entity';
 import {
@@ -70,6 +75,8 @@ export class OpenReviewSessionUseCase {
     private readonly communityRepository: CommunityRepository,
     @Inject(REVIEW_TEMPLATE_REPOSITORY)
     private readonly templateRepository: ReviewTemplateRepository,
+    @Inject(INSPECTABLE_ELEMENT_REPOSITORY)
+    private readonly elementRepository: InspectableElementRepository,
     @Inject(COMMUNITY_SCOPE_CHECKER)
     private readonly communityScopeChecker: CommunityScopeChecker,
     @Inject(USER_DIRECTORY) private readonly userDirectory: UserDirectory,
@@ -108,6 +115,17 @@ export class OpenReviewSessionUseCase {
 
     if (!canPerformReview(input.role, template.frequency)) {
       throw new AnnualReviewNotAllowedError();
+    }
+
+    // TD-73: with nothing to review, the signed session would still cover the
+    // quarter for elements of this type added later.
+    const activeElements =
+      await this.elementRepository.findActiveByCommunityAndType(
+        input.communityId,
+        template.elementType,
+      );
+    if (activeElements.length === 0) {
+      throw new NoActiveElementsError();
     }
 
     // design.md Decision 1: snapshotted ONCE, here, at creation — no other

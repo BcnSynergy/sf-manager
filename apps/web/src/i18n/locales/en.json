@@ -563,6 +563,7 @@
       "communityNotInScope": "This community is not available to you.",
       "activeTemplateNotFound": "No active review template exists for this selection.",
       "annualReviewNotAllowed": "Only a maintenance technician can perform an annual review.",
+      "noActiveElements": "This community has no active elements of this type, so there is nothing to review.",
       "openDraftAlreadyExists": "You already have an open session for this community and template.",
       "sessionNotFound": "This session could not be found.",
       "sessionNotEditable": "This session is already completed and cannot be changed.",

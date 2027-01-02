@@ -563,6 +563,7 @@
       "communityNotInScope": "Esta comunidad no está disponible para ti.",
       "activeTemplateNotFound": "No existe ninguna plantilla de revisión activa para esta selección.",
       "annualReviewNotAllowed": "Solo un técnico de mantenimiento puede realizar una revisión anual.",
+      "noActiveElements": "Esta comunidad no tiene elementos activos de este tipo, así que no hay nada que revisar.",
       "openDraftAlreadyExists": "Ya tienes una sesión abierta para esta comunidad y plantilla.",
       "sessionNotFound": "Esta sesión no se ha podido encontrar.",
       "sessionNotEditable": "Esta sesión ya está completada y no se puede modificar.",

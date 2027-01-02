@@ -14,6 +14,7 @@ import { ElementReviewEntry } from '../../domain/element-review-entry.entity';
 import { QuestionAnswer } from '../../domain/question-answer.entity';
 import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { ReviewSessionNotFoundError } from '../../domain/errors/review-session-not-found.error';
+import { NoActiveElementsError } from '../../domain/errors/no-active-elements.error';
 import { ReviewSessionNotEditableError } from '../../domain/errors/review-session-not-editable.error';
 import { UnreviewedElementsWithoutReasonError } from '../../domain/errors/unreviewed-elements-without-reason.error';
 import { InMemoryReviewSessionRepository } from './testing/in-memory-review-session.repository';
@@ -812,6 +813,42 @@ describe('CompleteReviewSessionUseCase', () => {
   // spec.md "A representative cannot sign an existing annual draft". The
   // element has no entry, so this also pins the check before the coverage
   // rule.
+  // spec.md "The last element is decommissioned during the review" (TD-73).
+  it.each([
+    ['decommissioned', { deactivatedAt: new Date() }],
+    ['soft-deleted', { deletedAt: new Date() }],
+    ['of another type', { elementType: 'BIE' as const }],
+  ])(
+    'rejects with NoActiveElementsError when the only element is %s, even with its entry recorded, storing nothing',
+    async (_case, overrides) => {
+      const session = draftSession();
+      session.recordEntry(
+        ElementReviewEntry.unreviewed({
+          id: 'entry-1',
+          reviewSessionId: 'session-1',
+          inspectableElementId: 'element-1',
+          observations: 'locked room',
+          recordedAt: new Date(),
+        }),
+      );
+      sessionRepository.seed(session);
+      scopeChecker.assign('user-1', 'community-1');
+      templateRepository.seed(frozenTemplate());
+      elementRepository.seed(element(overrides));
+
+      await expect(useCase.execute('session-1', actor)).rejects.toThrow(
+        NoActiveElementsError,
+      );
+
+      const stored = await sessionRepository.findByIdForPerformer(
+        'session-1',
+        'user-1',
+      );
+      expect(stored?.status).toBe('draft');
+      expect(storage.keys()).toEqual(['signatures/user-1.png']);
+    },
+  );
+
   it('rejects an ANNUAL draft for a representative before the coverage rule, keeping it a draft and storing nothing', async () => {
     sessionRepository.seed(draftSession());
     scopeChecker.assign('user-1', 'community-1');
@@ -835,7 +872,18 @@ describe('CompleteReviewSessionUseCase', () => {
 
   // spec.md "A technician performs an annual review".
   it('completes an ANNUAL draft for a technician', async () => {
-    sessionRepository.seed(draftSession());
+    const session = draftSession();
+    session.recordEntry(
+      ElementReviewEntry.unreviewed({
+        id: 'entry-1',
+        reviewSessionId: 'session-1',
+        inspectableElementId: 'element-1',
+        observations: 'locked room',
+        recordedAt: new Date(),
+      }),
+    );
+    sessionRepository.seed(session);
+    elementRepository.seed(element());
     scopeChecker.assign('user-1', 'community-1');
     templateRepository.seed(frozenTemplate({ frequency: 'ANNUAL' }));
 

@@ -389,6 +389,18 @@ async function createElement(
   return response.body as ElementBody;
 }
 
+// Records the element as not reviewed, so the session can be completed.
+async function explainElement(
+  agent: Agent,
+  sessionId: string,
+  elementId: string,
+): Promise<void> {
+  await agent
+    .put(`/review-sessions/${sessionId}/entries/${elementId}`)
+    .send({ observations: 'Locked room' })
+    .expect(200);
+}
+
 interface QuestionBody {
   id: string;
 }
@@ -3781,6 +3793,11 @@ describe('Review History (e2e)', () => {
       const adminAgent = await loginAgent(built.app, adminEmail);
       communityC = await createCommunity(adminAgent, 'Document community C');
       communityD = await createCommunity(adminAgent, 'Document community D');
+      const elementD = await createElement(
+        adminAgent,
+        communityD.id,
+        'Document element D',
+      );
       await assignTechnician(
         adminAgent,
         communityC.id,
@@ -3878,6 +3895,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: communityD.id, templateId })
           .expect(201)
       ).body as { id: string };
+      await explainElement(technicianWAgent, openedByW.id, elementD.id);
       sessionByWForD = (
         await technicianWAgent
           .post(`/review-sessions/${openedByW.id}/complete`)
@@ -4407,14 +4425,16 @@ describe('Review History (e2e)', () => {
         isolatedRepresentative.id,
       ]);
       const adminAgent = await loginAgent(built.app, adminEmail);
-      // A dedicated, element-free community: completion requires every
-      // active element of the template's type in the community to carry an
-      // entry (design.md Decision 2) — communityC already has two, so
-      // reusing it here would 409. An empty community lets the
-      // representative complete trivially, with zero entries.
+      // A dedicated community with one element: communityC already has two,
+      // and completing needs an entry for every active one.
       const communityRepSigner = await createCommunity(
         adminAgent,
         'Document representative-signer community',
+      );
+      const repSignerElement = await createElement(
+        adminAgent,
+        communityRepSigner.id,
+        'Representative-signer element',
       );
       built.nameDirectory.seedCommunity(
         communityRepSigner.id,
@@ -4436,6 +4456,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: communityRepSigner.id, templateId })
           .expect(201)
       ).body as { id: string };
+      await explainElement(representativeAgent, opened.id, repSignerElement.id);
       const completed = (
         await representativeAgent
           .post(`/review-sessions/${opened.id}/complete`)
@@ -4468,6 +4489,11 @@ describe('Review History (e2e)', () => {
           .send({ communityId: communityRepSigner.id, templateId })
           .expect(201)
       ).body as { id: string };
+      await explainElement(
+        technicianAgent,
+        technicianOpened.id,
+        repSignerElement.id,
+      );
       const technicianCompleted = (
         await technicianAgent
           .post(`/review-sessions/${technicianOpened.id}/complete`)
@@ -4538,6 +4564,11 @@ describe('Review History (e2e)', () => {
       );
       built.nameDirectory.seedCommunity(community.id, community.name);
 
+      const element = await createElement(
+        adminAgent,
+        community.id,
+        'Blank-profile element',
+      );
       const question = await createQuestion(
         adminAgent,
         'Is the extinguisher accessible?',
@@ -4555,6 +4586,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: community.id, templateId: template.id })
           .expect(201)
       ).body as { id: string };
+      await explainElement(technicianAgent, opened.id, element.id);
       const completed = (
         await technicianAgent
           .post(`/review-sessions/${opened.id}/complete`)
@@ -4632,6 +4664,11 @@ describe('Review History (e2e)', () => {
         community.id,
         'rhlogo-technician-u-id',
       );
+      const element = await createElement(
+        adminAgent,
+        community.id,
+        'Logo element',
+      );
       const agent = await loginAgent(built.app, technicianUEmail);
       const opened = (
         await agent
@@ -4639,6 +4676,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: community.id, templateId })
           .expect(201)
       ).body as { id: string };
+      await explainElement(agent, opened.id, element.id);
       return (
         (await agent.post(`/review-sessions/${opened.id}/complete`).expect(200))
           .body as SessionBody
@@ -4688,6 +4726,16 @@ describe('Review History (e2e)', () => {
       const adminAgent = await loginAgent(built.app, adminEmail);
       const communityA = await createCommunity(adminAgent, 'Logo community A');
       const communityB = await createCommunity(adminAgent, 'Logo community B');
+      const elementA = await createElement(
+        adminAgent,
+        communityA.id,
+        'Logo element A',
+      );
+      const elementB = await createElement(
+        adminAgent,
+        communityB.id,
+        'Logo element B',
+      );
       await assignTechnician(
         adminAgent,
         communityA.id,
@@ -4717,6 +4765,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: communityA.id, templateId: template.id })
           .expect(201)
       ).body as { id: string };
+      await explainElement(technicianUAgent, openedByU.id, elementA.id);
       completedSessionId = (
         (
           await technicianUAgent
@@ -4740,6 +4789,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: communityB.id, templateId: template.id })
           .expect(201)
       ).body as { id: string };
+      await explainElement(technicianWAgent, openedByW.id, elementB.id);
       otherSessionId = (
         (
           await technicianWAgent
@@ -5051,6 +5101,16 @@ describe('Review History (e2e)', () => {
       const adminAgent = await loginAgent(built.app, adminEmail);
       const communityA = await createCommunity(adminAgent, 'Sig community A');
       const communityB = await createCommunity(adminAgent, 'Sig community B');
+      const elementA = await createElement(
+        adminAgent,
+        communityA.id,
+        'Sig element A',
+      );
+      const elementB = await createElement(
+        adminAgent,
+        communityB.id,
+        'Sig element B',
+      );
       await assignTechnician(
         adminAgent,
         communityA.id,
@@ -5078,6 +5138,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: communityA.id, templateId: template.id })
           .expect(201)
       ).body as { id: string };
+      await explainElement(technicianUAgent, openedByU.id, elementA.id);
       completedSessionId = (
         (
           await technicianUAgent
@@ -5101,6 +5162,7 @@ describe('Review History (e2e)', () => {
           .send({ communityId: communityB.id, templateId: template.id })
           .expect(201)
       ).body as { id: string };
+      await explainElement(technicianWAgent, openedByW.id, elementB.id);
       otherSessionId = (
         (
           await technicianWAgent

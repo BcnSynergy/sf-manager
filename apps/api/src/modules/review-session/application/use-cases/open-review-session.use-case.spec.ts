@@ -1,5 +1,7 @@
 import type { IdGenerator } from '../../../../shared/application/ports/id-generator.port';
 import { InMemoryCommunityRepository } from '../../../community/application/use-cases/testing/in-memory-community.repository';
+import { InMemoryInspectableElementRepository } from '../../../inspectable-element/application/use-cases/testing/in-memory-inspectable-element.repository';
+import { InspectableElement } from '../../../inspectable-element/domain/inspectable-element.entity';
 import { InMemoryChecklistQuestionRepository } from '../../../checklist-question/application/use-cases/testing/in-memory-checklist-question.repository';
 import { InMemoryReviewTemplateRepository } from '../../../review-template/application/use-cases/testing/in-memory-review-template.repository';
 import { ReviewTemplate } from '../../../review-template/domain/review-template.entity';
@@ -7,6 +9,7 @@ import { Community } from '../../../community/domain/community.entity';
 import { ActiveTemplateNotFoundError } from '../../domain/errors/active-template-not-found.error';
 import { AnnualReviewNotAllowedError } from '../../domain/errors/annual-review-not-allowed.error';
 import { CommunityNotInScopeError } from '../../domain/errors/community-not-in-scope.error';
+import { NoActiveElementsError } from '../../domain/errors/no-active-elements.error';
 import { OpenDraftAlreadyExistsError } from '../../domain/errors/open-draft-already-exists.error';
 import { InMemoryReviewSessionRepository } from './testing/in-memory-review-session.repository';
 import { FakeCommunityScopeChecker } from './testing/fake-community-scope.checker';
@@ -41,6 +44,25 @@ function community(overrides: Partial<Community> = {}): Community {
   });
 }
 
+function element(
+  overrides: Partial<InspectableElement> = {},
+): InspectableElement {
+  return new InspectableElement({
+    id: 'element-1',
+    communityId: 'community-1',
+    elementType: 'EXTINGUISHER',
+    name: 'Extinguisher #1',
+    description: null,
+    location: 'Lobby',
+    installedAt: new Date('2026-01-15'),
+    serialNumber: null,
+    deletedAt: null,
+    code: 'X1',
+    deactivatedAt: null,
+    ...overrides,
+  });
+}
+
 // spec.md "Open a Review Session Against a Community and a Specific
 // Template" + "At Most One Open Draft Per Community, Template and User".
 // design.md Decision 4 (corrected 2026-09-07, BINDING): the community
@@ -50,6 +72,7 @@ describe('OpenReviewSessionUseCase', () => {
   let sessionRepository: InMemoryReviewSessionRepository;
   let communityRepository: InMemoryCommunityRepository;
   let templateRepository: InMemoryReviewTemplateRepository;
+  let elementRepository: InMemoryInspectableElementRepository;
   let scopeChecker: FakeCommunityScopeChecker;
   let userDirectory: InMemoryUserDirectory;
   let idGenerator: jest.Mocked<IdGenerator>;
@@ -61,6 +84,8 @@ describe('OpenReviewSessionUseCase', () => {
     templateRepository = new InMemoryReviewTemplateRepository(
       new InMemoryChecklistQuestionRepository(),
     );
+    elementRepository = new InMemoryInspectableElementRepository();
+    elementRepository.seed(element());
     scopeChecker = new FakeCommunityScopeChecker();
     userDirectory = new InMemoryUserDirectory();
     idGenerator = { generate: jest.fn() };
@@ -68,6 +93,7 @@ describe('OpenReviewSessionUseCase', () => {
       sessionRepository,
       communityRepository,
       templateRepository,
+      elementRepository,
       scopeChecker,
       userDirectory,
       idGenerator,
@@ -346,4 +372,49 @@ describe('OpenReviewSessionUseCase', () => {
       ).rejects.toThrow(ActiveTemplateNotFoundError);
     },
   );
+
+  // spec.md "A Review Needs an Active Element of Its Type" (TD-73). The
+  // repository's only element is an EXTINGUISHER of community-1, replaced
+  // below by one that does not count.
+  it.each([
+    ['of another type', { elementType: 'BIE' as const }],
+    ['of another community', { communityId: 'community-2' }],
+    ['decommissioned', { deactivatedAt: new Date() }],
+    ['soft-deleted', { deletedAt: new Date() }],
+  ])(
+    'rejects with NoActiveElementsError when the only element is %s, persisting nothing',
+    async (_case, overrides) => {
+      communityRepository.seed(community());
+      templateRepository.seed(activeTemplate());
+      elementRepository.seed(element(overrides));
+      scopeChecker.assign('user-1', 'community-1');
+      const create = jest.spyOn(sessionRepository, 'create');
+
+      await expect(
+        useCase.execute({
+          communityId: 'community-1',
+          templateId: 'template-1',
+          performedById: 'user-1',
+          role: 'MAINTENANCE_TECHNICIAN',
+        }),
+      ).rejects.toThrow(NoActiveElementsError);
+      expect(create).not.toHaveBeenCalled();
+    },
+  );
+
+  it('checks the annual rule before the elements', async () => {
+    communityRepository.seed(community());
+    templateRepository.seed(activeTemplate({ frequency: 'ANNUAL' }));
+    elementRepository.seed(element({ deactivatedAt: new Date() }));
+    scopeChecker.assign('user-1', 'community-1');
+
+    await expect(
+      useCase.execute({
+        communityId: 'community-1',
+        templateId: 'template-1',
+        performedById: 'user-1',
+        role: 'COMMUNITY_REPRESENTATIVE',
+      }),
+    ).rejects.toThrow(AnnualReviewNotAllowedError);
+  });
 });

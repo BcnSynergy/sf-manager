@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import '../i18n';
+import i18n from '../i18n';
 import { expectAlertFollowsLanguage } from '../test/expect-alert-follows-language';
 import { ApiError } from '../api/client';
 import { pressControl } from '../test/press-control';
@@ -131,6 +131,32 @@ describe('ReviewSessionNewPage', () => {
       'Only a maintenance technician can perform an annual review.',
     );
     expect(screen.queryByTestId('detail-page')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['en', 'This community has no active elements of this type, so there is nothing to review.'],
+    [
+      'es',
+      'Esta comunidad no tiene elementos activos de este tipo, así que no hay nada que revisar.',
+    ],
+    [
+      'ca',
+      "Aquesta comunitat no té elements actius d'aquest tipus, així que no hi ha res a revisar.",
+    ],
+  ])('explains NO_ACTIVE_ELEMENTS in %s without navigating', async (language, message) => {
+    mockedGetReviewScope.mockResolvedValue(scope);
+    mockedOpenReviewSession.mockRejectedValue(new ApiError(409, 'NO_ACTIVE_ELEMENTS'));
+    renderPage();
+    fireEvent.click(await screen.findByTestId('review-session-new-submit'));
+    await screen.findByTestId('review-session-new-error-message');
+
+    await act(() => i18n.changeLanguage(language));
+    try {
+      expect(screen.getByTestId('review-session-new-error-message')).toHaveTextContent(message);
+      expect(screen.queryByTestId('detail-page')).not.toBeInTheDocument();
+    } finally {
+      await act(() => i18n.changeLanguage('en'));
+    }
   });
 
   describe('design system', () => {

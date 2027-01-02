@@ -141,7 +141,10 @@ chosen element type, a distinct, actionable message MUST be shown and no
 session MUST be started. When opening is rejected with
 `ANNUAL_REVIEW_NOT_ALLOWED`, the form's error alert MUST say that only a
 maintenance technician can perform an annual review, in English, Spanish
-and Catalan, and the message MUST be chosen by the error code.
+and Catalan, and the message MUST be chosen by the error code. When opening
+is rejected with `NO_ACTIVE_ELEMENTS` (`review-session-management`, _A Review
+Needs an Active Element of Its Type_), the same alert MUST say, under the same
+rules, that the community has no active elements of that type.
 (Previously: every `active` template was offered to both roles. Changed by
 TD-57.)
 
@@ -168,6 +171,12 @@ TD-57.)
 - GIVEN the chosen element type has no `active` template available to the user
 - WHEN the user attempts to start the session
 - THEN a distinct message MUST be shown and no session MUST be started
+
+#### Scenario: A type the community does not have is explained
+
+- GIVEN the chosen community has no active element of the chosen template's type
+- WHEN the user attempts to start the session
+- THEN the form's alert MUST say that there is nothing of that type to review, and the user MUST stay on the form
 
 #### Scenario: Distinct loading, empty and error states
 
@@ -577,6 +586,8 @@ When the completion is rejected with `ANNUAL_REVIEW_NOT_ALLOWED`
 Technicians_), the same danger alert MUST say that only a maintenance
 technician can perform an annual review, in English, Spanish and Catalan,
 chosen by the error code, and discarding the draft MUST still be offered.
+A completion rejected with `NO_ACTIVE_ELEMENTS` MUST be explained in the same
+way, saying that the community has no active elements of that type.
 (Previously: the API never rejected a completion for this reason. Changed
 by TD-57.)
 

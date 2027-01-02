@@ -41,6 +41,7 @@ import { AnswersDoNotMatchTemplateError } from '../domain/errors/answers-do-not-
 import { CommunityNotInScopeError } from '../domain/errors/community-not-in-scope.error';
 import { MissingAnswersError } from '../domain/errors/missing-answers.error';
 import { MissingObservationsError } from '../domain/errors/missing-observations.error';
+import { NoActiveElementsError } from '../domain/errors/no-active-elements.error';
 import { UserNotActiveError } from '../../users/domain/errors/user-not-active.error';
 import { OpenDraftAlreadyExistsError } from '../domain/errors/open-draft-already-exists.error';
 import { ReviewSessionNotEditableError } from '../domain/errors/review-session-not-editable.error';
@@ -133,7 +134,8 @@ export class ReviewSessionController {
   @ApiConflictResponse({
     description:
       'An open draft already exists for this community, template and ' +
-      'user. Body carries code: OPEN_DRAFT_ALREADY_EXISTS.',
+      'user (code: OPEN_DRAFT_ALREADY_EXISTS), or the community has no ' +
+      'active element of the template type (code: NO_ACTIVE_ELEMENTS).',
   })
   async open(
     @CurrentUser() user: VerifiedAccessToken,
@@ -367,8 +369,9 @@ export class ReviewSessionController {
   })
   @ApiConflictResponse({
     description:
-      'Session is not a draft (code: REVIEW_SESSION_NOT_EDITABLE), or ' +
-      'active elements remain without a recorded review or reason (code: ' +
+      'Session is not a draft (code: REVIEW_SESSION_NOT_EDITABLE), the ' +
+      'community no longer has an active element of its type (code: ' +
+      'NO_ACTIVE_ELEMENTS), or active elements remain without a recorded review or reason (code: ' +
       'UNREVIEWED_ELEMENTS_WITHOUT_REASON, body carries elementCodes).',
   })
   async complete(
@@ -457,6 +460,13 @@ export class ReviewSessionController {
         HttpStatus.BAD_REQUEST,
         error.message,
         'MISSING_ANSWERS',
+      );
+    }
+    if (error instanceof NoActiveElementsError) {
+      return buildCodedError(
+        HttpStatus.CONFLICT,
+        error.message,
+        'NO_ACTIVE_ELEMENTS',
       );
     }
     if (error instanceof UnreviewedElementsWithoutReasonError) {
