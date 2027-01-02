@@ -5,7 +5,8 @@
 Admin-only CRUD over `InspectableElement` records, each scoped to a
 parent `Community`: create, list-by-community, update, soft-delete.
 Entity shape is `id` (UUIDv7), `communityId`, `elementType`
-(`EXTINGUISHER` only in v1), `name`, `description?`, `location`,
+(a closed, code-level catalog: see
+_Supported Element Types_), `name`, `description?`, `location`,
 `serialNumber?`, `installedAt`, `code` (10 characters, `NOT NULL
 UNIQUE`, immutable), `deletedAt`, an **active/decommissioned state**
 settable by a `SYSTEM_ADMIN` — no `createdAt`/`updatedAt`, `imageUrl`,
@@ -18,6 +19,35 @@ filtering, or audit logging. Access control (who may call these
 endpoints) is owned by the `authorization` spec.
 
 ## Requirements
+
+### Requirement: Supported Element Types
+
+`elementType` MUST be one of the values below, and every type MUST have the
+same fields. The same catalog MUST apply to inspectable elements, checklist
+questions and review templates. A value outside the catalog MUST be rejected
+with 400. A review session covers the elements of one type only, so a
+community with several types has one review per type.
+
+| Value               | Equipment                                    |
+| ------------------- | -------------------------------------------- |
+| `EXTINGUISHER`      | Portable fire extinguisher                   |
+| `BIE`               | Fire hose reel (_boca de incendio equipada_) |
+| `CONTROL_PANEL`     | Fire detection and alarm control panel       |
+| `MANUAL_CALL_POINT` | Manual call point                            |
+| `SIREN`             | Sounder or other alarm warning device        |
+| `DETECTOR`          | Automatic fire detector                      |
+
+#### Scenario: Every catalog type can be registered
+
+- GIVEN the caller is authenticated as `SYSTEM_ADMIN` and community C is active
+- WHEN they create one element of each supported type under C
+- THEN every response MUST be 2xx and carry the submitted `elementType`
+
+#### Scenario: A type outside the catalog is rejected
+
+- GIVEN the caller is authenticated as `SYSTEM_ADMIN` and community C is active
+- WHEN they submit an otherwise valid element with `elementType: FIRE_DOOR`
+- THEN the response MUST be 400 and no element row MUST be created
 
 ### Requirement: Create Inspectable Element Under a Community
 

@@ -36,6 +36,7 @@ import type { Role } from '../src/modules/users/domain/role';
 // test/community.e2e-spec.ts's and test/maintenance-company.e2e-spec.ts's
 // reuse of their own in-memory repositories.
 import { InMemoryUserRepository } from '../src/modules/users/application/use-cases/testing/in-memory-user.repository';
+import { ELEMENT_TYPES } from '../src/modules/inspectable-element/domain/element-type';
 
 // design.md Testing Strategy (E2E row): hermetic, no test DB — mirrors
 // test/community.e2e-spec.ts / test/maintenance-company.e2e-spec.ts
@@ -347,6 +348,48 @@ describe('Inspectable Elements (e2e)', () => {
         .expect(201);
 
       expect(response.body).not.toHaveProperty('warning');
+    });
+
+    it.each(ELEMENT_TYPES)(
+      'creates a %s element (spec: Every catalog type can be registered)',
+      async (elementType) => {
+        const agent = await loginAgent(app, adminEmail);
+
+        const response = await agent
+          .post(`/communities/${communityAId}/inspectable-elements`)
+          .send({
+            elementType,
+            name: `New ${elementType}`,
+            location: 'Ground floor',
+            installedAt: '2026-01-15',
+          })
+          .expect(201);
+
+        expect((response.body as ElementResponseBody).elementType).toBe(
+          elementType,
+        );
+      },
+    );
+
+    it('rejects a type outside the catalog (spec: A type outside the catalog is rejected)', async () => {
+      const agent = await loginAgent(app, adminEmail);
+
+      await agent
+        .post(`/communities/${communityAId}/inspectable-elements`)
+        .send({
+          elementType: 'FIRE_DOOR',
+          name: 'Rejected fire door',
+          location: 'Ground floor',
+          installedAt: '2026-01-15',
+        })
+        .expect(400);
+
+      const list = await agent
+        .get(`/communities/${communityAId}/inspectable-elements`)
+        .expect(200);
+      expect(
+        (list.body as ElementResponseBody[]).map((element) => element.name),
+      ).not.toContain('Rejected fire door');
     });
 
     it('rejects a request missing a required field (spec: Missing required field rejected)', async () => {

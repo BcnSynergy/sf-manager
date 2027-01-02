@@ -201,6 +201,11 @@ model MaintenanceCompany {
 // Zod schema all agree.
 enum ElementType {
   EXTINGUISHER
+  BIE
+  CONTROL_PANEL
+  MANUAL_CALL_POINT
+  SIREN
+  DETECTOR
 }
 
 // inspectable-elements/design.md: entity shape is exactly id, communityId,

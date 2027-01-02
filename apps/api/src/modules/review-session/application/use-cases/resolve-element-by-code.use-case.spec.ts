@@ -126,13 +126,16 @@ describe('ResolveElementByCodeUseCase', () => {
     );
   });
 
-  // "Wrong element type" (spec.md scenario) is not unit-constructible in
-  // this slice — `ElementType` currently declares only `EXTINGUISHER`
-  // (inspectable-element/design.md Decision 1: "only one value in v1"), so
-  // no second value exists to build a cross-type fixture with. The query
-  // predicate collapsing this case is identical to the community/status
-  // predicates covered above; Phase 6's E2E suite is the right place to
-  // revisit this once/if a second element type ships.
+  it('rejects the code of an element of another type with the SAME error', async () => {
+    sessionRepository.seed(draftSession());
+    scopeChecker.assign('user-1', 'community-1');
+    templateRepository.seed(frozenTemplate());
+    elementRepository.seed(element({ elementType: 'BIE' }));
+
+    await expect(useCase.execute('session-1', 'X1', actor)).rejects.toThrow(
+      InspectableElementNotFoundError,
+    );
+  });
 
   it('rejects a decommissioned element code with the SAME error', async () => {
     sessionRepository.seed(draftSession());

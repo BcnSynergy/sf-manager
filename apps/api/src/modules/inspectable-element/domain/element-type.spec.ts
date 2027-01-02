@@ -7,8 +7,15 @@ import { ELEMENT_TYPES, ElementType } from './element-type';
 // union type, no branching, no logic) — triangulation skipped per
 // strict-tdd.md ("purely structural... literally ONE possible output").
 describe('ELEMENT_TYPES', () => {
-  it('declares EXTINGUISHER as the sole element type', () => {
-    expect(ELEMENT_TYPES).toEqual(['EXTINGUISHER']);
+  it('declares the supported element types, EXTINGUISHER first', () => {
+    expect(ELEMENT_TYPES).toEqual([
+      'EXTINGUISHER',
+      'BIE',
+      'CONTROL_PANEL',
+      'MANUAL_CALL_POINT',
+      'SIREN',
+      'DETECTOR',
+    ]);
   });
 
   it('is usable as the ElementType union at the type level', () => {

@@ -38,6 +38,7 @@ import { InvalidChecklistQuestionInputError } from '../domain/errors/invalid-che
 import type { CreateChecklistQuestionRequestDto } from './dto/create-checklist-question-request.dto';
 import type { UpdateChecklistQuestionRequestDto } from './dto/update-checklist-question-request.dto';
 import { ChecklistQuestionResponseDto } from './dto/checklist-question-response.dto';
+import { ELEMENT_TYPES } from '../../inspectable-element/domain/element-type';
 
 // design.md Decision 8: flat routes, no community parent — global admin
 // pool (spec.md "Admin-only CRUD over the global ChecklistQuestion pool").
@@ -72,7 +73,7 @@ export class ChecklistQuestionController {
       type: 'object',
       required: ['elementType', 'frequencies', 'text'],
       properties: {
-        elementType: { type: 'string', enum: ['EXTINGUISHER'] },
+        elementType: { type: 'string', enum: [...ELEMENT_TYPES] },
         frequencies: {
           type: 'array',
           items: {

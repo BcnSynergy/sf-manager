@@ -51,7 +51,6 @@ The tables covered are:
 - WHEN the page renders
 - THEN there MUST be one table per element type and each table's accessible name MUST equal its group's `h2` text
 - AND no two tables MUST share the same accessible name
-  (Today the element type enum has a single value, `EXTINGUISHER`, so this renders exactly one table; the rule applies unchanged when more element types exist.)
 
 #### Scenario: Element history table is named by its section h2
 

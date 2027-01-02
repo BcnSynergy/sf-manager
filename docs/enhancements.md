@@ -290,14 +290,6 @@ behavior belongs in `docs/requirements/functional-requirements.md`.
   `apps/api/src/modules/review-schedule/application/use-cases/list-review-schedule.use-case.spec.ts`.
   Origin: `review-schedule-in-progress` (#235) native review, finding
   `R3-uniform-flag-order-test`, 2026-10-16.
-- **EN-54** (api tests): No reader integration test covers an open
-  `QUARTERLY`/`ANNUAL` draft on a template of another element type in the same
-  community, so the element-type half of the draft fold is untested against
-  Postgres. It cannot be written while `ElementType` has only `EXTINGUISHER`;
-  add it with the second element type, next to the existing "Pairs are per
-  element type" follow-up of `review-schedule`. Origin:
-  `review-schedule-in-progress` (#235) native review, finding
-  `R3-other-element-type-draft`, 2026-10-16.
 - **EN-55** (api): For TD-22, `ReviewSchedulePrisma.reviewSession.groupBy`
   now accepts `status: 'completed' | 'draft'` (a draft-only overload is not
   assignable from `PrismaService`), so the compiler no longer stops q4 or q5
@@ -1083,8 +1075,25 @@ content type`). Today that is the only 415 it raises, but a future one
   Prisma majors in version updates; a security update can still propose one.
   Guides: <https://www.prisma.io/docs/guides/upgrade-prisma-orm>.
   Origin: Dependabot PR #590, closed 2026-12-29.
+- **EN-319** (review history): The review history list shows community,
+  performer and date, but not the element type. With several types
+  (`element-types`) a community can have one review per type in the same
+  quarter, and its rows look alike until opened. Add the type to
+  `GET /review-history` and a column to the list. Evidence:
+  `apps/web/src/pages/ReviewHistoryPage.tsx`. Origin: `element-types`,
+  2027-01-02.
+- **EN-320** (reviews): A review session covers one element type, so a
+  community with extinguishers, BIEs, a control panel, call points, sirens and
+  detectors needs six sessions, signatures and documents per quarter, where a
+  paper sheet covers all of them with one signature. Consider a session that
+  covers several types. It affects templates, signing, the document and the
+  schedule, so it needs its own design. Origin: `element-types`, 2027-01-02.
 
 ## Done
+
+- **EN-54** (api tests): done (`element-types` PR 1/2). With `BIE` and the other
+  new types, a reader integration test checks that each pair keeps its own
+  coverage and draft flag.
 
 - **EN-318** (web): done (`en-318-shared-template-status` PR 1/1, #607). The web
   takes `ReviewTemplateStatus` from `packages/validation` instead of declaring
