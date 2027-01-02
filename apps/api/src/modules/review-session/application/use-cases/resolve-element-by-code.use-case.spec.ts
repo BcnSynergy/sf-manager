@@ -25,10 +25,12 @@ function draftSession(): ReviewSession {
   });
 }
 
-function frozenTemplate(): ReviewTemplate {
+function frozenTemplate(
+  elementType: ReviewTemplate['elementType'] = 'EXTINGUISHER',
+): ReviewTemplate {
   return new ReviewTemplate({
     id: 'template-1',
-    elementType: 'EXTINGUISHER',
+    elementType,
     frequency: 'QUARTERLY',
     name: 'Quarterly checks',
     version: 1,
@@ -126,16 +128,22 @@ describe('ResolveElementByCodeUseCase', () => {
     );
   });
 
-  it('rejects the code of an element of another type with the SAME error', async () => {
-    sessionRepository.seed(draftSession());
-    scopeChecker.assign('user-1', 'community-1');
-    templateRepository.seed(frozenTemplate());
-    elementRepository.seed(element({ elementType: 'BIE' }));
+  it.each([
+    ['EXTINGUISHER', 'BIE'],
+    ['BIE', 'EXTINGUISHER'],
+  ] as const)(
+    'in a %s session, rejects the code of a %s element with the SAME error',
+    async (sessionType, otherType) => {
+      sessionRepository.seed(draftSession());
+      scopeChecker.assign('user-1', 'community-1');
+      templateRepository.seed(frozenTemplate(sessionType));
+      elementRepository.seed(element({ elementType: otherType }));
 
-    await expect(useCase.execute('session-1', 'X1', actor)).rejects.toThrow(
-      InspectableElementNotFoundError,
-    );
-  });
+      await expect(useCase.execute('session-1', 'X1', actor)).rejects.toThrow(
+        InspectableElementNotFoundError,
+      );
+    },
+  );
 
   it('rejects a decommissioned element code with the SAME error', async () => {
     sessionRepository.seed(draftSession());

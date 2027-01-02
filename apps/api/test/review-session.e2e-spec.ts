@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import type { ElementType } from '@sf-manager/validation';
 import { Test, TestingModule } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import * as argon2 from 'argon2';
@@ -329,11 +330,12 @@ async function createElement(
   adminAgent: Agent,
   communityId: string,
   label: string,
+  elementType: ElementType = 'EXTINGUISHER',
 ): Promise<ElementBody> {
   const response = await adminAgent
     .post(`/communities/${communityId}/inspectable-elements`)
     .send({
-      elementType: 'EXTINGUISHER',
+      elementType,
       name: label,
       location: 'Ground floor',
       installedAt: '2026-01-15',
@@ -881,12 +883,7 @@ describe('Review Sessions (e2e)', () => {
     });
   });
 
-  // tasks.md 6.5, spec "Rejected Codes Are Indistinguishable". Only
-  // EXTINGUISHER is a declared ElementType in this slice (inspectable-
-  // element/design.md Decision 1), so the "wrong element type" case has no
-  // second type to construct — the same limitation
-  // resolve-element-by-code.use-case.spec.ts documents, deferred here
-  // verbatim rather than faked with an invalid type.
+  // tasks.md 6.5, spec "Rejected Codes Are Indistinguishable".
   describe('Code indistinguishability (tasks.md 6.5)', () => {
     let built: BuiltApp;
     const adminEmail = 'rs-indist-admin@example.com';
@@ -895,6 +892,7 @@ describe('Review Sessions (e2e)', () => {
     let foreignCode: string;
     let decommissionedCode: string;
     let deletedCode: string;
+    let otherTypeCode: string;
 
     beforeAll(async () => {
       const admin = await buildSeedUser({
@@ -953,6 +951,14 @@ describe('Review Sessions (e2e)', () => {
       );
       foreignCode = foreignElement.code;
 
+      const otherType = await createElement(
+        adminAgent,
+        community.id,
+        'Hose reel',
+        'BIE',
+      );
+      otherTypeCode = otherType.code;
+
       const question = await createQuestion(adminAgent, 'Is the gauge green?');
       const template = await createActiveTemplate(
         adminAgent,
@@ -973,7 +979,7 @@ describe('Review Sessions (e2e)', () => {
       await built.app.close();
     });
 
-    it('unknown, foreign-community, decommissioned and soft-deleted codes all produce byte-identical 404 bodies', async () => {
+    it('unknown, foreign-community, other-type, decommissioned and soft-deleted codes all produce byte-identical 404 bodies', async () => {
       const agent = await loginAgent(built.app, technicianEmail);
 
       const unknown = await agent
@@ -989,7 +995,12 @@ describe('Review Sessions (e2e)', () => {
         .get(`/review-sessions/${sessionId}/elements/${deletedCode}`)
         .expect(404);
 
+      const otherType = await agent
+        .get(`/review-sessions/${sessionId}/elements/${otherTypeCode}`)
+        .expect(404);
+
       expect(unknown.status).toBe(foreign.status);
+      expect(unknown.body).toEqual(otherType.body);
       expect(unknown.body).toEqual(foreign.body);
       expect(unknown.body).toEqual(decommissioned.body);
       expect(unknown.body).toEqual(deleted.body);

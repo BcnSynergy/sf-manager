@@ -5,6 +5,7 @@ import { PrismaService } from '../../../../shared/infrastructure/persistence/pri
 import { UuidV7IdGenerator } from '../../../../shared/infrastructure/id/uuid-v7.id-generator';
 import { Community } from '../../../community/domain/community.entity';
 import { PrismaCommunityRepository } from '../../../community/infrastructure/persistence/prisma-community.repository';
+import type { ElementType } from '../../domain/element-type';
 import { InspectableElement } from '../../domain/inspectable-element.entity';
 import { InspectableElementNotFoundError } from '../../domain/errors/inspectable-element-not-found.error';
 import { ElementCodeAlreadyExistsError } from '../../domain/errors/element-code-already-exists.error';
@@ -54,11 +55,12 @@ describe('PrismaInspectableElementRepository (integration)', () => {
   const makeElement = (
     communityId: string,
     code?: string,
+    elementType: ElementType = 'EXTINGUISHER',
   ): InspectableElement =>
     new InspectableElement({
       id: idGenerator.generate(),
       communityId,
-      elementType: 'EXTINGUISHER',
+      elementType,
       name: uniqueLabel('element'),
       description: null,
       location: 'Lobby',
@@ -104,6 +106,31 @@ describe('PrismaInspectableElementRepository (integration)', () => {
     await expect(
       repository.updateById(idGenerator.generate(), { name: 'New Name' }),
     ).rejects.toThrow(InspectableElementNotFoundError);
+  });
+
+  it('the review queries return only elements of the requested type', async () => {
+    const community = makeCommunity();
+    await communityRepository.create(community);
+    const extinguisher = makeElement(community.id);
+    const bie = makeElement(community.id, undefined, 'BIE');
+    await repository.create(extinguisher);
+    await repository.create(bie);
+
+    const active = await repository.findActiveByCommunityAndType(
+      community.id,
+      'BIE',
+    );
+    expect(active.map((element) => element.id)).toEqual([bie.id]);
+
+    const byCode = (code: string) =>
+      repository.findReviewableByCode(community.id, 'BIE', code);
+    expect((await byCode(bie.code))?.id).toBe(bie.id);
+    expect(await byCode(extinguisher.code)).toBeNull();
+
+    const byId = (id: string) =>
+      repository.findReviewableById(community.id, 'BIE', id);
+    expect((await byId(bie.id))?.id).toBe(bie.id);
+    expect(await byId(extinguisher.id)).toBeNull();
   });
 
   // Fresh-context review CRITICAL finding (PR3): under Prisma 7 with the

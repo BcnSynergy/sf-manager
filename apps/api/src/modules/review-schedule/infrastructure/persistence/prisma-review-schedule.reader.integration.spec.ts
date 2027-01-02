@@ -28,8 +28,8 @@ const SINCE = new Date('2026-06-30T00:00:00.000Z');
 // Strategy, Test isolation). Every template it inserts is `retired` with a
 // run-unique high `version`, so neither the (elementType, frequency, version)
 // unique index nor the one-active-per-lineage partial index can be hit. The one
-// exception is `withActiveTemplate`: EXTINGUISHER is the only element type, so
-// every covering lineage is shared, and the test that needs an ACTIVE version
+// exception is `withActiveTemplate`: the covering EXTINGUISHER
+// lineages are shared with other specs, so the test that needs an ACTIVE version
 // swaps it in for the duration of one test and restores the previous active
 // row in a `finally` (the suite runs in band). Reads are scoped to the
 // communities the test itself created. Everything inserted is deleted in

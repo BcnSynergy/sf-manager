@@ -191,6 +191,18 @@ project's Engram memory on 2026-10-09.
   presentational sections) when a change touches it, not all at once. Origin:
   `code-quality-audit`, 2026-12-30.
 
+- **TD-73** (reviews): A review can be opened and signed for an element type
+  the community does not have. The form offers every active template for every
+  community, and no active elements counts as full coverage. By reading the
+  schedule reader, an element of that type added later in the same quarter
+  would then show as covered without having been reviewed. It was possible
+  before, but several types make the mistake easier. Decide the rule (reject
+  opening, or completing, without active elements of the type) and specify it
+  in `review-session-management`. Evidence:
+  `apps/api/src/modules/review-session/application/use-cases/complete-review-session.use-case.ts`,
+  `apps/web/src/pages/ReviewSessionNewPage.tsx`. Origin: `element-types` PR 1/2
+  fresh review, 2027-01-02.
+
 ## Resolved
 
 - **TD-72** (api, validation): `domain` and `application` import

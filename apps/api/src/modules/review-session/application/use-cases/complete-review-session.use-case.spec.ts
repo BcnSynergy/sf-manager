@@ -346,39 +346,47 @@ describe('CompleteReviewSessionUseCase', () => {
     expect(result.status).toBe('completed');
   });
 
-  it('completes a session unaffected by uncovered elements of another type in the same community', async () => {
-    const session = draftSession();
-    session.recordEntry(
-      ElementReviewEntry.reviewed({
-        id: 'entry-1',
-        reviewSessionId: 'session-1',
-        inspectableElementId: 'element-1',
-        answers: [
-          new QuestionAnswer({
-            id: 'answer-1',
-            elementReviewEntryId: 'entry-1',
-            questionId: 'question-1',
-            answer: 'YES',
-          }),
-        ],
-        recordedAt: new Date(),
-      }),
-    );
-    sessionRepository.seed(session);
-    scopeChecker.assign('user-1', 'community-1');
-    templateRepository.seed(frozenTemplate());
-    // community-1's only active EXTINGUISHER — covered.
-    elementRepository.seed(element());
-    // A BIE of the same community with no entry: it belongs to a review
-    // session of its own type.
-    elementRepository.seed(
-      element({ id: 'element-bie', elementType: 'BIE', code: 'CODE0000B1' }),
-    );
+  it.each([
+    ['EXTINGUISHER', 'BIE'],
+    ['BIE', 'EXTINGUISHER'],
+  ] as const)(
+    'completes a %s session unaffected by uncovered %s elements in the same community',
+    async (sessionType, otherType) => {
+      const session = draftSession();
+      session.recordEntry(
+        ElementReviewEntry.reviewed({
+          id: 'entry-1',
+          reviewSessionId: 'session-1',
+          inspectableElementId: 'element-1',
+          answers: [
+            new QuestionAnswer({
+              id: 'answer-1',
+              elementReviewEntryId: 'entry-1',
+              questionId: 'question-1',
+              answer: 'YES',
+            }),
+          ],
+          recordedAt: new Date(),
+        }),
+      );
+      sessionRepository.seed(session);
+      scopeChecker.assign('user-1', 'community-1');
+      templateRepository.seed(frozenTemplate({ elementType: sessionType }));
+      elementRepository.seed(element({ elementType: sessionType }));
+      // Same community, no entry: it belongs to a session of its own type.
+      elementRepository.seed(
+        element({
+          id: 'element-2',
+          elementType: otherType,
+          code: 'CODE0000B1',
+        }),
+      );
 
-    const result = await useCase.execute('session-1', actor);
+      const result = await useCase.execute('session-1', actor);
 
-    expect(result.status).toBe('completed');
-  });
+      expect(result.status).toBe('completed');
+    },
+  );
 
   // Direction 2 (the converse): THIS community's own uncovered elements
   // must never block a DIFFERENT community's session from completing.

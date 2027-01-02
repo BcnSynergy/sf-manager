@@ -1088,6 +1088,11 @@ content type`). Today that is the only 415 it raises, but a future one
   paper sheet covers all of them with one signature. Consider a session that
   covers several types. It affects templates, signing, the document and the
   schedule, so it needs its own design. Origin: `element-types`, 2027-01-02.
+- **EN-321** (manual): The user manual speaks only of extinguishers. Name the
+  other equipment types and say that each review covers one type, for example
+  in `setup/elements.mdx` and `daily/review.mdx`, with the demo data of
+  `element-types` PR 2. Origin: `element-types` PR 1/2 fresh review,
+  2027-01-02.
 
 ## Done
 
